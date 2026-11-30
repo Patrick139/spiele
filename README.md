@@ -25,7 +25,7 @@ Spiele und Lernprogramme für den Browser, ohne Werbung und ohne Server. Veröff
 - Neue oder entfernte Dateien in `sw.js` in die Liste `DATEIEN` eintragen und dort `VERSION` erhöhen; das erledigt `node tests/pruefe.mjs --sw`. Geänderte Dateien holt sich die Seite im Hintergrund selbst; sie sind beim übernächsten Öffnen da.
 - Spielstände liegen im `localStorage` des Browsers. Schlüssel nicht umbenennen, sonst sind die Stände weg: `snake.hiscore`, `asteroids_high`, `notenrally`, `gitarre_*`, `liederbuch`, `koreanisch_v1`, dazu die Schlüssel von Dungeon, Lernecke und Schießbude.
 - Koreanisch: Einträge in den Datendateien nur am Ende anhängen (siehe `spiele/lernen/koreanisch/LIESMICH.md`).
-- Neue Lieder: in `spiele/lieder.js` bei ihrer Stufe eintragen; Gitarre, Klavier und Liederbuch zeigen sie von selbst. Die Schreibweise steht oben in der Datei. Die `id` eines Lieds nie ändern (daran hängen die Haken für geschaffte Lieder).
+- Neue Lieder: in `spiele/lieder.js` bei ihrer Stufe eintragen; Gitarre, Klavier und Liederbuch zeigen sie von selbst. Die Schreibweise steht oben in der Datei. Die `id` eines Lieds nie ändern (daran hängen die Haken für geschaffte Lieder). Lieder in anderer Sprache bekommen den deutschen Titel in `titel` und den Originaltitel in `titel2` (koreanische Lieder: Art `korea`, Titel in Hangul); danach lässt sich in Gitarre, Klavier und Liederbuch filtern und suchen.
 - Nur gemeinfreie Lieder aufnehmen (Volkslieder, Urheber seit mehr als 70 Jahren tot). Das Repository ist öffentlich; geschützte Lieder wie „White Christmas“ oder „Feliz Navidad“ gehören nicht hinein.
 
 ## Prüfungen

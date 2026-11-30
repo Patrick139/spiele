@@ -35,7 +35,10 @@
   #blatt { margin-top: 14px; }
   article { background: var(--karte); border-radius: 16px; box-shadow: 0 3px 0 var(--rand); padding: 18px 18px 12px; margin: 0 0 16px; }
   article h2 { margin: 0; font-size: 24px; font-family: Georgia, "Times New Roman", serif; }
+  article h2 small { font-weight: 400; font-size: .8em; margin-left: .5em; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", "Malgun Gothic", sans-serif; }
   article .von { color: var(--sanft); font-size: 13.5px; margin: 2px 0 12px; }
+  #suche { font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--rand); background: var(--karte); color: var(--tinte); flex: 1 1 170px; min-width: 0; max-width: 260px; }
+  #zahl { color: var(--sanft); font-size: 13.5px; }
   article .fuss { color: var(--sanft); font-size: 11.5px; margin: 8px 0 0; display: none; }
   article .ns-zeile { margin: 0 0 6px; }
   article .erkl { font-size: 13.5px; color: var(--sanft); margin: 10px 0 0; line-height: 1.45; }
@@ -69,9 +72,16 @@
       <button class="knopf" data-fuer="gitarre">🎸 Gitarre</button>
       <select id="art" aria-label="Darstellung"></select>
     </div>
-    <div class="zeile"><span>Auswahl</span>
+    <div class="zeile"><span>Filter</span>
       <select id="stufe" aria-label="Stufe"><option value="0">alle Stufen</option><option value="1">Stufe 1</option><option value="2">Stufe 2</option><option value="3">Stufe 3</option><option value="4">Stufe 4</option></select>
       <select id="gruppe" aria-label="Art der Lieder"></select>
+      <input id="suche" type="search" placeholder="Titel suchen …" aria-label="Titel suchen" autocomplete="off">
+    </div>
+    <div class="zeile"><span></span>
+      <button class="knopf klein" id="fText">mit Liedtext</button>
+      <button class="knopf klein" id="fSatz">linke Hand ausgeschrieben</button>
+      <button class="knopf klein" id="fWeg">Filter löschen</button>
+      <span id="zahl"></span>
     </div>
     <div id="lieder"></div>
     <div class="zeile" style="margin-top:12px">
@@ -109,28 +119,29 @@ const HINWEIS = {
   noten: "Die Melodie in Noten, ohne Tabulatur. Die kleine 8 am Schlüssel heißt: Die Gitarre klingt eine Oktave tiefer als notiert.",
   akkorde: "Zum Begleiten: Der Akkord steht über der Silbe, bei der gewechselt wird, und gilt bis zum nächsten. Darunter die Akkordfolge Takt für Takt."
 };
-const Z = { fuer: "klavier", art: "akkord", lied: LIEDER.liste[0].id, stufe: 0, gruppe: "", namen: false, gross: false, alle: false };
+const Z = { fuer: "klavier", art: "akkord", lied: LIEDER.liste[0].id, stufe: 0, gruppe: "", suche: "", text: false, satz: false, namen: false, gross: false, alle: false };
 
 // ---------- Auswahl merken (Adresse und Geraet) ----------
 function lies() {
   try { Object.assign(Z, JSON.parse(localStorage.getItem("liederbuch") || "{}")); } catch (e) {}
   const h = new URLSearchParams(location.hash.slice(1));
-  if (LIEDER.finde(h.get("lied"))) { Z.lied = h.get("lied"); Z.stufe = 0; Z.gruppe = ""; }
+  Z.suche = "";
+  if (LIEDER.finde(h.get("lied"))) { Z.lied = h.get("lied"); Z.stufe = 0; Z.gruppe = ""; Z.text = false; Z.satz = false; }
   if (h.get("fuer") in ARTEN) Z.fuer = h.get("fuer");
   if (h.get("art")) Z.art = h.get("art");
   if (!LIEDER.finde(Z.lied)) Z.lied = LIEDER.liste[0].id;
-  if (!(Z.fuer in ARTEN)) Z.fuer = "klavier";
+  if (!(Z.fuer in ARTEN) || !LIEDER.passt(LIEDER.finde(Z.lied), { fuer: Z.fuer })) Z.fuer = "klavier";      // reine Klavierstücke nie als Gitarrenblatt
   Z.alle = false;
 }
 function merke() {
-  try { localStorage.setItem("liederbuch", JSON.stringify({ fuer: Z.fuer, art: Z.art, lied: Z.lied, stufe: Z.stufe, gruppe: Z.gruppe, namen: Z.namen, gross: Z.gross })); } catch (e) {}
+  try { localStorage.setItem("liederbuch", JSON.stringify({ fuer: Z.fuer, art: Z.art, lied: Z.lied, stufe: Z.stufe, gruppe: Z.gruppe, text: Z.text, satz: Z.satz, namen: Z.namen, gross: Z.gross })); } catch (e) {}
   try { history.replaceState(null, "", "#lied=" + Z.lied + "&fuer=" + Z.fuer + "&art=" + Z.art); } catch (e) {}
 }
 
 // welche Darstellungen es fuer ein Lied gibt; passt die gewaehlte nicht, die naechstliegende nehmen
 function arten(lied) { return Z.fuer === "gitarre" ? ["beides", "tab", "noten", "akkorde"].filter(a => a !== "akkorde" || LIEDER.lesen(lied).akkorde.length) : ["melodie"].concat(LIEDER.begleitArten(lied)); }
 function artFuer(lied) { const a = arten(lied); return a.indexOf(Z.art) >= 0 ? Z.art : Z.fuer === "gitarre" ? "beides" : a.indexOf("satz") >= 0 ? "satz" : a.indexOf("akkord") >= 0 && Z.art !== "melodie" ? "akkord" : "melodie"; }
-const gefiltert = () => LIEDER.liste.filter(l => (!Z.stufe || l.stufe === +Z.stufe) && (!Z.gruppe || l.art === Z.gruppe));
+const gefiltert = () => LIEDER.filter({ stufe: Z.stufe, art: Z.gruppe, suche: Z.suche, text: Z.text, satz: Z.satz, fuer: Z.fuer });
 
 // ---------- Gitarre: wo liegt ein Ton (moeglichst tief am Hals) ----------
 function lage(m) { let best = null; AKKORDE.STIMMUNG.forEach((o, s) => { const f = m - o; if (f >= 0 && f <= 12 && (!best || f < best.f)) best = { s: s, f: f }; }); return best; }
@@ -139,7 +150,9 @@ function lage(m) { let best = null; AKKORDE.STIMMUNG.forEach((o, s) => { const f
 function blatt(lied, druck) {
   const M = LIEDER.lesen(lied), art = artFuer(lied), a = document.createElement("article"), schmal = !druck && window.innerWidth < 700;
   a.dataset.lied = lied.id;
-  const kopf = document.createElement("h2"); kopf.textContent = lied.titel; a.appendChild(kopf);
+  const kopf = document.createElement("h2"); kopf.textContent = lied.titel;
+  if (lied.titel2) { const k = document.createElement("small"); k.textContent = lied.titel2; k.lang = lied.art === "korea" ? "ko" : ""; kopf.appendChild(k); }
+  a.appendChild(kopf);
   const von = document.createElement("p"); von.className = "von";
   von.textContent = lied.von + " · " + LIEDER.TONART[lied.tonart] + (lied.vz === 0 && lied.tonart === "Dm" ? " (dorisch)" : "") + " · " + lied.takt + "-Takt · Stufe " + lied.stufe + " · " + ARTEN[Z.fuer][art];
   a.appendChild(von);
@@ -152,7 +165,7 @@ function blatt(lied, druck) {
     a._satz = satz;
     if (Z.fuer === "gitarre" && M.namen.length && !Z.alle) {                        // die Griffe des Lieds klein darunter
       const g = NOTENSATZ.liedblatt(lied, { muster: false }); g.querySelectorAll(".ns-text, .ns-schema, .ns-klein").forEach(e => e.remove()); a.appendChild(g);
-    }
+    } else if (lied.dazu && !Z.alle) lied.dazu.forEach(z => { const e = document.createElement("p"); e.className = "erkl"; e.textContent = z; a.appendChild(e); });
   }
   const f = document.createElement("p"); f.className = "fuss"; f.textContent = "Liederbuch der Spielesammlung · gemeinfreies Lied, eigener einfacher Satz · " + ARTEN[Z.fuer][art]; a.appendChild(f);
   return a;
@@ -168,12 +181,16 @@ function leiste() {
   const lied = LIEDER.finde(Z.lied), sel = $("art"), moeglich = arten(lied);
   sel.innerHTML = ""; Object.keys(ARTEN[Z.fuer]).forEach(a => { const o = document.createElement("option"); o.value = a; o.textContent = ARTEN[Z.fuer][a]; o.disabled = moeglich.indexOf(a) < 0; sel.appendChild(o); });
   sel.value = artFuer(lied);
-  $("stufe").value = Z.stufe; $("gruppe").value = Z.gruppe;
+  $("stufe").value = Z.stufe; $("gruppe").value = Z.gruppe; if ($("suche").value !== Z.suche) $("suche").value = Z.suche;
   $("namen").classList.toggle("an", Z.namen); $("gross").classList.toggle("an", Z.gross);
-  const box = $("lieder"); box.innerHTML = ""; let stufe = 0;
-  gefiltert().forEach(l => {
+  $("fText").classList.toggle("an", Z.text); $("fSatz").classList.toggle("an", Z.satz);
+  const box = $("lieder"), treffer = gefiltert(), alleLieder = LIEDER.filter({ fuer: Z.fuer }).length; box.innerHTML = ""; let stufe = 0;
+  $("zahl").textContent = treffer.length === alleLieder ? alleLieder + " Lieder" : treffer.length + " von " + alleLieder + " Liedern";
+  $("fWeg").style.display = treffer.length === alleLieder ? "none" : "";
+  if (!treffer.length) { const h = document.createElement("h3"); h.textContent = "Kein Lied passt zu diesem Filter."; box.appendChild(h); }
+  treffer.forEach(l => {
     if (l.stufe !== stufe) { stufe = l.stufe; const h = document.createElement("h3"); h.textContent = LIEDER.STUFEN[stufe]; box.appendChild(h); }
-    const b = document.createElement("button"); b.className = "knopf klein" + (l.id === Z.lied ? " an" : ""); b.textContent = l.titel; b.dataset.lied = l.id;
+    const b = document.createElement("button"); b.className = "knopf klein" + (l.id === Z.lied ? " an" : ""); b.textContent = LIEDER.name(l); b.dataset.lied = l.id;
     b.onclick = () => { stopp(); Z.lied = l.id; Z.alle = false; alles(); };
     box.appendChild(b);
   });
@@ -181,7 +198,16 @@ function leiste() {
   $("druckAlle").textContent = "🖨 Alle angezeigten drucken (" + gefiltert().length + ")";
 }
 function alles() { leiste(); zeichne(false); merke(); }
-document.querySelectorAll("[data-fuer]").forEach(b => b.onclick = () => { stopp(); Z.fuer = b.dataset.fuer; Z.art = Z.fuer === "gitarre" ? "beides" : "akkord"; alles(); });
+document.querySelectorAll("[data-fuer]").forEach(b => b.onclick = () => {
+  stopp(); Z.fuer = b.dataset.fuer; Z.art = Z.fuer === "gitarre" ? "beides" : "akkord";
+  if (!LIEDER.passt(LIEDER.finde(Z.lied), { fuer: Z.fuer })) Z.lied = LIEDER.filter({ fuer: Z.fuer })[0].id;      // reines Klavierstück: auf der Gitarre nicht spielbar
+  alles();
+});
+let sucheT = 0;
+$("suche").oninput = e => { Z.suche = e.target.value; clearTimeout(sucheT); sucheT = setTimeout(() => { leiste(); }, 120); };
+$("fText").onclick = () => { Z.text = !Z.text; alles(); };
+$("fSatz").onclick = () => { Z.satz = !Z.satz; alles(); };
+$("fWeg").onclick = () => { Z.stufe = 0; Z.gruppe = ""; Z.suche = ""; Z.text = false; Z.satz = false; alles(); };
 $("art").onchange = e => { stopp(); Z.art = e.target.value; alles(); };
 $("stufe").onchange = e => { Z.stufe = +e.target.value; alles(); };
 $("gruppe").onchange = e => { Z.gruppe = e.target.value; alles(); };
@@ -250,7 +276,7 @@ document.addEventListener("click", ev => {                            // Griffbi
 });
 
 lies(); alles();
-window.LIEDERBUCH = { Z: Z, zeichne: zeichne, alles: alles, arten: arten, artFuer: artFuer };
+window.LIEDERBUCH = { Z: Z, zeichne: zeichne, alles: alles, arten: arten, artFuer: artFuer, gefiltert: gefiltert };
 })();
 </script>
 <script src="../../zurueck.js"></script>

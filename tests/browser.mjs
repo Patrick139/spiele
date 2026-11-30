@@ -56,8 +56,14 @@ const ANSPIELEN = {
     await seite.click('#les-tab [data-ueben="tab"]');
     pruefe(await seite.evaluate(() => window.GITARRE.Z.modus === "lied" && window.GITARRE.liedAnsicht() === "tab"), wo + ": Gitarre, Sprung von Lesen zu den Liedern geht nicht");
     // Lieder: jedes Lied in jeder Ansicht zeichnen, dann als Tabulatur durchspielen
+    // Filter: Stufe und Art engen die Auswahl ein, das Lied wechselt mit
+    await seite.selectOption("#liedArt", "korea");
+    pruefe(await seite.evaluate(() => { const w = document.getElementById("liedWahl"); return w.options.length === LIEDER.filter({ art: "korea", fuer: "gitarre" }).length && /아리랑/.test(w.options[0].textContent) && LIEDER.finde(window.GITARRE.Z.lied.id).art === "korea"; }), wo + ": Gitarre, Filter nach Art geht nicht");
+    await seite.selectOption("#liedArt", ""); await seite.selectOption("#liedStufe", "4");
+    pruefe(await seite.evaluate(() => document.getElementById("liedWahl").options.length === LIEDER.filter({ stufe: 4, fuer: "gitarre" }).length && LIEDER.finde(window.GITARRE.Z.lied.id).stufe === 4), wo + ": Gitarre, Filter nach Stufe geht nicht");
+    await seite.selectOption("#liedStufe", "0");
     const lieder = await seite.evaluate(() => document.getElementById("liedWahl").options.length);
-    pruefe(lieder >= 30, wo + ": Gitarre, Liedauswahl unvollständig (" + lieder + ")");
+    pruefe(lieder >= 45 && lieder === await seite.evaluate(() => LIEDER.filter({ fuer: "gitarre" }).length), wo + ": Gitarre, Liedauswahl unvollständig (" + lieder + ")");
     for (let i = 0; i < lieder; i++) {
       await seite.selectOption("#liedWahl", { index: i });
       for (const ansicht of ["noten", "beides", "akkorde", "tab"]) {
@@ -96,14 +102,17 @@ const ANSPIELEN = {
       const r = await seite.evaluate(() => { const L = window.GAME.lied; let n = 0; while (L.pos < L.t.length && n++ < 500) { const m = L.t[L.pos].m; if (!document.querySelector('#kb [data-midi="' + m + '"]')) return false; window.GAME.submit(m); } return L.pos === L.t.length && L.fehler === 0; });
       pruefe(r, wo + ": Notenrally, Lied " + (i + 1) + " lässt sich nicht fehlerfrei durchspielen");
     }
-    pruefe(lieder >= 30, wo + ": Notenrally, Liedauswahl unvollständig (" + lieder + ")");
+    pruefe(lieder >= 45, wo + ": Notenrally, Liedauswahl unvollständig (" + lieder + ")");
+    await seite.selectOption("#liedStufe", "4"); await seite.selectOption("#liedArt", "klassik");
+    pruefe(await seite.evaluate(() => document.getElementById("liedWahl").options.length === LIEDER.filter({ stufe: 4, art: "klassik" }).length && window.GAME.lied.lied.stufe === 4), wo + ": Notenrally, Filter geht nicht");
+    await seite.selectOption("#liedArt", ""); await seite.selectOption("#liedStufe", "0");
     await seite.click('#modeSeg [data-mode="lesen"]');
   },
   "spiele/liederbuch/index.html": async (seite, wo) => {
     // jedes Lied in jeder Darstellung für beide Instrumente zeichnen (in Druckbreite), dann alle Lieder auf einmal
     const r = await seite.evaluate(() => {
       const B = window.LIEDERBUCH, schlecht = []; let blaetter = 0;
-      for (const fuer of ["klavier", "gitarre"]) for (const lied of LIEDER.liste) {
+      for (const fuer of ["klavier", "gitarre"]) for (const lied of LIEDER.filter({ fuer: fuer })) {
         B.Z.fuer = fuer; B.Z.lied = lied.id;
         for (const art of B.arten(lied)) {
           B.Z.art = art; B.zeichne(true); blaetter++;
@@ -118,6 +127,15 @@ const ANSPIELEN = {
     });
     pruefe(r.schlecht.length === 0, wo + ": Liederbuch zeichnet nicht richtig: " + r.schlecht.join(", "));
     pruefe(r.alle === r.lieder && r.blaetter > 4 * r.lieder, wo + ": Liederbuch, „alle drucken“ zeigt " + r.alle + " von " + r.lieder + " Liedern");
+    // Suche und Filter
+    await seite.fill("#suche", "아리랑"); await seite.waitForTimeout(250);
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#lieder button").length === 1 && /1 von/.test(document.getElementById("zahl").textContent)), wo + ": Liederbuch, Suche nach koreanischem Titel findet nichts");
+    await seite.click('#lieder [data-lied="arirang"]');
+    pruefe(await seite.evaluate(() => /아리랑/.test(document.querySelector("#blatt h2").textContent)), wo + ": Liederbuch, koreanischer Titel fehlt auf dem Blatt");
+    await seite.click("#fWeg"); await seite.click("#fSatz");
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#lieder button").length === LIEDER.liste.filter(l => l.links).length), wo + ": Liederbuch, Filter „linke Hand ausgeschrieben“ stimmt nicht");
+    await seite.click("#fWeg");
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#lieder button").length === LIEDER.liste.length), wo + ": Liederbuch, „Filter löschen“ geht nicht");
     await seite.click('[data-fuer="gitarre"]'); await seite.selectOption("#art", "akkorde"); await seite.selectOption("#stufe", "3"); await seite.click("#namen"); await seite.click("#gross");
     await seite.click('#lieder [data-lied="greensleeves"]');
     pruefe(await seite.evaluate(() => /#lied=greensleeves&fuer=gitarre&art=akkorde$/.test(location.hash) && document.querySelectorAll("#lieder button").length === LIEDER.liste.filter(l => l.stufe === 3).length), wo + ": Liederbuch, Auswahl oder Adresse stimmt nicht");

@@ -84,7 +84,8 @@ seiten.forEach(s => {
   L.liste.forEach(l => {
     const wo = "lieder.js, " + l.titel;
     if (ids[l.id]) melde(wo, "Kennung doppelt: " + l.id); ids[l.id] = 1;
-    if (!(l.stufe >= 1 && l.stufe <= 4) || l.stufe < stufeVor) melde(wo, "Stufe fehlt, oder die Lieder stehen nicht nach Stufen geordnet"); stufeVor = l.stufe; jeStufe[l.stufe]++;
+    if (!(l.stufe >= 1 && l.stufe <= 4) || l.stufe < stufeVor) melde(wo, "Stufe fehlt, oder die Liste ist am Dateiende nicht nach Stufen geordnet"); stufeVor = l.stufe; jeStufe[l.stufe]++;
+    if (l.art === "korea" && !/[\uac00-\ud7a3]/.test(l.titel2 || "")) melde(wo, "koreanisches Lied ohne koreanischen Titel (titel2)");
     if (!L.ARTEN[l.art]) melde(wo, "Art unbekannt: " + l.art);
     if (!(l.tonart in L.VORZ)) melde(wo, "Tonart unbekannt: " + l.tonart);
     if (!/^\d\/\d$/.test(l.takt || "")) melde(wo, "Taktart fehlt");
@@ -95,17 +96,18 @@ seiten.forEach(s => {
     M.summen.forEach((s, i) => { if (!(nah(s, M.lang) || (i === 0 && s < M.lang) || (i === M.takte - 1 && M.auftakt && nah(s + M.auftakt, M.lang)))) melde(wo, "Takt " + (i + 1) + " hat " + s + " statt " + M.lang + " Schläge"); });
     if (M.auftakt && !nah(M.summen[M.takte - 1] + M.auftakt, M.lang)) melde(wo, "Auftakt (" + M.auftakt + ") und Schlusstakt (" + M.summen[M.takte - 1] + ") ergeben zusammen keinen vollen Takt");
     if (M.l && JSON.stringify(M.summen) !== JSON.stringify(M.summenL)) melde(wo, "linke Hand: Takte sind anders lang als in der Melodie");
-    if (M.tief < 52 || M.hoch > 88) melde(wo, "Ton außerhalb der Gitarre (tiefe E-Saite bis 12. Bund der e-Saite)");
+    if (l.nur !== "klavier" && (M.tief < 52 || M.hoch > 88)) melde(wo, "Ton außerhalb der Gitarre (tiefe E-Saite bis 12. Bund der e-Saite); sonst nur: \"klavier\" setzen");
     if (l.stufe === 1 && M.schwarz) melde(wo, "Stufe 1 hat nur Stammtöne (weiße Tasten)");
     M.namen.forEach(n => { if (!A.liste[n]) melde(wo, "kein Gitarrengriff für den Akkord " + n); if (!L.akkord(n)) melde(wo, "Akkordname nicht lesbar: " + n); });
     (l.text || []).forEach(z => (z.match(/\[([^\]]+)\]/g) || []).forEach(a => { if (!M.namen.includes(a.slice(1, -1))) melde(wo, "Akkord im Text kommt in der Melodie nicht vor: " + a); }));
     L.begleitArten(l).forEach(art => {
       const b = L.begleitung(l, art);
       if (!nah(b.reduce((s, e) => s + e.dauer, 0), M.dauer)) melde(wo, "linke Hand (" + art + ") ist nicht so lang wie die Melodie");
-      if (b.some(e => !e.pause && e.koepfe.some(x => x.m >= M.tief))) melde(wo, "linke Hand (" + art + ") liegt nicht unter der Melodie");
+      if (art !== "satz" && b.some(e => !e.pause && e.koepfe.some(x => x.m >= M.tief))) melde(wo, "linke Hand (" + art + ") liegt nicht unter der Melodie");
     });
   });
   Object.keys(A.liste).forEach(n => { const a = A.liste[n]; [a].concat(a.leicht ? [a.leicht] : []).forEach(g => { if (!/^[x0-9]{6}$/.test(g.g) || !/^[x0-4]{6}$/.test(g.f)) melde("akkorde.js", "Griff " + n + " braucht je sechs Zeichen für Bund und Finger"); }); });
+  if (L.filter({ suche: "아리랑" }).length !== 1 || L.filter({ stufe: 4, art: "klassik" }).length < 4 || L.filter({ fuer: "gitarre" }).some(l => l.nur === "klavier")) melde("lieder.js", "Filter liefert nicht, was er soll");
   console.log("Lieder: " + L.liste.length + " (je Stufe " + jeStufe.slice(1).join(", ") + "), " + Object.keys(A.liste).length + " Gitarrengriffe");
 }
 

@@ -27,7 +27,8 @@ var NOTENSATZ = (function () {
     ".ns-schema span{border:1.5px solid currentColor;margin:0 -1.5px -1.5px 0;padding:6px 8px;min-height:2.2em}" +
     ".ns-schema i{font-style:normal;font-weight:400;opacity:.6;font-size:.8em}.ns-klein{font-size:14px;opacity:.8;margin:0 0 6px}" +
     ".ns-muster{display:inline-grid;grid-auto-flow:column;grid-template-rows:auto auto;gap:0 0;margin:2px 14px 8px 0;vertical-align:top;text-align:center}" +
-    ".ns-muster span{min-width:1.9em;font-size:20px;font-weight:800;line-height:1.2}.ns-muster small{opacity:.7;font-size:12px}";
+    ".ns-muster span{min-width:1.9em;font-size:20px;font-weight:800;line-height:1.2}.ns-muster small{opacity:.7;font-size:12px}" +
+    ".ns-dazu{font-size:14px;line-height:1.45;opacity:.85;margin:8px 0 0;max-width:46em}";
   function stil() { if (document.getElementById("ns-stil")) return; var s = document.createElement("style"); s.id = "ns-stil"; s.textContent = CSS; document.head.appendChild(s); }
 
   function zeichne(lied, opt) {
@@ -40,7 +41,7 @@ var NOTENSATZ = (function () {
     // ---------- Ereignisse ----------
     var mel = M.r.map(function (e) {
       return { takt: e.takt, tt: e.tt, dauer: e.dauer, pause: !!e.pause, bind: e.bind, geb: e.geb, nr: e.nr, name: e.pause ? "" : LIEDER.tonName(e.bst, e.alt),
-        koepfe: e.pause ? [] : [{ stufe: e.stufe, alt: e.alt }] };
+        koepfe: e.pause ? [] : e.koepfe.map(function (x) { return { stufe: x.stufe, alt: x.alt }; }) };
     });
     var bas = bassAn ? LIEDER.begleitung(lied, o.bass).map(function (e) {
       return { takt: e.takt, tt: e.tt, dauer: e.dauer, pause: e.pause, bind: e.bind, geb: e.geb, nr: -1, koepfe: e.koepfe.map(function (x) { return { stufe: x.stufe, alt: x.alt }; }).sort(function (a, b) { return a.stufe - b.stufe; }) };
@@ -63,7 +64,7 @@ var NOTENSATZ = (function () {
       var zs = {}, vz = {};
       t.r.concat(t.l).forEach(function (e) { zs[e.tt] = 1; if (e.koepfe.some(function (x) { return x.zeig !== undefined; })) vz[e.tt] = 1; });
       var zeiten = Object.keys(zs).map(Number).sort(function (a, b) { return a - b; }), x = 0, ende = t.von + t.lang;
-      zeiten.forEach(function (z, n) { if (vz[z]) x += 0.34; t.pos[z] = x; x += breit((n + 1 < zeiten.length ? zeiten[n + 1] : ende) - z); });
+      zeiten.forEach(function (z, n) { if (vz[z]) x += 0.34; t.pos[z] = x; x += breit((n + 1 < zeiten.length ? zeiten[n + 1] : ende) - z) * (lied.dicht || 1); });
       t.gew = 0.55 + x + 0.1;
     });
 
@@ -350,6 +351,7 @@ var NOTENSATZ = (function () {
         p("ns-muster-box", m);
       }
     }
+    if (lied.dazu && opt.dazu !== false) lied.dazu.forEach(function (z) { var e = p("ns-dazu", ""); e.textContent = z; });
     return d;
   }
 
