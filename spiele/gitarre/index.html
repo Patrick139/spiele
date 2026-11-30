@@ -107,6 +107,9 @@
   #lesen .karte { --ns-papier: var(--karte); }
   #tabBox .ns-zeile { margin: 4px 0 2px; }
   #tabBox .ns-zeile.danach { opacity: .5; }
+  .liedMelodie { margin: 14px 0 4px; padding-top: 8px; border-top: 1px solid var(--rand); }
+  .liedMelodie .kopf { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 2px 0; } .liedMelodie .kopf span { color: var(--sanft); font-size: 13px; flex: 1; min-width: 150px; }
+  .liedMelodie .kopf .knopf { padding: 4px 9px; font-size: 13px; }
   #modi .mehr { color: var(--sanft); font-size: 13px; align-self: center; margin-left: 6px; }
   #modi .knopf.klein { padding: 5px 9px; font-size: 13.5px; }
   /* Start: Lernweg */
@@ -671,7 +674,7 @@ const HILFE_LIED = {
   tab: "Tabulatur: sechs Linien = sechs Saiten (oben die hohe e-Saite), die Zahl ist der Bund, 0 = leere Saite. Der Reihe nach jeden Ton antippen oder spielen.",
   noten: "Noten: Der farbige Ton ist dran. Finde ihn auf dem Griffbrett; jede Stelle mit der richtigen Tonhöhe zählt. „Stelle zeigen“ hilft, solange es nötig ist.",
   beides: "Oben die Noten (welcher Ton, wie lange), darunter die Tabulatur (Saite und Bund). Was übereinander steht, ist derselbe Ton.",
-  akkorde: "Der Akkord steht über der Silbe, bei der gewechselt wird, und gilt bis zum nächsten. Griffbild antippen: Der Akkord klingt. ▶ spielt Melodie und Akkorde vor."
+  akkorde: "Der Akkord steht über der Silbe, bei der gewechselt wird, und gilt bis zum nächsten. Griffbild antippen: Der Akkord klingt. Unter dem Text steht die Melodie in Noten und Tabulatur; ▶ spielt Melodie und Akkorde vor, der klingende Ton ist markiert."
 };
 
 // ================= Zustand =================
@@ -1304,12 +1307,31 @@ function liedLaden(id) {
 function liedSatz() {
   const L = Z.lied, a = liedAnsicht(), schmal = window.matchMedia("(max-width: 599px)").matches, key = a + (schmal ? "s" : "b"), box = $("tabBox");
   if (L.key !== key) {
-    L.key = key; L.satz = null; L.blatt = null;
-    if (a === "akkorde") L.blatt = NOTENSATZ.liedblatt(L.lied, {});
-    else L.satz = NOTENSATZ.zeichne(L.lied, { breite: schmal ? 480 : 900, gap: schmal ? 10 : 11, gewicht: schmal ? 10.4 : 15, gitarre: true, noten: a !== "tab", tab: a !== "noten", namen: a === "tab", lage: nr => L.t[nr].lage });
+    L.key = key; L.blatt = null;
+    const mitTab = a === "akkorde" ? "beides" : a;                    // Ansicht „Akkorde“: die Melodie steht in Noten und Tabulatur unter dem Liedblatt
+    L.satz = NOTENSATZ.zeichne(L.lied, { breite: schmal ? 480 : 900, gap: schmal ? 10 : 11, gewicht: schmal ? 10.4 : 15, gitarre: true, noten: mitTab !== "tab", tab: mitTab !== "noten", namen: mitTab === "tab", lage: nr => L.t[nr].lage });
+    if (a === "akkorde") {
+      L.blatt = document.createElement("div");
+      const mel = document.createElement("div"); mel.className = "liedMelodie";
+      mel.innerHTML = '<div class="kopf"><b>Melodie</b><span></span><button class="knopf"></button></div>';
+      mel.querySelector("button").onclick = () => { schreib("akkMelodie", lies("akkMelodie", "lauf") === "ganz" ? "lauf" : "ganz"); liedSatz(); };
+      L.satz.zeilen.forEach(z => mel.appendChild(z));
+      L.blatt.appendChild(NOTENSATZ.liedblatt(L.lied, {})); L.blatt.appendChild(mel);      // die Melodie steht unten, direkt ueber „Vorspielen“
+    }
+  }
+  if (L.blatt) {                                                     // Liedblatt bleibt stehen; nur die Melodie darueber laeuft mit
+    if (L.blatt.parentNode !== box) { box.innerHTML = ""; box.appendChild(L.blatt); }
+    const ganz = lies("akkMelodie", "lauf") === "ganz", spielt = L.spielt >= 0, bei = spielt ? Math.min(L.t.length - 1, L.spielt) : 0, z = L.satz.zeileVon[bei], n = L.satz.zeilen.length;
+    L.satz.markiere(spielt ? bei : -1, true);
+    L.satz.zeilen.forEach((el, i) => { el.classList.toggle("weg", !ganz && i !== z && !(!schmal && i === z + 1)); el.classList.toggle("danach", !ganz && i === z + 1); });
+    const kopf = L.blatt.querySelector(".liedMelodie .kopf");
+    kopf.children[1].textContent = ganz ? "Noten oben, Tabulatur darunter" : "Zeile " + (z + 1) + " von " + n + " · läuft beim Vorspielen mit";
+    kopf.children[2].textContent = ganz ? "Nur laufende Zeile" : "Ganze Melodie zeigen"; kopf.children[2].classList.toggle("weg", n < 2);
+    if (ganz && spielt && L.zeileGezeigt !== z) L.satz.zeilen[z].scrollIntoView({ block: "nearest", behavior: "smooth" });
+    L.zeileGezeigt = spielt ? z : -1;
+    $("tabInfo").textContent = ""; return;
   }
   box.innerHTML = "";
-  if (L.blatt) { box.appendChild(L.blatt); $("tabInfo").textContent = ""; return; }
   const bei = Math.min(L.t.length - 1, L.spielt >= 0 ? L.spielt : L.pos), z = L.satz.zeileVon[bei], n = L.satz.zeilen.length;
   L.satz.markiere(L.spielt >= 0 ? L.spielt : L.pos, L.spielt >= 0);
   L.satz.zeilen[z].classList.remove("danach"); box.appendChild(L.satz.zeilen[z]);
@@ -1358,7 +1380,7 @@ function liedZeigen() {
   $("hilfe").textContent = HILFE_LIED[a]; $("statistik").textContent = "";
   Z.aufg = { typ: "lied" };
   if (blatt) {
-    aufgabeText(L.titel, L.spielt >= 0 ? "Melodie und Akkorde werden vorgespielt" : "zum Begleiten: Akkorde greifen und dazu singen, oder ▶ mitlaufen lassen");
+    aufgabeText(L.titel, L.spielt >= 0 ? "Melodie und Akkorde werden vorgespielt; der markierte Ton klingt gerade" : "zum Begleiten: Akkorde greifen und dazu singen, oder ▶ mitlaufen lassen");
     Z.frei = false; return;
   }
   brettBereich(L.bis); markenWeg(); saiteHervor(-1);
@@ -1405,7 +1427,7 @@ function liedVorspielen() {
   L.t.forEach((n, i) => {
     const t = 0.15 + n.t * sek;                                      // n.t = Zeit seit Liedanfang in Schlaegen, Pausen eingerechnet
     L.quellen.push(zupfe(n.m, t, 0.3));
-    if (!blatt) L.zeiten.push(setTimeout(() => { L.spielt = i; liedZeigen(); }, t * 1000));
+    L.zeiten.push(setTimeout(() => { L.spielt = i; if (blatt) liedSatz(); else liedZeigen(); }, t * 1000));
   });
   if (blatt) M.akkorde.forEach(a => { if (AKK[a.name]) L.quellen = L.quellen.concat(anschlag(a.name, 0.15 + a.t * sek, 0.15, false)); });
   L.zeiten.push(setTimeout(() => { L.spielt = -1; L.quellen = []; L.zeiten = []; liedZeigen(); }, (0.15 + M.dauer * sek) * 1000 + 700));
