@@ -146,6 +146,7 @@
   #lesZahlen svg.griff { width: 100%; height: auto; } #lesZahlen code { font-size: 17px; font-weight: 800; letter-spacing: 2px; } #lesZahlen figcaption { font-size: 12.5px; color: var(--sanft); }
   #liedFilter { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 6px; }
   #liedFilter select { font: inherit; font-size: 14px; font-weight: 700; padding: 6px 8px; border-radius: 12px; border: 2px solid var(--rand); background: var(--karte); color: var(--tinte); flex: 1 1 130px; min-width: 0; max-width: 230px; }
+  #liedStrophe { font-size: 14px; line-height: 1.4; margin: 2px 2px 6px; } #liedStrophe b { color: var(--akzent); }
   #tabInfo { text-align: right; color: var(--sanft); font-size: 12.5px; margin: 0 2px; }
   #liedKopf { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   #liedKopf .knopf { padding: 6px 10px; font-size: 14px; }
@@ -575,11 +576,13 @@ E|---------------------|</pre>
     </div>
     <div id="tabBox"></div>
     <div id="tabInfo"></div>
+    <div id="liedStrophe" class="weg"></div>
     <div class="reihe mitte">
       <button class="knopf" id="liedVor">▶ Vorspielen</button>
       <button class="knopf" id="liedNeu">↺ Von vorn</button>
       <button class="knopf" id="liedHilfe">Stelle zeigen</button>
       <button class="knopf" id="liedTempo" title="Tempo beim Vorspielen">Tempo 100 %</button>
+      <button class="knopf weg" id="liedStrophen" title="Alle Strophen nacheinander spielen oder nur die erste"></button>
     </div>
   </section>
 
@@ -1294,11 +1297,16 @@ function liedStopp() {
 }
 // Filter der Liedauswahl: Stufe und Art; reine Klavierstuecke fehlen auf der Gitarre
 function liedFilter() { return { stufe: +lies("liedStufe", 0) || 0, art: String(lies("liedArt", "") || ""), fuer: "gitarre" }; }
+function liedMal(lied) { return lied.strophen && lies("liedStrophen", "alle") === "alle" ? 1 + lied.strophen.length : 1; }
+function strophenText(lied, k) { return (k ? lied.strophen[k - 1] : lied.text || []).map(z => z.replace(/\[[^\]]+\]/g, "")).join(" / "); }
 function liedLaden(id) {
   let lied = LIEDER.finde(id);
   if (!lied || lied.nur === "klavier") lied = LIEDER.filter({ fuer: "gitarre" })[0];
   liedStopp();
-  Z.lied = { id: lied.id, titel: LIEDER.name(lied), tempo: lied.tempo, lied: lied, t: LIEDER.toene(lied, LIED_C), pos: 0, fehler: 0, spielt: -1, quellen: [], zeiten: [], satz: null, blatt: null, key: "" };
+  // Hat das Lied mehrere Strophen, laeuft die Melodie so oft durch (abschaltbar): n0 Toene je Durchgang, "strophe" zaehlt ab 0
+  const basis = LIEDER.toene(lied, LIED_C), dauer = LIEDER.lesen(lied).dauer, mal = liedMal(lied), t = [];
+  for (let k = 0; k < mal; k++) basis.forEach(n => t.push(Object.assign({}, n, { t: n.t + k * dauer, strophe: k })));
+  Z.lied = { id: lied.id, titel: LIEDER.name(lied), tempo: lied.tempo, lied: lied, t: t, n0: basis.length, mal: mal, pos: 0, fehler: 0, spielt: -1, quellen: [], zeiten: [], satz: null, blatt: null, key: "" };
   Z.lied.t.forEach(n => { n.lage = lage1(n.m); });
   Z.lied.bis = Math.max(5, Math.max.apply(null, Z.lied.t.map(n => n.lage.f)));
   schreib("lied", lied.id); rueck("");
@@ -1321,19 +1329,19 @@ function liedSatz() {
   }
   if (L.blatt) {                                                     // Liedblatt bleibt stehen; nur die Melodie darueber laeuft mit
     if (L.blatt.parentNode !== box) { box.innerHTML = ""; box.appendChild(L.blatt); }
-    const ganz = lies("akkMelodie", "lauf") === "ganz", spielt = L.spielt >= 0, bei = spielt ? Math.min(L.t.length - 1, L.spielt) : 0, z = L.satz.zeileVon[bei], n = L.satz.zeilen.length;
-    L.satz.markiere(spielt ? bei : -1, true);
+    const ganz = lies("akkMelodie", "lauf") === "ganz", spielt = L.spielt >= 0, bei = spielt ? Math.min(L.t.length - 1, L.spielt) : 0, z = L.satz.zeileVon[bei % L.n0], n = L.satz.zeilen.length;
+    L.satz.markiere(spielt ? bei % L.n0 : -1, true);
     L.satz.zeilen.forEach((el, i) => { el.classList.toggle("weg", !ganz && i !== z && !(!schmal && i === z + 1)); el.classList.toggle("danach", !ganz && i === z + 1); });
     const kopf = L.blatt.querySelector(".liedMelodie .kopf");
-    kopf.children[1].textContent = ganz ? "Noten oben, Tabulatur darunter" : "Zeile " + (z + 1) + " von " + n + " · läuft beim Vorspielen mit";
+    kopf.children[1].textContent = (spielt && L.mal > 1 ? "Strophe " + (L.t[bei].strophe + 1) + " von " + L.mal + " · " : "") + (ganz ? "Noten oben, Tabulatur darunter" : "Zeile " + (z + 1) + " von " + n + " · läuft beim Vorspielen mit");
     kopf.children[2].textContent = ganz ? "Nur laufende Zeile" : "Ganze Melodie zeigen"; kopf.children[2].classList.toggle("weg", n < 2);
     if (ganz && spielt && L.zeileGezeigt !== z) L.satz.zeilen[z].scrollIntoView({ block: "nearest", behavior: "smooth" });
     L.zeileGezeigt = spielt ? z : -1;
     $("tabInfo").textContent = ""; return;
   }
   box.innerHTML = "";
-  const bei = Math.min(L.t.length - 1, L.spielt >= 0 ? L.spielt : L.pos), z = L.satz.zeileVon[bei], n = L.satz.zeilen.length;
-  L.satz.markiere(L.spielt >= 0 ? L.spielt : L.pos, L.spielt >= 0);
+  const bei = Math.min(L.t.length - 1, L.spielt >= 0 ? L.spielt : L.pos), z = L.satz.zeileVon[bei % L.n0], n = L.satz.zeilen.length;
+  L.satz.markiere(L.spielt >= 0 ? L.spielt % L.n0 : L.pos >= L.t.length ? L.n0 : L.pos % L.n0, L.spielt >= 0);
   L.satz.zeilen[z].classList.remove("danach"); box.appendChild(L.satz.zeilen[z]);
   if (!schmal && z + 1 < n) { L.satz.zeilen[z + 1].classList.add("danach"); box.appendChild(L.satz.zeilen[z + 1]); }
   $("tabInfo").textContent = "Zeile " + (z + 1) + " von " + n;
@@ -1372,6 +1380,11 @@ function liedZeigen() {
   $("liedDruck").href = "../liederbuch/index.html#lied=" + L.id + "&fuer=gitarre&art=" + a;
   $("liedKlavier").href = "../lernen/noten/index.html#lied=" + L.id;
   $("liedTempo").textContent = "Tempo " + liedTempo() + " %";
+  const sk = $("liedStrophen"), sAn = L.mal > 1, sNr = L.t[Math.min(L.t.length - 1, L.spielt >= 0 ? L.spielt : L.pos)].strophe, st = $("liedStrophe");
+  sk.classList.toggle("weg", !L.lied.strophen); sk.classList.toggle("an", sAn);
+  if (L.lied.strophen) sk.textContent = sAn ? "Alle " + L.mal + " Strophen" : "Nur 1. Strophe";
+  st.classList.toggle("weg", !sAn || blatt);
+  if (sAn && !blatt) st.innerHTML = "<b>Strophe " + (sNr + 1) + " von " + L.mal + ":</b> " + strophenText(L.lied, sNr).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   $("liedHilfe").classList.toggle("an", hilfe); $("liedHilfe").classList.toggle("weg", blatt); $("liedNeu").classList.toggle("weg", blatt);
   $("liedVor").textContent = L.spielt >= 0 ? "■ Stopp" : "▶ Vorspielen";
   $("bild").innerHTML = ""; $("wahl").innerHTML = "";
@@ -1392,7 +1405,7 @@ function liedZeigen() {
     knopf("Nochmal", () => { liedLaden(L.id); liedZeigen(); });
     knopf("Nächstes Lied", () => { const liste = LIEDER.filter(liedFilter()), i = liste.findIndex(x => x.id === L.id); liedLaden(liste[(i + 1) % liste.length].id); liedZeigen(); });
   } else {
-    aufgabeText("Ton " + (L.pos + 1) + " von " + L.t.length + (L.fehler ? " · Fehler: " + L.fehler : ""), "den farbig markierten Ton antippen" + oderSpielen());
+    aufgabeText((L.mal > 1 ? "Strophe " + (n.strophe + 1) + " von " + L.mal + " · " : "") + "Ton " + (L.pos % L.n0 + 1) + " von " + L.n0 + (L.fehler ? " · Fehler: " + L.fehler : ""), "den farbig markierten Ton antippen" + oderSpielen());
     if (hilfe) marke(n.lage.s, n.lage.f, n.name, "ziel");
   }
   Z.frei = L.spielt < 0 && !zuEnde;
@@ -1429,8 +1442,8 @@ function liedVorspielen() {
     L.quellen.push(zupfe(n.m, t, 0.3));
     L.zeiten.push(setTimeout(() => { L.spielt = i; if (blatt) liedSatz(); else liedZeigen(); }, t * 1000));
   });
-  if (blatt) M.akkorde.forEach(a => { if (AKK[a.name]) L.quellen = L.quellen.concat(anschlag(a.name, 0.15 + a.t * sek, 0.15, false)); });
-  L.zeiten.push(setTimeout(() => { L.spielt = -1; L.quellen = []; L.zeiten = []; liedZeigen(); }, (0.15 + M.dauer * sek) * 1000 + 700));
+  if (blatt) for (let k = 0; k < L.mal; k++) M.akkorde.forEach(a => { if (AKK[a.name]) L.quellen = L.quellen.concat(anschlag(a.name, 0.15 + (a.t + k * M.dauer) * sek, 0.15, false)); });
+  L.zeiten.push(setTimeout(() => { L.spielt = -1; L.quellen = []; L.zeiten = []; liedZeigen(); }, (0.15 + M.dauer * L.mal * sek) * 1000 + 700));
   liedZeigen();
 }
 
@@ -1764,6 +1777,7 @@ window.addEventListener("resize", () => { clearTimeout(drehT); drehT = setTimeou
   $("akkBeispiel").innerHTML = akkordSvg("C");
 })();
 $("liedWahl").addEventListener("change", ev => { liedLaden(ev.target.value); liedZeigen(); });
+$("liedStrophen").addEventListener("click", () => { schreib("liedStrophen", lies("liedStrophen", "alle") === "alle" ? "eine" : "alle"); liedLaden(Z.lied.id); liedZeigen(); });
 $("liedTempo").addEventListener("click", () => { liedStopp(); schreib("liedTempo", { 100: 75, 75: 50, 50: 100 }[liedTempo()]); liedZeigen(); });
 $("wStart").addEventListener("click", () => {
   if (W.laeuft) { wechselStopp(); wechselBuehne(); return; }

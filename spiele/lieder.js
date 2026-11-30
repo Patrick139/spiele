@@ -17,6 +17,7 @@
 //   g2  g3  g1.5      Zahl dahinter: Dauer in Schlaegen (ohne Zahl 1 = Viertelnote)
 //   g/  g//  g/.      Achtel, Sechzehntel, punktierte Achtel
 //   r  r2  r/         Pause
+// Weitere Strophen eines Lieds stehen am Ende der Datei in STROPHEN (Feld "strophen"): Gitarre und Liedblatt zeigen sie, die Melodie laeuft je Strophe einmal.
 //   g3~               Bogen: der Ton wird mit dem naechsten gleichen Ton zusammen ausgehalten
 //   c+e+g2            mehrere Toene zugleich (Zahl und Bogen nur am letzten); beim Nachspielen zaehlt der hoechste
 //   [G7]              Akkord, gilt ab dem naechsten Zeichen
@@ -36,7 +37,7 @@ var LIEDER = {
       noten: "[C] g e e2 | [G7] f d d2 | [C] c d e f | g g g2 | [C] g e e2 | [G7] f d d2 | [C] c e g g | c4 | " +
              "[G7] d d d d | d e f2 | [C] e e e e | e f g2 | [C] g e e2 | [G7] f d d2 | [C] c e g g | c4",
       text: ["[C]Hänschen klein [G7]ging allein [C]in die weite Welt hinein.", "[C]Stock und Hut [G7]steht ihm gut, [C]ist gar wohlgemut.",
-             "[G7]Aber Mutter weinet sehr, [C]hat ja nun kein Hänschen mehr.", "[C]Da besinnt [G7]sich das Kind, [C]läuft nach Haus geschwind."] },
+             "[G7]Aber Mutter weinet sehr, [C]hat ja nun kein Hänschen mehr.", "[C]„Wünsch dir Glück“, [G7]sagt ihr Blick, [C]„kehr nur bald zurück!“"] },
     { id: "jakob", titel: "Bruder Jakob", von: "Kanon aus Frankreich, 18. Jh.", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 104,
       noten: "[C] c d e c | c d e c | e f g2 | e f g2 | g/ a/ g/ f/ e c | g/ a/ g/ f/ e c | c ,g c2 | c ,g c2",
       text: ["[C]Bruder Jakob, Bruder Jakob,", "schläfst du noch? Schläfst du noch?", "Hörst du nicht die Glocken? Hörst du nicht die Glocken?", "Ding, dang, dong. Ding, dang, dong."] },
@@ -79,9 +80,13 @@ var LIEDER = {
       text: ["[C]Freude, schöner [G7]Götterfunken, [C]Tochter aus E[G7]lysium,", "[C]wir betreten [G7]feuertrunken, [C]Himmlische, dein [G7]Heilig[C]tum.",
              "[G7]Deine [C]Zauber [G7]binden [C]wieder, [G7]was die [C]Mode [C]streng ge[G7]teilt;", "[C]alle Menschen [G7]werden Brüder, [C]wo dein sanfter [G7]Flügel [C]weilt."] },
     { id: "jingle", titel: "Jingle Bells", von: "James Lord Pierpont 1857", art: "weihnacht", stufe: 2, takt: "4/4", tonart: "C", tempo: 120,
-      noten: "[C] e e e2 | e e e2 | e g c1.5 d/ | e4 | [F] f f f1.5 f/ | [C] f e e e/ e/ | [G7] e d d e | d2 g2 | " +
+      noten: "[C] ,g e d c | ,g3 ,g/ ,g/ | ,g e d c | [F] ,a3 r | ,a f e d | [G7] ,h3 r | g g f d | [C] e3 r | " +
+             "[C] ,g e d c | ,g3 r | ,g e d c | [F] ,a3 ,a | ,a f e d | [C] g g g g | [G7] a g f d | [C] c2 [G7] g2 | " +
+             "[C] e e e2 | e e e2 | e g c1.5 d/ | e4 | [F] f f f1.5 f/ | [C] f e e e/ e/ | [G7] e d d e | d2 g2 | " +
              "[C] e e e2 | e e e2 | e g c1.5 d/ | e4 | [F] f f f1.5 f/ | [C] f e e e/ e/ | [G7] g g f d | [C] c4",
-      text: ["[C]Jingle bells, jingle bells, jingle all the way.", "[F]Oh what fun it [C]is to ride in a [G7]one-horse open sleigh, hey!",
+      text: ["[C]Dashing through the snow in a one-horse open [F]sleigh,", "o’er the fields we [G7]go, laughing all the [C]way.",
+             "[C]Bells on bobtail ring, making spirits [F]bright, what", "fun it is to [C]ride and sing a [G7]sleighing song to[C]night. [G7]Oh!",
+             "[C]Jingle bells, jingle bells, jingle all the way.", "[F]Oh what fun it [C]is to ride in a [G7]one-horse open sleigh, hey!",
              "[C]Jingle bells, jingle bells, jingle all the way.", "[F]Oh what fun it [C]is to ride in a [G7]one-horse open [C]sleigh."] },
     { id: "geburtstag", titel: "Zum Geburtstag viel Glück", von: "Mildred und Patty Hill 1893", art: "kinder", stufe: 2, takt: "3/4", tonart: "C", tempo: 100,
       noten: "g/ g/ | [C] a g c' | [G7] h2 g/ g/ | a g d' | [C] c'2 g/ g/ | g' e' c' | [F] h a f'/ f'/ | [C] e' c' [G7] d' | [C] c'2",
@@ -451,4 +456,35 @@ var LIEDER = {
     return a;
   }
 };
+// ---------- Weitere Strophen ----------
+// Die erste Strophe steht mit Akkorden im Feld "text"; hier folgen die übrigen, nur als Text (je Strophe eine Liste von Zeilen).
+// Nur gemeinfreie Texte: Verfasser seit mehr als 70 Jahren tot oder überliefertes Volksgut. Das Sterbejahr steht jeweils dabei.
+var STROPHEN = {
+  // Franz Wiedemann (gest. 1882)
+  haenschen: [
+    ["Sieben Jahr, trüb und klar, Hänschen in der Fremde war.", "Da besinnt sich das Kind, eilet heim geschwind.",
+     "Doch nun ist’s kein Hänschen mehr, nein, ein großer Hans ist er.", "Braun gebrannt Stirn und Hand. Wird er wohl erkannt?"],
+    ["Eins, zwei, drei gehn vorbei, wissen nicht, wer das wohl sei.", "Schwester spricht: „Welch Gesicht!“, kennt den Bruder nicht.",
+     "Kommt daher die Mutter sein, schaut ihm kaum ins Aug hinein,", "ruft sie schon: „Hans, mein Sohn! Grüß dich Gott, mein Sohn!“"]
+  ],
+  // überliefertes Kinderlied, 19. Jh.
+  entchen: [
+    ["Alle meine Täubchen gurren auf dem Dach,", "gurren auf dem Dach,", "fliegt eins in die Lüfte,", "fliegen alle nach."],
+    ["Alle meine Hühner scharren in dem Stroh,", "scharren in dem Stroh,", "finden sie ein Körnchen,", "sind sie alle froh."],
+    ["Alle meine Gänschen watscheln durch den Grund,", "watscheln durch den Grund,", "suchen in dem Tümpel,", "werden kugelrund."]
+  ],
+  // August Heinrich Hoffmann von Fallersleben (gest. 1874)
+  kuckuck: [
+    ["Kuckuck, Kuckuck lässt nicht sein Schrei’n:", "Komm in die Felder, Wiesen und Wälder!", "Frühling, Frühling, stelle dich ein!"],
+    ["Kuckuck, Kuckuck, trefflicher Held!", "Was du gesungen, ist dir gelungen:", "Winter, Winter räumet das Feld."]
+  ],
+  // James Lord Pierpont (gest. 1893), erschienen 1857
+  jingle: [
+    ["A day or two ago I thought I’d take a ride,", "and soon Miss Fanny Bright was seated by my side.",
+     "The horse was lean and lank, misfortune seemed his lot,", "he got into a drifted bank and then we got upsot. Oh!",
+     "Refrain: Jingle bells, jingle bells …"]
+  ]
+};
+Object.keys(STROPHEN).forEach(function (id) { LIEDER.finde(id).strophen = STROPHEN[id]; });
+
 LIEDER.liste.sort(function (a, b) { return a.stufe - b.stufe; });      // nach Stufen ordnen; innerhalb einer Stufe bleibt die Reihenfolge der Datei

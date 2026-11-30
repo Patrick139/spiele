@@ -125,6 +125,16 @@ const ANSPIELEN = {
       const r = await seite.evaluate(() => { const L = window.GITARRE.Z.lied; let n = 0; while (L.pos < L.t.length && n++ < 500) { const t = L.t[L.pos]; window.GITARRE.lied(t.m, t.lage.s, t.lage.f); } return L.pos === L.t.length && L.fehler === 0 && L.t.every(t => t.lage && t.lage.f <= 12); });
       pruefe(r, wo + ": Gitarre, Lied " + (i + 1) + " lässt sich nicht fehlerfrei durchspielen");
     }
+    // Mehrere Strophen: die Melodie läuft je Strophe einmal, der Text der Strophe steht dabei; abschaltbar; das Liedblatt zeigt alle
+    await seite.selectOption("#liedWahl", "haenschen"); await seite.click('#liedAnsichten [data-ansicht="tab"]');
+    const str = await seite.evaluate(() => { const G = window.GITARRE, L = () => G.Z.lied, r = { mal: L().mal, toene: L().t.length === L().mal * L().n0, knopf: document.getElementById("liedStrophen").textContent };
+      for (let i = 0; i < L().n0; i++) { const n = L().t[L().pos]; G.lied(n.m, n.lage.s, n.lage.f); }
+      r.zweite = document.getElementById("liedStrophe").textContent; r.kopf = document.getElementById("aufgabe").textContent;
+      document.getElementById("liedStrophen").click(); r.eine = L().mal === 1 && L().t.length === L().n0 && document.getElementById("liedStrophe").classList.contains("weg");
+      document.getElementById("liedStrophen").click(); r.wieder = L().mal; return r; });
+    pruefe(str.mal === 3 && str.toene && /3 Strophen/.test(str.knopf) && /Strophe 2 von 3.*Sieben Jahr/.test(str.zweite) && /Strophe 2 von 3/.test(str.kopf) && str.eine && str.wieder === 3, wo + ": Gitarre, Strophen laufen nicht richtig durch: " + JSON.stringify(str));
+    await seite.click('#liedAnsichten [data-ansicht="akkorde"]');
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#tabBox .ns-strophe").length === 2), wo + ": Gitarre, Liedblatt zeigt die weiteren Strophen nicht");
     // Ansicht „Akkorde“: Die Melodie steht in Noten und Tabulatur darüber und läuft beim Vorspielen mit
     await seite.selectOption("#liedWahl", "haenschen"); await seite.click('#liedAnsichten [data-ansicht="akkorde"]');
     const mel = await seite.evaluate(() => { const m = document.querySelector("#tabBox .liedMelodie"), z = m.querySelectorAll(".ns-zeile"), r = { zeilen: z.length, sichtbar: m.querySelectorAll(".ns-zeile:not(.weg)").length, markiert: m.querySelectorAll(".ton.jetzt").length };

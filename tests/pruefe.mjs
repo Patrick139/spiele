@@ -99,6 +99,7 @@ seiten.forEach(s => {
     if (l.nur !== "klavier" && (M.tief < 52 || M.hoch > 88)) melde(wo, "Ton außerhalb der Gitarre (tiefe E-Saite bis 12. Bund der e-Saite); sonst nur: \"klavier\" setzen");
     if (l.stufe === 1 && M.schwarz) melde(wo, "Stufe 1 hat nur Stammtöne (weiße Tasten)");
     M.namen.forEach(n => { if (!A.liste[n]) melde(wo, "kein Gitarrengriff für den Akkord " + n); if (!L.akkord(n)) melde(wo, "Akkordname nicht lesbar: " + n); });
+    if (l.strophen && (!l.text || !Array.isArray(l.strophen) || !l.strophen.length || l.strophen.some(s => !Array.isArray(s) || !s.length || s.some(z => typeof z !== "string" || !z.trim() || /\[/.test(z))))) melde(wo, "weitere Strophen: je Strophe eine Liste von Textzeilen ohne Akkorde, und das Lied braucht eine erste Strophe in text");
     (l.text || []).forEach(z => (z.match(/\[([^\]]+)\]/g) || []).forEach(a => { if (!M.namen.includes(a.slice(1, -1))) melde(wo, "Akkord im Text kommt in der Melodie nicht vor: " + a); }));
     L.begleitArten(l).forEach(art => {
       const b = L.begleitung(l, art);
