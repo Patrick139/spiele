@@ -81,6 +81,32 @@ const ANSPIELEN = {
     pruefe(erk.length === 0, wo + ": Gitarre, Tonerkennung: " + erk.slice(0, 4).join("; "));
     await seite.click("#stimmZu");
     pruefe(await seite.evaluate(() => document.getElementById("gitPanel").classList.contains("weg")), wo + ": Gitarre, Stimmgerät schließt nicht");
+    // Spielen mit echter Gitarre, nachgestellt: künstliche Klänge laufen Fenster für Fenster durch die Auswertung.
+    // Eine lange nachklingende Saite zählt einmal (auch wenn beim Ausklingen die Oktave übrig bleibt), neu gezupft zählt sie wieder.
+    const gehoert = await seite.evaluate(() => {
+      const G = window.GITARRE, SR = 48000;
+      const lauf = (sek, teile) => {                       // teile: [Beginn in s, Ton, Art]; "lang" klingt nach, "kurz" endet beim nächsten Ton
+        const n = sek * SR, x = new Float32Array(n); let saat = 11;
+        const zufall = () => { saat = (saat * 1664525 + 1013904223) >>> 0; return saat / 4294967296; }, gauss = () => Math.sqrt(-2 * Math.log(zufall() + 1e-12)) * Math.cos(6.2832 * zufall());
+        teile.forEach(([start, m, art], nr) => {
+          const f0 = 440 * Math.pow(2, (m - 69) / 12), i0 = Math.round(start * SR), ende = art === "kurz" && teile[nr + 1] ? Math.round(teile[nr + 1][0] * SR) : n;
+          for (let k = 1; k <= 30 && k * f0 < 6000; k++) {
+            const f = k * f0 * Math.sqrt(1 + 0.00005 * k * k), ph = zufall() * 6.28, lang = art === "lang", ab = lang ? (k === 1 ? 1.6 : k % 2 || k > 4 ? 2.2 + 0.25 * k : 0.35) : 0.7 + 0.3 * k, amp = 0.2 / k * (lang && k === 2 ? 1.6 : 1);
+            for (let i = 0; i0 + i < ende; i++) { const z = i / SR; x[i0 + i] += amp * Math.exp(-ab * z) * Math.min(1, i / 150) * Math.min(1, (ende - i0 - i) / 600) * (1 + (lang ? 0.3 : 0) * Math.sin(6.2832 * 2.7 * z + k)) * Math.sin(6.2832 * f * z + ph); }
+          }
+        });
+        for (let i = 0; i < n; i++) x[i] += 0.0008 * gauss();
+        const neu = () => Object.assign(G.GIT, { rausch: 0.003, hRausch: 0.001, hoehen: [], anschlagZeit: -9, vorher: 0, stabil: 0, stabilSeit: 0, still: 0, letzt: 0, gemeldet: null, armiert: true, ereignisse: [] });
+        neu(); const f = new Float32Array(8192);
+        for (let ende = 8192; ende <= n; ende += 800) { f.set(x.subarray(ende - 8192, ende)); let q = 0; for (let i = 6144; i < 8192; i++) q += f[i] * f[i]; G.gitAuswerten(f, Math.sqrt(q / 2048), 1e6 + ende / SR, SR, null); }
+        const r = G.GIT.ereignisse.map(e => e.ton).join(" "); neu(); return r;
+      };
+      G.modus("griff");
+      return { lang: lauf(8, [[1, 40, "lang"]]), hoch: lauf(5, [[1, 64, "lang"]]), neu: lauf(7, [[1, 40, "lang"], [2.6, 40, "lang"], [4.2, 40, "lang"]]), wechsel: lauf(8, [[1, 40, "lang"], [3, 45, "kurz"], [5, 40, "lang"]]),
+        gleich: lauf(6, [0, 1, 2, 3, 4, 5].map(i => [1 + i * 0.7, 43, "kurz"])), folge: lauf(7, [0, 1, 2, 3, 4, 5, 6, 7].map(i => [1 + i * 0.6, [40, 43, 45, 47][i % 4], "kurz"])) };
+    });
+    pruefe(gehoert.lang === "40" && gehoert.hoch === "64" && gehoert.neu === "40 40 40" && gehoert.wechsel === "40 45 40" && gehoert.gleich === "43 43 43 43 43 43" && gehoert.folge === "40 43 45 47 40 43 45 47",
+      wo + ": Gitarre, gespielte Töne werden falsch gezählt: " + JSON.stringify(gehoert));
     // Klavier <-> Gitarre: Taste zeigt Stellen, Stelle zeigt Taste, Akkord auf beiden
     await seite.click('#modi [data-modus="bruecke"]');
     await seite.click('#tasten [data-m="55"]');
