@@ -110,6 +110,9 @@
   #modi .mehr { color: var(--sanft); font-size: 13px; align-self: center; margin-left: 6px; }
   #modi .knopf.klein { padding: 5px 9px; font-size: 13.5px; }
   /* Start: Lernweg */
+  #start ol.schritte { margin: 6px 0 8px; padding-left: 24px; } #start ol.schritte li { margin-bottom: 6px; } #start details { margin-top: 8px; } #start summary { cursor: pointer; font-weight: 700; }
+  #eingangHinweis { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--gelb); font-size: 14px; line-height: 1.4; }
+  #eingangHinweis a { color: inherit; font-weight: 700; }
   #start { margin: 10px 0 4px; } #start > .karte { margin: 0 0 12px; } #start h2 { margin: 0 0 6px; font-size: 19px; } #start h2 small { font-weight: 400; color: var(--sanft); font-size: 14px; }
   #kurz { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 2px; } #kurz .knopf { text-align: left; flex: 1 1 200px; } #kurz .knopf small { display: block; font-weight: 400; color: var(--sanft); }
   .schritt { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--rand); }
@@ -210,7 +213,7 @@
     <h2>Stimmgerät</h2>
     <ol id="stimmSchritte">
       <li>Auf <b>Verbinden</b> tippen und das Mikrofon erlauben. Am Handy bleibt „Standard-Eingang“ stehen.</li>
-      <li>Das Handy nah an die Gitarre legen. <b>Eine</b> Saite anschlagen und klingen lassen.</li>
+      <li>Das Handy nah an die Gitarre legen, oder die Gitarre am Scarlett einstecken. <b>Eine</b> Saite anschlagen und klingen lassen.</li>
       <li>Den Wirbel dieser Saite langsam drehen, bis die Nadel in der Mitte steht und „stimmt“ erscheint. Dann die nächste Saite.</li>
     </ol>
     <div class="zeile">
@@ -218,6 +221,7 @@
       <button class="knopf an" id="gitVerbinden">Verbinden</button>
       <button class="knopf weg" id="gitTrennen">Trennen</button>
     </div>
+    <p id="eingangHinweis" class="weg"><b>Scarlett:</b> INST an · Ring am Gain-Regler grün · <b>DIRECT MONITOR an</b>, sonst kommt die Gitarre nicht aus den Lautsprechern. <a href="#anschluss" id="anschlussLink">Alle Schritte</a></p>
     <div id="pegel"><i></i></div>
     <div id="stimmSaiten"></div>
     <div id="stimm">
@@ -235,8 +239,8 @@
         <li><b>Der Balken bewegt sich, aber es erscheint kein Ton:</b> Nur eine Saite anschlagen und die anderen mit der Hand abdämpfen. Eine E-Gitarre ohne Verstärker ist leise: das Handy direkt auf den Korpus legen oder ans Griffbrett-Ende halten, und kräftig anschlagen.</li>
         <li><b>Der Balken bewegt sich gar nicht:</b> Im Browser ist das Mikrofon für diese Seite gesperrt, oder es ist ein anderer Eingang gewählt.</li>
         <li><b>Saite stark verstimmt</b> (neue Saiten): den Knopf der Saite antippen, damit das Stimmgerät weiß, welche gemeint ist. Der Knopf spielt den richtigen Ton auch vor; danach lässt sich ohne Mikrofon nach Gehör stimmen.</li>
-        <li><b>E-Gitarre am Scarlett Solo:</b> Kabel in den Instrument-Eingang (Klinke), dort INST einschalten, oben den Scarlett wählen.
-          Das Spiel nimmt von selbst den lauteren der beiden Kanäle. „Direct Monitor“ am Scarlett schickt die Gitarre direkt auf die Lautsprecher.</li>
+        <li><b>E-Gitarre am Scarlett Solo:</b> Kabel in die Klinkenbuchse, INST an, Ring am Gain-Regler grün, DIRECT MONITOR an (sonst kein Ton aus den Lautsprechern), oben in der Liste den Scarlett wählen.
+          Alle sieben Schritte stehen unter „Start“ → „E-Gitarre anschließen“. Die Seite nimmt von selbst den lauteren der beiden Kanäle.</li>
         <li>Solange das Stimmgerät offen ist, zählen gespielte Töne nicht als Antwort in den Übungen. Der Ton bleibt im Browser, nichts wird aufgenommen oder gesendet.</li>
       </ul>
     </details>
@@ -278,6 +282,30 @@
       <h2>Wieder hineinkommen in fünf Minuten</h2>
       <p>Fünf Minuten am Tag bringen mehr als eine Stunde am Wochenende. Drei Dinge, immer in dieser Reihenfolge:</p>
       <div id="kurz"></div>
+    </div>
+    <div class="karte" id="anschluss">
+      <h2>E-Gitarre anschließen <small>Scarlett Solo am PC</small></h2>
+      <p class="unter">Jedes Mal dieselben sieben Handgriffe, von der Gitarre bis zu dieser Seite:</p>
+      <ol class="schritte">
+        <li><b>Kabel</b> von der Gitarre in die Klinkenbuchse vorne am Scarlett. Lautstärkeregler an der Gitarre ganz aufdrehen.</li>
+        <li><b>INST</b> einschalten: Die Anzeige neben der Buchse leuchtet.</li>
+        <li><b>Gain-Regler</b> dieses Eingangs: kräftig anschlagen und so weit aufdrehen, dass der Ring <b>grün</b> leuchtet. Wird er gelb oder rot, ein Stück zurückdrehen.</li>
+        <li><b>DIRECT MONITOR</b> einschalten. Erst dann kommt die Gitarre aus den Lautsprechern; ohne geht sie nur in den Computer.</li>
+        <li><b>Lautstärke:</b> der große Regler am Scarlett. Die Lautsprecher müssen eingeschaltet sein.</li>
+        <li><b>Am PC</b> in den Ton-Einstellungen bei Eingabe und Ausgabe den Scarlett wählen. Dann kommt auch der Ton dieser Seite aus den Lautsprechern.</li>
+        <li><b>Auf dieser Seite</b> oben „Stimmen · Anschließen“ antippen, in der Liste den Scarlett wählen, „Verbinden“. Zuerst stimmen.</li>
+      </ol>
+      <div class="reihe"><button class="knopf" id="anschlussStimmen">Stimmgerät öffnen</button></div>
+      <details>
+        <summary>Wenn etwas nicht geht</summary>
+        <ul>
+          <li><b>Kein Ton aus den Lautsprechern:</b> DIRECT MONITOR an? Großer Regler am Scarlett auf? Lautstärkeregler an der Gitarre auf? Lautsprecher eingeschaltet?</li>
+          <li><b>Gitarre klingt, aber die Seite reagiert nicht:</b> Im Stimmgerät muss der Scarlett gewählt und „Verbinden“ gedrückt sein; der Pegelbalken bewegt sich dann beim Anschlagen. Bewegt er sich nicht, ist INST aus, der Gain-Regler zu oder das Mikrofon für die Seite im Browser gesperrt.</li>
+          <li><b>Es kratzt oder verzerrt:</b> Der Ring am Gain-Regler wird rot. Regler zurückdrehen.</li>
+          <li><b>Die Töne der Seite fehlen</b> (Vorspielen, Zielton): Am PC ist als Ausgabe nicht der Scarlett gewählt.</li>
+          <li><b>Ohne Scarlett am Handy:</b> „Standard-Eingang“ lassen, „Verbinden“, das Handy direkt auf den Korpus der Gitarre legen und kräftig anschlagen.</li>
+        </ul>
+      </details>
     </div>
     <div class="karte">
       <h2>Lernweg <small id="wegStand"></small></h2>
@@ -1050,7 +1078,7 @@ function wechselOeffnen(nr) { modusWechsel("akk"); wechselStopp(); W.folge = nr;
 function stimmenOeffnen() { stimmAuf(true); window.scrollTo(0, 0); }
 const WEG = [
   { id: "stimmen", t: "Stimmen", x: "Eine verstimmte Gitarre klingt auch mit richtigen Griffen falsch. Das Stimmgerät hört über das Mikrofon zu und sagt für jede Saite, ob sie zu tief oder zu hoch ist und in welche Richtung du stimmen musst. Von der dicksten Saite aus: E – A – D – G – H – e.",
-    k: [["Stimmgerät öffnen", stimmenOeffnen]] },
+    k: [["Stimmgerät öffnen", stimmenOeffnen], ["E-Gitarre anschließen: sieben Schritte", () => $("anschluss").scrollIntoView()]] },
   { id: "tab", t: "Saiten und Tabulatur", x: "Sechs Linien = sechs Saiten, die Zahl ist der Bund, 0 die leere Saite. Mehr braucht es für die erste Melodie nicht.",
     k: [["Tabulatur erklärt", () => { modusWechsel("lesen"); $("les-tab").scrollIntoView(); }]] },
   { id: "lied1", t: "Erste Melodie", x: "Hot Cross Buns hat drei Töne auf zwei Saiten. Danach Alle meine Entchen. „Stelle zeigen“ darf am Anfang an bleiben.",
@@ -1075,7 +1103,7 @@ function startZeigen() {
   const knopf = (ziel, text, tun, klein) => { const b = document.createElement("button"); b.className = "knopf"; b.innerHTML = text + (klein ? "<small>" + klein + "</small>" : ""); b.onclick = tun; ziel.appendChild(b); return b; };
   kurz.innerHTML = ""; box.innerHTML = "";
   const lied = LIEDER.finde(lies("lied", "")) || LIEDER.liste[0], folge = W_FOLGEN[W.folge] || W_FOLGEN[0];
-  knopf(kurz, "1 · Stimmen", stimmenOeffnen, "eine Minute");
+  knopf(kurz, "1 · Stimmen", stimmenOeffnen, "eine Minute; E-Gitarre vorher anschließen, Schritte stehen gleich darunter");
   knopf(kurz, "2 · Griffe wechseln: " + folge.join(" – "), () => wechselOeffnen(W.folge), "zwei Minuten im Takt");
   knopf(kurz, "3 · Lied: " + LIEDER.name(lied), () => { modusWechsel("lied"); window.scrollTo(0, 0); }, "zwei Minuten, dort weiter, wo du warst");
   WEG.forEach((s, i) => {
@@ -1626,6 +1654,11 @@ function gitTrennen(still) {
   $("gitVerbinden").classList.remove("weg"); $("gitTrennen").classList.add("weg");
   $("pegel").firstChild.style.width = "0"; stimmRuhe();
 }
+function eingangHinweis(name) {                                    // name: Bezeichnung des Eingangs; ohne Angabe gilt der verbundene oder der gewaehlte
+  if (name == null) { const spur = GIT.strom && GIT.strom.getAudioTracks()[0], sel = $("gitQuelle"); name = (spur && spur.label || "") + " " + (sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : ""); }
+  $("eingangHinweis").classList.toggle("weg", !/scarlett|focusrite/i.test(name));
+}
+function anschlussZeigen() { stimmAuf(false); modusWechsel("start"); $("anschluss").scrollIntoView(); }
 async function quellenListe() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
   const sel = $("gitQuelle"), gewaehlt = sel.value || lies("quelle", "");
@@ -1634,6 +1667,7 @@ async function quellenListe() {
     sel.innerHTML = '<option value="">Standard-Eingang</option>' + l.filter(d => d.deviceId && d.deviceId !== "default").map((d, i) => '<option value="' + d.deviceId.replace(/"/g, "&quot;") + '">' + (d.label || "Eingang " + (i + 1)).replace(/</g, "&lt;") + "</option>").join("");
     sel.value = l.some(d => d.deviceId === gewaehlt) ? gewaehlt : "";
   } catch (e) {}
+  eingangHinweis();
 }
 
 // ================= Bedienung =================
@@ -1669,6 +1703,9 @@ document.addEventListener("click", ev => {
 });
 $("gitKnopf").addEventListener("click", () => { ac(); stimmAuf(!stimmOffen()); });
 $("stimmZu").addEventListener("click", () => stimmAuf(false));
+$("gitQuelle").addEventListener("change", () => eingangHinweis());
+$("anschlussLink").addEventListener("click", ev => { ev.preventDefault(); anschlussZeigen(); });
+$("anschlussStimmen").addEventListener("click", stimmenOeffnen);
 $("gitVerbinden").addEventListener("click", () => gitVerbinden());
 $("gitTrennen").addEventListener("click", () => gitTrennen(false));
 $("gitQuelle").addEventListener("change", () => { if (Z.git) gitVerbinden(); });
@@ -1739,7 +1776,7 @@ document.addEventListener("pointerdown", () => ac(), { once: true });
 // Fuer Tests
 window.GITARRE = { Z: Z, GIT: GIT, STUFEN: STUFEN, AKK: AKK, STIMMUNG: STIMMUNG, lagen: lagen, akkToene: akkToene, tonName: tonName, hoehe: hoehe,
   aehnlichkeit: aehnlichkeit, neu: neueAufgabe, wo: antwortWo, note: antwortNote, name: antwortName, akk: antwortAkk, gitTon: gitTon, stufe: stufe,
-  theo: antwortTheo, nah: antwortNah, lied: liedAntwort, ansicht: ansicht, geometrie: geometrie, liedAnsicht: liedAnsicht, modus: modusWechsel, akkKarte: akkKarte, W: W, WEG: WEG, brTon: brTon, brAkkord: brAkkord, ST: ST, grundton: grundton, stimmAuf: stimmAuf, stimmZeige: stimmZeige };
+  theo: antwortTheo, nah: antwortNah, lied: liedAntwort, ansicht: ansicht, geometrie: geometrie, liedAnsicht: liedAnsicht, modus: modusWechsel, akkKarte: akkKarte, W: W, WEG: WEG, brTon: brTon, brAkkord: brAkkord, ST: ST, grundton: grundton, stimmAuf: stimmAuf, stimmZeige: stimmZeige, eingangHinweis: eingangHinweis };
 })();
 </script>
 <script src="../../zurueck.js"></script>

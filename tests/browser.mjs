@@ -48,6 +48,8 @@ const ANSPIELEN = {
     // Start: Lernweg mit zehn Schritten, abhaken, jeder Knopf führt irgendwohin
     await seite.click('#modi [data-modus="start"]');
     pruefe(await seite.evaluate(() => document.querySelectorAll("#weg .schritt").length === window.GITARRE.WEG.length && document.querySelectorAll("#kurz button").length === 3 && document.getElementById("brettBox").classList.contains("weg")), wo + ": Gitarre, Startseite unvollständig");
+    pruefe(await seite.evaluate(() => { const G = window.GITARRE, h = document.getElementById("eingangHinweis"), r = [document.querySelectorAll("#anschluss ol.schritte li").length === 7];
+      G.eingangHinweis("Scarlett Solo USB Analog Stereo"); r.push(!h.classList.contains("weg")); G.eingangHinweis("Eingebautes Mikrofon"); r.push(h.classList.contains("weg")); return r.every(Boolean); }), wo + ": Gitarre, Anleitung zum Anschließen oder Scarlett-Hinweis fehlt");
     await seite.click("#weg .schritt:nth-child(2) .nr");
     pruefe(await seite.evaluate(() => document.querySelectorAll("#weg .schritt.fertig").length === 1 && /1 von/.test(document.getElementById("wegStand").textContent)), wo + ": Gitarre, Schritt lässt sich nicht abhaken");
     await seite.click("#weg .schritt:nth-child(2) .nr");
