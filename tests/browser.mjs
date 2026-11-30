@@ -53,6 +53,32 @@ const ANSPIELEN = {
     await seite.click("#weg .schritt:nth-child(2) .nr");
     const ziele = await seite.evaluate(() => { const G = window.GITARRE, schlecht = []; G.WEG.forEach(s => s.k.forEach(k => { try { G.modus("start"); k[1](); if (G.Z.modus === "start" && s.id !== "stimmen") schlecht.push(s.id + "/" + k[0]); } catch (e) { schlecht.push(s.id + "/" + k[0] + ": " + e.message); } })); document.getElementById("gitPanel").classList.add("weg"); return schlecht; });
     pruefe(ziele.length === 0, wo + ": Gitarre, Lernweg-Knopf führt nicht ans Ziel: " + ziele.join(", "));
+    // Stimmgerät ohne Mikrofon: sechs Saitenknöpfe und „Auto“, Anweisung je nach Abweichung, Schließen
+    await seite.click("#gitKnopf");
+    pruefe(await seite.evaluate(() => !document.getElementById("gitPanel").classList.contains("weg") && document.querySelectorAll("#stimmSaiten button").length === 7 && /Verbinden/.test(document.getElementById("stimmRat").textContent)), wo + ": Gitarre, Stimmgerät unvollständig");
+    await seite.click('#stimmSaiten button[data-s="1"]');
+    pruefe(await seite.evaluate(() => window.GITARRE.ST.saite === 1 && document.querySelector('#stimmSaiten button[data-s="1"]').classList.contains("an") && document.getElementById("stimmTon").textContent === "A-Saite"), wo + ": Gitarre, Saite im Stimmgerät lässt sich nicht wählen");
+    const rat = await seite.evaluate(() => { const G = window.GITARRE, lies = () => document.getElementById("stimmRat").textContent + " | " + document.getElementById("stimmInfo").textContent, r = {};
+      G.stimmZeige(45 - 0.3, 1); r.tief = lies(); G.stimmZeige(45 + 0.2, 2); r.hoch = lies(); G.stimmZeige(45 - 1.6, 3); r.viel = lies(); G.stimmZeige(40.02, 4); r.fremd = lies();
+      G.stimmZeige(45.02, 5); G.stimmZeige(45.01, 5.6); r.gut = lies(); r.haken = !!G.ST.fertig[1] && /stimmt/.test(document.querySelector('#stimmSaiten button[data-s="1"]').textContent);
+      document.querySelector('#stimmSaiten button[data-s="-1"]').click(); G.stimmZeige(64.1, 7); r.auto = document.getElementById("stimmTon").textContent + " " + lies(); return r; });
+    pruefe(/zu tief.*höher/.test(rat.tief) && /-30 Cent/.test(rat.tief) && /zu hoch.*tiefer/.test(rat.hoch) && /viel zu tief/.test(rat.viel) && /Halbtöne/.test(rat.viel) && /klingt nach der E-Saite/.test(rat.fremd) && /stimmt/.test(rat.gut) && rat.haken && /^e-Saite zu hoch/.test(rat.auto),
+      wo + ": Gitarre, Stimmgerät gibt die falsche Anweisung: " + JSON.stringify(rat));
+    // Tonerkennung mit künstlicher Saite: schwacher Grundton und Rauschen wie über ein Handy-Mikrofon; nur Rauschen darf keinen Ton ergeben
+    const erk = await seite.evaluate(() => { const G = window.GITARRE, sr = 48000, n = 8192, schlecht = []; let saat = 3;
+      const zufall = () => { saat = (saat * 1664525 + 1013904223) >>> 0; return saat / 4294967296; }, gauss = () => Math.sqrt(-2 * Math.log(zufall() + 1e-12)) * Math.cos(6.2832 * zufall());
+      const klang = (f0, rausch) => { const x = new Float32Array(n); let p = 0;
+        for (let k = 1; k <= 10; k++) { const f = k * f0, d = (f / 200) * (f / 200), amp = d / Math.sqrt(1 + d * d) / k, ph = zufall() * 6.28; for (let i = 0; i < n; i++) x[i] += amp * Math.sin(6.2832 * f * i / sr + ph); }
+        for (let i = 0; i < n; i++) p += x[i] * x[i]; p = Math.sqrt(p / n); for (let i = 0; i < n; i++) x[i] += rausch * p * gauss(); return x; };
+      G.STIMMUNG.forEach(m => [-20, 0, 15].forEach(cent => { const soll = 440 * Math.pow(2, (m - 69 + cent / 100) / 12);
+        const e = G.grundton(klang(soll, 0.7), sr, 55, 500, 0.45, 4, 1000), ab = e.f ? 1200 * Math.log2(e.f / soll) : 999;
+        if (Math.abs(ab) > 4 || e.klar < 0.88) schlecht.push("Stimmgerät " + m + "/" + cent + ": " + ab.toFixed(1) + " Cent, klar " + e.klar.toFixed(2));
+        const s = G.grundton(klang(soll, 0.4).subarray(4096), sr, 70, 1500, 0.2, 2, 2500); if (!s.f || Math.abs(1200 * Math.log2(s.f / soll)) > 15) schlecht.push("Spiel " + m + "/" + cent); }));
+      for (let i = 0; i < 20; i++) { const x = new Float32Array(n); for (let k = 0; k < n; k++) x[k] = 0.02 * gauss(); if (G.grundton(x, sr, 55, 500, 0.45, 4, 1000).f || G.grundton(x.subarray(4096), sr, 70, 1500, 0.2, 2, 2500).f) schlecht.push("Ton im Rauschen erkannt"); }
+      return schlecht; });
+    pruefe(erk.length === 0, wo + ": Gitarre, Tonerkennung: " + erk.slice(0, 4).join("; "));
+    await seite.click("#stimmZu");
+    pruefe(await seite.evaluate(() => document.getElementById("gitPanel").classList.contains("weg")), wo + ": Gitarre, Stimmgerät schließt nicht");
     // Klavier <-> Gitarre: Taste zeigt Stellen, Stelle zeigt Taste, Akkord auf beiden
     await seite.click('#modi [data-modus="bruecke"]');
     await seite.click('#tasten [data-m="55"]');
@@ -251,6 +277,38 @@ for (const [breite, hoehe] of [[1280, 800], [390, 780]]) {
   }
   await fenster.close();
 }
-await browser.close(); server.close();
+await browser.close();
+
+// ---------- Stimmgerät mit künstlichem Mikrofon: der Browser spielt eine erzeugte Tondatei als Eingang ab ----------
+// Leise A-Saite mit Rauschen, erst 30 Cent zu tief, dann richtig; die Datei läuft in Schleife. Erwartet: erst „zu tief“, dann „stimmt“.
+{
+  const os = await import("node:os"), datei = path.join(os.tmpdir(), "stimmtest-" + process.pid + ".wav"), sr = 48000, teile = [[0, 1], [-30, 3], [0, 1], [1, 3], [0, 1]];
+  const n = teile.reduce((a, t) => a + t[1], 0) * sr, x = new Float32Array(n); let pos = 0, saat = 9;
+  const zufall = () => { saat = (saat * 1664525 + 1013904223) >>> 0; return saat / 4294967296; };
+  teile.forEach(([cent, sek], nr) => {
+    if (nr % 2) for (let k = 1; k <= 10; k++) { const f = k * 110 * Math.pow(2, cent / 1200), d = (f / 200) * (f / 200), amp = 0.02 / k * d / Math.sqrt(1 + d * d), ph = zufall() * 6.28;
+      for (let i = 0; i < sek * sr; i++) x[pos + i] += amp * Math.exp(-(0.9 + 0.35 * k) * i / sr) * Math.min(1, i / 200) * Math.sin(2 * Math.PI * f * i / sr + ph); }
+    pos += sek * sr;
+  });
+  const b = Buffer.alloc(44 + n * 2); b.write("RIFF", 0); b.writeUInt32LE(36 + n * 2, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.round((x[i] + 0.0025 * (zufall() + zufall() + zufall() + zufall() - 2) * 1.73) * 32767), 44 + i * 2);
+  fs.writeFileSync(datei, b);
+  const mikro = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--use-file-for-fake-audio-capture=" + datei] });
+  const seite = await (await mikro.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: "block" })).newPage(), wo = "Stimmgerät mit Mikrofon";
+  seite.on("pageerror", e => fehler.push(wo + ": Fehler im Skript: " + e.message));
+  try {
+    await seite.goto(BASIS + "spiele/gitarre/index.html"); await seite.waitForTimeout(400);
+    await seite.click("#gitKnopf"); await seite.click("#gitVerbinden");
+    const warte = (muster, text) => seite.waitForFunction(m => new RegExp(m).test(document.getElementById("stimmTon").textContent + " " + document.getElementById("stimmRat").textContent + " " + document.getElementById("stimmInfo").textContent), muster, { timeout: 20000 })
+      .catch(() => fehler.push(wo + ": " + text));
+    await warte("A-Saite zu tief.*-(2[6-9]|3[0-4]) Cent", "30 Cent zu tiefe A-Saite wird nicht als „zu tief“ gezeigt");
+    await warte("A-Saite ✓ stimmt", "richtig gestimmte A-Saite wird nicht als „stimmt“ gezeigt");
+    await seite.waitForFunction(() => !!window.GITARRE.ST.fertig[1], null, { timeout: 20000 }).catch(() => fehler.push(wo + ": gestimmte Saite wird nicht abgehakt"));
+    pruefe(await seite.evaluate(() => window.GITARRE.GIT.ereignisse.length === 0), wo + ": Töne zählen beim Stimmen als Antwort");
+  } catch (e) { fehler.push(wo + ": abgebrochen: " + e.message.split("\n")[0]); }
+  await mikro.close(); fs.rmSync(datei, { force: true });
+}
+server.close();
 if (fehler.length) { console.error(fehler.length + " Fehler:\n- " + fehler.join("\n- ")); process.exit(1); }
-console.log("Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Gitarre, Notenrally, Liederbuch und Koreanisch angespielt.");
+console.log("Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Gitarre (mit Stimmgerät am künstlichen Mikrofon), Notenrally, Liederbuch und Koreanisch angespielt.");
