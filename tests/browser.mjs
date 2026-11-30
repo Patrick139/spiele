@@ -119,12 +119,22 @@ const ANSPIELEN = {
       for (const ansicht of ["noten", "beides", "akkorde", "tab"]) {
         if (await seite.evaluate(a => document.querySelector('#liedAnsichten [data-ansicht="' + a + '"]').disabled, ansicht)) continue;
         await seite.click('#liedAnsichten [data-ansicht="' + ansicht + '"]');
-        const gut = await seite.evaluate(a => { const b = document.getElementById("tabBox"); return !/NaN|undefined/.test(b.innerHTML) && !!b.querySelector(a === "akkorde" ? ".ns-schema" : ".ns-zeile .ton.jetzt") && document.getElementById("brettBox").classList.contains("weg") === (a === "akkorde"); }, ansicht);
+        const gut = await seite.evaluate(a => { const b = document.getElementById("tabBox"); return !/NaN|undefined/.test(b.innerHTML) && !!b.querySelector(a === "akkorde" ? ".ns-schema" : ".ns-zeile .ton.jetzt") && (a !== "akkorde" || b.querySelectorAll(".liedMelodie .ns-zeile:not(.weg)").length >= 1) && document.getElementById("brettBox").classList.contains("weg") === (a === "akkorde"); }, ansicht);
         pruefe(gut, wo + ": Gitarre, Lied " + (i + 1) + ", Ansicht " + ansicht + " wird nicht richtig gezeichnet");
       }
       const r = await seite.evaluate(() => { const L = window.GITARRE.Z.lied; let n = 0; while (L.pos < L.t.length && n++ < 500) { const t = L.t[L.pos]; window.GITARRE.lied(t.m, t.lage.s, t.lage.f); } return L.pos === L.t.length && L.fehler === 0 && L.t.every(t => t.lage && t.lage.f <= 12); });
       pruefe(r, wo + ": Gitarre, Lied " + (i + 1) + " lässt sich nicht fehlerfrei durchspielen");
     }
+    // Ansicht „Akkorde“: Die Melodie steht in Noten und Tabulatur darüber und läuft beim Vorspielen mit
+    await seite.selectOption("#liedWahl", "haenschen"); await seite.click('#liedAnsichten [data-ansicht="akkorde"]');
+    const mel = await seite.evaluate(() => { const m = document.querySelector("#tabBox .liedMelodie"), z = m.querySelectorAll(".ns-zeile"), r = { zeilen: z.length, sichtbar: m.querySelectorAll(".ns-zeile:not(.weg)").length, markiert: m.querySelectorAll(".ton.jetzt").length };
+      m.querySelector("button").click(); r.ganz = document.querySelectorAll("#tabBox .liedMelodie .ns-zeile:not(.weg)").length; document.querySelector("#tabBox .liedMelodie button").click(); return r; });
+    pruefe(mel.zeilen >= 2 && mel.sichtbar >= 1 && mel.sichtbar <= 2 && mel.markiert === 0 && mel.ganz === mel.zeilen, wo + ": Gitarre, Melodie in der Ansicht Akkorde fehlt: " + JSON.stringify(mel));
+    await seite.click("#liedVor"); await seite.waitForTimeout(900);
+    pruefe(await seite.evaluate(() => window.GITARRE.Z.lied.spielt >= 0 && document.querySelectorAll("#tabBox .liedMelodie .ns-zeile:not(.weg) .ton.jetzt").length >= 1 && !!document.querySelector("#tabBox .ns-schema")), wo + ": Gitarre, beim Vorspielen in der Ansicht Akkorde läuft die Melodie nicht mit");
+    await seite.click("#liedVor");
+    pruefe(await seite.evaluate(() => window.GITARRE.Z.lied.spielt < 0 && document.querySelectorAll("#tabBox .ton.jetzt").length === 0), wo + ": Gitarre, Vorspielen in der Ansicht Akkorde hält nicht an");
+    await seite.click('#liedAnsichten [data-ansicht="tab"]');
     pruefe(await seite.evaluate(() => /liederbuch\/index\.html#lied=\w+&fuer=gitarre&art=tab$/.test(document.getElementById("liedDruck").getAttribute("href")) && /noten\/index\.html#lied=\w+$/.test(document.getElementById("liedKlavier").getAttribute("href"))), wo + ": Gitarre, Druckknopf oder Klavierknopf zeigt ins Leere");
     await seite.click("#liedTempo");
     pruefe(await seite.evaluate(() => /75/.test(document.getElementById("liedTempo").textContent)), wo + ": Gitarre, Tempo lässt sich nicht umschalten");
