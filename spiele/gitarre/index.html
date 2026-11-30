@@ -1496,7 +1496,7 @@ function gitAkkord(werte) {                                       // werte: Aehn
 }
 
 // ================= Tonerkennung (YIN) und Akkorde (Tonklassen-Energie) =================
-const GIT = { strom: null, an: [], zeit: new Float32Array(8192), freq: null, rausch: 0.003, vorher: 0, stabil: 0, letzt: 0, gemeldet: null, armiert: true,
+const GIT = { strom: null, an: [], zeit: new Float32Array(8192), freq: null, rausch: 0.003, hRausch: 0.001, hoehen: [], anschlagZeit: -9, vorher: 0, stabil: 0, stabilSeit: 0, still: 0, letzt: 0, gemeldet: null, armiert: true,
   akk: null, sperreBis: 0, ereignisse: [] };
 // Grundton aus dem Zeitverlauf (YIN-Verfahren), eingerichtet fuer eine leise Gitarre ueber ein Handy-Mikrofon:
 // 1. Vorfilter: auf sr/teil verkleinern, Brummen unter 50 Hz und alles ueber "tp" Hertz wegnehmen. Das entfernt den groessten Teil des
@@ -1623,17 +1623,36 @@ function gitSchleife() {
   let an = GIT.an[0], laut = -1;
   GIT.an.forEach(a => { a.getFloatTimeDomainData(GIT.zeit); const r = rms(GIT.zeit, 6144); if (r > laut) { laut = r; an = a; } });
   an.getFloatTimeDomainData(GIT.zeit);
-  const r = laut, jetzt = AC.currentTime;
-  $("pegel").firstChild.style.width = Math.min(100, Math.sqrt(r) * 220) + "%";
-  GIT.rausch = r < GIT.rausch ? r : GIT.rausch * 0.998 + r * 0.002;
+  $("pegel").firstChild.style.width = Math.min(100, Math.sqrt(laut) * 220) + "%";
+  gitAuswerten(GIT.zeit, laut, AC.currentTime, AC.sampleRate, an);
+}
+// Wertet die letzten 8192 Messwerte aus: x = Zeitverlauf, r = Lautstaerke der letzten 2048 Werte, jetzt = Zeit in Sekunden.
+// Die Tests rufen das mit kuenstlichen Klaengen auf (ohne "an"; dann entfaellt nur die Akkordwertung).
+function gitAuswerten(x, r, jetzt, sr, an) {
+  // Grundrauschen: sinkt sofort mit, steigt nur langsam und nicht, solange ein Ton klingt (sonst hebt langes Spielen die Schwelle ueber den Nachklang)
+  GIT.rausch = r < GIT.rausch ? r : GIT.stabil >= 2 ? GIT.rausch : GIT.rausch * 0.998 + r * 0.002;
   const schwelle = Math.max(0.004, GIT.rausch * 3.5);
-  const anschlag = r > schwelle && r > GIT.vorher * 1.8 && r > 0.008;
+  // Anschlag: Entweder springt die Lautstaerke, oder die Hoehen springen. Die Hoehen (hier: Kruemmung des Zeitverlaufs) klingen nach dem
+  // Zupfen schnell ab und kommen nur mit einem neuen Anschlag wieder. So wird auch eine noch klingende Saite erkannt, die neu gezupft wird,
+  // waehrend Ausklingen und Schwebungen keinen Anschlag ergeben.
+  let h = 0, y1 = 0, y2 = 0;                                         // je vier Werte gemittelt (nimmt Rauschen ueber 6 kHz weg), davon die zweite Differenz
+  for (let i = x.length - 2056, j = 0; i < x.length; i += 4, j++) { const y = (x[i] + x[i + 1] + x[i + 2] + x[i + 3]) * 0.25; if (j >= 2) { const d = y - 2 * y1 + y2; h += d * d; } y2 = y1; y1 = y; }
+  h = Math.sqrt(h / 512);
+  GIT.hRausch = h < GIT.hRausch ? h : GIT.stabil >= 2 ? GIT.hRausch : GIT.hRausch * 0.998 + h * 0.002;
+  // Vergleichswert: der kleinste Hoehenwert der letzten rund 0,15 s; Werte aus dem Einschwingen des letzten Anschlags zaehlen nicht mit
+  GIT.hoehen = GIT.hoehen.filter(w => jetzt - w.t < 0.15 && w.t > GIT.anschlagZeit + 0.07);
+  const hTief = GIT.hoehen.length >= 2 ? Math.min.apply(null, GIT.hoehen.map(w => w.h)) : Infinity;
+  const anschlag = r > schwelle && r > 0.005 && jetzt - GIT.anschlagZeit > 0.13 && (r > GIT.vorher * 1.8 || (h > hTief * 2.2 && h > GIT.hRausch * 3));
   GIT.vorher = GIT.vorher * 0.6 + r * 0.4;
+  GIT.hoehen.push({ t: jetzt, h: h });
   if (jetzt < Z.stummBis) { GIT.armiert = false; GIT.akk = null; ST.werte = []; return; }   // eigener Klang laeuft
   if (stimmOffen()) { stimmSchritt(r, jetzt); GIT.armiert = true; GIT.gemeldet = null; GIT.stabil = 0; GIT.akk = null; return; }   // beim Stimmen zaehlt nichts als Antwort
-  if (anschlag) { GIT.armiert = true; GIT.gemeldet = null; if (Z.modus === "akk" && Z.aufg && Z.aufg.typ === "spielen" && Z.frei && jetzt > GIT.sperreBis) GIT.akk = { von: jetzt + 0.06, bis: jetzt + 0.42, v: new Float32Array(12) }; }
+  if (anschlag) {
+    GIT.armiert = true; GIT.anschlagZeit = jetzt; GIT.stabil = 0;
+    if (Z.modus === "akk" && Z.aufg && Z.aufg.typ === "spielen" && Z.frei && jetzt > GIT.sperreBis) GIT.akk = { von: jetzt + 0.06, bis: jetzt + 0.42, v: new Float32Array(12) };
+  }
   // Akkord sammeln und werten
-  if (GIT.akk && jetzt >= GIT.akk.von) {
+  if (GIT.akk && an && jetzt >= GIT.akk.von) {
     const v = tonklassen(an); let s = 0; for (let i = 0; i < 12; i++) s += v[i]; if (s) for (let i = 0; i < 12; i++) GIT.akk.v[i] += v[i] / s;
     if (jetzt >= GIT.akk.bis) {
       const werte = {}; S().l.forEach(n => { werte[n] = aehnlichkeit(GIT.akk.v, akkToene(n)); });
@@ -1641,15 +1660,21 @@ function gitSchleife() {
       GIT.akk = null; GIT.sperreBis = jetzt + 0.5; gitAkkord(werte);
     }
   }
-  if (r < schwelle) { GIT.armiert = true; GIT.gemeldet = null; GIT.stabil = 0; return; }
-  const f = grundton(GIT.zeit.subarray(8192 - 4096), AC.sampleRate, 70, 1500, 0.2, 2, 2500).f;
+  // Stille zaehlt erst nach rund 0,4 s: Ein Nachklang, der um die Schwelle schwankt oder schwebt, soll nicht als neuer Ton gelten
+  if (r >= schwelle) GIT.still = jetzt;                              // still = Zeitpunkt des letzten Klangs
+  if (r < schwelle) { GIT.stabil = 0; if (jetzt - GIT.still >= 0.4) { GIT.armiert = true; GIT.gemeldet = null; } return; }
+  if (jetzt - GIT.anschlagZeit < 0.06) { GIT.stabil = 0; return; }   // kurz nach dem Anschlag steckt im Messfenster noch ueberwiegend der vorige Ton
+  const f = grundton(x.subarray(x.length - 4096), sr, 70, 1500, 0.2, 2, 2500).f;
   if (!f) { GIT.stabil = 0; return; }
   const mf = 69 + 12 * Math.log2(f / 440);
-  if (Math.abs(mf - GIT.letzt) < 0.4) GIT.stabil++; else GIT.stabil = 1;
+  if (Math.abs(mf - GIT.letzt) < 0.4) GIT.stabil++; else { GIT.stabil = 1; GIT.stabilSeit = jetzt; }
   GIT.letzt = mf;
   if (GIT.stabil >= 3) {
-    const m = Math.round(mf);
-    if ((GIT.armiert || (GIT.gemeldet != null && m !== GIT.gemeldet)) && !(Z.modus === "akk")) {
+    const m = Math.round(mf), sprung = GIT.gemeldet == null ? 0 : m - GIT.gemeldet;
+    // Ohne neuen Anschlag zaehlt ein anderer Ton nur, wenn er laenger steht und kein Oberton des klingenden ist: Beim Ausklingen (vor allem
+    // der tiefen E-Saite) bleibt oft die Oktave uebrig. Springt die Messung dagegen nach unten, war der erste Wert der Oberton und wird berichtigt.
+    const oberton = sprung === 12 || sprung === 19 || sprung === 24 || sprung === 28;
+    if ((GIT.armiert || (sprung !== 0 && !oberton && jetzt - GIT.stabilSeit >= 0.13)) && !(Z.modus === "akk")) {
       GIT.armiert = false; GIT.gemeldet = m; GIT.ereignisse.push({ ton: m, cent: Math.round((mf - m) * 100) });
       gitTon(m);
     }
@@ -1676,7 +1701,7 @@ async function gitVerbinden() {
   $("gitKnopf").classList.add("hoert"); $("gitKnopf").textContent = "🎸 hört zu";
   $("gitVerbinden").classList.add("weg"); $("gitTrennen").classList.remove("weg");
   await quellenListe();
-  GIT.rausch = 0.003; ST.werte = []; ST.tonZeit = -9; stimmRuhe();
+  GIT.rausch = 0.003; GIT.hRausch = 0.001; GIT.hoehen = []; GIT.anschlagZeit = -9; ST.werte = []; ST.tonZeit = -9; stimmRuhe();
   gitSchleife();
   neueAufgabe();
 }
@@ -1812,7 +1837,7 @@ document.addEventListener("pointerdown", () => ac(), { once: true });
 // Fuer Tests
 window.GITARRE = { Z: Z, GIT: GIT, STUFEN: STUFEN, AKK: AKK, STIMMUNG: STIMMUNG, lagen: lagen, akkToene: akkToene, tonName: tonName, hoehe: hoehe,
   aehnlichkeit: aehnlichkeit, neu: neueAufgabe, wo: antwortWo, note: antwortNote, name: antwortName, akk: antwortAkk, gitTon: gitTon, stufe: stufe,
-  theo: antwortTheo, nah: antwortNah, lied: liedAntwort, ansicht: ansicht, geometrie: geometrie, liedAnsicht: liedAnsicht, modus: modusWechsel, akkKarte: akkKarte, W: W, WEG: WEG, brTon: brTon, brAkkord: brAkkord, ST: ST, grundton: grundton, stimmAuf: stimmAuf, stimmZeige: stimmZeige, eingangHinweis: eingangHinweis };
+  theo: antwortTheo, nah: antwortNah, lied: liedAntwort, ansicht: ansicht, geometrie: geometrie, liedAnsicht: liedAnsicht, modus: modusWechsel, akkKarte: akkKarte, W: W, WEG: WEG, brTon: brTon, brAkkord: brAkkord, ST: ST, grundton: grundton, stimmAuf: stimmAuf, stimmZeige: stimmZeige, eingangHinweis: eingangHinweis, gitAuswerten: gitAuswerten };
 })();
 </script>
 <script src="../../zurueck.js"></script>
