@@ -90,6 +90,8 @@
   #lesen .karte { --ns-papier: var(--karte); }
   #tabBox .ns-zeile { margin: 4px 0 2px; }
   #tabBox .ns-zeile.danach { opacity: .5; }
+  #liedFilter { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 6px; }
+  #liedFilter select { font: inherit; font-size: 14px; font-weight: 700; padding: 6px 8px; border-radius: 12px; border: 2px solid var(--rand); background: var(--karte); color: var(--tinte); flex: 1 1 130px; min-width: 0; max-width: 230px; }
   #tabInfo { text-align: right; color: var(--sanft); font-size: 12.5px; margin: 0 2px; }
   #liedKopf { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   #liedKopf .knopf { padding: 6px 10px; font-size: 14px; }
@@ -389,6 +391,10 @@ E|---------------------|</pre>
   </section>
 
   <section id="liedBox" class="weg">
+    <div id="liedFilter">
+      <select id="liedStufe" aria-label="Lieder nach Stufe filtern"></select>
+      <select id="liedArt" aria-label="Lieder nach Art filtern"></select>
+    </div>
     <select id="liedWahl" aria-label="Lied wählen"></select>
     <div id="liedKopf">
       <span id="liedAnsichten"></span>
@@ -958,10 +964,13 @@ function liedStopp() {
   if (L.spielt >= 0 && AC) Z.stummBis = AC.currentTime + 0.3;
   L.spielt = -1;
 }
+// Filter der Liedauswahl: Stufe und Art; reine Klavierstuecke fehlen auf der Gitarre
+function liedFilter() { return { stufe: +lies("liedStufe", 0) || 0, art: String(lies("liedArt", "") || ""), fuer: "gitarre" }; }
 function liedLaden(id) {
-  const lied = LIEDER.finde(id) || LIEDER.liste[0];
+  let lied = LIEDER.finde(id);
+  if (!lied || lied.nur === "klavier") lied = LIEDER.filter({ fuer: "gitarre" })[0];
   liedStopp();
-  Z.lied = { id: lied.id, titel: lied.titel, tempo: lied.tempo, lied: lied, t: LIEDER.toene(lied, LIED_C), pos: 0, fehler: 0, spielt: -1, quellen: [], zeiten: [], satz: null, blatt: null, key: "" };
+  Z.lied = { id: lied.id, titel: LIEDER.name(lied), tempo: lied.tempo, lied: lied, t: LIEDER.toene(lied, LIED_C), pos: 0, fehler: 0, spielt: -1, quellen: [], zeiten: [], satz: null, blatt: null, key: "" };
   Z.lied.t.forEach(n => { n.lage = lage1(n.m); });
   Z.lied.bis = Math.max(5, Math.max.apply(null, Z.lied.t.map(n => n.lage.f)));
   schreib("lied", lied.id); rueck("");
@@ -985,20 +994,32 @@ function liedSatz() {
 function liedZeigen() {
   const L = Z.lied, fertig = lies("lieder", {}), hilfe = !!lies("liedHilfe", true), zuEnde = L.pos >= L.t.length, a = liedAnsicht(), blatt = a === "akkorde";
   Z.gen++;                                                           // offene Zeitgeber der anderen Uebungen laufen ins Leere
-  const wahl = $("liedWahl"), ab = $("liedAnsichten");
-  if (!wahl.options.length) {
+  const wahl = $("liedWahl"), ab = $("liedAnsichten"), fs = $("liedStufe"), fa = $("liedArt");
+  if (!LIEDER.passt(L.lied, liedFilter())) { schreib("liedStufe", 0); schreib("liedArt", ""); }     // das geladene Lied muss in der Auswahl stehen
+  const f = liedFilter(), fkey = f.stufe + "|" + f.art;
+  if (wahl.dataset.key !== fkey) {
+    wahl.dataset.key = fkey; wahl.innerHTML = ""; fs.innerHTML = ""; fa.innerHTML = "";
+    const zahl = (stufe, art) => LIEDER.filter({ stufe: stufe, art: art, fuer: "gitarre" }).length;
+    const wahlPunkt = (sel, wert, text, n) => { const o = document.createElement("option"); o.value = wert; o.textContent = text + " (" + n + ")"; o.disabled = !n; sel.appendChild(o); };
+    wahlPunkt(fs, 0, "alle Stufen", zahl(0, f.art));
+    for (let s = 1; s <= 4; s++) wahlPunkt(fs, s, "Stufe " + s, zahl(s, f.art));
+    wahlPunkt(fa, "", "alle Arten", zahl(f.stufe, ""));
+    Object.keys(LIEDER.ARTEN).forEach(k => wahlPunkt(fa, k, LIEDER.ARTEN[k], zahl(f.stufe, k)));
+    fs.value = f.stufe; fa.value = f.art;
     let gruppe = null, stufe = 0;
-    LIEDER.liste.forEach(l => {
+    LIEDER.filter(f).forEach(l => {
       if (l.stufe !== stufe) { stufe = l.stufe; gruppe = document.createElement("optgroup"); gruppe.label = LIEDER.STUFEN[stufe]; wahl.appendChild(gruppe); }
       const o = document.createElement("option"); o.value = l.id; gruppe.appendChild(o);
     });
+  }
+  if (!ab.children.length) {
     Object.keys(LIED_ANSICHT).forEach(k => {
       const b = document.createElement("button"); b.className = "knopf"; b.dataset.ansicht = k; b.textContent = LIED_ANSICHT[k]; b.style.marginRight = "6px";
       b.onclick = () => { liedStopp(); schreib("liedAnsicht", k); neueAufgabe(); };
       ab.appendChild(b);
     });
   }
-  [].forEach.call(wahl.options, o => { o.textContent = (o.value in fertig ? "✓ " : "") + LIEDER.finde(o.value).titel; });
+  [].forEach.call(wahl.options, o => { o.textContent = (o.value in fertig ? "✓ " : "") + LIEDER.name(LIEDER.finde(o.value)); });
   wahl.value = L.id;
   [].forEach.call(ab.children, b => { b.classList.toggle("an", b.dataset.ansicht === a); b.disabled = b.dataset.ansicht === "akkorde" && !LIEDER.lesen(L.lied).akkorde.length; });
   $("liedDruck").href = "../liederbuch/index.html#lied=" + L.id + "&fuer=gitarre&art=" + a;
@@ -1020,7 +1041,7 @@ function liedZeigen() {
     aufgabeText("Geschafft", L.fehler ? "Fehler: " + L.fehler : "ohne Fehler");
     const knopf = (text, tun) => { const b = document.createElement("button"); b.className = "knopf"; b.textContent = text; b.onclick = tun; $("wahl").appendChild(b); };
     knopf("Nochmal", () => { liedLaden(L.id); liedZeigen(); });
-    knopf("Nächstes Lied", () => { const i = LIEDER.liste.findIndex(x => x.id === L.id); liedLaden(LIEDER.liste[(i + 1) % LIEDER.liste.length].id); liedZeigen(); });
+    knopf("Nächstes Lied", () => { const liste = LIEDER.filter(liedFilter()), i = liste.findIndex(x => x.id === L.id); liedLaden(liste[(i + 1) % liste.length].id); liedZeigen(); });
   } else {
     aufgabeText("Ton " + (L.pos + 1) + " von " + L.t.length + (L.fehler ? " · Fehler: " + L.fehler : ""), "den farbig markierten Ton antippen" + oderSpielen());
     if (hilfe) marke(n.lage.s, n.lage.f, n.name, "ziel");
@@ -1292,6 +1313,16 @@ window.addEventListener("resize", () => { clearTimeout(drehT); drehT = setTimeou
   $("akkBeispiel").innerHTML = akkordSvg("C");
 })();
 $("liedWahl").addEventListener("change", ev => { liedLaden(ev.target.value); liedZeigen(); });
+// Filter geaendert: passt das laufende Lied nicht mehr, das erste der neuen Auswahl laden
+function liedFilterNeu(schluessel, wert) {
+  schreib(schluessel, wert);
+  let liste = LIEDER.filter(liedFilter());
+  if (!liste.length) { schreib(schluessel === "liedStufe" ? "liedArt" : "liedStufe", schluessel === "liedStufe" ? "" : 0); liste = LIEDER.filter(liedFilter()); }
+  if (!liste.some(l => l.id === Z.lied.id)) liedLaden(liste[0].id);
+  liedZeigen();
+}
+$("liedStufe").addEventListener("change", ev => liedFilterNeu("liedStufe", +ev.target.value));
+$("liedArt").addEventListener("change", ev => liedFilterNeu("liedArt", ev.target.value));
 $("liedVor").addEventListener("click", () => liedVorspielen());
 $("liedNeu").addEventListener("click", () => { liedLaden(Z.lied.id); liedZeigen(); });
 $("liedHilfe").addEventListener("click", () => { schreib("liedHilfe", !lies("liedHilfe", true)); liedZeigen(); });

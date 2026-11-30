@@ -50,7 +50,7 @@
   #liedDruck:hover{color:var(--ink)}
   #liedBar{display:none;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
   #liedBar button, #liedBar select{background:var(--card);border:1px solid #26325a;color:var(--dim);border-radius:11px;padding:8px 13px;font:inherit;font-size:14.5px;cursor:pointer}
-  #liedBar select{color:var(--ink);flex:1 1 220px;min-width:0;max-width:340px} #liedBar #liedLh{flex:0 1 auto}
+  #liedBar select{color:var(--ink);flex:1 1 220px;min-width:0;max-width:340px} #liedBar #liedLh, #liedBar #liedStufe, #liedBar #liedArt{flex:0 1 auto}
   #liedBar button:hover{color:var(--ink)}
   #liedBar button.on{background:var(--cyan);color:#06283a;font-weight:700;border-color:var(--cyan)}
   @media (max-width:599px){ body.lieder h1 .sub{display:none} body.lieder #staffBox{min-height:150px} #liedBar select{flex-basis:100%;max-width:none} }
@@ -139,6 +139,8 @@
   </div>
 
   <div id="liedBar">
+    <select id="liedStufe" aria-label="Lieder nach Stufe filtern"></select>
+    <select id="liedArt" aria-label="Lieder nach Art filtern"></select>
     <select id="liedWahl" aria-label="Lied wählen"></select>
     <button id="liedVor">▶ Vorspielen</button>
     <button id="liedNeu">↺ Von vorn</button>
@@ -237,7 +239,7 @@ const S = { mode:"lesen", clef:"violin", diff:"normal", sharp:false, started:fal
             current:null, locked:true, repeat:null, qStart:0,
             gen:0, ersteAntwort:false, wiederholung:false, gefragt:0, anhieb:0 };
 // Gespeichert werden Bestwert, Einstellungen (Stufe, Modus, Schluessel) und die geschafften Lieder; die Trefferquote gilt fuer das laufende Spiel.
-S.lied=null; S.liedId=""; S.liedHilfe=true; S.lieder={}; S.liedLh="melodie";
+S.lied=null; S.liedId=""; S.liedHilfe=true; S.lieder={}; S.liedLh="melodie"; S.liedStufe=0; S.liedArt="";
 try{
   const g=JSON.parse(localStorage.getItem("notenrally")||"{}")||{};
   S.best=g.best||0;
@@ -249,10 +251,12 @@ try{
   if(g.liedHilfe===false) S.liedHilfe=false;
   if(g.lieder && typeof g.lieder==="object") S.lieder=g.lieder;
   if(typeof g.liedLh==="string") S.liedLh=g.liedLh;
+  if(g.liedStufe>=0 && g.liedStufe<=4) S.liedStufe=+g.liedStufe;
+  if(typeof g.liedArt==="string" && (g.liedArt==="" || LIEDER.ARTEN[g.liedArt])) S.liedArt=g.liedArt;
 }catch(e){}
 function save(){
   try{ localStorage.setItem("notenrally", JSON.stringify({best:S.best,diff:S.diff,mode:S.mode,clef:S.clefVor||S.clef,sharp:S.sharp,
-    lied:S.liedId,liedHilfe:S.liedHilfe,lieder:S.lieder,liedLh:S.liedLh})); }catch(e){}
+    lied:S.liedId,liedHilfe:S.liedHilfe,lieder:S.lieder,liedLh:S.liedLh,liedStufe:S.liedStufe,liedArt:S.liedArt})); }catch(e){}
 }
 
 // ---------------- Klang ----------------
@@ -400,7 +404,7 @@ function liedLaden(id){
   liedStopp();
   let lo=Math.min(60,M.tief), hi=Math.max(72,M.hoch);
   if(!isWhite(lo)) lo--; if(!isWhite(hi)) hi++;
-  S.lied={id:lied.id,titel:lied.titel,tempo:lied.tempo,lied:lied,t:LIEDER.toene(lied,LIED_C),pos:0,fehler:0,spielt:-1,osz:[],zeiten:[],
+  S.lied={id:lied.id,titel:LIEDER.name(lied),tempo:lied.tempo,lied:lied,t:LIEDER.toene(lied,LIED_C),pos:0,fehler:0,spielt:-1,osz:[],zeiten:[],
     kb:[lo,hi],tief:M.tief,schwarz:M.schwarz,satz:null,key:""};
   S.liedId=lied.id; save();
   if(S.mode==="lieder") buildKb();
@@ -424,16 +428,28 @@ function renderLied(){
   L.zeile=z+1; L.zeilen=n;
 }
 function liedZeigen(){
-  const L=S.lied, wahl=document.getElementById("liedWahl"), lhs=document.getElementById("liedLh");
-  if(!wahl.options.length){
+  const L=S.lied, wahl=document.getElementById("liedWahl"), lhs=document.getElementById("liedLh"), fs=document.getElementById("liedStufe"), fa=document.getElementById("liedArt");
+  if(!LIEDER.passt(L.lied,{stufe:S.liedStufe,art:S.liedArt})){ S.liedStufe=0; S.liedArt=""; }      // das geladene Lied muss in der Auswahl stehen
+  const fkey=S.liedStufe+"|"+S.liedArt;
+  if(wahl.dataset.key!==fkey){
+    wahl.dataset.key=fkey; wahl.innerHTML=""; fs.innerHTML=""; fa.innerHTML="";
+    const zahl=(stufe,art)=>LIEDER.filter({stufe:stufe,art:art}).length;
+    const punkt=(sel,wert,text,n)=>{ const o=document.createElement("option"); o.value=wert; o.textContent=text+" ("+n+")"; o.disabled=!n; sel.appendChild(o); };
+    punkt(fs,0,"alle Stufen",zahl(0,S.liedArt));
+    for(let s=1;s<=4;s++) punkt(fs,s,"Stufe "+s,zahl(s,S.liedArt));
+    punkt(fa,"","alle Arten",zahl(S.liedStufe,""));
+    Object.keys(LIEDER.ARTEN).forEach(k=>punkt(fa,k,LIEDER.ARTEN[k],zahl(S.liedStufe,k)));
+    fs.value=S.liedStufe; fa.value=S.liedArt;
     let gruppe=null, stufe=0;
-    LIEDER.liste.forEach(l=>{
+    LIEDER.filter({stufe:S.liedStufe,art:S.liedArt}).forEach(l=>{
       if(l.stufe!==stufe){ stufe=l.stufe; gruppe=document.createElement("optgroup"); gruppe.label=LIEDER.STUFEN[stufe]; wahl.appendChild(gruppe); }
       const o=document.createElement("option"); o.value=l.id; gruppe.appendChild(o);
     });
+  }
+  if(!lhs.options.length){
     Object.keys(LH_NAMEN).forEach(k=>{ const o=document.createElement("option"); o.value=k; o.textContent=LH_NAMEN[k]; lhs.appendChild(o); });
   }
-  [].forEach.call(wahl.options,o=>{ o.textContent=(o.value in S.lieder?"✓ ":"")+LIEDER.finde(o.value).titel; });
+  [].forEach.call(wahl.options,o=>{ o.textContent=(o.value in S.lieder?"✓ ":"")+LIEDER.name(LIEDER.finde(o.value)); });
   wahl.value=L.id;
   const arten=["melodie"].concat(LIEDER.begleitArten(L.lied)), lh=lhFuer(L);
   [].forEach.call(lhs.options,o=>{ o.disabled=!arten.includes(o.value); });
@@ -736,6 +752,15 @@ document.getElementById("liedVor").addEventListener("click",()=>liedVorspielen()
 document.getElementById("liedNeu").addEventListener("click",()=>{ liedLaden(S.lied.id); setFeedback("Spiel den gelben Ton.","","🙂",""); liedZeigen(); });
 document.getElementById("liedHilfe").addEventListener("click",()=>{ S.liedHilfe=!S.liedHilfe; save(); liedZeigen(); });
 document.getElementById("liedLh").addEventListener("change",ev=>{ liedStopp(); S.liedLh=ev.target.value; save(); liedZeigen(); });
+// Filter geändert: passt das laufende Lied nicht mehr, das erste der neuen Auswahl laden
+function liedFilterNeu(){
+  let liste=LIEDER.filter({stufe:S.liedStufe,art:S.liedArt});
+  if(!liste.length){ S.liedArt=""; liste=LIEDER.filter({stufe:S.liedStufe}); }
+  if(!liste.some(l=>l.id===S.lied.id)){ liedLaden(liste[0].id); setFeedback("Spiel den gelben Ton.","","🙂",""); }
+  save(); liedZeigen();
+}
+document.getElementById("liedStufe").addEventListener("change",ev=>{ S.liedStufe=+ev.target.value; liedFilterNeu(); });
+document.getElementById("liedArt").addEventListener("change",ev=>{ S.liedArt=ev.target.value; liedFilterNeu(); });
 let breiteT=0, schmalWar=window.innerWidth<600;
 window.addEventListener("resize",()=>{ clearTimeout(breiteT); breiteT=setTimeout(()=>{ const s=window.innerWidth<600; if(s!==schmalWar){ schmalWar=s; if(S.mode==="lieder"&&S.lied&&S.started) liedZeigen(); } },200); });
 document.getElementById("replay").addEventListener("click",()=>{

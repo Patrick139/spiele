@@ -2,10 +2,13 @@
 // Kein Modul; globales Objekt LIEDER. Alle Melodien und Texte sind gemeinfrei (Volkslieder, Kirchenlieder und Klassik; Urheber seit mehr als
 // 70 Jahren tot). Die Saetze (Akkorde, linke Hand) sind eigene, einfache Fassungen. Geschuetzte Lieder gehoeren nicht in diese Datei.
 //
-// Ein Lied:  id (nie aendern, daran haengen die gespeicherten Haken), titel, von (Herkunft), art (Schluessel aus ARTEN), stufe 1 bis 4,
+// Ein Lied:  id (nie aendern, daran haengen die gespeicherten Haken), titel, titel2 (Titel in der Originalsprache, z. B. koreanisch),
+//            von (Herkunft), art (Schluessel aus ARTEN), stufe 1 bis 4,
 //            takt ("4/4", "3/4", "3/8"), tonart ("C", "G", "D", "Am", "Em", "Dm", "Hm"), tempo (Viertel je Minute),
 //            noten (Melodie), links (ausgeschriebene linke Hand, selten), text (Zeilen mit Akkorden in eckigen Klammern), vz (Vorzeichen
-//            abweichend von der Tonart, z. B. 0 bei dorischen Liedern).
+//            abweichend von der Tonart, z. B. 0 bei dorischen Liedern), dazu (Zeilen unter dem Liedblatt, z. B. Umschrift und Uebersetzung),
+//            nur ("klavier": fuer die Gitarre zu tief), dicht (kleiner als 1: Noten enger setzen, fuer Stuecke aus lauter Sechzehnteln).
+// Die Reihenfolge in der Liste ist frei; am Ende der Datei wird nach Stufen geordnet.
 // Schreibweise der Melodie: Zeichen durch Leerzeichen getrennt, Takte durch "|".
 //   c d e f g a h     Stammtoene (deutsch: h, nicht b), c = c′ (mittleres C)
 //   fis cis gis  b es as   Toene mit Kreuz (-is) oder Be (b = erniedrigtes h, es, as, des, ges)
@@ -15,6 +18,7 @@
 //   g/  g//  g/.      Achtel, Sechzehntel, punktierte Achtel
 //   r  r2  r/         Pause
 //   g3~               Bogen: der Ton wird mit dem naechsten gleichen Ton zusammen ausgehalten
+//   c+e+g2            mehrere Toene zugleich (Zahl und Bogen nur am letzten); beim Nachspielen zaehlt der hoechste
 //   [G7]              Akkord, gilt ab dem naechsten Zeichen
 // Ein kuerzerer erster Takt ist ein Auftakt; der letzte Takt ist dann um so viel kuerzer.
 // LIEDER.toene(lied, c) liefert die spielbaren Toene der Melodie {m, dauer, t, takt, name}; c = MIDI-Nummer, auf der das "c" liegen soll
@@ -22,7 +26,7 @@
 // LIEDER.begleitung(lied, art) die linke Hand ("grund", "akkord", "gebrochen" aus den Akkorden berechnet, "satz" = ausgeschrieben).
 var LIEDER = {
   STUFEN: ["", "Stufe 1 · erste Lieder, nur Stammtöne", "Stufe 2 · Achtel, punktierte Noten, Auftakt", "Stufe 3 · Vorzeichen, Läufe, mehr Akkorde", "Stufe 4 · klassische Stücke"],
-  ARTEN: { kinder: "Kinderlieder", volk: "Volkslieder", weihnacht: "Weihnachten", welt: "Aus aller Welt", klassik: "Klassik" },
+  ARTEN: { kinder: "Kinderlieder", volk: "Volkslieder", weihnacht: "Weihnachten", welt: "Aus aller Welt", korea: "Korea", klassik: "Klassik", uebung: "Übungsstücke" },
   liste: [
     // ---------- Stufe 1 ----------
     { id: "entchen", titel: "Alle meine Entchen", von: "Kinderlied, 19. Jh.", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 100,
@@ -180,13 +184,90 @@ var LIEDER = {
       links: ",d2 ,,a2 | ,,h2 ,,fis2 | ,,g2 ,,d2 | ,,g2 ,,a2 | ,d2 ,,a2 | ,,h2 ,,fis2 | ,,g2 ,,d2 | ,,g2 ,,a2 | ,d2 ,,a2 | ,,h2 ,,fis2 | ,,g2 ,,d2 | ,,g2 ,,a2 | ,d4" },
     { id: "bergkoenig", titel: "In der Halle des Bergkönigs (Thema)", von: "Edvard Grieg 1875", art: "klassik", stufe: 4, takt: "4/4", tonart: "Hm", tempo: 96,
       noten: ",h/ cis/ d/ e/ fis/ d/ fis | eis/ cis/ eis e/ c/ e | ,h/ cis/ d/ e/ fis/ d/ fis/ h/ | a/ fis/ d/ fis/ a2 | " +
-             ",h/ cis/ d/ e/ fis/ d/ fis | eis/ cis/ eis e/ c/ e | ,h/ cis/ d/ e/ fis/ d/ fis/ h/ | a/ fis/ d/ fis/ a2" }
+             ",h/ cis/ d/ e/ fis/ d/ fis | eis/ cis/ eis e/ c/ e | ,h/ cis/ d/ e/ fis/ d/ fis/ h/ | a/ fis/ d/ fis/ a2" },
+    // ---------- zweite Runde (Reihenfolge frei, geordnet wird am Dateiende) ----------
+    { id: "buns", titel: "Hot Cross Buns", von: "Kinderlied aus England, 18. Jh.", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 96,
+      noten: "[C] e d c2 | e d c2 | c/ c/ c/ c/ [G7] d/ d/ d/ d/ | [C] e d c2",
+      text: ["[C]Hot cross buns, hot cross buns,", "[C]one a penny, [G7]two a penny, [C]hot cross buns."] },
+    { id: "macdonald", titel: "Old MacDonald Had a Farm", von: "Kinderlied aus den USA", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 112,
+      noten: "[C] c c c ,g | [F] ,a ,a [C] ,g2 | [C] e e [G7] d d | [C] c3 ,g | [C] c c c ,g | [F] ,a ,a [C] ,g2 | [C] e e [G7] d d | [C] c3 ,g/ ,g/ | " +
+             "[C] c c c ,g/ ,g/ | c c c2 | c/ c/ c c/ c/ c | c/ c/ c/ c/ c c | [C] c c c ,g | [F] ,a ,a [C] ,g2 | [C] e e [G7] d d | [C] c4",
+      text: ["[C]Old MacDonald [F]had a [C]farm, [C]E-I-[G7]E-I-[C]O.", "And [C]on his farm he [F]had a [C]cow, [C]E-I-[G7]E-I-[C]O.",
+             "With a [C]moo-moo here and a moo-moo there, here a moo, there a moo, everywhere a moo-moo.", "[C]Old MacDonald [F]had a [C]farm, [C]E-I-[G7]E-I-[C]O."] },
+    { id: "london", titel: "London Bridge", von: "Kinderlied aus England, 18. Jh.", art: "kinder", stufe: 2, takt: "4/4", tonart: "C", tempo: 112,
+      noten: "[C] g1.5 a/ g f | e f g2 | [G7] d e f2 | [C] e f g2 | [C] g1.5 a/ g f | e f g2 | [G7] d2 g2 | [C] e c2 r",
+      text: ["[C]London Bridge is falling down, [G7]falling down, [C]falling down,", "[C]London Bridge is falling down, [G7]my fair [C]lady."] },
+    { id: "yankee", titel: "Yankee Doodle", von: "Volkslied aus den USA, 18. Jh.", art: "welt", stufe: 2, takt: "4/4", tonart: "C", tempo: 120,
+      noten: "[C] c c d e | c e [G7] d ,g | [C] c c d e | c2 [G7] ,h2 | [C] c c d e | [F] f e d c | [G7] ,h ,g ,a ,h | [C] c2 c2 | " +
+             "[F] ,a1.5 ,h/ ,a ,g | ,a ,h c2 | [C] ,g1.5 ,a/ ,g ,f | ,e2 ,g2 | [F] ,a1.5 ,h/ ,a ,g | ,a ,h c ,a | [G7] ,g c ,h d | [C] c2 c2",
+      text: ["[C]Yankee Doodle went to [G7]town, [C]riding on a [G7]pony,", "[C]stuck a feather [F]in his cap and [G7]called it maca[C]roni.",
+             "[F]Yankee Doodle, keep it up, [C]Yankee Doodle dandy,", "[F]mind the music and the step and [G7]with the girls be [C]handy."] },
+    { id: "clementine", titel: "Oh My Darling, Clementine", von: "Volkslied aus den USA, 1884", art: "welt", stufe: 2, takt: "3/4", tonart: "C", tempo: 108,
+      noten: "c/ c/ | [C] c ,g e/ e/ | e c c/ e/ | g g f/ e/ | [G7] d2 d/ e/ | f f e/ d/ | [C] e c c/ e/ | [G7] d ,g ,h/ d/ | [C] c2",
+      text: ["In a [C]cavern, in a canyon, excavating for a [G7]mine,", "dwelt a miner, forty-[C]niner, and his [G7]daughter Clemen[C]tine.",
+             "Oh my [C]darling, oh my darling, oh my darling Clemen[G7]tine,", "you are lost and gone for[C]ever, dreadful [G7]sorry, Clemen[C]tine."] },
+    { id: "saints", titel: "When the Saints Go Marching In", von: "Spiritual aus den USA", art: "welt", stufe: 2, takt: "4/4", tonart: "C", tempo: 116,
+      noten: "c e f | [C] g4~ | g c e f | g4~ | g c e f | g2 e2 | c2 e2 | [G7] d4~ | d e e d | [C] c3 c | e2 g2 | [F] g2 f2 | f2 e f | [C] g2 e2 | c2 [G7] d2 | [C] c4~ | c",
+      text: ["Oh when the [C]saints go marching in, oh when the saints go marching [G7]in,", "oh Lord, I [C]want to be in that [F]number, when the [C]saints go [G7]marching [C]in."] },
+    { id: "cancan", titel: "Cancan", von: "Jacques Offenbach 1858", art: "klassik", stufe: 2, takt: "2/4", tonart: "C", tempo: 112,
+      noten: "[C] c d/ f/ | e/ d/ g | [G7] g g/ a/ | e/ f/ d | d d/ f/ | [C] e/ d/ c/ c'/ | [G7] h/ a/ g/ f/ | [C] e/ d/ c | " +
+             "[C] c d/ f/ | e/ d/ g | [G7] g g/ a/ | e/ f/ d | d d/ f/ | [C] e/ d/ c/ c'/ | [G7] h/ a/ g/ f/ | [C] e/ d/ c" },
+    { id: "arirang", titel: "Arirang", titel2: "아리랑", von: "Volkslied aus Korea", art: "korea", stufe: 2, takt: "3/4", tonart: "G", tempo: 84,
+      noten: "[G] d1.5 e/ d/ e/ | g1.5 a/ g/ a/ | [Em] h a/ h/ g/ e/ | [D] d1.5 e/ d/ e/ | [G] g1.5 a/ g/ a/ | [Em] h/ a/ g/ e/ d/ e/ | [C] g1.5 a/ g | [G] g3 | " +
+             "[D] d'2 d' | d' h a | [G] h a/ h/ g/ e/ | [D] d1.5 e/ d/ e/ | [G] g1.5 a/ g/ a/ | [Em] h/ a/ g/ e/ d/ e/ | [C] g1.5 a/ g | [G] g3",
+      text: ["[G]아리랑 아리랑 [Em]아라리[D]요,", "[G]아리랑 [Em]고개로 [C]넘어간[G]다.", "[D]나를 버리고 [G]가시는 [D]님은", "[G]십리도 [Em]못 가서 [C]발병 난[G]다."],
+      dazu: ["Umschrift: Arirang, arirang, arariyo, / arirang gogaero neomeoganda. / Nareul beorigo gasineun nimeun / simnido mot gaseo balbyeong nanda.",
+             "Deutsch: Arirang, Arirang, Arariyo, über den Arirang-Pass gehst du fort. Wer mich verlässt und geht, dem tun die Füße weh, noch ehe er zehn Li weit ist."] },
+    { id: "gohyang", titel: "Frühling in der Heimat", titel2: "고향의 봄", von: "Hong Nan-pa (홍난파) 1929", art: "korea", stufe: 2, takt: "4/4", tonart: "C", tempo: 84,
+      noten: "[C] g g e/ f/ g | [F] a a [C] g2 | [C] g c' e' d'/ c'/ | [G7] d'3 r | [C] e' e' [G7] d' d' | [C] c' d'/ c'/ [F] a2 | [C] g g g [G7] e/ d/ | [C] c3 r | " +
+             "[G7] d d [C] e c | [G7] d2 [C] e g | [F] a c' [C] e' d'/ c'/ | [G7] d'3 r | [C] e' e' [G7] d' d' | [C] c' d'/ c'/ [F] a a | [C] g g g [G7] e/ d/ | [C] c3 r",
+      dazu: ["Koreanisches Kinderlied, in Korea eines der bekanntesten Lieder überhaupt. Umschrift des Titels: Gohyang-ui bom. Im Original steht es in B-Dur, hier in C-Dur."] },
+    { id: "morgen", titel: "Morgenstimmung (Thema)", von: "Edvard Grieg 1875", art: "klassik", stufe: 3, takt: "6/8", tonart: "C", tempo: 90,
+      noten: "[C] g/ e/ d/ c/ d/ e/ | g/ e/ d/ c/ d// e// d// e// | [Am] g/ e/ g/ a/ e/ a/ | [C] g/ e/ d/ c1.5 | " +
+             "[C] g/ e/ d/ c/ d/ e/ | g/ e/ d/ c/ d// e// d// e// | [Am] g/ e/ g/ a/ e/ a/ | [C] g/ e/ d/ c1.5" },
+    { id: "romanze", titel: "Spanische Romanze (Melodie)", von: "Spanien, 19. Jh., Verfasser unbekannt", art: "klassik", stufe: 3, takt: "3/4", tonart: "Em", tempo: 96,
+      noten: "[Em] h' h' h' | h' a' g' | g' fis' e' | e' g' h' | e'' e'' e'' | [Am] e'' d'' c'' | c'' h' a' | a' h' c'' | " +
+             "[H7] h' c'' h' | dis'' c'' h' | [Em] h' a' g' | g' fis' e' | [H7] fis' fis' fis' | fis' g' fis' | [Em] e' e' e' | e'3",
+      dazu: ["Auf der Gitarre liegt die ganze Melodie auf der hohen e-Saite, vom leeren Ton bis zum 12. Bund. Im Original zupft die rechte Hand dazu die leeren Saiten H und G."] },
+    { id: "blues", titel: "Blues in A (Bassfigur)", von: "Übungsstück im Zwölf-Takt-Schema", art: "uebung", stufe: 3, takt: "4/4", tonart: "A", tempo: 96,
+      noten: "[A7] ,a/ cis/ e/ fis/ g/ fis/ e/ cis/ | ,a/ cis/ e/ fis/ g/ fis/ e/ cis/ | ,a/ cis/ e/ fis/ g/ fis/ e/ cis/ | ,a/ cis/ e/ fis/ g/ fis/ e/ cis/ | " +
+             "[D7] d/ fis/ a/ h/ c'/ h/ a/ fis/ | d/ fis/ a/ h/ c'/ h/ a/ fis/ | [A7] ,a/ cis/ e/ fis/ g/ fis/ e/ cis/ | ,a/ cis/ e/ fis/ g/ fis/ e/ cis/ | " +
+             "[E7] ,e/ ,gis/ ,h/ cis/ d/ cis/ ,h/ ,gis/ | [D7] d/ fis/ a/ h/ c'/ h/ a/ fis/ | [A7] ,a/ cis/ e/ fis/ g/ fis/ e/ cis/ | [E7] ,e/ ,gis/ ,h/ cis/ d/ cis/ ,h/ ,gis/ | [A7] ,a4",
+      dazu: ["Zwölf Takte, drei Akkorde: viermal A7, zweimal D7, zweimal A7, dann E7 – D7 – A7 – E7. Dieses Schema steckt in sehr vielen Blues- und Rockstücken. Die Achtel leicht schaukelnd spielen (lang – kurz)."] },
+    { id: "entertainer", titel: "The Entertainer (Anfang)", von: "Scott Joplin 1902", art: "klassik", stufe: 4, takt: "2/4", tonart: "C", tempo: 72,
+      noten: "d// dis// | [C] e// c'/ e// c'/ e// c'//~ | c'~ c'// c'// d'// dis'// | e'// c'// d'// e'/ [G7] h// d'/ | [C] c'1.5 d// dis// | " +
+             "[C] e// c'/ e// c'/ e// c'//~ | c'~ c'// c'// d'// dis'// | [D7] a// g// fis// a// c'// e'/ d'// | c'// a// [G7] d' d// dis// | " +
+             "[C] e// c'/ e// c'/ e// c'//~ | c'~ c'// c'// d'// dis'// | e'// c'// d'// e'/ [G7] h// d'/ | [C] c'1.5 c'// d'// | " +
+             "[C] e'// c'// d'// e'/ c'// d'// c'// | e'// c'// d'// e'/ c'// d'// c'// | e'// c'// d'// e'/ [G7] h// d'/ | [C] c'1.5" },
+    { id: "tuerkisch", titel: "Rondo alla turca (Anfang)", von: "Wolfgang Amadeus Mozart, um 1783", art: "klassik", stufe: 4, takt: "2/4", tonart: "Am", tempo: 84,
+      noten: "h// a// gis// a// | [Am] c'/ r/ d'// c'// h// c'// | e'/ r/ f'// e'// dis'// e'// | h'// a'// gis'// a'// h'// a'// gis'// a'// | c'' a'/ c''/ | " +
+             "[Em] h'/ a'/ g'/ a'/ | h'/ a'/ g'/ a'/ | [H7] h'/ a'/ g'/ fis'/ | [Em] e'",
+      links: "r | ,a/ c+e/ c+e/ c+e/ | ,a/ c+e/ c+e/ c+e/ | ,a/ c+e/ ,a/ c+e/ | ,a/ c+e/ c+e/ c+e/ | ,e/ ,h+e/ ,h+e/ ,h+e/ | ,e/ ,h+e/ ,h+e/ ,h+e/ | ,e/ ,h+e/ ,,h/ ,h/ | ,e" },
+    { id: "praeludium", titel: "Präludium in C-Dur (BWV 846)", von: "Johann Sebastian Bach 1722", art: "klassik", stufe: 4, takt: "4/4", tonart: "C", tempo: 60, nur: "klavier", dicht: 0.48,
+      noten: "[C] r/ g// c'// e'// g// c'// e'// r/ g// c'// e'// g// c'// e'// | [Dm] r/ a// d'// f'// a// d'// f'// r/ a// d'// f'// a// d'// f'// | [G7] r/ g// d'// f'// g// d'// f'// r/ g// d'// f'// g// d'// f'// | [C] r/ g// c'// e'// g// c'// e'// r/ g// c'// e'// g// c'// e'// | [Am] r/ a// e'// a'// a// e'// a'// r/ a// e'// a'// a// e'// a'// | [D7] r/ fis// a// d'// fis// a// d'// r/ fis// a// d'// fis// a// d'// | [G] r/ g// d'// g'// g// d'// g'// r/ g// d'// g'// g// d'// g'// | [C] r/ e// g// c'// e// g// c'// r/ e// g// c'// e// g// c'// | [Am] r/ e// g// c'// e// g// c'// r/ e// g// c'// e// g// c'// | [D7] r/ d// fis// c'// d// fis// c'// r/ d// fis// c'// d// fis// c'// | [G] r/ d// g// h// d// g// h// r/ d// g// h// d// g// h// | [G] r/ e// g// cis'// e// g// cis'// r/ e// g// cis'// e// g// cis'// | [Dm] r/ d// a// d'// d// a// d'// r/ d// a// d'// d// a// d'// | [Dm] r/ d// f// h// d// f// h// r/ d// f// h// d// f// h// | [C] r/ c// g// c'// c// g// c'// r/ c// g// c'// c// g// c'// | [F] r/ ,a// c// f// ,a// c// f// r/ ,a// c// f// ,a// c// f// | [Dm] r/ ,a// c// f// ,a// c// f// r/ ,a// c// f// ,a// c// f// | [G7] r/ ,g// ,h// f// ,g// ,h// f// r/ ,g// ,h// f// ,g// ,h// f// | [C] r/ ,g// c// e// ,g// c// e// r/ ,g// c// e// ,g// c// e// | [C] r/ ,b// c// e// ,b// c// e// r/ ,b// c// e// ,b// c// e// | [F] r/ ,a// c// e// ,a// c// e// r/ ,a// c// e// ,a// c// e// | [F] r/ ,a// c// es// ,a// c// es// r/ ,a// c// es// ,a// c// es// | [G7] r/ ,h// c// d// ,h// c// d// r/ ,h// c// d// ,h// c// d// | [G7] r/ ,g// ,h// d// ,g// ,h// d// r/ ,g// ,h// d// ,g// ,h// d// | [C] r/ ,g// c// e// ,g// c// e// r/ ,g// c// e// ,g// c// e// | [G7] r/ ,g// c// f// ,g// c// f// r/ ,g// c// f// ,g// c// f// | [G7] r/ ,g// ,h// f// ,g// ,h// f// r/ ,g// ,h// f// ,g// ,h// f// | [D7] r/ ,a// c// fis// ,a// c// fis// r/ ,a// c// fis// ,a// c// fis// | [C] r/ ,g// c// g// ,g// c// g// r/ ,g// c// g// ,g// c// g// | [G7] r/ ,g// c// f// ,g// c// f// r/ ,g// c// f// ,g// c// f// | [G7] r/ ,g// ,h// f// ,g// ,h// f// r/ ,g// ,h// f// ,g// ,h// f// | [C] r/ ,g// ,b// e// ,g// ,b// e// r/ ,g// ,b// e// ,g// ,b// e// | [F] r/ ,f// ,a// c// f// c// ,a// c// ,a// ,f// ,a// ,f// ,d// ,f// ,d// | [G7] r/ g// h// d'// f'// d'// h// d'// h// g// h// d// f// e// d// | [C] e+g+c'4",
+      links: "c// e/.~ e c// e/.~ e | c// d/.~ d c// d/.~ d | ,h// d/.~ d ,h// d/.~ d | c// e/.~ e c// e/.~ e | c// e/.~ e c// e/.~ e | c// d/.~ d c// d/.~ d | ,h// d/.~ d ,h// d/.~ d | ,h// c/.~ c ,h// c/.~ c | ,a// c/.~ c ,a// c/.~ c | ,d// ,a/.~ ,a ,d// ,a/.~ ,a | ,g// ,h/.~ ,h ,g// ,h/.~ ,h | ,g// ,b/.~ ,b ,g// ,b/.~ ,b | ,f// ,a/.~ ,a ,f// ,a/.~ ,a | ,f// ,as/.~ ,as ,f// ,as/.~ ,as | ,e// ,g/.~ ,g ,e// ,g/.~ ,g | ,e// ,f/.~ ,f ,e// ,f/.~ ,f | ,d// ,f/.~ ,f ,d// ,f/.~ ,f | ,,g// ,d/.~ ,d ,,g// ,d/.~ ,d | ,c// ,e/.~ ,e ,c// ,e/.~ ,e | ,c// ,g/.~ ,g ,c// ,g/.~ ,g | ,,f// ,f/.~ ,f ,,f// ,f/.~ ,f | ,,fis// ,c/.~ ,c ,,fis// ,c/.~ ,c | ,,as// ,f/.~ ,f ,,as// ,f/.~ ,f | ,,g// ,f/.~ ,f ,,g// ,f/.~ ,f | ,,g// ,e/.~ ,e ,,g// ,e/.~ ,e | ,,g// ,d/.~ ,d ,,g// ,d/.~ ,d | ,,g// ,d/.~ ,d ,,g// ,d/.~ ,d | ,,g// ,es/.~ ,es ,,g// ,es/.~ ,es | ,,g// ,e/.~ ,e ,,g// ,e/.~ ,e | ,,g// ,d/.~ ,d ,,g// ,d/.~ ,d | ,,g// ,d/.~ ,d ,,g// ,d/.~ ,d | ,,c// ,c/.~ ,c ,,c// ,c/.~ ,c | ,,c// ,c/.~ ,c~ ,c2 | ,,c// ,,h/.~ ,,h~ ,,h2 | ,,c+,c4",
+      dazu: ["Jeder Takt ist ein Akkord, in fünf Töne zerlegt: zwei mit der linken Hand (beide bleiben liegen), drei mit der rechten, und das zweimal. Der Schlussakkord ist vereinfacht."] }
   ],
   STUFE: { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, h: 11 },
   BUCHST: "cdefgah",
   VORZ: { C: 0, G: 1, D: 2, A: 3, E: 4, F: -1, B: -2, Am: 0, Em: 1, Hm: 2, Dm: -1, Gm: -2 },
   TONART: { C: "C-Dur", G: "G-Dur", D: "D-Dur", A: "A-Dur", E: "E-Dur", F: "F-Dur", B: "B-Dur", Am: "a-Moll", Em: "e-Moll", Hm: "h-Moll", Dm: "d-Moll", Gm: "g-Moll" },
   KREUZE: [3, 0, 4, 1, 5, 2, 6], BES: [6, 2, 5, 1, 4, 0, 3],                  // Reihenfolge der Vorzeichen als Buchstabennummern (f c g d a e h / h e a d g c f)
+  // Titel fuer Listen: deutsch, dahinter der Titel in der Originalsprache
+  name: function (l) { return l.titel + (l.titel2 ? " · " + l.titel2 : ""); },
+  // Filter: f.stufe (0 = alle), f.art ("" = alle), f.suche (Text in Titel, Originaltitel oder Herkunft), f.fuer ("gitarre": ohne reine Klavierstuecke),
+  // f.satz (nur Stuecke mit ausgeschriebener linker Hand), f.text (nur Lieder mit Liedtext)
+  passt: function (l, f) {
+    f = f || {};
+    if (f.stufe && l.stufe !== +f.stufe) return false;
+    if (f.art && l.art !== f.art) return false;
+    if (f.fuer === "gitarre" && l.nur === "klavier") return false;
+    if (f.satz && !l.links) return false;
+    if (f.text && !l.text) return false;
+    if (f.suche) { var s = String(f.suche).toLowerCase().trim(); if (s && (l.titel + " " + (l.titel2 || "") + " " + l.von + " " + this.ARTEN[l.art]).toLowerCase().indexOf(s) < 0) return false; }
+    return true;
+  },
+  filter: function (f) { var self = this; return this.liste.filter(function (l) { return self.passt(l, f); }); },
   finde: function (id) { for (var i = 0; i < this.liste.length; i++) if (this.liste[i].id === id) return this.liste[i]; return null; },
   // Vorzeichen der Tonart je Buchstabe: [c, d, e, f, g, a, h] mit -1, 0, +1
   vorzeichen: function (vz) { var a = [0, 0, 0, 0, 0, 0, 0], i; for (i = 0; i < vz; i++) a[this.KREUZE[i]] = 1; for (i = 0; i < -vz; i++) a[this.BES[i]] = -1; return a; },
@@ -210,6 +291,12 @@ var LIEDER = {
   // ein Zeichen der Melodie lesen: Ton, Pause oder Akkord
   zeichen: function (z) {
     var a = /^\[(.+)\]$/.exec(z); if (a) return { akk: a[1] };
+    if (z.indexOf("+") > 0) {                                                   // mehrere Toene zugleich
+      var teile = z.split("+"), self = this, alle = teile.map(function (x) { return self.zeichen(x); });
+      if (alle.some(function (x) { return !x || x.pause || x.akk; })) return null;
+      var letzter = alle[alle.length - 1], koepfe = alle.map(function (x) { return x.koepfe[0]; }).sort(function (p, q) { return p.m - q.m; }), oben = koepfe[koepfe.length - 1];
+      return { dauer: letzter.dauer, bind: letzter.bind, bst: oben.bst, alt: oben.alt, m: oben.m, stufe: oben.stufe, koepfe: koepfe };
+    }
     var m = /^(,*)(cis|dis|eis|fis|gis|ais|his|des|es|ges|as|ces|fes|b|r|[cdefgah])('*)(\d*\.?\d+|\/\/|\/\.|\/)?(~?)$/.exec(z);
     if (!m) return null;
     var d = m[4], dauer = d === "/" ? 0.5 : d === "//" ? 0.25 : d === "/." ? 0.75 : d ? parseFloat(d) : 1;
@@ -217,8 +304,9 @@ var LIEDER = {
     var n = m[2], bst, alt = 0;
     if (n === "b") { bst = 6; alt = -1; } else if (n === "es") { bst = 2; alt = -1; } else if (n === "as") { bst = 5; alt = -1; }
     else { bst = this.BUCHST.indexOf(n[0]); alt = n.length === 1 ? 0 : n.slice(1) === "is" ? 1 : -1; }
-    var okt = m[3].length - m[1].length;
-    return { dauer: dauer, bst: bst, alt: alt, m: 60 + this.STUFE[this.BUCHST[bst]] + alt + 12 * okt, stufe: (5 + okt) * 7 + bst, bind: m[5] === "~" };
+    var okt = m[3].length - m[1].length, e = { dauer: dauer, bst: bst, alt: alt, m: 60 + this.STUFE[this.BUCHST[bst]] + alt + 12 * okt, stufe: (5 + okt) * 7 + bst, bind: m[5] === "~" };
+    e.koepfe = [{ m: e.m, stufe: e.stufe, alt: e.alt, bst: e.bst }];
+    return e;
   },
   // eine Stimme lesen: Liste der Ereignisse mit Takt, Zeit im Takt (tt) und Zeit seit Liedanfang (t), alles in Viertelschlaegen
   stimme: function (text, M, haupt) {
@@ -284,14 +372,14 @@ var LIEDER = {
     return aus;
   },
   // Linke Hand. "satz": die ausgeschriebene Stimme. Sonst aus den Akkorden: "grund" (ein Basston), "akkord" (Dreiklang, liegen lassen),
-  // "gebrochen" (4/4: unten – oben – Mitte – oben; 3/4: unten – zwei obere – zwei obere). Die Griffe liegen eng beieinander unter der Melodie.
+  // "gebrochen" (4/4: unten – oben – Mitte – oben; 3/4: unten – zwei obere – zwei obere; 6/8: unten – zwei obere). Die Griffe liegen eng beieinander unter der Melodie.
   begleitung: function (lied, art) {
     var M = this.lesen(lied), self = this, aus = [];
-    if (art === "satz") { return (M.l || []).map(function (e) { return { t: e.t, takt: e.takt, tt: e.tt, dauer: e.dauer, pause: !!e.pause, bind: e.bind, geb: e.geb, koepfe: e.pause ? [] : [{ m: e.m, stufe: e.stufe, alt: e.alt }] }; }); }
+    if (art === "satz") { return (M.l || []).map(function (e) { return { t: e.t, takt: e.takt, tt: e.tt, dauer: e.dauer, pause: !!e.pause, bind: e.bind, geb: e.geb, koepfe: e.pause ? [] : e.koepfe.map(function (x) { return { m: x.m, stufe: x.stufe, alt: x.alt }; }) }; }); }
     var jeTakt = this.akkordeJeTakt(lied), oben = Math.min(60, M.tief - 1), unten = oben - 16, vorher = null, start = 0;
     function griff(name) {
       var a = self.akkord(name); if (!a) return null;
-      if (art === "grund") { var g = 36 + a.grund; if (g < 41) g += 12; return [g]; }
+      if (art === "grund") { var g = 36 + a.grund; if (g < 41) g += 12; while (g >= M.tief) g -= 12; return [g]; }
       var pcs = a.toene.map(function (x) { return (a.grund + x) % 12; }), best = null, wert = 1e9;
       for (var u = 0; u < pcs.length; u++) for (var o = 2; o <= 4; o++) {             // jede Umkehrung in jeder Lage
         var t = [], m = 12 * (o + 1) + pcs[u];
@@ -308,6 +396,10 @@ var LIEDER = {
     for (var nr = 0; nr < M.takte; nr++) {
       var lang = M.summen[nr], von = nr === 0 && M.auftakt ? M.lang - M.auftakt : 0, liste = jeTakt[nr];
       if (nr === 0 && M.auftakt) { aus.push({ t: start, takt: nr, tt: von, dauer: lang, pause: true, koepfe: [] }); start += lang; continue; }
+      // Akkordwechsel mitten im Schlag (z. B. auf einer Sechzehntel) fuer die linke Hand auf den Schlag davor legen
+      var raster = M.nenner === 8 ? 1.5 : 1, glatt = [];
+      liste.forEach(function (x) { var tt = Math.max(von, Math.floor(x.tt / raster + 1e-9) * raster); if (glatt.length && glatt[glatt.length - 1].tt === tt) glatt.pop(); glatt.push({ tt: tt, name: x.name }); });
+      liste = glatt;
       if (!liste.length || liste[0].tt > von) liste = [{ tt: von, name: null }].concat(liste);
       for (var i = 0; i < liste.length; i++) {
         var ab = liste[i].tt, bis = i + 1 < liste.length ? liste[i + 1].tt : von + lang, laenge = bis - ab, g = liste[i].name ? griff(liste[i].name) : null;
@@ -316,6 +408,7 @@ var LIEDER = {
         vorher = art === "grund" ? vorher : g;
         var letzter = nr === M.takte - 1, teile = [];
         if (art !== "gebrochen" || g.length < 3 || letzter || laenge < 2 || laenge % 1) teile.push([laenge, g]);
+        else if (M.nenner === 8) { teile.push([laenge / 2, [g[0]]]); teile.push([laenge / 2, [g[1], g[2]]]); }
         else if (M.zaehler === 3) { teile.push([1, [g[0]]]); for (var b = 1; b < laenge; b++) teile.push([1, [g[1], g[2]]]); }
         else for (b = 0; b < laenge; b++) teile.push([1, [g[[0, 2, 1, 2][b % 4]]]]);
         var zeit = ab;
@@ -337,3 +430,4 @@ var LIEDER = {
     return a;
   }
 };
+LIEDER.liste.sort(function (a, b) { return a.stufe - b.stufe; });      // nach Stufen ordnen; innerhalb einer Stufe bleibt die Reihenfolge der Datei
