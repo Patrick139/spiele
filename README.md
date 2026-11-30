@@ -9,9 +9,12 @@ Spiele und Lernprogramme für den Browser, ohne Werbung und ohne Server. Veröff
 | `index.html`, `js/`, `style.css` | Startseite und Tetris (allein oder zu zweit im selben WLAN) |
 | `spiele/snake`, `spiele/asteroids`, `spiele/schiessbude` | je ein Spiel in einer Datei |
 | `spiele/dungeon` | „Der Zehnte“ (Dungeon), eine Datei je Baustein in `js/` |
-| `spiele/gitarre` | Gitarre: Griffbrett, Noten, Akkorde, Theorie, Lieder; auch mit echter Gitarre |
+| `spiele/gitarre` | Gitarre: Griffbrett, Noten, Akkorde (mit Erklärung und Nachschlagen), Theorie, Lesen (Tabulatur, Noten, Griffbild, Akkorde über dem Text), Lieder; auch mit echter Gitarre |
 | `spiele/lernen` | Lernecke für Kinder; darin `noten/` (Notenrally, Klavier) und `koreanisch/` (Lernkarten und Themenübungen, eigene `LIESMICH.md`) |
-| `spiele/lieder.js` | Melodien für Gitarre und Klavier |
+| `spiele/liederbuch` | Liederbuch: jedes Lied als Notenblatt für Klavier (Melodie oder beide Hände) oder Gitarre (Tabulatur, Noten, Akkorde über dem Text), zum Drucken |
+| `spiele/lieder.js` | Liedersammlung in vier Stufen: Melodie, Akkorde, Text, bei einigen Stücken die linke Hand |
+| `spiele/notensatz.js` | zeichnet Noten, Tabulatur, Klaviersystem und Liedblatt; gemeinsam für Gitarre, Klavier und Liederbuch |
+| `spiele/akkorde.js` | Gitarrengriffe mit Griffbild, Beschreibung in Worten und Schlagmustern |
 | `sw.js`, `manifest.json` | Offline-Ablage und Installation als App |
 | `zurueck.js` | Knopf „‹ Spiele“ in den Einzelspielen |
 | `tests/`, `.github/workflows/` | Prüfungen; laufen bei jedem Pull Request von selbst |
@@ -20,16 +23,17 @@ Spiele und Lernprogramme für den Browser, ohne Werbung und ohne Server. Veröff
 
 - Kein Build-Schritt, keine fremden Bibliotheken außer `js/qrcode.js`. Jede Seite läuft direkt aus dem Ordner.
 - Neue oder entfernte Dateien in `sw.js` in die Liste `DATEIEN` eintragen und dort `VERSION` erhöhen; das erledigt `node tests/pruefe.mjs --sw`. Geänderte Dateien holt sich die Seite im Hintergrund selbst; sie sind beim übernächsten Öffnen da.
-- Spielstände liegen im `localStorage` des Browsers. Schlüssel nicht umbenennen, sonst sind die Stände weg: `snake.hiscore`, `asteroids_high`, `notenrally`, `gitarre_*`, `koreanisch_v1`, dazu die Schlüssel von Dungeon, Lernecke und Schießbude.
+- Spielstände liegen im `localStorage` des Browsers. Schlüssel nicht umbenennen, sonst sind die Stände weg: `snake.hiscore`, `asteroids_high`, `notenrally`, `gitarre_*`, `liederbuch`, `koreanisch_v1`, dazu die Schlüssel von Dungeon, Lernecke und Schießbude.
 - Koreanisch: Einträge in den Datendateien nur am Ende anhängen (siehe `spiele/lernen/koreanisch/LIESMICH.md`).
-- Neue Lieder: in `spiele/lieder.js` anhängen; Gitarre und Klavier zeigen sie von selbst. Die Schreibweise steht oben in der Datei.
+- Neue Lieder: in `spiele/lieder.js` bei ihrer Stufe eintragen; Gitarre, Klavier und Liederbuch zeigen sie von selbst. Die Schreibweise steht oben in der Datei. Die `id` eines Lieds nie ändern (daran hängen die Haken für geschaffte Lieder).
+- Nur gemeinfreie Lieder aufnehmen (Volkslieder, Urheber seit mehr als 70 Jahren tot). Das Repository ist öffentlich; geschützte Lieder wie „White Christmas“ oder „Feliz Navidad“ gehören nicht hinein.
 
 ## Prüfungen
 
 Bei jedem Pull Request und nach jedem Merge prüft GitHub von selbst (Reiter „Actions“, grüner Haken oder rotes Kreuz am Pull Request):
 
-- `node tests/pruefe.mjs` – Syntax aller Skripte, Verweise in den Seiten, Liste in `sw.js`, Takte der Lieder, Koreanisch-Daten samt Tondateien. Braucht nur Node, keine Pakete.
-- `node tests/browser.mjs` – startet jede Seite in PC- und Handygröße und spielt Gitarre, Notenrally und Koreanisch kurz an. Braucht das Paket `playwright` (Einrichtung steht oben in der Datei).
+- `node tests/pruefe.mjs` – Syntax aller Skripte, Verweise in den Seiten, Liste in `sw.js`, Lieder (Takte, Tonumfang, Griffe zu allen Akkorden, linke Hand), Koreanisch-Daten samt Tondateien. Braucht nur Node, keine Pakete.
+- `node tests/browser.mjs` – startet jede Seite in PC- und Handygröße und spielt Gitarre, Notenrally, Liederbuch und Koreanisch kurz an (jedes Lied in jeder Darstellung). Braucht das Paket `playwright` (Einrichtung steht oben in der Datei).
 
 Ein rotes Kreuz heißt: nicht übernehmen, die Meldung steht im Protokoll des Laufs.
 

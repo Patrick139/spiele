@@ -1,40 +1,339 @@
-// lieder.js — einfache Lieder zum Nachspielen, gemeinsam fuer Gitarre (spiele/gitarre) und Klavier (spiele/lernen/noten).
-// Kein Modul; globales Objekt LIEDER. Alle Melodien sind alte Volks- und Kinderlieder bzw. Beethoven (gemeinfrei), alle in C-Dur, 4/4-Takt.
+// lieder.js — Liedersammlung, gemeinsam fuer Gitarre (spiele/gitarre), Klavier (spiele/lernen/noten) und das Liederbuch (spiele/liederbuch).
+// Kein Modul; globales Objekt LIEDER. Alle Melodien und Texte sind gemeinfrei (Volkslieder, Kirchenlieder und Klassik; Urheber seit mehr als
+// 70 Jahren tot). Die Saetze (Akkorde, linke Hand) sind eigene, einfache Fassungen. Geschuetzte Lieder gehoeren nicht in diese Datei.
 //
-// Schreibweise einer Melodie: Toene durch Leerzeichen getrennt, Takte durch "|".
-//   c d e f g a h   Stammtoene (deutsch: h, nicht b), von c aufwaerts
-//   ,g              Komma davor: eine Oktave tiefer (das g unter dem c)
-//   c'              Strich dahinter: eine Oktave hoeher
-//   g2  g4  g1.5    Zahl dahinter: Dauer in Schlaegen (ohne Zahl 1 = Viertelnote)
-//   g/              Schraegstrich: halber Schlag (Achtelnote)
-// LIEDER.toene(lied, c) liefert die Toene als Liste {m, dauer, takt, name}; c = MIDI-Nummer, auf der das "c" liegen soll
-// (Klavier 60 = c′, Gitarre 48 = klingendes c, A-Saite 3. Bund).
+// Ein Lied:  id (nie aendern, daran haengen die gespeicherten Haken), titel, von (Herkunft), art (Schluessel aus ARTEN), stufe 1 bis 4,
+//            takt ("4/4", "3/4", "3/8"), tonart ("C", "G", "D", "Am", "Em", "Dm", "Hm"), tempo (Viertel je Minute),
+//            noten (Melodie), links (ausgeschriebene linke Hand, selten), text (Zeilen mit Akkorden in eckigen Klammern), vz (Vorzeichen
+//            abweichend von der Tonart, z. B. 0 bei dorischen Liedern).
+// Schreibweise der Melodie: Zeichen durch Leerzeichen getrennt, Takte durch "|".
+//   c d e f g a h     Stammtoene (deutsch: h, nicht b), c = c′ (mittleres C)
+//   fis cis gis  b es as   Toene mit Kreuz (-is) oder Be (b = erniedrigtes h, es, as, des, ges)
+//   ,g  ,,a           Komma davor: eine Oktave tiefer je Komma
+//   c'                Strich dahinter: eine Oktave hoeher
+//   g2  g3  g1.5      Zahl dahinter: Dauer in Schlaegen (ohne Zahl 1 = Viertelnote)
+//   g/  g//  g/.      Achtel, Sechzehntel, punktierte Achtel
+//   r  r2  r/         Pause
+//   g3~               Bogen: der Ton wird mit dem naechsten gleichen Ton zusammen ausgehalten
+//   [G7]              Akkord, gilt ab dem naechsten Zeichen
+// Ein kuerzerer erster Takt ist ein Auftakt; der letzte Takt ist dann um so viel kuerzer.
+// LIEDER.toene(lied, c) liefert die spielbaren Toene der Melodie {m, dauer, t, takt, name}; c = MIDI-Nummer, auf der das "c" liegen soll
+// (Klavier 60 = c′, Gitarre 48 = klingendes c, A-Saite 3. Bund). LIEDER.lesen(lied) liefert alles fuer den Notensatz,
+// LIEDER.begleitung(lied, art) die linke Hand ("grund", "akkord", "gebrochen" aus den Akkorden berechnet, "satz" = ausgeschrieben).
 var LIEDER = {
+  STUFEN: ["", "Stufe 1 · erste Lieder, nur Stammtöne", "Stufe 2 · Achtel, punktierte Noten, Auftakt", "Stufe 3 · Vorzeichen, Läufe, mehr Akkorde", "Stufe 4 · klassische Stücke"],
+  ARTEN: { kinder: "Kinderlieder", volk: "Volkslieder", weihnacht: "Weihnachten", welt: "Aus aller Welt", klassik: "Klassik" },
   liste: [
-    { id: "entchen", titel: "Alle meine Entchen", tempo: 100,
-      noten: "c d e f | g2 g2 | a a a a | g4 | a a a a | g4 | f f f f | e2 e2 | d d d d | c4" },
-    { id: "haenschen", titel: "Hänschen klein", tempo: 108,
-      noten: "g e e2 | f d d2 | c d e f | g g g2 | g e e2 | f d d2 | c e g g | c4 | " +
-             "d d d d | d e f2 | e e e e | e f g2 | g e e2 | f d d2 | c e g g | c4" },
-    { id: "jakob", titel: "Bruder Jakob", tempo: 104,
-      noten: "c d e c | c d e c | e f g2 | e f g2 | g/ a/ g/ f/ e c | g/ a/ g/ f/ e c | c ,g c2 | c ,g c2" },
-    { id: "freude", titel: "Freude schöner Götterfunken", tempo: 112,
-      noten: "e e f g | g f e d | c c d e | e1.5 d/ d2 | e e f g | g f e d | c c d e | d1.5 c/ c2 | " +
-             "d d e c | d e/ f/ e c | d e/ f/ e d | c d ,g2 | e e f g | g f e d | c c d e | d1.5 c/ c2" },
-    { id: "weihnachtsmann", titel: "Morgen kommt der Weihnachtsmann", tempo: 104,
-      noten: "c c g g | a a g2 | f f e e | d d c2 | g g f f | e e d2 | g g f f | e e d2 | c c g g | a a g2 | f f e e | d d c2" }
+    // ---------- Stufe 1 ----------
+    { id: "entchen", titel: "Alle meine Entchen", von: "Kinderlied, 19. Jh.", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 100,
+      noten: "[C] c d e f | g2 g2 | [F] a a a a | [C] g4 | [F] a a a a | [C] g4 | [G7] f f f f | [C] e2 e2 | [G7] d d d d | [C] c4",
+      text: ["[C]Alle meine Entchen [F]schwimmen auf dem [C]See,", "[F]schwimmen auf dem [C]See,", "[G7]Köpfchen in das [C]Wasser,", "[G7]Schwänzchen in die [C]Höh’."] },
+    { id: "haenschen", titel: "Hänschen klein", von: "Volksweise, Text Franz Wiedemann 1860", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 108,
+      noten: "[C] g e e2 | [G7] f d d2 | [C] c d e f | g g g2 | [C] g e e2 | [G7] f d d2 | [C] c e g g | c4 | " +
+             "[G7] d d d d | d e f2 | [C] e e e e | e f g2 | [C] g e e2 | [G7] f d d2 | [C] c e g g | c4",
+      text: ["[C]Hänschen klein [G7]ging allein [C]in die weite Welt hinein.", "[C]Stock und Hut [G7]steht ihm gut, [C]ist gar wohlgemut.",
+             "[G7]Aber Mutter weinet sehr, [C]hat ja nun kein Hänschen mehr.", "[C]Da besinnt [G7]sich das Kind, [C]läuft nach Haus geschwind."] },
+    { id: "jakob", titel: "Bruder Jakob", von: "Kanon aus Frankreich, 18. Jh.", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 104,
+      noten: "[C] c d e c | c d e c | e f g2 | e f g2 | g/ a/ g/ f/ e c | g/ a/ g/ f/ e c | c ,g c2 | c ,g c2",
+      text: ["[C]Bruder Jakob, Bruder Jakob,", "schläfst du noch? Schläfst du noch?", "Hörst du nicht die Glocken? Hörst du nicht die Glocken?", "Ding, dang, dong. Ding, dang, dong."] },
+    { id: "weihnachtsmann", titel: "Morgen kommt der Weihnachtsmann", von: "Melodie aus Frankreich, 18. Jh.", art: "weihnacht", stufe: 1, takt: "4/4", tonart: "C", tempo: 104,
+      noten: "[C] c c g g | [F] a a [C] g2 | [F] f f [C] e e | [G7] d d [C] c2 | [C] g g [F] f f | [C] e e [G7] d2 | [C] g g [F] f f | [C] e e [G7] d2 | " +
+             "[C] c c g g | [F] a a [C] g2 | [F] f f [C] e e | [G7] d d [C] c2" },
+    { id: "kuckuck", titel: "Kuckuck, Kuckuck, ruft’s aus dem Wald", von: "Volksweise, Text Hoffmann von Fallersleben 1835", art: "kinder", stufe: 1, takt: "3/4", tonart: "C", tempo: 112,
+      noten: "[C] g e r | g e r | [G7] d c d | [C] c2 r | [G7] d d e | f2 d | [C] e e f | g2 e | [C] g e r | g e r | [G7] f e d | [C] c2 r",
+      text: ["[C]Kuckuck, Kuckuck, [G7]ruft’s aus dem [C]Wald.", "[G7]Lasset uns singen, [C]tanzen und springen!", "[C]Frühling, Frühling [G7]wird es nun [C]bald."] },
+    { id: "summ", titel: "Summ, summ, summ", von: "Volksweise, Text Hoffmann von Fallersleben 1835", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 112,
+      noten: "[C] g2 [G7] f2 | [C] e4 | [G7] d e f d | [C] c4 | [C] e f g e | [G7] d e f d | [C] e f g e | [G7] d e f d | [C] g2 [G7] f2 | [C] e4 | [G7] d e f d | [C] c4",
+      text: ["[C]Summ, [G7]summ, [C]summ, [G7]Bienchen summ he[C]rum!", "[C]Ei, wir tun dir [G7]nichts zuleide, [C]flieg nur aus in [G7]Wald und Heide.", "[C]Summ, [G7]summ, [C]summ, [G7]Bienchen summ he[C]rum!"] },
+    { id: "lamm", titel: "Mary Had a Little Lamb", von: "Kinderlied aus den USA, 1830", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 108,
+      noten: "[C] e d c d | e e e2 | [G7] d d d2 | [C] e g g2 | [C] e d c d | e e e e | [G7] d d e d | [C] c4",
+      text: ["[C]Mary had a little lamb, [G7]little lamb, [C]little lamb,", "[C]Mary had a little lamb, its [G7]fleece was white as [C]snow."] },
+    { id: "clair", titel: "Au clair de la lune", von: "Volkslied aus Frankreich, 18. Jh.", art: "welt", stufe: 1, takt: "4/4", tonart: "C", tempo: 100,
+      noten: "[C] c c c d | [G7] e2 d2 | [C] c e [G7] d d | [C] c4 | [C] c c c d | [G7] e2 d2 | [C] c e [G7] d d | [C] c4 | " +
+             "[G] d d d d | [D7] ,a2 ,a2 | [G] d c ,h ,a | [G7] ,g4 | [C] c c c d | [G7] e2 d2 | [C] c e [G7] d d | [C] c4",
+      text: ["[C]Au clair de la [G7]lune, [C]mon a[G7]mi Pier[C]rot,", "[C]prête-moi ta [G7]plume [C]pour é[G7]crire un [C]mot.",
+             "[G]Ma chandelle est [D7]morte, [G]je n’ai plus de [G7]feu.", "[C]Ouvre-moi ta [G7]porte, [C]pour l’a[G7]mour de [C]Dieu."] },
+    { id: "fuchs", titel: "Fuchs, du hast die Gans gestohlen", von: "Volksweise, Text Ernst Anschütz 1824", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 112,
+      noten: "[C] c d e f | g g g g | [F] a f c' a | [C] g4 | [F] a f c' a | [C] g4 | [G7] g f f f | [C] f e e e | [G7] e d e d | [C] c e g2 | " +
+             "[G7] g f f f | [C] f e e e | [G7] e d e d | [C] c4",
+      text: ["[C]Fuchs, du hast die Gans gestohlen, [F]gib sie wieder [C]her, [F]gib sie wieder [C]her,",
+             "[G7]sonst wird dich der [C]Jäger holen [G7]mit dem Schießge[C]wehr,", "[G7]sonst wird dich der [C]Jäger holen [G7]mit dem Schießge[C]wehr."] },
+    { id: "mond", titel: "Der Mond ist aufgegangen", von: "J. A. P. Schulz 1790, Text Matthias Claudius", art: "volk", stufe: 1, takt: "4/4", tonart: "C", tempo: 84,
+      noten: "c | [C] d c [F] f e | [G7] d2 [C] c e | [C] e e [F] a g | [G7] f2 [C] e e | [C] e e [F] f e | [G7] d3 c | " +
+             "[C] d c [F] f e | [G7] d2 [C] c e | [C] e e [F] a g | [G7] f2 [C] e e | [C] e e [F] f e | [G7] d d [C] c",
+      text: ["Der [C]Mond ist [F]aufge[G7]gan[C]gen,", "die [C]goldnen [F]Sternlein [G7]pran[C]gen", "am [C]Himmel [F]hell und [G7]klar;",
+             "der [C]Wald steht [F]schwarz und [G7]schwei[C]get,", "und [C]aus den [F]Wiesen [G7]stei[C]get", "der [C]weiße [F]Nebel [G7]wunder[C]bar."] },
+    { id: "aura", titel: "Aura Lee", von: "George R. Poulton 1861", art: "welt", stufe: 1, takt: "4/4", tonart: "C", tempo: 92,
+      noten: "[C] g c' h c' | [D7] d' a d'2 | [G7] c' h a h | [C] c'4 | [C] g c' h c' | [D7] d' a d'2 | [G7] c' h a h | [C] c'4 | " +
+             "[C] e' e' e'2 | [Am] e' e' e'2 | [C] e' d' [G7] c' d' | [C] e'4 | [C] e' e' [F] f' e' | [D7] d' a d'2 | [G7] c' h a h | [C] c'4",
+      text: ["[C]As the blackbird [D7]in the spring, [G7]’neath the willow [C]tree,", "[C]sat and piped, I [D7]heard him sing, [G7]singing Aura [C]Lee.",
+             "[C]Aura Lee, [Am]Aura Lee, [C]maid of [G7]golden [C]hair,", "[C]sunshine [F]came a[D7]long with thee, and [G7]swallows in the [C]air."] },
+    // ---------- Stufe 2 ----------
+    { id: "freude", titel: "Freude schöner Götterfunken", von: "Ludwig van Beethoven 1824, Text Friedrich Schiller", art: "klassik", stufe: 2, takt: "4/4", tonart: "C", tempo: 112,
+      noten: "[C] e e f g | [G7] g f e d | [C] c c d e | [G7] e1.5 d/ d2 | [C] e e f g | [G7] g f e d | [C] c c d e | [G7] d1.5 c/ [C] c2 | " +
+             "[G7] d d [C] e c | [G7] d e/ f/ [C] e c | [G7] d e/ f/ [C] e d | [C] c d [G7] ,g2 | [C] e e f g | [G7] g f e d | [C] c c d e | [G7] d1.5 c/ [C] c2",
+      text: ["[C]Freude, schöner [G7]Götterfunken, [C]Tochter aus E[G7]lysium,", "[C]wir betreten [G7]feuertrunken, [C]Himmlische, dein [G7]Heilig[C]tum.",
+             "[G7]Deine [C]Zauber [G7]binden [C]wieder, [G7]was die [C]Mode [C]streng ge[G7]teilt;", "[C]alle Menschen [G7]werden Brüder, [C]wo dein sanfter [G7]Flügel [C]weilt."] },
+    { id: "jingle", titel: "Jingle Bells", von: "James Lord Pierpont 1857", art: "weihnacht", stufe: 2, takt: "4/4", tonart: "C", tempo: 120,
+      noten: "[C] e e e2 | e e e2 | e g c1.5 d/ | e4 | [F] f f f1.5 f/ | [C] f e e e/ e/ | [G7] e d d e | d2 g2 | " +
+             "[C] e e e2 | e e e2 | e g c1.5 d/ | e4 | [F] f f f1.5 f/ | [C] f e e e/ e/ | [G7] g g f d | [C] c4",
+      text: ["[C]Jingle bells, jingle bells, jingle all the way.", "[F]Oh what fun it [C]is to ride in a [G7]one-horse open sleigh, hey!",
+             "[C]Jingle bells, jingle bells, jingle all the way.", "[F]Oh what fun it [C]is to ride in a [G7]one-horse open [C]sleigh."] },
+    { id: "geburtstag", titel: "Zum Geburtstag viel Glück", von: "Mildred und Patty Hill 1893", art: "kinder", stufe: 2, takt: "3/4", tonart: "C", tempo: 100,
+      noten: "g/ g/ | [C] a g c' | [G7] h2 g/ g/ | a g d' | [C] c'2 g/ g/ | g' e' c' | [F] h a f'/ f'/ | [C] e' c' [G7] d' | [C] c'2",
+      text: ["Zum Ge[C]burtstag viel [G7]Glück, zum Geburtstag viel [C]Glück,", "zum Geburtstag, liebe(r) [F]…, zum Ge[C]burtstag [G7]viel [C]Glück!"] },
+    { id: "stille", titel: "Stille Nacht, heilige Nacht", von: "Franz Xaver Gruber 1818, Text Joseph Mohr", art: "weihnacht", stufe: 2, takt: "3/4", tonart: "C", tempo: 84,
+      noten: "[C] g1.5 a/ g | e3 | g1.5 a/ g | e3 | [G7] d'2 d' | h3 | [C] c'2 c' | g3 | [F] a2 a | c'1.5 h/ a | [C] g1.5 a/ g | e3 | " +
+             "[F] a2 a | c'1.5 h/ a | [C] g1.5 a/ g | e3 | [G7] d'2 d' | f'1.5 d'/ h | [C] c'3 | e'3 | [C] c' g e | [G7] g1.5 f/ d | [C] c3~ | c3",
+      text: ["[C]Stille Nacht, heilige Nacht!", "[G7]Alles schläft, [C]einsam wacht", "[F]nur das traute, hoch[C]heilige Paar.",
+             "[F]Holder Knabe im [C]lockigen Haar,", "[G7]schlaf in himmlischer [C]Ruh,", "[C]schlaf in [G7]himmlischer [C]Ruh."] },
+    { id: "froehliche", titel: "O du fröhliche", von: "Weise aus Sizilien, Text Johannes Daniel Falk 1816", art: "weihnacht", stufe: 2, takt: "4/4", tonart: "C", tempo: 92,
+      noten: "[C] g2 [F] a2 | [C] g1.5 f/ e f | [C] g2 [F] a2 | [C] g1.5 f/ e f | [C] g2 g2 | [D7] a2 h c' | [G] h2 [D7] a2 | [G] g4 | " +
+             "[G7] d1.5 e/ d e | f1.5 g/ f2 | [C] e1.5 f/ e f | g1.5 a/ g2 | [C] c' h [F] a g | [F] c' a [G7] g f | [C] e2 [G7] d2 | [C] c4",
+      text: ["[C]O du [F]fröh[C]liche, [C]o du [F]se[C]lige,", "[C]gnaden[D7]bringende [G]Weih[D7]nachts[G]zeit!",
+             "[G7]Welt ging verloren, [C]Christ ist geboren:", "[C]Freue, [F]freue dich, o [C]Chris[G7]ten[C]heit!"] },
+    { id: "joy", titel: "Joy to the World", von: "Lowell Mason 1839, Text Isaac Watts", art: "weihnacht", stufe: 2, takt: "4/4", tonart: "C", tempo: 104,
+      noten: "[C] c'2 h1.5 a/ | g3 f | e2 [G7] d2 | [C] c3 g | [F] a3 a | [G7] h3 h | [C] c'3 c' | c' h a g | g1.5 f/ e c' | c' h a g | g1.5 f/ e e | " +
+             "e e e e/ f/ | g3 f/ e/ | [G7] d d d d/ e/ | f3 e/ d/ | [C] c c'2 [F] a | [C] g1.5 f/ e [G7] f | [C] e2 [G7] d2 | [C] c4",
+      text: ["[C]Joy to the world, the Lord [G7]is [C]come!", "Let [F]earth re[G7]ceive her [C]King;", "let every heart prepare Him room,",
+             "and heaven and nature sing, and [G7]heaven and nature sing,", "and [C]heaven, and [F]heaven and [C]na[G7]ture [C]sing."] },
+    { id: "tochter", titel: "Tochter Zion (Anfang)", von: "Georg Friedrich Händel 1747", art: "weihnacht", stufe: 2, takt: "4/4", tonart: "C", tempo: 96,
+      noten: "[C] g2 e1.5 f/ | g2 c2 | [G7] d/ e/ f/ g/ f e | [G] d4 | [C] e/ f/ g/ a/ g g | c'2 g2 | [F] f [C] e [G7] d1.5 c/ | [C] c4",
+      text: ["[C]Tochter Zion, [G7]freue [G]dich,", "[C]jauchze laut, Je[F]ru[G7]sa[C]lem!"] },
+    { id: "voegel", titel: "Alle Vögel sind schon da", von: "Volksweise, Text Hoffmann von Fallersleben 1835", art: "volk", stufe: 2, takt: "4/4", tonart: "C", tempo: 108,
+      noten: "[C] c1.5 e/ g c' | [F] a c'/ a/ [C] g2 | [G7] f1.5 g/ [C] e c | [G7] d2 [C] c2 | [C] g g [G7] f f | [C] e g/ e/ [G7] d2 | [C] g g [G7] f f | [C] e g/ e/ [G7] d2 | " +
+             "[C] c1.5 e/ g c' | [F] a c'/ a/ [C] g2 | [G7] f1.5 g/ [C] e c | [G7] d2 [C] c2",
+      text: ["[C]Alle Vögel [F]sind schon [C]da, [G7]alle [C]Vögel, [G7]al[C]le!", "[C]Welch ein [G7]Singen, [C]Musi[G7]ziern, [C]Pfeifen, [G7]Zwitschern, [C]Tiri[G7]liern!",
+             "[C]Frühling will nun [F]einmar[C]schiern, [G7]kommt mit [C]Sang und [G7]Schal[C]le."] },
+    { id: "brahms", titel: "Guten Abend, gut’ Nacht", von: "Johannes Brahms 1868", art: "klassik", stufe: 2, takt: "3/4", tonart: "C", tempo: 80,
+      noten: "e/ e/ | [C] g1.5 e/ e | g2 e/ g/ | c' h1.5 a/ | [G7] a g d/ e/ | f d d/ e/ | f2 d/ f/ | h/ a/ g h | [C] c'2 c/ c/ | " +
+             "[F] c'2 a/ f/ | [C] g2 e/ c/ | [G7] f g a | [C] g2 c/ c/ | [F] c'2 a/ f/ | [C] g2 e/ c/ | [G7] f1.5 e/ d | [C] c2",
+      text: ["Guten [C]Abend, gut’ Nacht, mit Rosen be[G7]dacht,", "mit Näglein besteckt, schlupf unter die [C]Deck.",
+             "Morgen [F]früh, wenn Gott [C]will, wirst du [G7]wieder ge[C]weckt,", "morgen [F]früh, wenn Gott [C]will, wirst du [G7]wieder ge[C]weckt."] },
+    { id: "amazing", titel: "Amazing Grace", von: "Weise aus den USA, Text John Newton 1772", art: "welt", stufe: 2, takt: "3/4", tonart: "G", tempo: 84,
+      noten: "d | [G] g2 h/ g/ | h2 a | [C] g2 e | [G] d2 d | [G] g2 h/ g/ | h2 a | [D7] d'3~ | d'2 h | [G] d'1.5 h/ d'/ h/ | g2 d | [C] e1.5 g/ g/ e/ | [G] d2 d | " +
+             "[G] g2 h/ g/ | h2 [D7] a | [G] g3~ | g2",
+      text: ["A[G]mazing grace, how [C]sweet the [G]sound,", "that [G]saved a wretch like [D7]me!", "I [G]once was lost, but [C]now am [G]found,", "was [G]blind, but [D7]now I [G]see."] },
+    { id: "auld", titel: "Auld Lang Syne", von: "Weise aus Schottland, Text Robert Burns 1788", art: "welt", stufe: 2, takt: "4/4", tonart: "G", tempo: 96,
+      noten: "d | [G] g1.5 g/ g h | [D7] a1.5 g/ a h | [G] g1.5 g/ h d' | [C] e'3 e' | [G] d'1.5 h/ h g | [D7] a1.5 g/ a h | [Em] g1.5 e/ [D7] e d | [G] g3 e' | " +
+             "[G] d'1.5 h/ h g | [D7] a1.5 g/ a e' | [G] d'1.5 h/ h d' | [C] e'3 e' | [G] d'1.5 h/ h g | [D7] a1.5 g/ a h | [Em] g1.5 e/ [D7] e d | [G] g3",
+      text: ["Should [G]auld acquaintance [D7]be forgot, and [G]never brought to [C]mind?", "Should [G]auld acquaintance [D7]be forgot, and [Em]days of [D7]auld lang [G]syne?",
+             "For [G]auld lang syne, my [D7]dear, for auld lang [G]syne,", "we’ll tak a [C]cup o’ [G]kindness yet, for [D7]auld lang [G]syne."] },
+    { id: "susanna", titel: "Oh! Susanna", von: "Stephen Foster 1848", art: "welt", stufe: 2, takt: "4/4", tonart: "C", tempo: 116,
+      noten: "c/ d/ | [C] e g g1.5 a/ | g e c1.5 d/ | e e d c | [G7] d3 c/ d/ | [C] e g g1.5 a/ | g e c1.5 d/ | e e [G7] d d | [C] c3 r | " +
+             "[F] f2 f2 | a a2 a | [C] g g e c | [G7] d3 c/ d/ | [C] e g g1.5 a/ | g e c1.5 d/ | e e [G7] d d | [C] c3",
+      text: ["Oh, I [C]come from Alabama with my banjo on my [G7]knee,", "I’m [C]going to Louisiana, my true love [G7]for to [C]see.",
+             "[F]Oh! Susanna, oh [C]don’t you cry for [G7]me,", "for I [C]come from Alabama with my banjo [G7]on my [C]knee."] },
+    { id: "sailor", titel: "Drunken Sailor", von: "Seemannslied, 19. Jh.", art: "welt", stufe: 2, takt: "4/4", tonart: "Dm", vz: 0, tempo: 112,
+      noten: "[Dm] a a/ a/ a a/ a/ | a d f a | [C] g g/ g/ g g/ g/ | g c e g | [Dm] a a/ a/ a a/ a/ | a h c' d' | [C] c' a g e | [Dm] d2 d2 | " +
+             "[Dm] a2 a2 | a d f a | [C] g2 g2 | g c e g | [Dm] a2 a2 | a h c' d' | [C] c' a g e | [Dm] d2 d2",
+      text: ["[Dm]What shall we do with the drunken sailor, [C]what shall we do with the drunken sailor,", "[Dm]what shall we do with the drunken sailor, [C]early in the [Dm]morning?",
+             "[Dm]Way, hay and up she rises, [C]way, hay and up she rises,", "[Dm]way, hay and up she rises, [C]early in the [Dm]morning."] },
+    { id: "sakura", titel: "Sakura", von: "Volkslied aus Japan", art: "welt", stufe: 2, takt: "4/4", tonart: "Am", tempo: 80,
+      noten: "[Am] a a h2 | a a h2 | a h c' h | [Dm] a h/ a/ f2 | [Am] e c e f | [E] e e/ c/ ,h2 | [Am] a h c' h | [Dm] a h/ a/ f2 | " +
+             "[Am] e c e f | [E] e e/ c/ ,h2 | [Am] a a h2 | a a h2 | [Dm] e f h/ a/ f | [E] e4" },
+    { id: "scarborough", titel: "Scarborough Fair", von: "Volkslied aus England", art: "welt", stufe: 2, takt: "3/4", tonart: "Dm", vz: 0, tempo: 100,
+      noten: "[Dm] d2 d | a2 a | [C] e1.5 f/ e | [Dm] d3 | [F] r a c' | [Dm] d'2 c' | [F] a [G] h g | [Dm] a3~ | a2 d' | [F] d'2 d' | [C] c'2 a | [Dm] a g f | " +
+             "[C] e c2~ | c3 | [Dm] d2 a | [C] g2 f | [Dm] e d [C] c | [Dm] d3~ | d3",
+      text: ["[Dm]Are you going to [C]Scarborough [Dm]Fair?", "[F]Parsley, [Dm]sage, rose[F]ma[G]ry and [Dm]thyme.",
+             "Re[F]member [C]me to [Dm]one who lives [C]there,", "[Dm]she once [C]was a [Dm]true love [C]of [Dm]mine."] },
+    // ---------- Stufe 3 ----------
+    { id: "tannenbaum", titel: "O Tannenbaum", von: "Volksweise, Text Ernst Anschütz 1824", art: "weihnacht", stufe: 3, takt: "3/4", tonart: "G", tempo: 92,
+      noten: "d | [G] g/. g// g a | h/. h// h1.5 h/ | [Am] a/ h/ c' [D7] fis | a [G] g d | [G] g/. g// g a | h/. h// h1.5 h/ | [Am] a/ h/ c' [D7] fis | a [G] g d'/ d'/ | " +
+             "[Em] h e'1.5 d'/ | [Am] d'/ c'/ c'1.5 c'/ | [D7] c'/ a/ d'1.5 c'/ | [G] c'/ h/ h d | [G] g/. g// g a | h/. h// h1.5 h/ | [Am] a/ h/ c' [D7] fis | a [G] g",
+      text: ["O [G]Tannenbaum, o Tannenbaum, wie [Am]treu sind [D7]deine [G]Blätter!", "O [G]Tannenbaum, o Tannenbaum, wie [Am]treu sind [D7]deine [G]Blätter!",
+             "Du [Em]grünst nicht nur zur [Am]Sommerzeit, nein [D7]auch im Winter, [G]wenn es schneit.", "O [G]Tannenbaum, o Tannenbaum, wie [Am]treu sind [D7]deine [G]Blätter!"] },
+    { id: "wish", titel: "We Wish You a Merry Christmas", von: "Weihnachtslied aus England", art: "weihnacht", stufe: 3, takt: "3/4", tonart: "G", tempo: 120,
+      noten: "d | [G] g g/ a/ g/ fis/ | [C] e e e | [A7] a a/ h/ a/ g/ | [D] fis d d | [H7] h h/ c'/ h/ a/ | [Em] g e d/ d/ | [C] e [D7] a fis | [G] g2 d | " +
+             "[G] g g g | [D] fis2 fis | [Em] g fis e | [D] d2 a | [G] h a g | [D] d' d d/ d/ | [C] e [D7] a fis | [G] g2",
+      text: ["We [G]wish you a merry [C]Christmas, we [A7]wish you a merry [D]Christmas,", "we [H7]wish you a merry [Em]Christmas and a [C]happy [D7]new [G]year.",
+             "Good [G]tidings we [D]bring to [Em]you and your [D]kin;", "good [G]tidings for [D]Christmas and a [C]happy [D7]new [G]year."] },
+    { id: "deck", titel: "Deck the Halls", von: "Weise aus Wales, 16. Jh.", art: "weihnacht", stufe: 3, takt: "4/4", tonart: "C", tempo: 120,
+      noten: "[C] g1.5 f/ e d | c d e c | [G7] d/ e/ f/ d/ [C] e1.5 d/ | c [G7] ,h [C] c2 | [C] g1.5 f/ e d | c d e c | [G7] d/ e/ f/ d/ [C] e1.5 d/ | c [G7] ,h [C] c2 | " +
+             "[G7] d1.5 e/ f d | [C] e1.5 f/ g d | e/ fis/ g [D7] a/ h/ c' | [G] h [D7] a [G] g2 | [C] g1.5 f/ e d | c d e c | [F] a/ a/ a/ a/ [C] g1.5 f/ | e [G7] d [C] c2",
+      text: ["[C]Deck the halls with boughs of holly, [G7]fa la la la [C]la, la [G7]la la [C]la.", "[C]’Tis the season to be jolly, [G7]fa la la la [C]la, la [G7]la la [C]la.",
+             "[G7]Don we now our [C]gay apparel, fa la la, [D7]la la la, [G]la [D7]la [G]la.", "[C]Troll the ancient Yuletide carol, [F]fa la la la [C]la, la [G7]la la [C]la."] },
+    { id: "adeste", titel: "Herbei, o ihr Gläub’gen (Adeste fideles)", von: "John Francis Wade 1743", art: "weihnacht", stufe: 3, takt: "4/4", tonart: "G", tempo: 100,
+      noten: "g | [G] g2 d g | [D] a2 d2 | [G] h a h c' | h2 [D] a g | [Em] g2 [D] fis e | fis g [A7] a h | [D] fis2 [A7] e1.5 d/ | [D] d3 r | " +
+             "[G] d'2 c' h | [Am] c'2 [G] h2 | [Am] a h [G] g a | [D] fis1.5 e/ d [G] g | g fis g a | g2 [D] d [G] h | h a h c' | h2 [D] a [G] h | " +
+             "[C] c' h a g | [D] fis2 [G] g [C] c' | [G] h2 [D7] a1.5 g/ | [G] g3",
+      text: ["Her[G]bei, o ihr [D]Gläub’gen, [G]fröhlich triumphie[D]ret,", "o [Em]kommet, o [D]kommet nach [A7]Bethle[D]hem!", "[G]Sehet das [Am]Kindlein, uns zum [D]Heil geboren!",
+             "O [G]lasset uns anbeten, o lasset uns an[D]beten,", "o [C]lasset uns an[D]beten den [G]Kö[D7]nig, den [G]Herrn!"] },
+    { id: "greensleeves", titel: "Greensleeves", von: "Volkslied aus England, 16. Jh.", art: "welt", stufe: 3, takt: "3/4", tonart: "Am", tempo: 108,
+      noten: "a | [Am] c'2 d' | e'1.5 fis'/ e' | [G] d'2 h | g1.5 a/ h | [Am] c'2 a | a1.5 gis/ a | [E7] h2 gis | e2 a | [Am] c'2 d' | e'1.5 fis'/ e' | [G] d'2 h | g1.5 a/ h | " +
+             "[Am] c'1.5 h/ a | [E7] gis1.5 fis/ gis | [Am] a3~ | a3 | [C] g'3 | g'1.5 fis'/ e' | [G] d'2 h | g1.5 a/ h | [Am] c'2 a | a1.5 gis/ a | [E7] h2 gis | e3 | " +
+             "[C] g'3 | g'1.5 fis'/ e' | [G] d'2 h | g1.5 a/ h | [Am] c'1.5 h/ a | [E7] gis1.5 fis/ gis | [Am] a3~ | a2",
+      text: ["A[Am]las, my love, you [G]do me wrong to [Am]cast me off dis[E7]courteously,", "for [Am]I have loved you [G]well and long, de[Am]lighting [E7]in your [Am]company.",
+             "[C]Greensleeves was [G]all my joy, [Am]Greensleeves was [E7]my delight,", "[C]Greensleeves was my [G]heart of gold, and [Am]who but my [E7]lady [Am]Greensleeves."] },
+    { id: "menuett", titel: "Menuett in G-Dur", von: "Christian Petzold, um 1725 (aus dem Notenbüchlein für Anna Magdalena Bach)", art: "klassik", stufe: 3, takt: "3/4", tonart: "G", tempo: 104,
+      noten: "[G] d' g/ a/ h/ c'/ | d' g g | [C] e' c'/ d'/ e'/ fis'/ | [G] g' g g | [Am] c' d'/ c'/ h/ a/ | [G] h c'/ h/ a/ g/ | [D] fis g/ a/ h/ g/ | h a2 | " +
+             "[G] d' g/ a/ h/ c'/ | d' g g | [C] e' c'/ d'/ e'/ fis'/ | [G] g' g g | [Am] c' d'/ c'/ h/ a/ | [G] h c'/ h/ a/ g/ | [D7] a h/ a/ g/ fis/ | [G] g3",
+      links: ",g2 ,a | ,h3 | c3 | ,h3 | ,a3 | ,g3 | d ,h ,g | d ,d/ c/ ,h/ ,a/ | ,h2 ,a | ,g ,h ,g | c3 | ,h c/ ,h/ ,a/ ,g/ | ,a2 ,fis | ,g2 ,h | c d ,d | ,g3" },
+    // ---------- Stufe 4 ----------
+    { id: "elise", titel: "Für Elise (Thema)", von: "Ludwig van Beethoven 1810", art: "klassik", stufe: 4, takt: "3/8", tonart: "Am", tempo: 56,
+      noten: "e'// dis'// | [Am] e'// dis'// e'// h// d'// c'// | a/ r// c// e// a// | [E] h/ r// e// gis// h// | [Am] c'/ r// e// e'// dis'// | " +
+             "e'// dis'// e'// h// d'// c'// | a/ r// c// e// a// | [E] h/ r// e// c'// h// | [Am] a/ r/",
+      links: "r/ | r1.5 | ,,a// ,e// ,a// r// r/ | ,,e// ,e// ,gis// r// r/ | ,,a// ,e// ,a// r// r/ | r1.5 | ,,a// ,e// ,a// r// r/ | ,,e// ,e// ,gis// r// r/ | ,,a// ,e// ,a// r//" },
+    { id: "kanon", titel: "Kanon in D (Anfang)", von: "Johann Pachelbel, um 1680", art: "klassik", stufe: 4, takt: "4/4", tonart: "D", tempo: 76,
+      noten: "[D] fis'2 [A] e'2 | [Hm] d'2 [F♯m] cis'2 | [G] h2 [D] a2 | [G] h2 [A] cis'2 | [D] d'2 [A] cis'2 | [Hm] h2 [F♯m] a2 | [G] g2 [D] fis2 | [G] g2 [A] e2 | " +
+             "[D] d'/ cis'/ d'/ d/ [A] cis/ a/ e/ fis/ | [Hm] d/ d'/ cis'/ h/ [F♯m] cis'/ fis'/ a'/ h'/ | [G] g'/ fis'/ e'/ g'/ [D] fis'/ e'/ d'/ cis'/ | [G] h/ a/ g/ fis/ [A] e/ g/ fis/ e/ | [D] d4",
+      links: ",d2 ,,a2 | ,,h2 ,,fis2 | ,,g2 ,,d2 | ,,g2 ,,a2 | ,d2 ,,a2 | ,,h2 ,,fis2 | ,,g2 ,,d2 | ,,g2 ,,a2 | ,d2 ,,a2 | ,,h2 ,,fis2 | ,,g2 ,,d2 | ,,g2 ,,a2 | ,d4" },
+    { id: "bergkoenig", titel: "In der Halle des Bergkönigs (Thema)", von: "Edvard Grieg 1875", art: "klassik", stufe: 4, takt: "4/4", tonart: "Hm", tempo: 96,
+      noten: ",h/ cis/ d/ e/ fis/ d/ fis | eis/ cis/ eis e/ c/ e | ,h/ cis/ d/ e/ fis/ d/ fis/ h/ | a/ fis/ d/ fis/ a2 | " +
+             ",h/ cis/ d/ e/ fis/ d/ fis | eis/ cis/ eis e/ c/ e | ,h/ cis/ d/ e/ fis/ d/ fis/ h/ | a/ fis/ d/ fis/ a2" }
   ],
   STUFE: { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, h: 11 },
+  BUCHST: "cdefgah",
+  VORZ: { C: 0, G: 1, D: 2, A: 3, E: 4, F: -1, B: -2, Am: 0, Em: 1, Hm: 2, Dm: -1, Gm: -2 },
+  TONART: { C: "C-Dur", G: "G-Dur", D: "D-Dur", A: "A-Dur", E: "E-Dur", F: "F-Dur", B: "B-Dur", Am: "a-Moll", Em: "e-Moll", Hm: "h-Moll", Dm: "d-Moll", Gm: "g-Moll" },
+  KREUZE: [3, 0, 4, 1, 5, 2, 6], BES: [6, 2, 5, 1, 4, 0, 3],                  // Reihenfolge der Vorzeichen als Buchstabennummern (f c g d a e h / h e a d g c f)
   finde: function (id) { for (var i = 0; i < this.liste.length; i++) if (this.liste[i].id === id) return this.liste[i]; return null; },
-  toene: function (lied, c) {
-    var aus = [], self = this;
-    lied.noten.split("|").forEach(function (takt, nr) {
-      takt.trim().split(/\s+/).forEach(function (z) {
-        var m = /^(,*)([cdefgah])('*)(\/|[0-9.]+)?$/.exec(z);
-        if (!m) return;
-        aus.push({ m: c + self.STUFE[m[2]] + 12 * (m[3].length - m[1].length), dauer: m[4] === "/" ? 0.5 : m[4] ? parseFloat(m[4]) : 1, takt: nr, name: m[2].toUpperCase() });
+  // Vorzeichen der Tonart je Buchstabe: [c, d, e, f, g, a, h] mit -1, 0, +1
+  vorzeichen: function (vz) { var a = [0, 0, 0, 0, 0, 0, 0], i; for (i = 0; i < vz; i++) a[this.KREUZE[i]] = 1; for (i = 0; i < -vz; i++) a[this.BES[i]] = -1; return a; },
+  tonName: function (bst, alt) {
+    var n = this.BUCHST[bst].toUpperCase();
+    if (alt > 0) return n + "is";
+    if (alt < 0) return n === "H" ? "B" : n === "E" ? "Es" : n === "A" ? "As" : n + "es";
+    return n;
+  },
+  // einen Ton (MIDI, geschrieben) passend zur Tonart benennen: {bst, alt, stufe}; stufe = Platz im Notensystem (c′ = 35, jede Linie/jeder Zwischenraum +1)
+  schreibe: function (m, vz) {
+    var pc = ((m % 12) + 12) % 12, ton = this.vorzeichen(vz), i, alt, wahl = null;
+    var folge = vz < 0 ? [null, 0, -1, 1] : [null, 0, 1, -1];                 // zuerst leitereigen, dann ohne Vorzeichen, dann Kreuz bzw. Be
+    for (var f = 0; f < folge.length && !wahl; f++) for (i = 0; i < 7 && !wahl; i++) {
+      alt = folge[f] === null ? ton[i] : folge[f];
+      if ((((this.STUFE[this.BUCHST[i]] + alt) % 12) + 12) % 12 === pc) wahl = { bst: i, alt: alt };
+    }
+    wahl.stufe = Math.floor((m - wahl.alt) / 12) * 7 + wahl.bst;
+    return wahl;
+  },
+  // ein Zeichen der Melodie lesen: Ton, Pause oder Akkord
+  zeichen: function (z) {
+    var a = /^\[(.+)\]$/.exec(z); if (a) return { akk: a[1] };
+    var m = /^(,*)(cis|dis|eis|fis|gis|ais|his|des|es|ges|as|ces|fes|b|r|[cdefgah])('*)(\d*\.?\d+|\/\/|\/\.|\/)?(~?)$/.exec(z);
+    if (!m) return null;
+    var d = m[4], dauer = d === "/" ? 0.5 : d === "//" ? 0.25 : d === "/." ? 0.75 : d ? parseFloat(d) : 1;
+    if (m[2] === "r") return { pause: true, dauer: dauer };
+    var n = m[2], bst, alt = 0;
+    if (n === "b") { bst = 6; alt = -1; } else if (n === "es") { bst = 2; alt = -1; } else if (n === "as") { bst = 5; alt = -1; }
+    else { bst = this.BUCHST.indexOf(n[0]); alt = n.length === 1 ? 0 : n.slice(1) === "is" ? 1 : -1; }
+    var okt = m[3].length - m[1].length;
+    return { dauer: dauer, bst: bst, alt: alt, m: 60 + this.STUFE[this.BUCHST[bst]] + alt + 12 * okt, stufe: (5 + okt) * 7 + bst, bind: m[5] === "~" };
+  },
+  // eine Stimme lesen: Liste der Ereignisse mit Takt, Zeit im Takt (tt) und Zeit seit Liedanfang (t), alles in Viertelschlaegen
+  stimme: function (text, M, haupt) {
+    var self = this, aus = [], t = 0, akk = null, summen = [];
+    text.split("|").forEach(function (takt) {
+      takt = takt.trim(); if (!takt) return;
+      var nr = summen.length, ev = [], summe = 0;
+      takt.split(/\s+/).forEach(function (z) {
+        var e = self.zeichen(z);
+        if (!e) { M.fehler.push("Zeichen nicht lesbar: " + z); return; }
+        if (e.akk) { akk = e.akk; return; }
+        if (akk) { e.akkord = akk; akk = null; }
+        ev.push(e); summe += e.dauer;
       });
+      var tt = nr === 0 && summe < M.lang ? M.lang - summe : 0;                 // Auftakt zaehlt am Ende des Takts
+      if (nr === 0 && haupt) M.auftakt = summe < M.lang ? summe : 0;
+      ev.forEach(function (e) { e.takt = nr; e.tt = tt; e.t = t; tt += e.dauer; t += e.dauer; aus.push(e); });
+      summen.push(summe);
     });
+    for (var i = 1; i < aus.length; i++) if (aus[i - 1].bind && !aus[i].pause && aus[i].m === aus[i - 1].m) aus[i].geb = true;   // angebundener Ton
+    if (haupt) { M.summen = summen; M.takte = summen.length; M.dauer = t; } else M.summenL = summen;
     return aus;
+  },
+  lesen: function (lied) {
+    if (lied._m) return lied._m;
+    var tk = lied.takt.split("/"), self = this;
+    var M = { zaehler: +tk[0], nenner: +tk[1], lang: (+tk[0]) * 4 / (+tk[1]), vz: lied.vz != null ? lied.vz : (this.VORZ[lied.tonart] || 0), fehler: [], akkorde: [], auftakt: 0 };
+    M.r = this.stimme(lied.noten, M, true);
+    M.l = lied.links ? this.stimme(lied.links, M, false) : null;
+    var nr = 0, letzter = null;
+    M.r.forEach(function (e) {
+      if (e.akkord) M.akkorde.push({ name: e.akkord, t: e.t, takt: e.takt, tt: e.tt });
+      if (e.pause) { e.nr = -1; return; }
+      if (e.geb && letzter) { e.nr = letzter.nr; letzter.lang += e.dauer; return; }
+      e.nr = nr++; e.lang = e.dauer; letzter = e;
+    });
+    M.toene = M.r.filter(function (e) { return !e.pause && !e.geb; });
+    M.tief = Math.min.apply(null, M.toene.map(function (e) { return e.m; })); M.hoch = Math.max.apply(null, M.toene.map(function (e) { return e.m; }));
+    M.namen = []; M.akkorde.forEach(function (a) { if (M.namen.indexOf(a.name) < 0) M.namen.push(a.name); });
+    M.schwarz = M.toene.some(function (e) { return [1, 3, 6, 8, 10].indexOf(e.m % 12) >= 0; });
+    void self;
+    return (lied._m = M);
+  },
+  toene: function (lied, c) {
+    var self = this;
+    return this.lesen(lied).toene.map(function (e) { return { m: e.m - 60 + c, dauer: e.lang, t: e.t, takt: e.takt, name: self.tonName(e.bst, e.alt), nr: e.nr }; });
+  },
+  // Akkordname zerlegen: Grundton (0 bis 11) und Toene ueber dem Grundton. Deutsche Namen: H = h, B = b (erniedrigtes h).
+  akkord: function (name) {
+    var m = /^([CDEFGAHB])(♯|#|is|♭|b|es)?(m)?(7|5)?$/.exec(name); if (!m) return null;
+    var g = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, H: 11, B: 10 }[m[1]] + (m[2] ? (/♯|#|is/.test(m[2]) ? 1 : -1) : 0);
+    var drei = m[4] === "5" ? [0, 7] : m[4] === "7" ? [0, m[3] ? 3 : 4, 10] : [0, m[3] ? 3 : 4, 7];   // Septakkord ohne Quinte: bleibt ein Griff mit drei Toenen
+    return { grund: ((g % 12) + 12) % 12, toene: drei, moll: !!m[3], sept: m[4] === "7" };
+  },
+  // welcher Akkord in welchem Takt gilt: Liste je Takt [{tt, name}], der letzte Akkord laeuft weiter
+  akkordeJeTakt: function (lied) {
+    var M = this.lesen(lied), aus = [], jetzt = null, i = 0;
+    for (var nr = 0; nr < M.takte; nr++) {
+      var zeile = []; if (jetzt && !(M.akkorde[i] && M.akkorde[i].takt === nr && M.akkorde[i].tt === (nr === 0 && M.auftakt ? M.lang - M.auftakt : 0))) zeile.push({ tt: nr === 0 && M.auftakt ? M.lang - M.auftakt : 0, name: jetzt });
+      while (i < M.akkorde.length && M.akkorde[i].takt === nr) { jetzt = M.akkorde[i].name; zeile.push({ tt: M.akkorde[i].tt, name: jetzt }); i++; }
+      aus.push(zeile);
+    }
+    return aus;
+  },
+  // Linke Hand. "satz": die ausgeschriebene Stimme. Sonst aus den Akkorden: "grund" (ein Basston), "akkord" (Dreiklang, liegen lassen),
+  // "gebrochen" (4/4: unten – oben – Mitte – oben; 3/4: unten – zwei obere – zwei obere). Die Griffe liegen eng beieinander unter der Melodie.
+  begleitung: function (lied, art) {
+    var M = this.lesen(lied), self = this, aus = [];
+    if (art === "satz") { return (M.l || []).map(function (e) { return { t: e.t, takt: e.takt, tt: e.tt, dauer: e.dauer, pause: !!e.pause, bind: e.bind, geb: e.geb, koepfe: e.pause ? [] : [{ m: e.m, stufe: e.stufe, alt: e.alt }] }; }); }
+    var jeTakt = this.akkordeJeTakt(lied), oben = Math.min(60, M.tief - 1), unten = oben - 16, vorher = null, start = 0;
+    function griff(name) {
+      var a = self.akkord(name); if (!a) return null;
+      if (art === "grund") { var g = 36 + a.grund; if (g < 41) g += 12; return [g]; }
+      var pcs = a.toene.map(function (x) { return (a.grund + x) % 12; }), best = null, wert = 1e9;
+      for (var u = 0; u < pcs.length; u++) for (var o = 2; o <= 4; o++) {             // jede Umkehrung in jeder Lage
+        var t = [], m = 12 * (o + 1) + pcs[u];
+        for (var k = 0; k < pcs.length; k++) { var pc = pcs[(u + k) % pcs.length]; if (k) { m++; while (m % 12 !== pc) m++; } t.push(m); }
+        if (t[0] < unten || t[t.length - 1] > oben) continue;
+        var w = 0;
+        if (vorher && vorher.length === t.length) for (k = 0; k < t.length; k++) w += Math.abs(t[k] - vorher[k]);
+        else w = Math.abs((t[0] + t[t.length - 1]) / 2 - (oben - 6)) + (u ? 0.5 : 0);
+        if (w < wert) { wert = w; best = t; }
+      }
+      return best;
+    }
+    function kopf(m) { var s = self.schreibe(m, M.vz); return { m: m, stufe: s.stufe, alt: s.alt }; }
+    for (var nr = 0; nr < M.takte; nr++) {
+      var lang = M.summen[nr], von = nr === 0 && M.auftakt ? M.lang - M.auftakt : 0, liste = jeTakt[nr];
+      if (nr === 0 && M.auftakt) { aus.push({ t: start, takt: nr, tt: von, dauer: lang, pause: true, koepfe: [] }); start += lang; continue; }
+      if (!liste.length || liste[0].tt > von) liste = [{ tt: von, name: null }].concat(liste);
+      for (var i = 0; i < liste.length; i++) {
+        var ab = liste[i].tt, bis = i + 1 < liste.length ? liste[i + 1].tt : von + lang, laenge = bis - ab, g = liste[i].name ? griff(liste[i].name) : null;
+        if (laenge <= 0) continue;
+        if (!g) { aus.push({ t: start + ab - von, takt: nr, tt: ab, dauer: laenge, pause: true, koepfe: [] }); continue; }
+        vorher = art === "grund" ? vorher : g;
+        var letzter = nr === M.takte - 1, teile = [];
+        if (art !== "gebrochen" || g.length < 3 || letzter || laenge < 2 || laenge % 1) teile.push([laenge, g]);
+        else if (M.zaehler === 3) { teile.push([1, [g[0]]]); for (var b = 1; b < laenge; b++) teile.push([1, [g[1], g[2]]]); }
+        else for (b = 0; b < laenge; b++) teile.push([1, [g[[0, 2, 1, 2][b % 4]]]]);
+        var zeit = ab;
+        teile.forEach(function (p) {
+          // Dauern, die es als eine Note nicht gibt (z. B. 2,5 Schlaege), in Note und angebundene Note teilen
+          var rest = p[0], stuecke = []; [4, 3, 2, 1.5, 1, 0.75, 0.5, 0.25].forEach(function (d) { while (rest >= d - 1e-9 && (stuecke.length === 0 || d <= 2)) { stuecke.push(d); rest -= d; } });
+          stuecke.forEach(function (d, k) { aus.push({ t: start + zeit - von, takt: nr, tt: zeit, dauer: d, pause: false, bind: k < stuecke.length - 1, geb: k > 0, koepfe: p[1].map(kopf) }); zeit += d; });
+        });
+      }
+      start += lang;
+    }
+    return aus;
+  },
+  // welche Arten der linken Hand es fuer ein Lied gibt
+  begleitArten: function (lied) {
+    var M = this.lesen(lied), a = [];
+    if (M.l) a.push("satz");
+    if (M.akkorde.length && !M.l) a.push("grund", "akkord", "gebrochen");
+    return a;
   }
 };

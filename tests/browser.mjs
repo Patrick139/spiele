@@ -20,7 +20,7 @@ await new Promise(fertig => server.listen(0, "127.0.0.1", fertig));
 const BASIS = "http://127.0.0.1:" + server.address().port + "/";
 
 const SEITEN = ["index.html", "spiele/snake/index.html", "spiele/asteroids/index.html", "spiele/dungeon/index.html", "spiele/schiessbude/index.html",
-  "spiele/lernen/index.html", "spiele/lernen/noten/index.html", "spiele/lernen/koreanisch/index.html", "spiele/gitarre/index.html"];
+  "spiele/lernen/index.html", "spiele/lernen/noten/index.html", "spiele/lernen/koreanisch/index.html", "spiele/gitarre/index.html", "spiele/liederbuch/index.html"];
 const fehler = [];
 const pruefe = (bedingung, text) => { if (!bedingung) fehler.push(text); };
 
@@ -45,13 +45,31 @@ const ANSPIELEN = {
       });
       pruefe(ok === 12, wo + ": Gitarre " + modus + " wertet richtige Antworten nicht als richtig (" + ok + " von 12)");
     }
-    await seite.click('#modi [data-modus="lied"]');
+    // Akkorde nachschlagen: jeder Griff bekommt Bild und Beschreibung
+    await seite.click('#modi [data-modus="akk"]');
+    const griffe = await seite.evaluate(() => Object.keys(window.GITARRE.AKK).filter(n => { window.GITARRE.akkKarte(n); const k = document.getElementById("akkKarte"); return !k.querySelector("svg") || k.querySelectorAll("li").length < 2; }));
+    pruefe(griffe.length === 0, wo + ": Gitarre, Nachschlagen ohne Bild oder Beschreibung: " + griffe.join(" "));
+    // Lesen: alle Schaubilder da
+    await seite.click('#modi [data-modus="lesen"]');
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#lesen .ns-zeile").length >= 7 && !!document.querySelector("#lesBlatt .ns-text") && document.querySelectorAll("#lesMuster button").length >= 5 && !/NaN/.test(document.getElementById("lesen").innerHTML)),
+      wo + ": Gitarre, im Bereich Lesen fehlen Schaubilder");
+    await seite.click('#les-tab [data-ueben="tab"]');
+    pruefe(await seite.evaluate(() => window.GITARRE.Z.modus === "lied" && window.GITARRE.liedAnsicht() === "tab"), wo + ": Gitarre, Sprung von Lesen zu den Liedern geht nicht");
+    // Lieder: jedes Lied in jeder Ansicht zeichnen, dann als Tabulatur durchspielen
     const lieder = await seite.evaluate(() => document.getElementById("liedWahl").options.length);
+    pruefe(lieder >= 30, wo + ": Gitarre, Liedauswahl unvollständig (" + lieder + ")");
     for (let i = 0; i < lieder; i++) {
       await seite.selectOption("#liedWahl", { index: i });
-      const r = await seite.evaluate(() => { const L = window.GITARRE.Z.lied; let n = 0; while (L.pos < L.t.length && n++ < 500) { const t = L.t[L.pos]; window.GITARRE.lied(t.m, t.lage.s, t.lage.f); } return L.pos === L.t.length && L.fehler === 0 && L.t.every(t => t.lage && t.lage.f <= 5); });
+      for (const ansicht of ["noten", "beides", "akkorde", "tab"]) {
+        if (await seite.evaluate(a => document.querySelector('#liedAnsichten [data-ansicht="' + a + '"]').disabled, ansicht)) continue;
+        await seite.click('#liedAnsichten [data-ansicht="' + ansicht + '"]');
+        const gut = await seite.evaluate(a => { const b = document.getElementById("tabBox"); return !/NaN|undefined/.test(b.innerHTML) && !!b.querySelector(a === "akkorde" ? ".ns-schema" : ".ns-zeile .ton.jetzt") && document.getElementById("brettBox").classList.contains("weg") === (a === "akkorde"); }, ansicht);
+        pruefe(gut, wo + ": Gitarre, Lied " + (i + 1) + ", Ansicht " + ansicht + " wird nicht richtig gezeichnet");
+      }
+      const r = await seite.evaluate(() => { const L = window.GITARRE.Z.lied; let n = 0; while (L.pos < L.t.length && n++ < 500) { const t = L.t[L.pos]; window.GITARRE.lied(t.m, t.lage.s, t.lage.f); } return L.pos === L.t.length && L.fehler === 0 && L.t.every(t => t.lage && t.lage.f <= 12); });
       pruefe(r, wo + ": Gitarre, Lied " + (i + 1) + " lässt sich nicht fehlerfrei durchspielen");
     }
+    pruefe(await seite.evaluate(() => /liederbuch\/index\.html#lied=\w+&fuer=gitarre&art=tab$/.test(document.getElementById("liedDruck").getAttribute("href"))), wo + ": Gitarre, Druckknopf zeigt nicht ins Liederbuch");
     for (let i = 0; i < 3; i++) await seite.click("#ansichtKnopf");
   },
   "spiele/lernen/noten/index.html": async (seite, wo) => {
@@ -69,10 +87,41 @@ const ANSPIELEN = {
     const lieder = await seite.evaluate(() => document.getElementById("liedWahl").options.length);
     for (let i = 0; i < lieder; i++) {
       await seite.selectOption("#liedWahl", { index: i });
+      // linke Hand: jede angebotene Art zeichnen
+      const arten = await seite.evaluate(() => [...document.getElementById("liedLh").options].filter(o => !o.disabled).map(o => o.value));
+      for (const art of arten.reverse()) {
+        await seite.selectOption("#liedLh", art);
+        pruefe(await seite.evaluate(() => { const b = document.getElementById("liedNoten"); return !!b.querySelector(".ns-zeile .ton.jetzt") && !/NaN|undefined/.test(b.innerHTML); }), wo + ": Notenrally, Lied " + (i + 1) + ", linke Hand „" + art + "“ wird nicht richtig gezeichnet");
+      }
       const r = await seite.evaluate(() => { const L = window.GAME.lied; let n = 0; while (L.pos < L.t.length && n++ < 500) { const m = L.t[L.pos].m; if (!document.querySelector('#kb [data-midi="' + m + '"]')) return false; window.GAME.submit(m); } return L.pos === L.t.length && L.fehler === 0; });
       pruefe(r, wo + ": Notenrally, Lied " + (i + 1) + " lässt sich nicht fehlerfrei durchspielen");
     }
+    pruefe(lieder >= 30, wo + ": Notenrally, Liedauswahl unvollständig (" + lieder + ")");
     await seite.click('#modeSeg [data-mode="lesen"]');
+  },
+  "spiele/liederbuch/index.html": async (seite, wo) => {
+    // jedes Lied in jeder Darstellung für beide Instrumente zeichnen (in Druckbreite), dann alle Lieder auf einmal
+    const r = await seite.evaluate(() => {
+      const B = window.LIEDERBUCH, schlecht = []; let blaetter = 0;
+      for (const fuer of ["klavier", "gitarre"]) for (const lied of LIEDER.liste) {
+        B.Z.fuer = fuer; B.Z.lied = lied.id;
+        for (const art of B.arten(lied)) {
+          B.Z.art = art; B.zeichne(true); blaetter++;
+          const a = document.querySelector("#blatt article");
+          if (!a || /NaN|undefined/.test(a.innerHTML) || !a.querySelector(art === "akkorde" ? ".ns-schema" : ".ns-zeile") || (art !== "melodie" && fuer === "klavier" && a.querySelectorAll(".ns-zeile ellipse").length <= LIEDER.lesen(lied).toene.length)) schlecht.push(fuer + "/" + lied.id + "/" + art);
+        }
+      }
+      B.Z.fuer = "klavier"; B.Z.art = "akkord"; B.Z.alle = true; B.zeichne(true);
+      const alle = document.querySelectorAll("#blatt article").length;
+      B.Z.alle = false; B.Z.lied = "stille"; B.alles();
+      return { schlecht: schlecht, blaetter: blaetter, alle: alle, lieder: LIEDER.liste.length };
+    });
+    pruefe(r.schlecht.length === 0, wo + ": Liederbuch zeichnet nicht richtig: " + r.schlecht.join(", "));
+    pruefe(r.alle === r.lieder && r.blaetter > 4 * r.lieder, wo + ": Liederbuch, „alle drucken“ zeigt " + r.alle + " von " + r.lieder + " Liedern");
+    await seite.click('[data-fuer="gitarre"]'); await seite.selectOption("#art", "akkorde"); await seite.selectOption("#stufe", "3"); await seite.click("#namen"); await seite.click("#gross");
+    await seite.click('#lieder [data-lied="greensleeves"]');
+    pruefe(await seite.evaluate(() => /#lied=greensleeves&fuer=gitarre&art=akkorde$/.test(location.hash) && document.querySelectorAll("#lieder button").length === LIEDER.liste.filter(l => l.stufe === 3).length), wo + ": Liederbuch, Auswahl oder Adresse stimmt nicht");
+    await seite.selectOption("#stufe", "0"); await seite.click("#namen"); await seite.click("#gross");
   },
   "spiele/lernen/koreanisch/index.html": async (seite, wo) => {
     // eine Lerneinheit anklicken
@@ -152,4 +201,4 @@ for (const [breite, hoehe] of [[1280, 800], [390, 780]]) {
 }
 await browser.close(); server.close();
 if (fehler.length) { console.error(fehler.length + " Fehler:\n- " + fehler.join("\n- ")); process.exit(1); }
-console.log("Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Gitarre, Notenrally und Koreanisch angespielt.");
+console.log("Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Gitarre, Notenrally, Liederbuch und Koreanisch angespielt.");
