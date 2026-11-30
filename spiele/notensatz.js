@@ -7,7 +7,7 @@
 //     opt.tab       Tabulatur zeigen; opt.lage(nr) liefert {s, f} = Saite (0 = tiefe E) und Bund fuer den Ton nr
 //     opt.bass      linke Hand: "grund", "akkord", "gebrochen" oder "satz" (siehe LIEDER.begleitung)
 //     opt.akkorde   Akkordnamen ueber den Noten;  opt.namen  Tonnamen an den Noten;  opt.taktart  false = Taktart weglassen (Schaubilder)
-//   NOTENSATZ.liedblatt(lied, opt) -> Element mit Griffbildern, Text mit Akkorden darueber und Akkordfolge je Takt
+//   NOTENSATZ.liedblatt(lied, opt) -> Element mit Griffbildern, Text mit Akkorden darueber, weiteren Strophen (lied.strophen) und Akkordfolge je Takt
 // Farben kommen aus der Seite: Die Zeichnung nimmt die Schriftfarbe; "ton jetzt" und "ton fertig" faerben den naechsten und die gespielten Toene
 // (--ns-jetzt, --ns-fertig, --ns-papier, --ns-marke).
 var NOTENSATZ = (function () {
@@ -28,6 +28,7 @@ var NOTENSATZ = (function () {
     ".ns-schema i{font-style:normal;font-weight:400;opacity:.6;font-size:.8em}.ns-klein{font-size:14px;opacity:.8;margin:0 0 6px}" +
     ".ns-muster{display:inline-grid;grid-auto-flow:column;grid-template-rows:auto auto;gap:0 0;margin:2px 14px 8px 0;vertical-align:top;text-align:center}" +
     ".ns-muster span{min-width:1.9em;font-size:20px;font-weight:800;line-height:1.2}.ns-muster small{opacity:.7;font-size:12px}" +
+    ".ns-strophe{display:flex;gap:10px;margin:0 0 12px;font-size:17px;line-height:1.4;break-inside:avoid}.ns-strophe b{min-width:1.3em}" +
     ".ns-dazu{font-size:14px;line-height:1.45;opacity:.85;margin:8px 0 0;max-width:46em}";
   function stil() { if (document.getElementById("ns-stil")) return; var s = document.createElement("style"); s.id = "ns-stil"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -338,6 +339,12 @@ var NOTENSATZ = (function () {
         if (akk) seg(akk, "");
         function seg(a, s) { var sp = document.createElement("span"); sp.className = "ns-sg"; var b = document.createElement("b"); b.textContent = a || " "; var x = document.createElement("span"); x.textContent = s || " "; sp.appendChild(b); sp.appendChild(x); z.appendChild(sp); }
         t.appendChild(z);
+      });
+    }
+    if (lied.strophen && opt.strophen !== false) {                   // weitere Strophen: nur der Text, die Akkorde bleiben wie in der ersten
+      lied.strophen.forEach(function (zeilen, nr) {
+        var s = p("ns-strophe", "<b>" + (nr + 2) + ".</b><div></div>");
+        zeilen.forEach(function (z) { var e = document.createElement("div"); e.textContent = z.replace(/\[[^\]]+\]/g, ""); s.lastChild.appendChild(e); });
       });
     }
     if (M.akkorde.length) {
