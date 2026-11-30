@@ -74,7 +74,7 @@
     </div>
     <div class="zeile"><span>Filter</span>
       <select id="stufe" aria-label="Stufe"><option value="0">alle Stufen</option><option value="1">Stufe 1</option><option value="2">Stufe 2</option><option value="3">Stufe 3</option><option value="4">Stufe 4</option></select>
-      <select id="gruppe" aria-label="Art der Lieder"></select>
+      <select id="gruppe" aria-label="Genre"></select>
       <input id="suche" type="search" placeholder="Titel suchen …" aria-label="Titel suchen" autocomplete="off">
     </div>
     <div class="zeile"><span></span>
@@ -213,7 +213,7 @@ $("stufe").onchange = e => { Z.stufe = +e.target.value; alles(); };
 $("gruppe").onchange = e => { Z.gruppe = e.target.value; alles(); };
 $("namen").onclick = () => { Z.namen = !Z.namen; alles(); };
 $("gross").onclick = () => { Z.gross = !Z.gross; alles(); };
-(function () { const g = $("gruppe"); g.innerHTML = '<option value="">alle Arten</option>' + Object.keys(LIEDER.ARTEN).map(k => '<option value="' + k + '">' + LIEDER.ARTEN[k] + "</option>").join(""); })();
+(function () { const g = $("gruppe"); g.innerHTML = '<option value="">alle Genres</option>' + Object.keys(LIEDER.ARTEN).map(k => '<option value="' + k + '">' + LIEDER.ARTEN[k] + "</option>").join(""); })();
 
 // Drucken: immer in voller Breite zeichnen, danach die Bildschirmfassung wiederherstellen
 function drucke(alle) { stopp(); Z.alle = alle; zeichne(true); setTimeout(() => window.print(), 60); }

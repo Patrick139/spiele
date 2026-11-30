@@ -9,7 +9,7 @@ Spiele und Lernprogramme für den Browser, ohne Werbung und ohne Server. Veröff
 | `index.html`, `js/`, `style.css` | Startseite und Tetris (allein oder zu zweit im selben WLAN) |
 | `spiele/snake`, `spiele/asteroids`, `spiele/schiessbude` | je ein Spiel in einer Datei |
 | `spiele/dungeon` | „Der Zehnte“ (Dungeon), eine Datei je Baustein in `js/` |
-| `spiele/gitarre` | Gitarre: Griffbrett, Noten, Akkorde (mit Erklärung und Nachschlagen), Theorie, Lesen (Tabulatur, Noten, Griffbild, Akkorde über dem Text), Lieder; auch mit echter Gitarre |
+| `spiele/gitarre` | Gitarre: Start (Lernweg in zehn Schritten), Lieder, Akkorde (Wechsel im Takt, Erklärung, Nachschlagen), Lesen (Tabulatur, Noten, Griffbild und Zahlenreihe, Akkorde über dem Text, Schlag- und Zupfmuster), Klavier ↔ Gitarre (derselbe Ton auf beiden Instrumenten), einzeln üben (Griffbrett, Noten, Theorie); auch mit echter Gitarre |
 | `spiele/lernen` | Lernecke für Kinder; darin `noten/` (Notenrally, Klavier) und `koreanisch/` (Lernkarten und Themenübungen, eigene `LIESMICH.md`) |
 | `spiele/liederbuch` | Liederbuch: jedes Lied als Notenblatt für Klavier (Melodie oder beide Hände) oder Gitarre (Tabulatur, Noten, Akkorde über dem Text), zum Drucken |
 | `spiele/lieder.js` | Liedersammlung in vier Stufen: Melodie, Akkorde, Text, bei einigen Stücken die linke Hand |

@@ -45,13 +45,35 @@ const ANSPIELEN = {
       });
       pruefe(ok === 12, wo + ": Gitarre " + modus + " wertet richtige Antworten nicht als richtig (" + ok + " von 12)");
     }
-    // Akkorde nachschlagen: jeder Griff bekommt Bild und Beschreibung
+    // Start: Lernweg mit zehn Schritten, abhaken, jeder Knopf führt irgendwohin
+    await seite.click('#modi [data-modus="start"]');
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#weg .schritt").length === window.GITARRE.WEG.length && document.querySelectorAll("#kurz button").length === 3 && document.getElementById("brettBox").classList.contains("weg")), wo + ": Gitarre, Startseite unvollständig");
+    await seite.click("#weg .schritt:nth-child(2) .nr");
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#weg .schritt.fertig").length === 1 && /1 von/.test(document.getElementById("wegStand").textContent)), wo + ": Gitarre, Schritt lässt sich nicht abhaken");
+    await seite.click("#weg .schritt:nth-child(2) .nr");
+    const ziele = await seite.evaluate(() => { const G = window.GITARRE, schlecht = []; G.WEG.forEach(s => s.k.forEach(k => { try { G.modus("start"); k[1](); if (G.Z.modus === "start" && s.id !== "stimmen") schlecht.push(s.id + "/" + k[0]); } catch (e) { schlecht.push(s.id + "/" + k[0] + ": " + e.message); } })); document.getElementById("gitPanel").classList.add("weg"); return schlecht; });
+    pruefe(ziele.length === 0, wo + ": Gitarre, Lernweg-Knopf führt nicht ans Ziel: " + ziele.join(", "));
+    // Klavier <-> Gitarre: Taste zeigt Stellen, Stelle zeigt Taste, Akkord auf beiden
+    await seite.click('#modi [data-modus="bruecke"]');
+    await seite.click('#tasten [data-m="55"]');
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#marken .punkt").length === 2 && document.querySelector('#tasten [data-m="55"]').classList.contains("an") && /G-Saite/.test(document.getElementById("brText").textContent)), wo + ": Gitarre, Taste zeigt die Stellen auf dem Griffbrett nicht");
+    await seite.click('#brett .zelle[data-s="4"][data-f="1"]');
+    pruefe(await seite.evaluate(() => document.querySelector('#tasten [data-m="60"]').classList.contains("an")), wo + ": Gitarre, Stelle auf dem Griffbrett zeigt die Taste nicht");
+    await seite.click("#brAkk button:nth-child(1)");
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#tasten .an").length === 5 && document.querySelectorAll("#marken .punkt").length === 5), wo + ": Gitarre, Akkord auf Klaviatur und Griffbrett stimmt nicht");
+    // Akkorde: Wechsel im Takt läuft und hält an; nachschlagen: jeder Griff bekommt Bild und Beschreibung
     await seite.click('#modi [data-modus="akk"]');
+    await seite.click("#wFolgen button:nth-child(6)"); await seite.click("#wTempi button:nth-child(4)"); await seite.click("#wSchlaege button:nth-child(3)");
+    await seite.click("#wStart"); await seite.waitForTimeout(1500);
+    pruefe(await seite.evaluate(() => window.GITARRE.W.laeuft && window.GITARRE.W.schlag >= 2 && !!document.querySelector("#wJetzt svg") && document.querySelectorAll("#wZaehler i").length === 2), wo + ": Gitarre, Wechsel im Takt läuft nicht");
+    await seite.click("#wStart");
+    pruefe(await seite.evaluate(() => !window.GITARRE.W.laeuft), wo + ": Gitarre, Wechsel im Takt hält nicht an");
+    await seite.click("#wFolgen button:nth-child(1)"); await seite.click("#wTempi button:nth-child(2)"); await seite.click("#wSchlaege button:nth-child(2)");
     const griffe = await seite.evaluate(() => Object.keys(window.GITARRE.AKK).filter(n => { window.GITARRE.akkKarte(n); const k = document.getElementById("akkKarte"); return !k.querySelector("svg") || k.querySelectorAll("li").length < 2; }));
     pruefe(griffe.length === 0, wo + ": Gitarre, Nachschlagen ohne Bild oder Beschreibung: " + griffe.join(" "));
     // Lesen: alle Schaubilder da
     await seite.click('#modi [data-modus="lesen"]');
-    pruefe(await seite.evaluate(() => document.querySelectorAll("#lesen .ns-zeile").length >= 7 && !!document.querySelector("#lesBlatt .ns-text") && document.querySelectorAll("#lesMuster button").length >= 5 && !/NaN/.test(document.getElementById("lesen").innerHTML)),
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#lesen .ns-zeile").length >= 8 && document.querySelectorAll("#lesZahlen figure code").length === 5 && !!document.querySelector("#lesZupf .ns-zeile") && !!document.querySelector("#lesBlatt .ns-text") && document.querySelectorAll("#lesMuster button").length >= 5 && !/NaN/.test(document.getElementById("lesen").innerHTML)),
       wo + ": Gitarre, im Bereich Lesen fehlen Schaubilder");
     await seite.click('#les-tab [data-ueben="tab"]');
     pruefe(await seite.evaluate(() => window.GITARRE.Z.modus === "lied" && window.GITARRE.liedAnsicht() === "tab"), wo + ": Gitarre, Sprung von Lesen zu den Liedern geht nicht");
@@ -75,7 +97,10 @@ const ANSPIELEN = {
       const r = await seite.evaluate(() => { const L = window.GITARRE.Z.lied; let n = 0; while (L.pos < L.t.length && n++ < 500) { const t = L.t[L.pos]; window.GITARRE.lied(t.m, t.lage.s, t.lage.f); } return L.pos === L.t.length && L.fehler === 0 && L.t.every(t => t.lage && t.lage.f <= 12); });
       pruefe(r, wo + ": Gitarre, Lied " + (i + 1) + " lässt sich nicht fehlerfrei durchspielen");
     }
-    pruefe(await seite.evaluate(() => /liederbuch\/index\.html#lied=\w+&fuer=gitarre&art=tab$/.test(document.getElementById("liedDruck").getAttribute("href"))), wo + ": Gitarre, Druckknopf zeigt nicht ins Liederbuch");
+    pruefe(await seite.evaluate(() => /liederbuch\/index\.html#lied=\w+&fuer=gitarre&art=tab$/.test(document.getElementById("liedDruck").getAttribute("href")) && /noten\/index\.html#lied=\w+$/.test(document.getElementById("liedKlavier").getAttribute("href"))), wo + ": Gitarre, Druckknopf oder Klavierknopf zeigt ins Leere");
+    await seite.click("#liedTempo");
+    pruefe(await seite.evaluate(() => /75/.test(document.getElementById("liedTempo").textContent)), wo + ": Gitarre, Tempo lässt sich nicht umschalten");
+    await seite.click("#liedTempo"); await seite.click("#liedTempo");
     for (let i = 0; i < 3; i++) await seite.click("#ansichtKnopf");
   },
   "spiele/lernen/noten/index.html": async (seite, wo) => {
@@ -213,6 +238,15 @@ for (const [breite, hoehe] of [[1280, 800], [390, 780]]) {
     await seite.waitForTimeout(300);
     const zuBreit = await seite.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     pruefe(zuBreit <= 0, wo + ": Seite ist " + zuBreit + " px breiter als der Bildschirm");
+    await seite.close();
+  }
+  { // Wechsel zwischen den Instrumenten: #lied=... öffnet dasselbe Lied auf der anderen Seite
+    const seite = await fenster.newPage(), wo = "Verweis mit #lied (" + breite + " px)";
+    seite.on("pageerror", e => fehler.push(wo + ": Fehler im Skript: " + e.message));
+    await seite.goto(BASIS + "spiele/gitarre/index.html#lied=arirang"); await seite.waitForTimeout(500);
+    pruefe(await seite.evaluate(() => window.GITARRE.Z.modus === "lied" && document.getElementById("liedWahl").value === "arirang"), wo + ": Gitarre öffnet das verlinkte Lied nicht");
+    await seite.goto(BASIS + "spiele/lernen/noten/index.html#lied=house"); await seite.waitForTimeout(500);
+    pruefe(await seite.evaluate(() => document.getElementById("liedWahl").value === "house" && /gitarre\/index\.html#lied=house$/.test(document.getElementById("liedGitarre").getAttribute("href"))), wo + ": Notenrally öffnet das verlinkte Lied nicht");
     await seite.close();
   }
   await fenster.close();

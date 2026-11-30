@@ -46,8 +46,8 @@
   #liedNoten{display:none;width:100%;max-width:720px;color:var(--line);--ns-papier:var(--card);--ns-jetzt:var(--amber);--ns-fertig:var(--ok);--ns-marke:var(--amber)}
   #liedNoten .ns-schluessel{color:var(--amber)} #liedNoten .ns-akk{color:var(--cyan)}
   #liedNoten .ns-zeile.danach{opacity:.45}
-  #liedDruck{text-decoration:none;background:var(--card);border:1px solid #26325a;color:var(--dim);border-radius:11px;padding:8px 13px;font-size:14.5px}
-  #liedDruck:hover{color:var(--ink)}
+  #liedDruck, #liedGitarre{text-decoration:none;background:var(--card);border:1px solid #26325a;color:var(--dim);border-radius:11px;padding:8px 13px;font-size:14.5px}
+  #liedDruck:hover, #liedGitarre:hover{color:var(--ink)}
   #liedBar{display:none;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
   #liedBar button, #liedBar select{background:var(--card);border:1px solid #26325a;color:var(--dim);border-radius:11px;padding:8px 13px;font:inherit;font-size:14.5px;cursor:pointer}
   #liedBar select{color:var(--ink);flex:1 1 220px;min-width:0;max-width:340px} #liedBar #liedLh, #liedBar #liedStufe, #liedBar #liedArt{flex:0 1 auto}
@@ -140,13 +140,15 @@
 
   <div id="liedBar">
     <select id="liedStufe" aria-label="Lieder nach Stufe filtern"></select>
-    <select id="liedArt" aria-label="Lieder nach Art filtern"></select>
+    <select id="liedArt" aria-label="Lieder nach Genre filtern"></select>
     <select id="liedWahl" aria-label="Lied wählen"></select>
     <button id="liedVor">▶ Vorspielen</button>
     <button id="liedNeu">↺ Von vorn</button>
     <button id="liedHilfe">💡 Taste zeigen</button>
     <select id="liedLh" aria-label="Linke Hand"></select>
+    <button id="liedTempo" title="Tempo beim Vorspielen">Tempo 100 %</button>
     <a id="liedDruck" href="../../liederbuch/index.html">🖨 Drucken</a>
+    <a id="liedGitarre" href="../../gitarre/index.html">🎸 Auf der Gitarre</a>
   </div>
 
   <div id="stage">
@@ -239,7 +241,7 @@ const S = { mode:"lesen", clef:"violin", diff:"normal", sharp:false, started:fal
             current:null, locked:true, repeat:null, qStart:0,
             gen:0, ersteAntwort:false, wiederholung:false, gefragt:0, anhieb:0 };
 // Gespeichert werden Bestwert, Einstellungen (Stufe, Modus, Schluessel) und die geschafften Lieder; die Trefferquote gilt fuer das laufende Spiel.
-S.lied=null; S.liedId=""; S.liedHilfe=true; S.lieder={}; S.liedLh="melodie"; S.liedStufe=0; S.liedArt="";
+S.lied=null; S.liedId=""; S.liedHilfe=true; S.lieder={}; S.liedLh="melodie"; S.liedStufe=0; S.liedArt=""; S.liedTempo=100;
 try{
   const g=JSON.parse(localStorage.getItem("notenrally")||"{}")||{};
   S.best=g.best||0;
@@ -253,10 +255,15 @@ try{
   if(typeof g.liedLh==="string") S.liedLh=g.liedLh;
   if(g.liedStufe>=0 && g.liedStufe<=4) S.liedStufe=+g.liedStufe;
   if(typeof g.liedArt==="string" && (g.liedArt==="" || LIEDER.ARTEN[g.liedArt])) S.liedArt=g.liedArt;
+  if(g.liedTempo===75 || g.liedTempo===50) S.liedTempo=g.liedTempo;
+}catch(e){}
+try{ // Aufruf mit #lied=... (von der Gitarre oder aus dem Liederbuch): gleich dieses Lied zeigen
+  const wunsch=LIEDER.finde(new URLSearchParams(location.hash.slice(1)).get("lied")||"");
+  if(wunsch){ S.mode="lieder"; S.liedId=wunsch.id; S.liedStufe=0; S.liedArt=""; S.direkt=true; }
 }catch(e){}
 function save(){
   try{ localStorage.setItem("notenrally", JSON.stringify({best:S.best,diff:S.diff,mode:S.mode,clef:S.clefVor||S.clef,sharp:S.sharp,
-    lied:S.liedId,liedHilfe:S.liedHilfe,lieder:S.lieder,liedLh:S.liedLh,liedStufe:S.liedStufe,liedArt:S.liedArt})); }catch(e){}
+    lied:S.liedId,liedHilfe:S.liedHilfe,lieder:S.lieder,liedLh:S.liedLh,liedStufe:S.liedStufe,liedArt:S.liedArt,liedTempo:S.liedTempo})); }catch(e){}
 }
 
 // ---------------- Klang ----------------
@@ -437,7 +444,7 @@ function liedZeigen(){
     const punkt=(sel,wert,text,n)=>{ const o=document.createElement("option"); o.value=wert; o.textContent=text+" ("+n+")"; o.disabled=!n; sel.appendChild(o); };
     punkt(fs,0,"alle Stufen",zahl(0,S.liedArt));
     for(let s=1;s<=4;s++) punkt(fs,s,"Stufe "+s,zahl(s,S.liedArt));
-    punkt(fa,"","alle Arten",zahl(S.liedStufe,""));
+    punkt(fa,"","alle Genres",zahl(S.liedStufe,""));
     Object.keys(LIEDER.ARTEN).forEach(k=>punkt(fa,k,LIEDER.ARTEN[k],zahl(S.liedStufe,k)));
     fs.value=S.liedStufe; fa.value=S.liedArt;
     let gruppe=null, stufe=0;
@@ -455,6 +462,8 @@ function liedZeigen(){
   [].forEach.call(lhs.options,o=>{ o.disabled=!arten.includes(o.value); });
   lhs.value=lh;
   document.getElementById("liedDruck").href="../../liederbuch/index.html#lied="+L.id+"&fuer=klavier"+(lh==="melodie"?"":"&art="+lh);   // ohne Angabe nimmt das Liederbuch seine eigene Einstellung (beide Hände)
+  const git=document.getElementById("liedGitarre"); git.href="../../gitarre/index.html#lied="+L.id; git.style.display=L.lied.nur==="klavier"?"none":"";
+  document.getElementById("liedTempo").textContent="Tempo "+S.liedTempo+" %";
   document.getElementById("liedHilfe").classList.toggle("on",S.liedHilfe);
   document.getElementById("liedVor").textContent=L.spielt>=0?"■ Stopp":"▶ Vorspielen";
   renderLied();
@@ -486,7 +495,7 @@ function liedVorspielen(){
   const L=S.lied;
   if(L.spielt>=0){ liedStopp(); liedZeigen(); return; }
   if(!ac()) return;
-  const sek=60/L.tempo, lh=lhFuer(L), M=LIEDER.lesen(L.lied);
+  const sek=60/L.tempo*100/S.liedTempo, lh=lhFuer(L), M=LIEDER.lesen(L.lied);
   L.spielt=0;
   L.t.forEach((n,i)=>{
     const t=0.15+n.t*sek;                             // n.t = Zeit seit Liedanfang in Schlaegen, Pausen eingerechnet
@@ -751,6 +760,7 @@ document.getElementById("liedWahl").addEventListener("change",ev=>{ liedLaden(ev
 document.getElementById("liedVor").addEventListener("click",()=>liedVorspielen());
 document.getElementById("liedNeu").addEventListener("click",()=>{ liedLaden(S.lied.id); setFeedback("Spiel den gelben Ton.","","🙂",""); liedZeigen(); });
 document.getElementById("liedHilfe").addEventListener("click",()=>{ S.liedHilfe=!S.liedHilfe; save(); liedZeigen(); });
+document.getElementById("liedTempo").addEventListener("click",()=>{ liedStopp(); S.liedTempo={100:75,75:50,50:100}[S.liedTempo]; save(); liedZeigen(); });
 document.getElementById("liedLh").addEventListener("change",ev=>{ liedStopp(); S.liedLh=ev.target.value; save(); liedZeigen(); });
 // Filter geändert: passt das laufende Lied nicht mehr, das erste der neuen Auswahl laden
 function liedFilterNeu(){
@@ -803,6 +813,7 @@ document.getElementById("startBtn").addEventListener("click",()=>{
 });
 document.getElementById("sharpTgl").checked=S.sharp;
 syncSharpCtl(); modusUi(); buildKb(); updateHud(); renderStats();
+if(S.direkt){ S.started=true; document.getElementById("intro").style.display="none"; startQuestion(); updateHud(); renderStats(); }   // verlinktes Lied ohne Startbild zeigen; der Ton wird beim ersten Tastendruck freigeschaltet
 // Offline-Ablage auch bei direktem Einstieg (Lesezeichen) einrichten
 if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("../../../sw.js").catch(()=>{});
 </script>
