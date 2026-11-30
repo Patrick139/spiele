@@ -2,7 +2,8 @@
 //   1. Syntax aller Skripte (Dateien und Skripte in den HTML-Seiten)
 //   2. Verweise in den HTML-Seiten (src, href) zeigen auf vorhandene Dateien
 //   3. Liste DATEIEN in sw.js stimmt mit den vorhandenen Dateien überein
-//   4. Lieder: jeder Takt hat vier Schläge, jeder Ton ist auf Gitarre (erste Lage) und Klavier spielbar
+//   4. Lieder: Takte voll (Auftakt und Schlusstakt ergänzen sich), Töne auf der Gitarre spielbar, Stufe 1 nur Stammtöne,
+//      zu jedem Akkord ein Griff, linke Hand so lang wie die Melodie und unter ihr
 //   5. Koreanisch: Kennungen eindeutig, zu jedem Eintrag eine Tondatei, Grammatikseiten passen zu den Lektionen
 // Mit --sw wird die Liste in sw.js neu geschrieben und VERSION um eins erhöht (nach dem Anlegen oder Löschen von Dateien).
 import fs from "node:fs";
@@ -76,20 +77,36 @@ seiten.forEach(s => {
 
 // ---------- 4. Lieder ----------
 {
-  const k = { window: {} }; vm.createContext(k); vm.runInContext(lies("spiele/lieder.js") + "\n;this.LIEDER = LIEDER;", k);
-  const ids = {};
-  k.LIEDER.liste.forEach(l => {
-    if (ids[l.id]) melde("lieder.js", "Kennung doppelt: " + l.id); ids[l.id] = 1;
-    const t = k.LIEDER.toene(l, 60), zeichen = l.noten.split(/[\s|]+/).filter(x => x).length, takte = {};
-    if (t.length !== zeichen) melde("lieder.js", l.titel + ": " + (zeichen - t.length) + " Zeichen nicht lesbar");
-    t.forEach(n => { takte[n.takt] = (takte[n.takt] || 0) + n.dauer; });
-    Object.keys(takte).forEach(nr => { if (takte[nr] !== 4) melde("lieder.js", l.titel + ": Takt " + (+nr + 1) + " hat " + takte[nr] + " statt 4 Schläge"); });
-    t.forEach(n => {
-      if (n.m < 55 || n.m > 72) melde("lieder.js", l.titel + ": Ton außerhalb der Klaviatur (g bis c″)");
-      if (![0, 2, 4, 5, 7, 9, 11].includes(n.m % 12)) melde("lieder.js", l.titel + ": nur Stammtöne (weiße Tasten) möglich");
+  const k = { window: {} }; vm.createContext(k);
+  vm.runInContext(lies("spiele/lieder.js") + "\n" + lies("spiele/akkorde.js") + "\n;this.LIEDER = LIEDER; this.AKKORDE = AKKORDE;", k);
+  const L = k.LIEDER, A = k.AKKORDE, ids = {}, jeStufe = [0, 0, 0, 0, 0]; let stufeVor = 0;
+  const nah = (a, b) => Math.abs(a - b) < 1e-9;
+  L.liste.forEach(l => {
+    const wo = "lieder.js, " + l.titel;
+    if (ids[l.id]) melde(wo, "Kennung doppelt: " + l.id); ids[l.id] = 1;
+    if (!(l.stufe >= 1 && l.stufe <= 4) || l.stufe < stufeVor) melde(wo, "Stufe fehlt, oder die Lieder stehen nicht nach Stufen geordnet"); stufeVor = l.stufe; jeStufe[l.stufe]++;
+    if (!L.ARTEN[l.art]) melde(wo, "Art unbekannt: " + l.art);
+    if (!(l.tonart in L.VORZ)) melde(wo, "Tonart unbekannt: " + l.tonart);
+    if (!/^\d\/\d$/.test(l.takt || "")) melde(wo, "Taktart fehlt");
+    if (!l.von) melde(wo, "Herkunft (von) fehlt; nur gemeinfreie Lieder aufnehmen");
+    if (!(l.tempo >= 40 && l.tempo <= 200)) melde(wo, "Tempo fehlt oder ist unplausibel");
+    const M = L.lesen(l);
+    M.fehler.forEach(f => melde(wo, f));
+    M.summen.forEach((s, i) => { if (!(nah(s, M.lang) || (i === 0 && s < M.lang) || (i === M.takte - 1 && M.auftakt && nah(s + M.auftakt, M.lang)))) melde(wo, "Takt " + (i + 1) + " hat " + s + " statt " + M.lang + " Schläge"); });
+    if (M.auftakt && !nah(M.summen[M.takte - 1] + M.auftakt, M.lang)) melde(wo, "Auftakt (" + M.auftakt + ") und Schlusstakt (" + M.summen[M.takte - 1] + ") ergeben zusammen keinen vollen Takt");
+    if (M.l && JSON.stringify(M.summen) !== JSON.stringify(M.summenL)) melde(wo, "linke Hand: Takte sind anders lang als in der Melodie");
+    if (M.tief < 52 || M.hoch > 88) melde(wo, "Ton außerhalb der Gitarre (tiefe E-Saite bis 12. Bund der e-Saite)");
+    if (l.stufe === 1 && M.schwarz) melde(wo, "Stufe 1 hat nur Stammtöne (weiße Tasten)");
+    M.namen.forEach(n => { if (!A.liste[n]) melde(wo, "kein Gitarrengriff für den Akkord " + n); if (!L.akkord(n)) melde(wo, "Akkordname nicht lesbar: " + n); });
+    (l.text || []).forEach(z => (z.match(/\[([^\]]+)\]/g) || []).forEach(a => { if (!M.namen.includes(a.slice(1, -1))) melde(wo, "Akkord im Text kommt in der Melodie nicht vor: " + a); }));
+    L.begleitArten(l).forEach(art => {
+      const b = L.begleitung(l, art);
+      if (!nah(b.reduce((s, e) => s + e.dauer, 0), M.dauer)) melde(wo, "linke Hand (" + art + ") ist nicht so lang wie die Melodie");
+      if (b.some(e => !e.pause && e.koepfe.some(x => x.m >= M.tief))) melde(wo, "linke Hand (" + art + ") liegt nicht unter der Melodie");
     });
-    if (!(l.tempo >= 40 && l.tempo <= 200)) melde("lieder.js", l.titel + ": Tempo fehlt oder ist unplausibel");
   });
+  Object.keys(A.liste).forEach(n => { const a = A.liste[n]; [a].concat(a.leicht ? [a.leicht] : []).forEach(g => { if (!/^[x0-9]{6}$/.test(g.g) || !/^[x0-4]{6}$/.test(g.f)) melde("akkorde.js", "Griff " + n + " braucht je sechs Zeichen für Bund und Finger"); }); });
+  console.log("Lieder: " + L.liste.length + " (je Stufe " + jeStufe.slice(1).join(", ") + "), " + Object.keys(A.liste).length + " Gitarrengriffe");
 }
 
 // ---------- 5. Koreanisch ----------
