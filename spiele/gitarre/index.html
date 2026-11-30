@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<title>Gitarre – Griffbrett, Noten, Akkorde, Theorie, Lesen, Lieder</title>
+<title>Gitarre – Lernweg, Lieder, Akkorde, Schreibweisen</title>
 <!--
-  Gitarre: Ueben fuer (Wieder-)Einsteiger. Sechs Bereiche:
+  Gitarre: Ueben fuer (Wieder-)Einsteiger. Acht Bereiche:
+    Start       Wieder hineinkommen in fuenf Minuten, Lernweg in zehn Schritten (fuehrt in die anderen Bereiche), Lernregeln
+    Klavier ↔ Gitarre   derselbe Ton auf der Klaviatur und auf dem Griffbrett, Akkorde auf beiden Instrumenten
     Griffbrett  "Wo liegt das G auf der A-Saite?" (antippen) und "Welcher Ton ist das?" (Name waehlen)
     Noten       Note im Violinschluessel mit 8 (Gitarre klingt eine Oktave tiefer als notiert) -> eine passende Stelle antippen
     Akkorde     Name -> Griffbild, Griffbild -> Name; mit angeschlossener Gitarre auch "Spiel G". Dazu Erklaerung und Nachschlagen
-                (Griff in Worten, Toene des Akkords, anhoeren)
+                (Griff in Worten, Toene des Akkords, anhoeren) und "Wechsel im Takt": Griffe wechseln zum Schlag, zum Mitspielen
     Theorie     Halb- und Ganztoene: Erklaerung, Stammtoene je Saite zeigen, Aufgaben in vier Stufen
     Lesen       die Schreibweisen fuer Gitarrenmusik erklaert, je mit Beispiel: Tabulatur, Noten, Griffbild, Akkorde ueber dem Text, Schlagmuster
     Lieder      Lieder in vier Stufen (Daten: ../lieder.js), als Tabulatur, Noten, beides oder Akkordblatt; Ton fuer Ton nachspielen, drucken
@@ -90,6 +92,37 @@
   #lesen .karte { --ns-papier: var(--karte); }
   #tabBox .ns-zeile { margin: 4px 0 2px; }
   #tabBox .ns-zeile.danach { opacity: .5; }
+  #modi .mehr { color: var(--sanft); font-size: 13px; align-self: center; margin-left: 6px; }
+  #modi .knopf.klein { padding: 5px 9px; font-size: 13.5px; }
+  /* Start: Lernweg */
+  #start { margin: 10px 0 4px; } #start > .karte { margin: 0 0 12px; } #start h2 { margin: 0 0 6px; font-size: 19px; } #start h2 small { font-weight: 400; color: var(--sanft); font-size: 14px; }
+  #kurz { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 2px; } #kurz .knopf { text-align: left; flex: 1 1 200px; } #kurz .knopf small { display: block; font-weight: 400; color: var(--sanft); }
+  .schritt { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--rand); }
+  .schritt:first-child { border-top: 0; }
+  .schritt .nr { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--rand); background: var(--karte); font: inherit; font-weight: 800; cursor: pointer; color: var(--tinte); padding: 0; }
+  .schritt.fertig .nr { background: var(--gut); border-color: var(--gut); color: #fff; }
+  .schritt b { display: block; } .schritt p { margin: 2px 0 6px; font-size: 14.5px; }
+  .schritt .knopf { padding: 5px 10px; font-size: 14px; margin: 0 6px 4px 0; }
+  /* Akkorde: Wechsel im Takt */
+  #wechsel h3 { margin: 0 0 4px; } #wechsel .reihe { margin: 6px 0; align-items: center; } #wechsel .reihe > span:first-child { color: var(--sanft); font-size: 13.5px; min-width: 58px; }
+  #wechsel .knopf { padding: 5px 9px; font-size: 14px; margin: 0 4px 4px 0; }
+  #wBuehne { display: flex; gap: 22px; align-items: flex-end; justify-content: center; margin: 8px 0 2px; min-height: 190px; }
+  #wJetzt { text-align: center; } #wJetzt b { font-size: 34px; display: block; line-height: 1.1; } #wJetzt svg.griff { width: 150px; height: auto; }
+  #wDanach { text-align: center; opacity: .55; } #wDanach b { font-size: 20px; display: block; } #wDanach small { display: block; color: var(--sanft); } #wDanach svg.griff { width: 90px; height: auto; }
+  #wZaehler { display: flex; gap: 8px; justify-content: center; margin: 4px 0 8px; }
+  #wZaehler i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--rand); background: var(--karte); }
+  #wZaehler i.an { background: var(--akzent); border-color: var(--akzent); } #wZaehler i.eins.an { background: var(--gelb); border-color: var(--akzent); }
+  #akkInfo > hr { border: 0; border-top: 1px solid var(--rand); margin: 12px 0; }
+  /* Klavier <-> Gitarre */
+  #bruecke { margin: 10px 0 4px; } #bruecke h2 { margin: 0 0 6px; font-size: 19px; }
+  #tasten { width: 100%; height: auto; display: block; margin: 8px 0 4px; touch-action: manipulation; }
+  #tasten .w { fill: #fffdf6; stroke: #5a4e40; stroke-width: 1; cursor: pointer; } #tasten .s { fill: #2e261d; cursor: pointer; }
+  #tasten .w.an { fill: var(--gelb); } #tasten .s.an { fill: var(--akzent); }
+  #tasten text { font-size: 15px; font-weight: 700; fill: var(--sanft); pointer-events: none; text-anchor: middle; } #tasten text.leer { fill: var(--akzent); font-size: 19px; font-weight: 800; }
+  #bruecke2 { margin-top: 12px; }
+  #brText { min-height: 3.2em; font-size: 15px; margin: 6px 0; } #brAkk .knopf { padding: 5px 10px; font-size: 14px; margin: 0 4px 4px 0; }
+  #lesZahlen { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0; } #lesZahlen figure { margin: 0; text-align: center; width: 100px; cursor: pointer; }
+  #lesZahlen svg.griff { width: 100%; height: auto; } #lesZahlen code { font-size: 17px; font-weight: 800; letter-spacing: 2px; } #lesZahlen figcaption { font-size: 12.5px; color: var(--sanft); }
   #liedFilter { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 6px; }
   #liedFilter select { font: inherit; font-size: 14px; font-weight: 700; padding: 6px 8px; border-radius: 12px; border: 2px solid var(--rand); background: var(--karte); color: var(--tinte); flex: 1 1 130px; min-width: 0; max-width: 230px; }
   #tabInfo { text-align: right; color: var(--sanft); font-size: 12.5px; margin: 0 2px; }
@@ -154,7 +187,7 @@
 <body>
 <div id="wrap">
   <header>
-    <h1>🎸 Gitarre <small>Griffbrett · Noten · Akkorde · Theorie · Lesen · Lieder</small></h1>
+    <h1>🎸 Gitarre <small>Lernweg · Lieder · Akkorde · Schreibweisen</small></h1>
     <button class="knopf" id="gitKnopf">🎸 Gitarre anschließen</button>
   </header>
 
@@ -176,12 +209,15 @@
   </section>
 
   <nav id="modi">
-    <button class="knopf an" data-modus="griff">Griffbrett</button>
-    <button class="knopf" data-modus="noten">Noten</button>
-    <button class="knopf" data-modus="akk">Akkorde</button>
-    <button class="knopf" data-modus="theo">Theorie</button>
-    <button class="knopf" data-modus="lesen">Lesen</button>
+    <button class="knopf an" data-modus="start">Start</button>
     <button class="knopf" data-modus="lied">Lieder</button>
+    <button class="knopf" data-modus="akk">Akkorde</button>
+    <button class="knopf" data-modus="lesen">Lesen</button>
+    <button class="knopf" data-modus="bruecke">Klavier ↔ Gitarre</button>
+    <span class="mehr">Einzeln üben:</span>
+    <button class="knopf klein" data-modus="griff">Griffbrett</button>
+    <button class="knopf klein" data-modus="noten">Noten</button>
+    <button class="knopf klein" data-modus="theo">Theorie</button>
   </nav>
   <div class="stufen" id="stufenZeile"><span>Stufe</span><span id="stufenKnoepfe"></span><span id="stufenText"></span></div>
 
@@ -202,7 +238,54 @@
     <div class="reihe" style="margin-top:8px"><span>Stammtöne zeigen auf der Saite</span><span id="theoSaiten" class="reihe"></span></div>
   </section>
 
+  <section id="start" class="erkl weg">
+    <div class="karte">
+      <h2>Wieder hineinkommen in fünf Minuten</h2>
+      <p>Fünf Minuten am Tag bringen mehr als eine Stunde am Wochenende. Drei Dinge, immer in dieser Reihenfolge:</p>
+      <div id="kurz"></div>
+    </div>
+    <div class="karte">
+      <h2>Lernweg <small id="wegStand"></small></h2>
+      <p class="unter">Zehn Schritte vom Stimmen bis zum ersten begleiteten Lied. Jeder Knopf führt an die richtige Stelle. Die Nummer antippen, wenn ein Schritt sitzt.</p>
+      <div id="weg"></div>
+    </div>
+    <div class="karte">
+      <h2>Was beim Lernen wirklich hilft</h2>
+      <ul>
+        <li><b>Kurz und oft.</b> Die Finger lernen im Schlaf zwischen den Übetagen. Täglich fünf bis zehn Minuten reichen am Anfang.</li>
+        <li><b>Langsam und richtig, dann schneller.</b> Was langsam sauber klingt, wird von selbst schnell. Was schnell schlampig geübt wird, bleibt schlampig.</li>
+        <li><b>Lieder zuerst.</b> Theorie und Noten kommen dazu, wenn ein Lied sie braucht. Niemand lernt Gitarre aus der Griffbrett-Tabelle.</li>
+        <li><b>Höchstens zwei neue Griffe auf einmal.</b> Erst wenn der Wechsel zwischen zweien im Takt klappt, den dritten dazunehmen.</li>
+        <li><b>Die rechte Hand hält nie an.</b> Beim Begleiten lieber einen unsauberen Griff anschlagen als aus dem Takt fallen. Der Griff wird mit jedem Durchgang besser.</li>
+        <li><b>Die Fingerkuppen tun anfangs weh.</b> Das vergeht nach ein bis zwei Wochen regelmäßigem Spielen; auch deshalb lieber kurz und oft.</li>
+        <li><b>Vom Klavier kommen:</b> Die Noten sind dieselben, nur der Ort ist neu. „Klavier ↔ Gitarre“ zeigt jeden Ton auf beiden Instrumenten.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="bruecke" class="erkl weg">
+    <div class="karte">
+      <h2>Derselbe Ton auf Klavier und Gitarre</h2>
+      <p class="unter">Taste antippen: Die Stellen auf dem Griffbrett leuchten. Stelle auf dem Griffbrett antippen: Die Taste leuchtet.
+        Die roten Buchstaben sind die sechs leeren Saiten, c′ ist das mittlere C des Klaviers.</p>
+      <svg id="tasten" aria-label="Klaviatur vom tiefen E bis zum a′"></svg>
+      <div id="brText"></div>
+      <div class="reihe"><b>Akkord auf beiden:</b><span id="brAkk"></span></div>
+    </div>
+  </section>
+
   <section id="akkInfo" class="karte erkl weg">
+    <div id="wechsel">
+      <h3>Wechsel im Takt</h3>
+      <p class="unter">Die Griffe wechseln zum Schlag, du spielst mit: auf jeden Punkt einmal anschlagen. Weiterschlagen, auch wenn der Griff noch nicht sitzt.</p>
+      <div class="reihe"><span>Griffe</span><span id="wFolgen"></span></div>
+      <div class="reihe"><span>Tempo</span><span id="wTempi"></span></div>
+      <div class="reihe"><span>Schläge</span><span id="wSchlaege"></span></div>
+      <div id="wBuehne"><div id="wJetzt"></div><div id="wDanach"></div></div>
+      <div id="wZaehler"></div>
+      <div class="reihe mitte"><button class="knopf an" id="wStart">▶ Start</button><span id="wInfo"></span></div>
+    </div>
+    <hr>
     <details id="akkText">
       <summary>Akkorde – so liest und greifst du sie</summary>
       <p>Ein <b>Akkord</b> sind drei oder mehr Töne, die zusammen klingen. Auf der Gitarre greift die linke Hand den Akkord, die rechte schlägt alle
@@ -253,7 +336,7 @@
   <section id="lesen" class="erkl weg">
     <div id="lesInhalt">
       <a class="knopf" href="#les-tab">Tabulatur</a><a class="knopf" href="#les-noten">Noten</a><a class="knopf" href="#les-beides">Noten + Tabulatur</a>
-      <a class="knopf" href="#les-griff">Griffbild</a><a class="knopf" href="#les-blatt">Akkorde über dem Text</a><a class="knopf" href="#les-schlag">Schlagmuster</a><a class="knopf" href="#les-netz">Tabs aus dem Internet</a>
+      <a class="knopf" href="#les-griff">Griffbild und Zahlenreihe</a><a class="knopf" href="#les-blatt">Akkorde über dem Text</a><a class="knopf" href="#les-schlag">Schlag- und Zupfmuster</a><a class="knopf" href="#les-netz">Tabs aus dem Internet</a>
     </div>
 
     <div class="karte">
@@ -343,6 +426,17 @@
         </ul>
       </div>
       <p class="unter">Griffbild antippen: Der Akkord klingt. Alle Griffe mit Erklärung in Worten stehen unter „Akkorde“ → „Nachschlagen“.</p>
+      <h3>Der Griff als Zahlenreihe: x32010</h3>
+      <p>Im Internet steht ein Griff oft nur als sechs Zeichen. Das ist dasselbe Griffbild, flach hingeschrieben:</p>
+      <ul>
+        <li><b>Sechs Stellen = sechs Saiten</b>, von links nach rechts: tiefe E-Saite, A, D, G, H, hohe e-Saite.</li>
+        <li><b>Die Zahl ist der Bund</b>, den du auf dieser Saite greifst. <b>0</b> = Saite leer mitspielen. <b>x</b> = Saite nicht anschlagen.</li>
+        <li>Beispiel <b>x32010</b> (C-Dur): E-Saite nicht · A-Saite 3. Bund · D-Saite 2. Bund · G-Saite leer · H-Saite 1. Bund · e-Saite leer.</li>
+        <li>Die Zahl sagt den Bund, nicht den Finger. Welcher Finger greift, zeigt das Griffbild.</li>
+        <li>Zweistellige Bünde werden getrennt geschrieben: x-10-12-12-11-10.</li>
+      </ul>
+      <div id="lesZahlen"></div>
+      <p class="unter">In der Tabulatur ist es dieselbe Idee, nur steht dort jede Saite auf ihrer eigenen Linie: Die Zahl ist immer der Bund, die 0 immer die leere Saite.</p>
       <div class="reihe"><button class="knopf" data-modusziel="akk">Zu den Akkorden</button></div>
     </div>
 
@@ -360,11 +454,23 @@
     </div>
 
     <div class="karte" id="les-schlag">
-      <h2>6 · Schlagmuster</h2>
+      <h2>6 · Schlagmuster und Zupfmuster</h2>
       <p>Die rechte Hand schwingt gleichmäßig wie ein Pendel: auf die Zahl nach <b>unten</b> (↓, Abschlag), auf „und“ nach <b>oben</b> (↑, Aufschlag).
         Steht ein Punkt, schwingt die Hand weiter, ohne die Saiten zu treffen. So bleibt der Takt gleichmäßig.</p>
       <div id="lesMuster"></div>
       <p class="unter">Antippen zum Anhören (e-Moll). Erst das einfachste Muster sicher können, dann das nächste. Beim Aufschlag reichen die drei, vier dünnen Saiten.</p>
+      <h3>Zupfmuster</h3>
+      <p>Statt alle Saiten auf einmal anzuschlagen, zupft die rechte Hand die Saiten des gegriffenen Akkords <b>einzeln nacheinander</b>.
+        Die linke Hand hält den Griff den ganzen Takt lang.</p>
+      <div id="lesZupf"></div>
+      <ul>
+        <li><b>In der Tabulatur liest du das Muster direkt ab:</b> von links nach rechts ist die Reihenfolge, die Linie sagt die Saite, die Zahl den Bund.
+          Alle Zahlen eines Takts zusammen ergeben den Griff. Erster Takt: 0 – 2 – 1 – 0 – 1 – 2 auf A-, G-, H-, e-, H-, G-Saite, das ist a-Moll.</li>
+        <li>Die <b>0</b> heißt „leere Saite zupfen“, nicht „nichts spielen“.</li>
+        <li>Der <b>Daumen</b> zupft den tiefsten Ton (eine der drei dicken Saiten). Zeige-, Mittel- und Ringfinger bleiben auf G-, H- und e-Saite, jeder auf seiner.</li>
+        <li>In Gitarrenheften stehen dafür die Buchstaben <b>p</b> (Daumen), <b>i</b> (Zeigefinger), <b>m</b> (Mittelfinger), <b>a</b> (Ringfinger). Das Muster hier: p – i – m – a – m – i.</li>
+      </ul>
+      <div class="reihe"><button class="knopf" data-hoer="zupf">▶ Anhören</button><button class="knopf" data-lied="house_zupf" data-ansicht="beides">Das ganze Zupfmuster üben</button></div>
     </div>
 
     <div class="karte" id="les-netz">
@@ -393,12 +499,13 @@ E|---------------------|</pre>
   <section id="liedBox" class="weg">
     <div id="liedFilter">
       <select id="liedStufe" aria-label="Lieder nach Stufe filtern"></select>
-      <select id="liedArt" aria-label="Lieder nach Art filtern"></select>
+      <select id="liedArt" aria-label="Lieder nach Genre filtern"></select>
     </div>
     <select id="liedWahl" aria-label="Lied wählen"></select>
     <div id="liedKopf">
       <span id="liedAnsichten"></span>
       <a class="knopf" id="liedDruck" href="../liederbuch/index.html">🖨 Drucken</a>
+      <a class="knopf" id="liedKlavier" href="../lernen/noten/index.html" style="text-decoration:none">🎹 Am Klavier</a>
     </div>
     <div id="tabBox"></div>
     <div id="tabInfo"></div>
@@ -406,6 +513,7 @@ E|---------------------|</pre>
       <button class="knopf" id="liedVor">▶ Vorspielen</button>
       <button class="knopf" id="liedNeu">↺ Von vorn</button>
       <button class="knopf" id="liedHilfe">Stelle zeigen</button>
+      <button class="knopf" id="liedTempo" title="Tempo beim Vorspielen">Tempo 100 %</button>
     </div>
   </section>
 
@@ -416,6 +524,17 @@ E|---------------------|</pre>
     <svg id="brett" aria-label="Griffbrett"></svg>
   </div>
   <div id="wahl"></div>
+  <section id="bruecke2" class="karte erkl weg">
+    <p>Am Klavier gibt es jeden Ton genau einmal, schön der Reihe nach. Auf der Gitarre ist <b>jede Saite eine eigene kleine Klaviatur</b>:
+      Die leere Saite ist die erste Taste, und mit jedem Bund geht es eine Taste weiter, weiße und schwarze mitgezählt.
+      Deshalb liegen viele Töne auf der Gitarre an mehreren Stellen.</p>
+    <ul>
+      <li>Von einer Saite zur nächsten sind es fünf Tasten, nur von der G- zur H-Saite vier. Der 5. Bund klingt deshalb wie die nächste leere Saite (auf der G-Saite der 4. Bund).</li>
+      <li>Das mittlere C des Klaviers (c′) liegt auf der H-Saite im 1. Bund.</li>
+      <li>In Gitarrennoten steht jeder Ton eine Oktave höher, als er klingt. Deshalb kannst du dieselben Noten am Klavier und auf der Gitarre lesen; auf der Gitarre klingen sie nur tiefer.</li>
+      <li>Ein Akkord ist auf beiden Instrumenten dasselbe: drei Töne. Am Klavier greifst du sie nebeneinander, auf der Gitarre verteilt der Griff sie über die Saiten.</li>
+    </ul>
+  </section>
   <div id="rueck"></div>
   <div id="statistik"></div>
   <div id="hilfe"></div>
@@ -633,19 +752,26 @@ function statistik() { $("statistik").textContent = Z.gefragt ? "Auf Anhieb rich
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("zeigen"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("zeigen"), 2200); }
 const oderSpielen = () => Z.git ? " – oder spiel es" : "";
 
+const OHNE_AUFGABE = { lesen: 1, start: 1, bruecke: 1 };                // Bereiche zum Lesen und Ausprobieren, ohne Aufgaben und Stufen
 function bereiche() {
-  const lesen = Z.modus === "lesen";
-  $("brettBox").classList.toggle("weg", Z.modus === "akk" || lesen || (Z.modus === "lied" && liedAnsicht() === "akkorde"));
+  const lesen = Z.modus in OHNE_AUFGABE;
+  $("brettBox").classList.toggle("weg", Z.modus === "akk" || Z.modus === "lesen" || Z.modus === "start" || (Z.modus === "lied" && liedAnsicht() === "akkorde"));
+  $("start").classList.toggle("weg", Z.modus !== "start");
+  $("bruecke").classList.toggle("weg", Z.modus !== "bruecke"); $("bruecke2").classList.toggle("weg", Z.modus !== "bruecke");
   $("theorie").classList.toggle("weg", Z.modus !== "theo");
   $("liedBox").classList.toggle("weg", Z.modus !== "lied");
   $("akkInfo").classList.toggle("weg", Z.modus !== "akk");
-  $("lesen").classList.toggle("weg", !lesen);
+  $("lesen").classList.toggle("weg", Z.modus !== "lesen");
   ["aufgabe", "rueck", "statistik", "hilfe"].forEach(id => $(id).classList.toggle("weg", lesen));
 }
 function neueAufgabe() {
   bereiche();
-  if (Z.modus === "lesen") { Z.gen++; Z.frei = false; Z.aufg = null; $("bild").innerHTML = ""; $("wahl").innerHTML = ""; lesenZeigen(); return Z.gen; }
-  if (Z.modus === "akk") akkListeZeigen();
+  if (Z.modus in OHNE_AUFGABE) {
+    Z.gen++; Z.frei = false; Z.aufg = null; $("bild").innerHTML = ""; $("wahl").innerHTML = "";
+    if (Z.modus === "lesen") lesenZeigen(); else if (Z.modus === "start") startZeigen(); else brueckeZeigen();
+    return Z.gen;
+  }
+  if (Z.modus === "akk") { akkListeZeigen(); wechselZeigen(); }
   if (Z.modus === "lied") { if (!Z.lied) liedLaden(lies("lied", "")); liedZeigen(); return Z.gen; }
   const gen = ++Z.gen, st = S();
   Z.frei = true; Z.erster = true;
@@ -878,6 +1004,135 @@ function stammtoeneZeigen(s) {
   rueck(SAITE[s] + "-Saite: gelb sind die Halbtonschritte E–F und H–C (ein Bund). Alle anderen Nachbarn liegen zwei Bünde auseinander.");
 }
 
+// ================= Start: Lernweg =================
+// Jeder Schritt fuehrt mit einem Knopf an die passende Stelle der Seite. Abgehakte Schritte stehen in "weg".
+function liedOeffnen(id, ansichtArt) {
+  schreib("liedAnsicht", ansichtArt); schreib("liedStufe", 0); schreib("liedArt", "");
+  modusWechsel("lied"); liedLaden(id); liedZeigen(); window.scrollTo(0, 0);
+}
+function akkOeffnen(name) { modusWechsel("akk"); akkKarte(name); $("akkKarte").scrollIntoView({ block: "center" }); }
+function wechselOeffnen(nr) { modusWechsel("akk"); wechselStopp(); W.folge = nr; schreib("wFolge", nr); wechselZeigen(); window.scrollTo(0, 0); }
+function stimmenOeffnen() { $("gitPanel").classList.remove("weg"); quellenListe(); window.scrollTo(0, 0); toast("Oben auf „Verbinden“ tippen, dann eine Saite anschlagen"); }
+const WEG = [
+  { id: "stimmen", t: "Stimmen", x: "Eine verstimmte Gitarre klingt auch mit richtigen Griffen falsch. Das Stimmgerät steckt hinter „Gitarre anschließen“: Saite anschlagen und drehen, bis die Nadel in der Mitte steht. Von der dicksten Saite aus: E – A – D – G – H – e.",
+    k: [["Stimmgerät öffnen", stimmenOeffnen]] },
+  { id: "tab", t: "Saiten und Tabulatur", x: "Sechs Linien = sechs Saiten, die Zahl ist der Bund, 0 die leere Saite. Mehr braucht es für die erste Melodie nicht.",
+    k: [["Tabulatur erklärt", () => { modusWechsel("lesen"); $("les-tab").scrollIntoView(); }]] },
+  { id: "lied1", t: "Erste Melodie", x: "Hot Cross Buns hat drei Töne auf zwei Saiten. Danach Alle meine Entchen. „Stelle zeigen“ darf am Anfang an bleiben.",
+    k: [["Hot Cross Buns", () => liedOeffnen("buns", "tab")], ["Alle meine Entchen", () => liedOeffnen("entchen", "tab")]] },
+  { id: "griffe2", t: "Zwei Griffe: Em und Am", x: "Die beiden leichtesten Griffe. Jeden einzeln greifen und Saite für Saite anzupfen, bis alle klingen.",
+    k: [["Em ansehen", () => akkOeffnen("Em")], ["Am ansehen", () => akkOeffnen("Am")]] },
+  { id: "wechsel2", t: "Wechsel im Takt: Em und Am", x: "Jetzt im Takt wechseln, zuerst langsam mit acht Schlägen je Griff. Sitzt das, auf vier Schläge gehen, dann das Tempo erhöhen.",
+    k: [["Em – Am im Takt", () => wechselOeffnen(0)]] },
+  { id: "griffe3", t: "Drei Griffe: G, C und D", x: "Mit G, C und D lassen sich sehr viele Lieder begleiten. Erst G und D, dann alle drei.",
+    k: [["G – D im Takt", () => wechselOeffnen(2)], ["G – C – D im Takt", () => wechselOeffnen(5)]] },
+  { id: "begleiten", t: "Erstes Lied begleiten", x: "Bruder Jakob braucht nur C. Amazing Grace nimmt G, C und D7. In der Ansicht „Akkorde“ spielt ▶ die Melodie, du schlägst die Griffe dazu.",
+    k: [["Bruder Jakob", () => liedOeffnen("jakob", "akkorde")], ["Amazing Grace", () => liedOeffnen("amazing", "akkorde")], ["Arirang · 아리랑", () => liedOeffnen("arirang", "akkorde")]] },
+  { id: "zupfen", t: "Zupfen", x: "Griff halten, Saiten einzeln zupfen. Das Zupfmuster zu House of the Rising Sun läuft über fünf Griffe.",
+    k: [["Zupfmuster erklärt", () => { modusWechsel("lesen"); $("les-schlag").scrollIntoView(); }], ["House of the Rising Sun", () => liedOeffnen("house_zupf", "beides")]] },
+  { id: "riff", t: "Ein Riff auf den tiefen Saiten", x: "Kurze Figuren auf den dicken Saiten, wie im Rock und Blues. Gut für die E-Gitarre.",
+    k: [["Rock-Riff in E", () => liedOeffnen("riff_e", "tab")], ["Blues in A", () => liedOeffnen("blues", "tab")]] },
+  { id: "noten", t: "Noten dazunehmen", x: "Wer Lieder in „Noten + Tab“ spielt, lernt die Noten nebenbei. Dieselben Noten gelten am Klavier.",
+    k: [["Noten erklärt", () => { modusWechsel("lesen"); $("les-noten").scrollIntoView(); }], ["Klavier ↔ Gitarre", () => { modusWechsel("bruecke"); window.scrollTo(0, 0); }]] }
+];
+function startZeigen() {
+  const fertig = lies("weg", {}), box = $("weg"), kurz = $("kurz");
+  const knopf = (ziel, text, tun, klein) => { const b = document.createElement("button"); b.className = "knopf"; b.innerHTML = text + (klein ? "<small>" + klein + "</small>" : ""); b.onclick = tun; ziel.appendChild(b); return b; };
+  kurz.innerHTML = ""; box.innerHTML = "";
+  const lied = LIEDER.finde(lies("lied", "")) || LIEDER.liste[0], folge = W_FOLGEN[W.folge] || W_FOLGEN[0];
+  knopf(kurz, "1 · Stimmen", stimmenOeffnen, "eine Minute");
+  knopf(kurz, "2 · Griffe wechseln: " + folge.join(" – "), () => wechselOeffnen(W.folge), "zwei Minuten im Takt");
+  knopf(kurz, "3 · Lied: " + LIEDER.name(lied), () => { modusWechsel("lied"); window.scrollTo(0, 0); }, "zwei Minuten, dort weiter, wo du warst");
+  WEG.forEach((s, i) => {
+    const d = document.createElement("div"); d.className = "schritt" + (fertig[s.id] ? " fertig" : ""); d.dataset.schritt = s.id;
+    const nr = document.createElement("button"); nr.className = "nr"; nr.textContent = fertig[s.id] ? "✓" : i + 1; nr.setAttribute("aria-label", "Schritt " + (i + 1) + (fertig[s.id] ? " sitzt" : " abhaken"));
+    nr.onclick = () => { const f = lies("weg", {}); if (f[s.id]) delete f[s.id]; else f[s.id] = 1; schreib("weg", f); startZeigen(); };
+    const r = document.createElement("div"); r.innerHTML = "<b>" + s.t + "</b><p>" + s.x + "</p>";
+    s.k.forEach(k => knopf(r, k[0], k[1]));
+    d.appendChild(nr); d.appendChild(r); box.appendChild(d);
+  });
+  const n = WEG.filter(s => fertig[s.id]).length;
+  $("wegStand").textContent = n ? n + " von " + WEG.length + " sitzen" : "";
+}
+
+// ================= Akkorde: Wechsel im Takt =================
+// Die Griffe einer Folge wechseln zum Schlag; je Schlag ein Anschlag zum Mitspielen (der erste Schlag je Griff ist lauter).
+const W_FOLGEN = [["Em", "Am"], ["C", "Am"], ["G", "D"], ["D", "A"], ["A", "E"], ["G", "C", "D"], ["Am", "C", "D", "F"], ["A7", "D7", "E7"], ["Em", "G", "D", "A"]];
+const W_TEMPI = [50, 70, 90, 110], W_JE = [8, 4, 2];
+const W = { folge: Math.min(W_FOLGEN.length - 1, +lies("wFolge", 0) || 0), tempo: +lies("wTempo", 70) || 70, je: +lies("wJe", 4) || 4, laeuft: false, zeit: 0, schlag: 0, beginn: 0 };
+function wechselStopp() { W.laeuft = false; clearTimeout(W.zeit); const b = $("wStart"); if (b) b.textContent = "▶ Start"; }
+function wechselBuehne() {
+  const f = W_FOLGEN[W.folge], nr = Math.floor(W.schlag / W.je) % f.length, name = f[nr], danach = f[(nr + 1) % f.length], pos = W.schlag % W.je;
+  if ($("wJetzt").dataset.akk !== name) {
+    $("wJetzt").dataset.akk = name;
+    $("wJetzt").innerHTML = "<b>" + name + "</b>" + akkordSvg(name, true);
+    $("wDanach").innerHTML = "<small>danach</small><b>" + danach + "</b>" + akkordSvg(danach, true);
+  }
+  const z = $("wZaehler");
+  if (z.children.length !== W.je) { z.innerHTML = ""; for (let i = 0; i < W.je; i++) { const p = document.createElement("i"); if (i === 0) p.className = "eins"; z.appendChild(p); } }
+  [].forEach.call(z.children, (p, i) => p.classList.toggle("an", W.laeuft && i === pos));
+  const wechsel = Math.floor(W.schlag / W.je), sek = W.laeuft ? Math.round((Date.now() - W.beginn) / 1000) : 0;
+  $("wInfo").textContent = W.laeuft ? "Wechsel: " + wechsel + " · " + Math.floor(sek / 60) + ":" + String(sek % 60).padStart(2, "0") : W.tempo + " Schläge je Minute, " + W.je + " Schläge je Griff";
+}
+function wechselSchlag() {
+  if (!W.laeuft || Z.modus !== "akk") { wechselStopp(); return; }
+  const f = W_FOLGEN[W.folge], name = f[Math.floor(W.schlag / W.je) % f.length], eins = W.schlag % W.je === 0;
+  anschlag(name, 0.02, eins ? 0.24 : 0.12, false);
+  if (AC) Z.stummBis = AC.currentTime + 0.35;                        // der eigene Klang soll bei angeschlossener Gitarre nicht als Antwort zaehlen
+  wechselBuehne();
+  W.schlag++;
+  W.zeit = setTimeout(wechselSchlag, 60000 / W.tempo);
+}
+function wechselZeigen() {
+  const reihe = (ziel, werte, text, ist, setze) => {
+    const box = $(ziel); box.innerHTML = "";
+    werte.forEach((w, i) => { const b = document.createElement("button"); b.className = "knopf" + (ist(w, i) ? " an" : ""); b.textContent = text(w); b.onclick = () => { wechselStopp(); setze(w, i); W.schlag = 0; $("wJetzt").dataset.akk = ""; wechselZeigen(); }; box.appendChild(b); });
+  };
+  reihe("wFolgen", W_FOLGEN, w => w.join(" – "), (w, i) => i === W.folge, (w, i) => { W.folge = i; schreib("wFolge", i); });
+  reihe("wTempi", W_TEMPI, w => w === 50 ? "sehr langsam" : w === 70 ? "langsam" : w === 90 ? "mittel" : "zügig", w => w === W.tempo, w => { W.tempo = w; schreib("wTempo", w); });
+  reihe("wSchlaege", W_JE, w => w + " je Griff", w => w === W.je, w => { W.je = w; schreib("wJe", w); });
+  wechselBuehne();
+}
+
+// ================= Klavier <-> Gitarre =================
+// Klaviatur vom tiefen E (leere E-Saite) bis a′ (hohe e-Saite, 5. Bund): genau der Bereich der ersten Lage.
+const BR = { von: 40, bis: 69, fertig: false };
+function brMarkiere(toene) { document.querySelectorAll("#tasten [data-m]").forEach(k => k.classList.toggle("an", toene.indexOf(+k.dataset.m) >= 0)); }
+function brTon(m) {
+  if (m < BR.von || m > BR.bis) return;
+  const stellen = lagen(m, 5);
+  markenWeg(); stellen.forEach(l => marke(l.s, l.f, tonName(m, "k"), "ziel")); brMarkiere([m]);
+  $("brText").innerHTML = "<b>" + hoehe(m) + "</b> liegt am Klavier auf einer Taste und auf der Gitarre hier: " +
+    stellen.map(l => "<b>" + SAITE[l.s] + "-Saite</b> " + (l.f ? l.f + ". Bund" : "leer")).join(" · ") +
+    (stellen.length > 1 ? ". Jede dieser Stellen klingt gleich hoch." : ".") + (pcVon(m) in NAT ? "" : " Das ist eine schwarze Taste (" + tonName(m, "beide") + ").");
+}
+function brAkkord(name) {
+  const g = AKK[name].g, toene = []; markenWeg();
+  g.split("").forEach((c, s) => { if (c === "x") return; const m = STIMMUNG[s] + (+c); toene.push(m); marke(s, +c, tonName(m, "k"), "ziel"); });
+  brMarkiere(toene); if (ac()) schlage(name);
+  [].forEach.call($("brAkk").children, b => b.classList.toggle("an", b.textContent === name));
+  $("brText").innerHTML = "<b>" + name + "</b> (" + AKK[name].n + "): " + AKKORDE.aufbau(name) + " Am Klavier reichen dafür drei Tasten. Der Gitarrengriff verteilt dieselben drei Töne über " + toene.length + " Saiten, einige doppelt in einer anderen Oktave; oben leuchten alle, die im Griff klingen.";
+}
+function brueckeZeigen() {
+  brettBereich(5); saiteHervor(-1);
+  if (!BR.fertig) {
+    BR.fertig = true;
+    const svg = $("tasten"), weiss = [], bw = 30, h = 110;
+    for (let m = BR.von; m <= BR.bis; m++) if (pcVon(m) in NAT) weiss.push(m);
+    svg.setAttribute("viewBox", "0 0 " + weiss.length * bw + " " + (h + 24));
+    weiss.forEach((m, i) => {
+      svg.appendChild(el("rect", { x: i * bw, y: 0, width: bw, height: h, rx: 3, class: "w", "data-m": m }));
+      const leer = STIMMUNG.indexOf(m);
+      if (leer >= 0) svg.appendChild(el("text", { x: i * bw + bw / 2, y: h + 19, class: "leer" }, SAITE[leer]));
+      if (pcVon(m) === 0) svg.appendChild(el("text", { x: i * bw + bw / 2, y: h - 8 }, hoehe(m)));
+    });
+    weiss.forEach((m, i) => { if (m + 1 <= BR.bis && !(pcVon(m + 1) in NAT)) svg.appendChild(el("rect", { x: (i + 1) * bw - 9, y: 0, width: 18, height: h * 0.62, rx: 2, class: "s", "data-m": m + 1 })); });
+    svg.addEventListener("pointerdown", ev => { const k = ev.target.closest && ev.target.closest("[data-m]"); if (!k) return; ev.preventDefault(); ac(); zupfe(+k.dataset.m); brTon(+k.dataset.m); });
+    ["C", "G", "D", "A", "E", "Am", "Em", "Dm"].forEach(n => { const b = document.createElement("button"); b.className = "knopf"; b.textContent = n; b.onclick = () => brAkkord(n); $("brAkk").appendChild(b); });
+  }
+  markenWeg(); brTon(60);
+}
+
 // ================= Akkorde nachschlagen =================
 function akkListeZeigen() {
   const box = $("akkListe"), l = Object.keys(AKK), key = l.join(",");                 // alle Griffe, nicht nur die der Stufe
@@ -900,6 +1155,7 @@ function akkKarte(name) {
 // ================= Lesen: Schreibweisen erklaert =================
 // Die Texte stehen oben in der Seite; hier entstehen beim ersten Oeffnen die Beispiele dazu (Anfang von "Alle meine Entchen").
 const BSP = { id: "_bsp", titel: "Beispiel", takt: "4/4", tonart: "C", tempo: 100, noten: "[C] c d e f | g2 g2 | [F] a a a a | [C] g4" };
+const ZUPF = { id: "_zupf", titel: "Zupfmuster", takt: "6/8", tonart: "Am", tempo: 90, noten: "[Am] ,a/ a/ c'/ e'/ c'/ a/ | [C] c/ g/ c'/ e'/ c'/ g/" };
 let lesenFertig = false;
 function lesenZeigen() {
   if (lesenFertig) return;
@@ -918,6 +1174,10 @@ function lesenZeigen() {
   zeile("lesPausen", bild("g1.5 g/ g2 | g r g r | r2 g2 | g2~ g2", "4/4"), { noten: true, tab: false });
   $("lesGriffe").innerHTML = '<div class="ns-griffe">' + ["C", "G", "Em"].map(n => '<figure data-akk="' + n + '"><b>' + n + "</b>" + akkordSvg(n) + "<figcaption>" + AKK[n].n + "</figcaption></figure>").join("") + "</div>";
   $("lesBlatt").appendChild(NOTENSATZ.liedblatt(LIEDER.finde("entchen"), { muster: false }));
+  $("lesZahlen").innerHTML = ["C", "G", "Em", "Am", "D"].map(n => '<figure data-akk="' + n + '" class="ns-figur"><code>' + AKK[n].g + "</code>" + akkordSvg(n) + "<figcaption>" + n + " · " + AKK[n].n + "</figcaption></figure>").join("");
+  $("lesZahlen").classList.add("ns-griffe");
+  const zl = (ziel, lied, opt) => { const t2 = LIEDER.toene(lied, LIED_C).map(n => lage1(n.m)); NOTENSATZ.zeichne(lied, Object.assign({ breite: 620, gap: 11, gewicht: 40, gitarre: true, lage: nr => t2[nr] }, opt)).zeilen.forEach(z => $(ziel).appendChild(z)); };
+  zl("lesZupf", ZUPF, { noten: true, tab: true, akkorde: true });
   ["4/4", "3/4"].forEach(takt => {
     const h = document.createElement("h3"); h.textContent = takt + "-Takt"; $("lesMuster").appendChild(h);
     AKKORDE.muster[takt].forEach(mu => {
@@ -938,8 +1198,9 @@ function musterSpielen(mu, takt) {
   const sek = 60 / 80 / (mu.z.length > +takt[0] ? 2 : 1);
   for (let r = 0; r < 2; r++) mu.s.forEach((s, i) => { if (s) anschlag("Em", 0.05 + (r * mu.z.length + i) * sek, s === "↑" ? 0.13 : 0.2, s === "↑"); });
 }
-function bspSpielen(mitAkk) {
+function bspSpielen(mitAkk, welches) {
   if (!ac()) return;
+  if (welches === "zupf") { LIEDER.toene(ZUPF, LIED_C).forEach(n => zupfe(n.m, 0.1 + n.t * 60 / ZUPF.tempo, 0.3)); return; }
   const sek = 60 / BSP.tempo;
   LIEDER.toene(BSP, LIED_C).forEach(n => zupfe(n.m, 0.1 + n.t * sek, 0.3));
   if (mitAkk) LIEDER.lesen(BSP).akkorde.forEach(a => anschlag(a.name, 0.1 + a.t * sek, 0.15, false));
@@ -955,6 +1216,7 @@ function liedAnsicht() {
   if (!(a in LIED_ANSICHT)) return "tab";
   return a === "akkorde" && Z.lied && !LIEDER.lesen(Z.lied.lied).akkorde.length ? "tab" : a;
 }
+function liedTempo() { const t = +lies("liedTempo", 100); return t === 75 || t === 50 ? t : 100; }      // Tempo beim Vorspielen in Prozent
 function lage1(m) { return lagen(m, 12).sort((a, b) => a.f - b.f)[0]; }
 function liedStopp() {
   const L = Z.lied; if (!L) return;
@@ -1003,7 +1265,7 @@ function liedZeigen() {
     const wahlPunkt = (sel, wert, text, n) => { const o = document.createElement("option"); o.value = wert; o.textContent = text + " (" + n + ")"; o.disabled = !n; sel.appendChild(o); };
     wahlPunkt(fs, 0, "alle Stufen", zahl(0, f.art));
     for (let s = 1; s <= 4; s++) wahlPunkt(fs, s, "Stufe " + s, zahl(s, f.art));
-    wahlPunkt(fa, "", "alle Arten", zahl(f.stufe, ""));
+    wahlPunkt(fa, "", "alle Genres", zahl(f.stufe, ""));
     Object.keys(LIEDER.ARTEN).forEach(k => wahlPunkt(fa, k, LIEDER.ARTEN[k], zahl(f.stufe, k)));
     fs.value = f.stufe; fa.value = f.art;
     let gruppe = null, stufe = 0;
@@ -1023,6 +1285,8 @@ function liedZeigen() {
   wahl.value = L.id;
   [].forEach.call(ab.children, b => { b.classList.toggle("an", b.dataset.ansicht === a); b.disabled = b.dataset.ansicht === "akkorde" && !LIEDER.lesen(L.lied).akkorde.length; });
   $("liedDruck").href = "../liederbuch/index.html#lied=" + L.id + "&fuer=gitarre&art=" + a;
+  $("liedKlavier").href = "../lernen/noten/index.html#lied=" + L.id;
+  $("liedTempo").textContent = "Tempo " + liedTempo() + " %";
   $("liedHilfe").classList.toggle("an", hilfe); $("liedHilfe").classList.toggle("weg", blatt); $("liedNeu").classList.toggle("weg", blatt);
   $("liedVor").textContent = L.spielt >= 0 ? "■ Stopp" : "▶ Vorspielen";
   $("bild").innerHTML = ""; $("wahl").innerHTML = "";
@@ -1073,7 +1337,7 @@ function liedVorspielen() {
   const L = Z.lied;
   if (L.spielt >= 0) { liedStopp(); liedZeigen(); return; }
   if (!ac()) return;
-  const sek = 60 / L.tempo, blatt = liedAnsicht() === "akkorde", M = LIEDER.lesen(L.lied);
+  const sek = 60 / L.tempo * 100 / liedTempo(), blatt = liedAnsicht() === "akkorde", M = LIEDER.lesen(L.lied);
   rueck(""); L.spielt = 0;
   L.t.forEach((n, i) => {
     const t = 0.15 + n.t * sek;                                      // n.t = Zeit seit Liedanfang in Schlaegen, Pausen eingerechnet
@@ -1091,6 +1355,7 @@ $("brett").addEventListener("pointerdown", ev => {
   const s = +z.dataset.s, f = +z.dataset.f, m = STIMMUNG[s] + f;
   if (Z.modus === "lied" && Z.lied && Z.lied.spielt >= 0) return;      // waehrend des Vorspielens nicht dazwischenklimpern
   zupfe(m);
+  if (Z.modus === "bruecke") { brTon(m); return; }
   if (!Z.frei || !Z.aufg) return;
   if (Z.modus === "griff" && Z.aufg.typ === "wo") antwortWo(m, s, f);
   else if (Z.modus === "noten") antwortNote(m, s, f);
@@ -1249,7 +1514,7 @@ async function quellenListe() {
 
 // ================= Bedienung =================
 function stufenZeigen() {
-  const ohne = Z.modus === "lied" || Z.modus === "lesen";
+  const ohne = Z.modus === "lied" || Z.modus in OHNE_AUFGABE;
   $("stufenZeile").classList.toggle("weg", ohne);
   if (ohne) return;
   const box = $("stufenKnoepfe"), n = stufe();
@@ -1262,7 +1527,7 @@ function stufenZeigen() {
   $("stufenText").textContent = S().t;
 }
 function modusWechsel(m) {
-  liedStopp(); rueck("");
+  liedStopp(); wechselStopp(); rueck("");
   Z.modus = m; schreib("modus", m); Z.wiederhole = null; Z.aufg = null;
   document.querySelectorAll("#modi button").forEach(x => x.classList.toggle("an", x.dataset.modus === m));
   stufenZeigen(); neueAufgabe();
@@ -1270,9 +1535,10 @@ function modusWechsel(m) {
 document.querySelectorAll("#modi button").forEach(b => b.addEventListener("click", () => modusWechsel(b.dataset.modus)));
 // Knoepfe in den Erklaerungen: Beispiel anhoeren, in eine Uebung springen, Griffbild antippen
 document.addEventListener("click", ev => {
-  const z = ev.target.closest && ev.target.closest("[data-hoer], [data-ueben], [data-modusziel], .ns-griffe figure[data-akk]");
+  const z = ev.target.closest && ev.target.closest("[data-hoer], [data-ueben], [data-modusziel], [data-lied][data-ansicht], .ns-griffe figure[data-akk]");
   if (!z) return;
-  if (z.dataset.hoer) bspSpielen(!!z.dataset.akk);
+  if (z.dataset.hoer) bspSpielen(!!z.dataset.akk, z.dataset.hoer);
+  else if (z.dataset.lied && z.dataset.ansicht) liedOeffnen(z.dataset.lied, z.dataset.ansicht);
   else if (z.dataset.ueben) { schreib("liedAnsicht", z.dataset.ueben); modusWechsel("lied"); window.scrollTo(0, 0); }
   else if (z.dataset.modusziel) { modusWechsel(z.dataset.modusziel); window.scrollTo(0, 0); }
   else if (ac() && AKK[z.dataset.akk]) schlage(z.dataset.akk);
@@ -1285,7 +1551,8 @@ $("gitQuelle").addEventListener("change", () => { if (Z.git) gitVerbinden(); });
 function neuZeichnen() {
   Z.G = null;
   if (Z.modus === "lied") { Z.lied.key = ""; liedZeigen(); }
-  else if (Z.modus === "lesen") return;
+  else if (Z.modus === "bruecke") { brettZeichnen(); brTon(60); }
+  else if (Z.modus in OHNE_AUFGABE) return;
   else if (Z.frei && Z.aufg) { Z.wiederhole = Z.aufg; neueAufgabe(); }
   else brettZeichnen();
 }
@@ -1313,6 +1580,12 @@ window.addEventListener("resize", () => { clearTimeout(drehT); drehT = setTimeou
   $("akkBeispiel").innerHTML = akkordSvg("C");
 })();
 $("liedWahl").addEventListener("change", ev => { liedLaden(ev.target.value); liedZeigen(); });
+$("liedTempo").addEventListener("click", () => { liedStopp(); schreib("liedTempo", { 100: 75, 75: 50, 50: 100 }[liedTempo()]); liedZeigen(); });
+$("wStart").addEventListener("click", () => {
+  if (W.laeuft) { wechselStopp(); wechselBuehne(); return; }
+  if (!ac()) return;
+  W.laeuft = true; W.schlag = 0; W.beginn = Date.now(); $("wJetzt").dataset.akk = ""; $("wStart").textContent = "■ Stopp"; wechselSchlag();
+});
 // Filter geaendert: passt das laufende Lied nicht mehr, das erste der neuen Auswahl laden
 function liedFilterNeu(schluessel, wert) {
   schreib(schluessel, wert);
@@ -1328,7 +1601,12 @@ $("liedNeu").addEventListener("click", () => { liedLaden(Z.lied.id); liedZeigen(
 $("liedHilfe").addEventListener("click", () => { schreib("liedHilfe", !lies("liedHilfe", true)); liedZeigen(); });
 
 // Start
-Z.modus = ["griff", "noten", "akk", "theo", "lesen", "lied"].indexOf(lies("modus", "griff")) >= 0 ? lies("modus", "griff") : "griff";
+Z.modus = ["start", "griff", "noten", "akk", "theo", "lesen", "bruecke", "lied"].indexOf(lies("modus", "start")) >= 0 ? lies("modus", "start") : "start";
+if (!lies("startGesehen", false)) { Z.modus = "start"; schreib("startGesehen", true); }      // die neue Startseite einmal zeigen
+{ // Aufruf mit #lied=... (vom Klavier oder aus dem Liederbuch): dieses Lied oeffnen
+  const wunsch = LIEDER.finde(new URLSearchParams(location.hash.slice(1)).get("lied") || "");
+  if (wunsch && wunsch.nur !== "klavier") { Z.modus = "lied"; schreib("lied", wunsch.id); schreib("liedStufe", 0); schreib("liedArt", ""); }
+}
 document.querySelectorAll("#modi button").forEach(x => x.classList.toggle("an", x.dataset.modus === Z.modus));
 stufenZeigen(); neueAufgabe();
 document.addEventListener("pointerdown", () => ac(), { once: true });
@@ -1336,7 +1614,7 @@ document.addEventListener("pointerdown", () => ac(), { once: true });
 // Fuer Tests
 window.GITARRE = { Z: Z, GIT: GIT, STUFEN: STUFEN, AKK: AKK, STIMMUNG: STIMMUNG, lagen: lagen, akkToene: akkToene, tonName: tonName, hoehe: hoehe, yin: yin,
   aehnlichkeit: aehnlichkeit, neu: neueAufgabe, wo: antwortWo, note: antwortNote, name: antwortName, akk: antwortAkk, gitTon: gitTon, stufe: stufe,
-  theo: antwortTheo, nah: antwortNah, lied: liedAntwort, ansicht: ansicht, geometrie: geometrie, liedAnsicht: liedAnsicht, modus: modusWechsel, akkKarte: akkKarte };
+  theo: antwortTheo, nah: antwortNah, lied: liedAntwort, ansicht: ansicht, geometrie: geometrie, liedAnsicht: liedAnsicht, modus: modusWechsel, akkKarte: akkKarte, W: W, WEG: WEG, brTon: brTon, brAkkord: brAkkord };
 })();
 </script>
 <script src="../../zurueck.js"></script>
