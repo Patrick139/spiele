@@ -9,7 +9,7 @@ Spiele und Lernprogramme für den Browser, ohne Werbung und ohne Server. Veröff
 | `index.html`, `js/`, `style.css` | Startseite und Tetris (allein oder zu zweit im selben WLAN) |
 | `spiele/snake`, `spiele/asteroids`, `spiele/schiessbude` | je ein Spiel in einer Datei |
 | `spiele/dungeon` | „Der Zehnte“ (Dungeon), eine Datei je Baustein in `js/` |
-| `spiele/gitarre` | Gitarre: Start (Lernweg in zehn Schritten), Lieder, Akkorde (Wechsel im Takt, Erklärung, Nachschlagen), Lesen (Tabulatur, Noten, Griffbild und Zahlenreihe, Akkorde über dem Text, Schlag- und Zupfmuster), Klavier ↔ Gitarre (derselbe Ton auf beiden Instrumenten), einzeln üben (Griffbrett, Noten, Theorie); auch mit echter Gitarre |
+| `spiele/gitarre` | Gitarre: Start (Lernweg in zehn Schritten), Lieder, Akkorde (Wechsel im Takt, Erklärung, Nachschlagen), Lesen (Tabulatur, Noten, Griffbild und Zahlenreihe, Akkorde über dem Text, Schlag- und Zupfmuster), Klavier ↔ Gitarre (derselbe Ton auf beiden Instrumenten), einzeln üben (Griffbrett, Noten, Theorie); Stimmgerät über das Mikrofon (sagt je Saite, ob höher oder tiefer zu stimmen ist); auch mit echter Gitarre |
 | `spiele/lernen` | Lernecke für Kinder; darin `noten/` (Notenrally, Klavier) und `koreanisch/` (Lernkarten und Themenübungen, eigene `LIESMICH.md`) |
 | `spiele/liederbuch` | Liederbuch: jedes Lied als Notenblatt für Klavier (Melodie oder beide Hände) oder Gitarre (Tabulatur, Noten, Akkorde über dem Text), zum Drucken |
 | `spiele/lieder.js` | Liedersammlung in vier Stufen: Melodie, Akkorde, Text, bei einigen Stücken die linke Hand |
@@ -33,7 +33,7 @@ Spiele und Lernprogramme für den Browser, ohne Werbung und ohne Server. Veröff
 Bei jedem Pull Request und nach jedem Merge prüft GitHub von selbst (Reiter „Actions“, grüner Haken oder rotes Kreuz am Pull Request):
 
 - `node tests/pruefe.mjs` – Syntax aller Skripte, Verweise in den Seiten, Liste in `sw.js`, Lieder (Takte, Tonumfang, Griffe zu allen Akkorden, linke Hand), Koreanisch-Daten samt Tondateien. Braucht nur Node, keine Pakete.
-- `node tests/browser.mjs` – startet jede Seite in PC- und Handygröße und spielt Gitarre, Notenrally, Liederbuch und Koreanisch kurz an (jedes Lied in jeder Darstellung). Braucht das Paket `playwright` (Einrichtung steht oben in der Datei).
+- `node tests/browser.mjs` – startet jede Seite in PC- und Handygröße und spielt Gitarre, Notenrally, Liederbuch und Koreanisch kurz an (jedes Lied in jeder Darstellung). Das Stimmgerät wird zusätzlich mit einem künstlichen Mikrofon geprüft: Der Browser bekommt eine erzeugte Tondatei als Eingang. Braucht das Paket `playwright` (Einrichtung steht oben in der Datei).
 
 Ein rotes Kreuz heißt: nicht übernehmen, die Meldung steht im Protokoll des Laufs.
 

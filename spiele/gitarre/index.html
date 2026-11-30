@@ -52,13 +52,28 @@
   #gitPanel select { flex: 1; min-width: 200px; font: inherit; padding: 7px; border-radius: 10px; border: 2px solid var(--rand); background: #fff; color: var(--tinte); }
   #pegel { height: 8px; border-radius: 4px; background: #eadfca; overflow: hidden; margin: 10px 0 6px; }
   #pegel i { display: block; height: 100%; width: 0; background: var(--gut); transition: width .06s; }
-  #stimm { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
-  #stimmTon { font-size: 34px; font-weight: 900; min-width: 70px; text-align: center; }
-  #stimmInfo { color: var(--sanft); font-size: 14px; min-width: 150px; }
-  .skala { position: relative; flex: 1; min-width: 180px; height: 26px; border-radius: 13px; background: linear-gradient(90deg, #f2c9bd, #e9f3dd 40%, #cfeac4 50%, #e9f3dd 60%, #f2c9bd); }
+  #gitPanel h2 { margin: 0 0 6px; font-size: 19px; }
+  #stimmSchritte { margin: 0 0 10px; padding-left: 22px; font-size: 14.5px; line-height: 1.45; }
+  #stimmSaiten { display: flex; gap: 5px; margin: 12px 0 6px; }
+  #stimmSaiten button { flex: 1; min-width: 0; padding: 7px 0 6px; border-radius: 12px; border: 2px solid var(--rand); background: var(--karte); font: inherit; font-weight: 800; font-size: 20px; color: var(--tinte); cursor: pointer; line-height: 1.15; }
+  #stimmSaiten button small { display: block; font-size: 11px; font-weight: 400; color: var(--sanft); }
+  #stimmSaiten button.an { border-color: var(--akzent); background: var(--gelb); }
+  #stimmSaiten button.hoert { border-color: var(--akzent); }
+  #stimmSaiten button.fertig small { color: var(--gut); font-weight: 800; }
+  #stimmSaiten button.auto { font-size: 14px; flex: 1.3; }
+  #stimm { margin-top: 8px; text-align: center; }
+  #stimmTon { font-size: 30px; font-weight: 900; line-height: 1.1; min-height: 34px; }
+  #stimmRat { font-size: 19px; font-weight: 800; margin: 2px 0 10px; min-height: 2.5em; display: flex; align-items: center; justify-content: center; }
+  #stimmRat.gut { color: var(--gut); } #stimmRat.schief { color: var(--akzent); } #stimmRat.still { font-weight: 400; font-size: 16px; color: var(--sanft); }
+  #stimmInfo { color: var(--sanft); font-size: 14px; min-height: 1.4em; margin-top: 4px; }
+  .skalaText { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--sanft); margin-top: 5px; }
+  .skala.gut #nadel { background: var(--gut); width: 8px; margin-left: -4px; }
+  #gitPanel details { margin-top: 10px; } #gitPanel summary { cursor: pointer; font-weight: 700; font-size: 14.5px; }
+  #gitPanel .unten { display: flex; justify-content: flex-end; margin-top: 8px; }
+  .skala { position: relative; height: 26px; border-radius: 13px; background: linear-gradient(90deg, #f2c9bd, #e9f3dd 40%, #cfeac4 50%, #e9f3dd 60%, #f2c9bd); }
   .skala::after { content: ""; position: absolute; left: 50%; top: 3px; bottom: 3px; width: 2px; background: var(--gut); }
-  #nadel { position: absolute; top: -3px; width: 4px; height: 32px; border-radius: 2px; background: var(--tinte); left: 50%; margin-left: -2px; transition: left .08s; opacity: .25; }
-  #gitPanel .hinweis { color: var(--sanft); font-size: 13.5px; line-height: 1.45; margin: 10px 0 0; }
+  #nadel { position: absolute; top: -3px; width: 4px; height: 32px; border-radius: 2px; background: var(--tinte); left: 50%; margin-left: -2px; transition: left .12s; opacity: .25; }
+  #gitPanel .hinweis { color: var(--sanft); font-size: 13.5px; line-height: 1.45; margin: 8px 0 0; padding-left: 20px; } #gitPanel .hinweis li { margin-bottom: 5px; }
 
   /* Aufgabe */
   #aufgabe { font-size: 21px; font-weight: 800; text-align: center; margin: 14px 0 4px; min-height: 1.4em; }
@@ -188,24 +203,44 @@
 <div id="wrap">
   <header>
     <h1>🎸 Gitarre <small>Lernweg · Lieder · Akkorde · Schreibweisen</small></h1>
-    <button class="knopf" id="gitKnopf">🎸 Gitarre anschließen</button>
+    <button class="knopf" id="gitKnopf">🎸 Stimmen · Anschließen</button>
   </header>
 
   <section id="gitPanel" class="karte weg">
+    <h2>Stimmgerät</h2>
+    <ol id="stimmSchritte">
+      <li>Auf <b>Verbinden</b> tippen und das Mikrofon erlauben. Am Handy bleibt „Standard-Eingang“ stehen.</li>
+      <li>Das Handy nah an die Gitarre legen. <b>Eine</b> Saite anschlagen und klingen lassen.</li>
+      <li>Den Wirbel dieser Saite langsam drehen, bis die Nadel in der Mitte steht und „stimmt“ erscheint. Dann die nächste Saite.</li>
+    </ol>
     <div class="zeile">
       <select id="gitQuelle" aria-label="Eingang"><option value="">Standard-Eingang</option></select>
-      <button class="knopf" id="gitVerbinden">Verbinden</button>
+      <button class="knopf an" id="gitVerbinden">Verbinden</button>
       <button class="knopf weg" id="gitTrennen">Trennen</button>
     </div>
     <div id="pegel"><i></i></div>
+    <div id="stimmSaiten"></div>
     <div id="stimm">
-      <div id="stimmTon">–</div>
+      <div id="stimmTon"></div>
+      <div id="stimmRat" class="still"></div>
       <div class="skala"><i id="nadel"></i></div>
-      <div id="stimmInfo">Stimmgerät: einen Ton spielen</div>
+      <div class="skalaText"><span>◀ zu tief</span><span>stimmt</span><span>zu hoch ▶</span></div>
+      <div id="stimmInfo"></div>
     </div>
-    <p class="hinweis">E-Gitarre am Scarlett Solo: Kabel in den Instrument-Eingang (Klinke), dort INST einschalten, oben den Scarlett wählen.
-      Das Spiel nimmt von selbst den lauteren der beiden Kanäle. „Direct Monitor“ am Scarlett schickt die Gitarre direkt auf die Lautsprecher.
-      Ohne Interface geht auch das Mikrofon des Geräts (Akustikgitarre oder Verstärker). Der Ton bleibt im Browser, nichts wird aufgenommen oder gesendet.</p>
+    <details>
+      <summary>Hilfe: Es passiert nichts, welcher Wirbel, E-Gitarre am Scarlett</summary>
+      <ul class="hinweis">
+        <li><b>Welcher Wirbel?</b> Der Saite mit dem Finger bis zum Kopf der Gitarre folgen: Sie endet an ihrem Wirbel. Beim Drehen den Ton anhören: Wird er höher, spannst du die Saite.</li>
+        <li><b>Von unten an den Ton heran:</b> Ist die Saite zu hoch, erst ein Stück lockern und dann langsam wieder hochstimmen. So hält die Stimmung besser.</li>
+        <li><b>Der Balken bewegt sich, aber es erscheint kein Ton:</b> Nur eine Saite anschlagen und die anderen mit der Hand abdämpfen. Eine E-Gitarre ohne Verstärker ist leise: das Handy direkt auf den Korpus legen oder ans Griffbrett-Ende halten, und kräftig anschlagen.</li>
+        <li><b>Der Balken bewegt sich gar nicht:</b> Im Browser ist das Mikrofon für diese Seite gesperrt, oder es ist ein anderer Eingang gewählt.</li>
+        <li><b>Saite stark verstimmt</b> (neue Saiten): den Knopf der Saite antippen, damit das Stimmgerät weiß, welche gemeint ist. Der Knopf spielt den richtigen Ton auch vor; danach lässt sich ohne Mikrofon nach Gehör stimmen.</li>
+        <li><b>E-Gitarre am Scarlett Solo:</b> Kabel in den Instrument-Eingang (Klinke), dort INST einschalten, oben den Scarlett wählen.
+          Das Spiel nimmt von selbst den lauteren der beiden Kanäle. „Direct Monitor“ am Scarlett schickt die Gitarre direkt auf die Lautsprecher.</li>
+        <li>Solange das Stimmgerät offen ist, zählen gespielte Töne nicht als Antwort in den Übungen. Der Ton bleibt im Browser, nichts wird aufgenommen oder gesendet.</li>
+      </ul>
+    </details>
+    <div class="unten"><button class="knopf" id="stimmZu">Fertig</button></div>
   </section>
 
   <nav id="modi">
@@ -1012,9 +1047,9 @@ function liedOeffnen(id, ansichtArt) {
 }
 function akkOeffnen(name) { modusWechsel("akk"); akkKarte(name); $("akkKarte").scrollIntoView({ block: "center" }); }
 function wechselOeffnen(nr) { modusWechsel("akk"); wechselStopp(); W.folge = nr; schreib("wFolge", nr); wechselZeigen(); window.scrollTo(0, 0); }
-function stimmenOeffnen() { $("gitPanel").classList.remove("weg"); quellenListe(); window.scrollTo(0, 0); toast("Oben auf „Verbinden“ tippen, dann eine Saite anschlagen"); }
+function stimmenOeffnen() { stimmAuf(true); window.scrollTo(0, 0); }
 const WEG = [
-  { id: "stimmen", t: "Stimmen", x: "Eine verstimmte Gitarre klingt auch mit richtigen Griffen falsch. Das Stimmgerät steckt hinter „Gitarre anschließen“: Saite anschlagen und drehen, bis die Nadel in der Mitte steht. Von der dicksten Saite aus: E – A – D – G – H – e.",
+  { id: "stimmen", t: "Stimmen", x: "Eine verstimmte Gitarre klingt auch mit richtigen Griffen falsch. Das Stimmgerät hört über das Mikrofon zu und sagt für jede Saite, ob sie zu tief oder zu hoch ist und in welche Richtung du stimmen musst. Von der dicksten Saite aus: E – A – D – G – H – e.",
     k: [["Stimmgerät öffnen", stimmenOeffnen]] },
   { id: "tab", t: "Saiten und Tabulatur", x: "Sechs Linien = sechs Saiten, die Zahl ist der Bund, 0 die leere Saite. Mehr braucht es für die erste Melodie nicht.",
     k: [["Tabulatur erklärt", () => { modusWechsel("lesen"); $("les-tab").scrollIntoView(); }]] },
@@ -1400,17 +1435,29 @@ function gitAkkord(werte) {                                       // werte: Aehn
 // ================= Tonerkennung (YIN) und Akkorde (Tonklassen-Energie) =================
 const GIT = { strom: null, an: [], zeit: new Float32Array(8192), freq: null, rausch: 0.003, vorher: 0, stabil: 0, letzt: 0, gemeldet: null, armiert: true,
   akk: null, sperreBis: 0, ereignisse: [] };
-function yin(x, sr) {
-  const n = x.length >> 1, b = new Float32Array(n); for (let i = 0; i < n; i++) b[i] = (x[2 * i] + x[2 * i + 1]) * 0.5;
-  sr /= 2;
-  const W = n >> 1, tMin = Math.max(2, Math.floor(sr / 1500)), tMax = Math.min(W - 1, Math.ceil(sr / 70)), c = new Float32Array(tMax + 2);
-  let summe = 0; c[0] = 1;
-  for (let t = 1; t <= tMax; t++) { let s = 0; for (let i = 0; i < W; i++) { const v = b[i] - b[i + t]; s += v * v; } summe += s; c[t] = summe ? s * t / summe : 1; }
-  let t = -1;
-  for (let k = tMin; k <= tMax; k++) if (c[k] < 0.15) { while (k + 1 <= tMax && c[k + 1] < c[k]) k++; t = k; break; }
-  if (t < 0) return 0;
-  const a0 = c[t - 1], a1 = c[t], a2 = t + 1 <= tMax ? c[t + 1] : c[t], nenner = a0 + a2 - 2 * a1;
-  return sr / (nenner ? t + (a0 - a2) / (2 * nenner) : t);
+// Grundton aus dem Zeitverlauf (YIN-Verfahren), eingerichtet fuer eine leise Gitarre ueber ein Handy-Mikrofon:
+// 1. Vorfilter: auf sr/teil verkleinern, Brummen unter 50 Hz und alles ueber "tp" Hertz wegnehmen. Das entfernt den groessten Teil des
+//    Rauschens, die Saite bleibt (Grundton und erste Obertoene).
+// 2. Statt eines festen Schwellwerts zaehlt das tiefste Tal: Liegt es unter "grenze", gilt das erste Tal, das fast so tief ist
+//    (sonst wuerde die doppelte Periode gewinnen).
+// Antwort: { f: Hertz oder 0, klar: 0..1 }; je naeher "klar" an 1, desto genauer die Messung.
+function grundton(x, sr, von, bis, grenze, teil, tp) {
+  const n = Math.floor(x.length / teil), b = GIT.klein && GIT.klein.length === n ? GIT.klein : (GIT.klein = new Float32Array(n));
+  for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < teil; k++) s += x[i * teil + k]; b[i] = s / teil; }
+  sr /= teil;
+  const hoch = Math.exp(-2 * Math.PI * 50 / sr), tief = 1 - Math.exp(-2 * Math.PI * tp / sr);
+  let vx = b[0], vy = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < n; i++) { vy = hoch * (vy + b[i] - vx); vx = b[i]; y1 += tief * (vy - y1); y2 += tief * (y1 - y2); b[i] = y2; }
+  const ein = Math.min(n >> 3, Math.ceil(sr / 40)), tMin = Math.max(2, Math.floor(sr / bis)), tMax = Math.min(n - ein - 64, Math.ceil(sr / von)), W = n - ein - tMax - 1, c = new Float32Array(tMax + 2);
+  let summe = 0; c[0] = 1;                                           // die ersten "ein" Werte bleiben weg: dort schwingen die Filter noch ein
+  for (let t = 1; t <= tMax + 1; t++) { let s = 0; for (let i = ein; i < ein + W; i++) { const v = b[i] - b[i + t]; s += v * v; } summe += s; c[t] = summe ? s * t / summe : 1; }
+  let tal = 2, tBest = -1;
+  for (let k = tMin; k <= tMax; k++) if (c[k] < tal) { tal = c[k]; tBest = k; }
+  if (tBest < 0 || tal > grenze) return { f: 0, klar: Math.max(0, 1 - tal) };
+  let t = tBest;
+  for (let k = tMin; k <= tMax; k++) if (c[k] < tal + 0.1 && c[k] <= c[k - 1] && c[k] <= c[k + 1]) { t = k; break; }
+  const a0 = c[t - 1], a1 = c[t], a2 = c[t + 1], nenner = a0 + a2 - 2 * a1;
+  return { f: sr / (nenner > 0 ? t + (a0 - a2) / (2 * nenner) : t), klar: 1 - c[t] };
 }
 function tonklassen(an) {
   if (!GIT.freq) GIT.freq = new Float32Array(an.frequencyBinCount);
@@ -1426,14 +1473,86 @@ function tonklassen(an) {
 }
 function aehnlichkeit(v, toene) { let dot = 0, nv = 0; for (let i = 0; i < 12; i++) nv += v[i] * v[i]; toene.forEach(pc => { dot += v[pc]; }); return nv ? dot / (Math.sqrt(nv) * Math.sqrt(toene.length)) : 0; }
 function rms(x, von) { let s = 0; for (let i = von; i < x.length; i++) s += x[i] * x[i]; return Math.sqrt(s / (x.length - von)); }
-function stimmAnzeige(mf) {
-  const nadel = $("nadel");
-  if (mf == null) { nadel.style.opacity = 0.25; return; }
-  const r = Math.round(mf), cent = Math.round((mf - r) * 100);
-  $("stimmTon").textContent = hoehe(r);
-  let s = -1, best = 9; STIMMUNG.forEach((o, i) => { const d = Math.abs(mf - o); if (d < best) { best = d; s = i; } });
-  $("stimmInfo").textContent = (cent > 0 ? "+" : "") + cent + " Cent" + (best < 1 ? " · " + SAITE[s] + "-Saite: " + ((mf - STIMMUNG[s]) * 100 > 0 ? "+" : "") + Math.round((mf - STIMMUNG[s]) * 100) + " Cent" : "");
-  nadel.style.opacity = 1; nadel.style.left = (50 + Math.max(-50, Math.min(50, cent))) + "%";
+// ---- Stimmgeraet: sagt, welche Saite klingt, ob sie zu tief oder zu hoch ist und was zu tun ist ----
+const ST = { saite: -1, werte: [], tonZeit: -9, gutSeit: 0, lautSeit: 0, grobSeit: 0, naechste: 0, fertig: {}, gehoert: -1, letzte: null };
+const stimmOffen = () => !$("gitPanel").classList.contains("weg");
+function stimmSaitenZeigen() {
+  const box = $("stimmSaiten");
+  if (!box.children.length) {
+    STIMMUNG.forEach((m, s) => {
+      const b = document.createElement("button"); b.dataset.s = s; b.innerHTML = SAITE[s] + "<small></small>";
+      b.setAttribute("aria-label", SAITE[s] + "-Saite (" + (6 - s) + ". Saite): Ton vorspielen und diese Saite stimmen");
+      b.onclick = () => { ST.saite = s; ST.werte = []; ST.gutSeit = 0; ST.tonZeit = -9; ac(); zupfe(m, 0, 0.45); stimmSaitenZeigen(); stimmRuhe(); };
+      box.appendChild(b);
+    });
+    const auto = document.createElement("button"); auto.className = "auto"; auto.dataset.s = -1; auto.innerHTML = "Auto<small>erkennt die Saite</small>";
+    auto.onclick = () => { ST.saite = -1; ST.werte = []; ST.gutSeit = 0; ST.tonZeit = -9; stimmSaitenZeigen(); stimmRuhe(); };
+    box.appendChild(auto);
+  }
+  [].forEach.call(box.children, b => {
+    const s = +b.dataset.s;
+    b.classList.toggle("an", s === ST.saite); b.classList.toggle("hoert", s >= 0 && ST.saite < 0 && s === ST.gehoert); b.classList.toggle("fertig", !!ST.fertig[s]);
+    if (s >= 0) b.lastChild.textContent = ST.fertig[s] ? "✓ stimmt" : (6 - s) + ". Saite";
+  });
+}
+function stimmText(ton, rat, art, info) {
+  $("stimmTon").textContent = ton; const r = $("stimmRat"); r.textContent = rat; r.className = art || "";
+  if (info != null) $("stimmInfo").textContent = info;
+}
+function stimmRuhe(grund) {                                       // nichts Erkanntes: sagen, was als Naechstes zu tun ist
+  $("nadel").style.opacity = 0.25; $("nadel").parentNode.classList.remove("gut"); ST.gehoert = -1;
+  const saite = ST.saite >= 0 ? SAITE[ST.saite] + "-Saite" : "";
+  if (!Z.git) stimmText(saite, grund || "Auf „Verbinden“ tippen. Oder einen Saitenknopf antippen, den Ton anhören und nach Gehör stimmen.", "still", "");
+  else if (grund) stimmText(saite, grund, "still", "");
+  else stimmText(saite, ST.saite >= 0 ? "Jetzt die " + saite + " anschlagen (" + (6 - ST.saite) + ". Saite" + (ST.saite === 0 ? ", die dickste" : ST.saite === 5 ? ", die dünnste" : "") + ")." : "Eine Saite anschlagen und klingen lassen.", "still", "");
+}
+function stimmZeige(mf, jetzt) {
+  let naechste = 0; STIMMUNG.forEach((o, i) => { if (Math.abs(mf - o) < Math.abs(mf - STIMMUNG[naechste])) naechste = i; });
+  const s = ST.saite >= 0 ? ST.saite : naechste, ab = (mf - STIMMUNG[s]) * 100, cent = Math.round(ab), nadel = $("nadel");
+  ST.tonZeit = jetzt; ST.gehoert = s; ST.letzte = { saite: s, cent: cent, mf: mf };
+  if (ST.saite >= 0 && naechste !== s && Math.abs(ab) > 250 && Math.abs(mf - STIMMUNG[naechste]) < 1) {      // gewaehlt ist eine andere Saite als die, die klingt
+    nadel.style.opacity = 0.25; nadel.parentNode.classList.remove("gut"); ST.gutSeit = 0;
+    stimmText(SAITE[s] + "-Saite", "Das klingt nach der " + SAITE[naechste] + "-Saite. Gewählt ist die " + SAITE[s] + "-Saite.", "schief", "Die richtige Saite anschlagen oder „Auto“ wählen.");
+    return;
+  }
+  const gut = Math.abs(ab) <= 5, halb = Math.abs(ab) / 100;
+  nadel.style.opacity = 1; nadel.style.left = (50 + Math.max(-50, Math.min(50, ab))) + "%"; nadel.parentNode.classList.toggle("gut", gut);
+  if (gut) { if (!ST.gutSeit) ST.gutSeit = jetzt; if (jetzt - ST.gutSeit >= 0.45 && !ST.fertig[s]) { ST.fertig[s] = 1; stimmSaitenZeigen(); } } else ST.gutSeit = 0;
+  const alle = STIMMUNG.every((o, i) => ST.fertig[i]);
+  stimmText(SAITE[s] + "-Saite",
+    gut ? "✓ stimmt" : ab < 0 ? (halb > 0.6 ? "viel zu tief" : "zu tief") + " ▲ höher stimmen (Saite spannen)" : (halb > 0.6 ? "viel zu hoch" : "zu hoch") + " ▼ tiefer stimmen (Saite lockern)",
+    gut ? "gut" : "schief",
+    gut ? (alle ? "Alle sechs Saiten stimmen. Zum Schluss jede noch einmal kurz prüfen." : "Weiter mit der nächsten Saite.")
+        : (cent > 0 ? "+" : "") + cent + " Cent" + (halb >= 0.75 ? " (rund " + (Math.round(halb * 2) / 2).toString().replace(".", ",") + " Halbtöne)" : "") + " · gehört: " + hoehe(Math.round(mf)));
+  if (ST.saite < 0) stimmSaitenZeigen();
+}
+function stimmSchritt(r, jetzt) {
+  if (jetzt < ST.naechste) return; ST.naechste = jetzt + 0.06;      // rund 16 Messungen je Sekunde reichen und schonen das Handy
+  const laut = r > Math.max(0.0012, GIT.rausch * 2);
+  if (laut) { if (!ST.lautSeit) ST.lautSeit = jetzt; } else ST.lautSeit = 0;
+  if (laut) { const e = grundton(GIT.zeit, AC.sampleRate, 55, 500, 0.45, 4, 1000); if (e.f) ST.werte.push({ t: jetzt, mf: 69 + 12 * Math.log2(e.f / 440), genau: e.klar >= 0.88 }); }
+  ST.werte = ST.werte.filter(w => jetzt - w.t < 0.45);
+  let grob = null;
+  if (ST.werte.length >= 3) {                                        // erst anzeigen, wenn mehrere Messungen nacheinander uebereinstimmen
+    const sortiert = ST.werte.map(w => w.mf).sort((a, b) => a - b), mitte = sortiert[sortiert.length >> 1];
+    const nah = ST.werte.filter(w => Math.abs(w.mf - mitte) < 0.5), genau = nah.filter(w => w.genau);
+    if (genau.length >= 3 && nah.length >= sortiert.length * 0.6) { ST.grobSeit = 0; stimmZeige(genau.reduce((a, w) => a + w.mf, 0) / genau.length, jetzt); return; }
+    if (nah.length >= 3 && nah.length >= sortiert.length * 0.6) grob = mitte;
+  }
+  if (grob == null) ST.grobSeit = 0; else if (!ST.grobSeit) ST.grobSeit = jetzt;
+  if (jetzt - ST.tonZeit < 1.5) return;                              // die letzte Anzeige bleibt kurz stehen, waehrend die Saite ausklingt
+  ST.gutSeit = 0;
+  if (grob != null && jetzt - ST.grobSeit > 0.5) {                   // Saite erkannt, aber fuer eine Anzeige in Cent zu leise
+    stimmRuhe("Ich höre einen Ton, aber zu leise für eine genaue Anzeige. Kräftiger anschlagen oder das Handy näher an die Gitarre.");
+    return;
+  }
+  stimmRuhe(ST.lautSeit && jetzt - ST.lautSeit > 1.2 ? "Ich höre etwas, aber keinen klaren Ton. Nur eine Saite anschlagen, die anderen abdämpfen, das Handy näher an die Gitarre." : "");
+}
+function stimmAuf(offen) {                                         // Stimmgeraet zeigen oder schliessen
+  $("gitPanel").classList.toggle("weg", !offen);
+  if (!offen) return;
+  ST.fertig = {}; ST.werte = []; ST.tonZeit = -9; ST.gutSeit = 0; ST.lautSeit = 0;
+  quellenListe(); stimmSaitenZeigen(); stimmRuhe();
 }
 function gitSchleife() {
   if (!Z.git) return;
@@ -1447,7 +1566,8 @@ function gitSchleife() {
   const schwelle = Math.max(0.004, GIT.rausch * 3.5);
   const anschlag = r > schwelle && r > GIT.vorher * 1.8 && r > 0.008;
   GIT.vorher = GIT.vorher * 0.6 + r * 0.4;
-  if (jetzt < Z.stummBis) { GIT.armiert = false; GIT.akk = null; return; }   // eigener Klang laeuft
+  if (jetzt < Z.stummBis) { GIT.armiert = false; GIT.akk = null; ST.werte = []; return; }   // eigener Klang laeuft
+  if (stimmOffen()) { stimmSchritt(r, jetzt); GIT.armiert = true; GIT.gemeldet = null; GIT.stabil = 0; GIT.akk = null; return; }   // beim Stimmen zaehlt nichts als Antwort
   if (anschlag) { GIT.armiert = true; GIT.gemeldet = null; if (Z.modus === "akk" && Z.aufg && Z.aufg.typ === "spielen" && Z.frei && jetzt > GIT.sperreBis) GIT.akk = { von: jetzt + 0.06, bis: jetzt + 0.42, v: new Float32Array(12) }; }
   // Akkord sammeln und werten
   if (GIT.akk && jetzt >= GIT.akk.von) {
@@ -1458,14 +1578,13 @@ function gitSchleife() {
       GIT.akk = null; GIT.sperreBis = jetzt + 0.5; gitAkkord(werte);
     }
   }
-  if (r < schwelle) { GIT.armiert = true; GIT.gemeldet = null; GIT.stabil = 0; stimmAnzeige(null); return; }
-  const f = yin(GIT.zeit.subarray(8192 - 2048), AC.sampleRate);
+  if (r < schwelle) { GIT.armiert = true; GIT.gemeldet = null; GIT.stabil = 0; return; }
+  const f = grundton(GIT.zeit.subarray(8192 - 4096), AC.sampleRate, 70, 1500, 0.2, 2, 2500).f;
   if (!f) { GIT.stabil = 0; return; }
   const mf = 69 + 12 * Math.log2(f / 440);
   if (Math.abs(mf - GIT.letzt) < 0.4) GIT.stabil++; else GIT.stabil = 1;
   GIT.letzt = mf;
   if (GIT.stabil >= 3) {
-    stimmAnzeige(mf);
     const m = Math.round(mf);
     if ((GIT.armiert || (GIT.gemeldet != null && m !== GIT.gemeldet)) && !(Z.modus === "akk")) {
       GIT.armiert = false; GIT.gemeldet = m; GIT.ereignisse.push({ ton: m, cent: Math.round((mf - m) * 100) });
@@ -1474,13 +1593,17 @@ function gitSchleife() {
   }
 }
 async function gitVerbinden() {
-  const a = ac(); if (!a || !navigator.mediaDevices) { rueck("Dieser Browser erlaubt keinen Audio-Eingang.", "schlecht"); return; }
+  const a = ac(); if (!a || !navigator.mediaDevices) { rueck("Dieser Browser erlaubt keinen Audio-Eingang.", "schlecht"); stimmRuhe("Dieser Browser erlaubt keinen Audio-Eingang. Einen Saitenknopf antippen und nach Gehör stimmen."); return; }
   gitTrennen(true);
   const id = $("gitQuelle").value;
   try {
     GIT.strom = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { exact: id } : undefined, echoCancellation: false, noiseSuppression: false,
       autoGainControl: false, channelCount: { ideal: 2 } } });
-  } catch (e) { rueck("Kein Zugriff auf den Eingang: " + (e.message || e.name), "schlecht"); return; }
+  } catch (e) {
+    rueck("Kein Zugriff auf den Eingang: " + (e.message || e.name), "schlecht");
+    stimmRuhe(e.name === "NotAllowedError" || e.name === "SecurityError" ? "Das Mikrofon ist für diese Seite gesperrt. Im Browser neben der Adresse erlauben, dann noch einmal „Verbinden“." : "Kein Zugriff auf den Eingang (" + (e.message || e.name) + ").");
+    return;
+  }
   const q = a.createMediaStreamSource(GIT.strom), teiler = a.createChannelSplitter(2), still = a.createGain();
   still.gain.value = 0; still.connect(a.destination);
   q.connect(teiler);
@@ -1490,6 +1613,7 @@ async function gitVerbinden() {
   $("gitKnopf").classList.add("hoert"); $("gitKnopf").textContent = "🎸 hört zu";
   $("gitVerbinden").classList.add("weg"); $("gitTrennen").classList.remove("weg");
   await quellenListe();
+  GIT.rausch = 0.003; ST.werte = []; ST.tonZeit = -9; stimmRuhe();
   gitSchleife();
   neueAufgabe();
 }
@@ -1498,9 +1622,9 @@ function gitTrennen(still) {
   GIT.strom = null; GIT.an = [];
   if (Z.git && !still) { Z.git = false; neueAufgabe(); }
   Z.git = false;
-  $("gitKnopf").classList.remove("hoert"); $("gitKnopf").textContent = "🎸 Gitarre anschließen";
+  $("gitKnopf").classList.remove("hoert"); $("gitKnopf").textContent = "🎸 Stimmen · Anschließen";
   $("gitVerbinden").classList.remove("weg"); $("gitTrennen").classList.add("weg");
-  $("pegel").firstChild.style.width = "0"; stimmAnzeige(null);
+  $("pegel").firstChild.style.width = "0"; stimmRuhe();
 }
 async function quellenListe() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
@@ -1543,7 +1667,8 @@ document.addEventListener("click", ev => {
   else if (z.dataset.modusziel) { modusWechsel(z.dataset.modusziel); window.scrollTo(0, 0); }
   else if (ac() && AKK[z.dataset.akk]) schlage(z.dataset.akk);
 });
-$("gitKnopf").addEventListener("click", () => { ac(); $("gitPanel").classList.toggle("weg"); quellenListe(); });
+$("gitKnopf").addEventListener("click", () => { ac(); stimmAuf(!stimmOffen()); });
+$("stimmZu").addEventListener("click", () => stimmAuf(false));
 $("gitVerbinden").addEventListener("click", () => gitVerbinden());
 $("gitTrennen").addEventListener("click", () => gitTrennen(false));
 $("gitQuelle").addEventListener("change", () => { if (Z.git) gitVerbinden(); });
@@ -1612,9 +1737,9 @@ stufenZeigen(); neueAufgabe();
 document.addEventListener("pointerdown", () => ac(), { once: true });
 
 // Fuer Tests
-window.GITARRE = { Z: Z, GIT: GIT, STUFEN: STUFEN, AKK: AKK, STIMMUNG: STIMMUNG, lagen: lagen, akkToene: akkToene, tonName: tonName, hoehe: hoehe, yin: yin,
+window.GITARRE = { Z: Z, GIT: GIT, STUFEN: STUFEN, AKK: AKK, STIMMUNG: STIMMUNG, lagen: lagen, akkToene: akkToene, tonName: tonName, hoehe: hoehe,
   aehnlichkeit: aehnlichkeit, neu: neueAufgabe, wo: antwortWo, note: antwortNote, name: antwortName, akk: antwortAkk, gitTon: gitTon, stufe: stufe,
-  theo: antwortTheo, nah: antwortNah, lied: liedAntwort, ansicht: ansicht, geometrie: geometrie, liedAnsicht: liedAnsicht, modus: modusWechsel, akkKarte: akkKarte, W: W, WEG: WEG, brTon: brTon, brAkkord: brAkkord };
+  theo: antwortTheo, nah: antwortNah, lied: liedAntwort, ansicht: ansicht, geometrie: geometrie, liedAnsicht: liedAnsicht, modus: modusWechsel, akkKarte: akkKarte, W: W, WEG: WEG, brTon: brTon, brAkkord: brAkkord, ST: ST, grundton: grundton, stimmAuf: stimmAuf, stimmZeige: stimmZeige };
 })();
 </script>
 <script src="../../zurueck.js"></script>
