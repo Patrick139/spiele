@@ -5,6 +5,8 @@
 //   4. Lieder: Takte voll (Auftakt und Schlusstakt ergänzen sich), Töne auf der Gitarre spielbar, Stufe 1 nur Stammtöne,
 //      zu jedem Akkord ein Griff, linke Hand so lang wie die Melodie und unter ihr
 //   5. Koreanisch: Kennungen eindeutig, zu jedem Eintrag eine Tondatei, Grammatikseiten passen zu den Lektionen
+//   6. Lernecke für Kinder: Wörter mit der eigenen Schrift schreibbar, Silben passen zu den Wörtern, Rechen- und Zählaufgaben jeder Stufe
+//      bleiben in ihrem Zahlenraum und haben genau eine richtige Antwort, Sätze in Deutsch und Englisch vollständig, Mampfis Geschenke
 // Mit --sw wird die Liste in sw.js neu geschrieben und VERSION um eins erhöht (nach dem Anlegen oder Löschen von Dateien).
 import fs from "node:fs";
 import path from "node:path";
@@ -138,6 +140,97 @@ seiten.forEach(s => {
   Object.keys((KO.gramRoh || {}).regeln || {}).forEach(id => { if (!KO.regel[id]) melde(ko, "Grammatikseite " + id + " gehört zu keiner Notiz einer Lektion"); });
   KO.regeln.forEach(r => (r.siehe || []).concat(r.verweis ? [r.verweis] : []).forEach(id => { if (!KO.regel[id]) melde(ko, r.id + ": verweist auf unbekannte Seite " + id); }));
   console.log("Koreanisch: " + Object.keys(KO.lektionen).length + " Lektionen, " + dinge.length + " Wörter und Sätze, " + bsp.length + " Grammatikbeispiele");
+}
+
+// ---------- 6. Lernecke für Kinder ----------
+{
+  const le = "spiele/lernen/js/", wo = "Lernecke";
+  const k = { Math, console, LERNEN: { sprache: "de", lies: (n, std) => Object.assign({}, std), gesamt: () => 0, name: () => "", zufall: a => a[Math.floor(Math.random() * a.length)],
+    mische: a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; } } };
+  vm.createContext(k);
+  ["schrift.js", "woerter.js", "mampfi.js", "bauen.js", "fuettern.js", "zaehlen.js"].forEach(d => vm.runInContext(lies(le + d), k, { filename: d }));
+  vm.runInContext("this.S = SCHRIFT; this.W = WOERTER; this.M = MAMPFI; this.B = BAUEN; this.F = FUETTERN; this.Z = ZAEHLEN;", k);
+  const { S, W, M, B, F, Z } = k, ganz = x => Number.isInteger(x);
+  const schreibbar = t => [...t].every(z => S.Z[z]);
+  // Sätze: beide Sprachen haben dieselben Einträge
+  const gleicheSchluessel = (a, b, was) => { Object.keys(a).forEach(x => { if (!(x in b)) melde(wo, was + ": „" + x + "“ fehlt auf Englisch"); }); Object.keys(b).forEach(x => { if (!(x in a)) melde(wo, was + ": „" + x + "“ fehlt auf Deutsch"); }); };
+  gleicheSchluessel(W.de.saetze, W.en.saetze, "woerter.js, Sätze");
+  gleicheSchluessel(W.de.saetze.zaReihe, W.en.saetze.zaReihe, "woerter.js, zaReihe");
+  gleicheSchluessel(M.SPRUECHE.de, M.SPRUECHE.en, "mampfi.js, Sprüche");
+  // Wörter bauen
+  const bilder = {}, woerterDe = {};
+  B.KONZEPTE.forEach(x => {
+    if (bilder[x[0]]) melde(wo, "bauen.js: Bild doppelt (beim Lesen stünden zwei gleiche Bilder zur Wahl): " + x[1]); bilder[x[0]] = 1;
+    if (woerterDe[x[1]]) melde(wo, "bauen.js: Wort doppelt: " + x[1]); woerterDe[x[1]] = 1;
+    [x[1], x[2]].forEach(w => { if (w && !schreibbar(w)) melde(wo, "bauen.js: „" + w + "“ enthält ein Zeichen, das schrift.js nicht hat (ß, großer Umlaut, Bindestrich)"); });
+    if (!"etd".includes(x[3])) melde(wo, "bauen.js: Art unbekannt bei " + x[1]);
+  });
+  const silben = {};
+  B.SILBEN.forEach(e => {
+    const w = e.replace(/-/g, "");
+    if (!woerterDe[w]) melde(wo, "bauen.js, SILBEN: „" + e + "“ gehört zu keinem Wort"); if (silben[w]) melde(wo, "bauen.js, SILBEN: doppelt: " + e); silben[w] = 1;
+    if (e.split("-").length < 2 || e.split("-").some(t => !t)) melde(wo, "bauen.js, SILBEN: „" + e + "“ braucht mindestens zwei Silben");
+  });
+  ["de", "en"].forEach(spr => {
+    k.LERNEN.sprache = spr;
+    const g = B.stufen(spr);
+    if (g.some(x => x.length < 6)) melde(wo, "bauen.js: zu wenige Wörter in einer Stufe (" + spr + ")");
+    for (let stufe = 1; stufe <= B.MAX; stufe++) {
+      const plan = B.planen(stufe, spr);
+      if (plan.length !== B.RUNDE || plan[0] !== "bauen" || plan.filter(a => a === "bauen").length < 3) melde(wo, "bauen.js: Rundenplan Stufe " + stufe + " (" + spr + ") stimmt nicht: " + plan);
+      for (let i = 0; i < 300; i++) for (const art of ["bauen", "luecke", "silben", "lesen"]) {
+        if (art === "silben" && (spr !== "de" || stufe < 2)) continue;
+        const w = B.waehleWort(art, stufe, g);
+        if (art === "silben" && (!B.silben(w.wort) || B.falscheSilben(w.wort, 2).some(t => B.silben(w.wort).includes(t)))) melde(wo, "bauen.js: Silbenaufgabe ohne Silben oder mit doppelter Silbe: " + w.wort);
+        if (art === "luecke") {
+          B.offen = B.luecken(w.wort, stufe);
+          const karten = B.lueckenKarten(w.wort, stufe);
+          if (!B.offen.length || B.offen.some(j => !karten.includes(w.wort[j])) || !karten.every(schreibbar) || karten.length < 3) melde(wo, "bauen.js: Lückenaufgabe „" + w.wort + "“ hat falsche Kärtchen: " + karten);
+          if (stufe <= 2 && B.offen.includes(0)) melde(wo, "bauen.js: bis Stufe 2 fehlt nie der erste Buchstabe (" + w.wort + ")");
+        }
+      }
+    }
+  });
+  k.LERNEN.sprache = "de";
+  // Mampfi füttern
+  for (let stufe = 1; stufe <= F.MAX; stufe++) {
+    const mix = F.MIX[stufe], max = stufe <= 1 ? 10 : stufe <= 4 ? 20 : 30;
+    if (Math.abs(mix.reduce((n, m) => n + m[1], 0) - 1) > 1e-9 || mix.some(m => !F.ARTEN[m[0]])) melde(wo, "fuettern.js: Anteile der Stufe " + stufe + " ergeben nicht 1, oder eine Art gibt es nicht");
+    for (let i = 0; i < 3000; i++) {
+      const t = F.aufgabe(stufe), mitte = t.op === "+" ? t.a + t.b : t.a - t.b, zahlen = [t.a, t.b, t.c, t.loesung, mitte];
+      const stimmt = t.c === mitte - (t.dann || 0) && (!t.ziel || mitte === t.ziel) && t.loesung === (t.gefragt === "b" ? t.b : t.c);
+      if (!zahlen.every(ganz) || zahlen.some(x => x < 0 || x > max) || t.a < 1 || t.b < 1 || !stimmt) { melde(wo, "fuettern.js: Stufe " + stufe + " liefert eine unpassende Aufgabe: " + JSON.stringify(t)); break; }
+      if (!F.gleichung(t, true).includes("?") || F.gleichung(t, false).includes("?")) { melde(wo, "fuettern.js: Rechnung wird falsch angezeigt: " + JSON.stringify(t)); break; }
+    }
+  }
+  if (F.STUFEN.length !== F.MAX || Z.STUFEN.length !== Z.MAX || B.STUFEN.length !== B.MAX) melde(wo, "zu jeder Stufe gehört eine Beschreibung in STUFEN");
+  // Mampfi zählt
+  for (let stufe = 1; stufe <= Z.MAX; stufe++) {
+    const mix = Z.MIX[stufe], max = [0, 10, 20, 20, 33, 100, 100][stufe];
+    if (Math.abs(mix.reduce((n, m) => n + m[1], 0) - 1) > 1e-9 || mix.some(m => !Z.ARTEN[m[0]])) melde(wo, "zaehlen.js: Anteile der Stufe " + stufe + " ergeben nicht 1, oder eine Art gibt es nicht");
+    mix.forEach(([art]) => {
+      for (let i = 0; i < 2000; i++) {
+        const t = Z.aufgabe(art, stufe), opt = Z.auswahl(t); let gut = ganz(t.loesung) && t.loesung >= 0 && t.loesung <= max;
+        gut = gut && opt.length === 3 && new Set(opt).size === 3 && opt.includes(t.loesung) && opt.every(x => ganz(x) && x >= 0 && x <= 100);
+        if (art === "gib") gut = gut && t.n >= 1 && t.vorrat > t.n && t.vorrat <= 25;
+        if (art === "wieviele") gut = gut && t.n >= 1 && (t.form !== "wild" || t.n <= 10) && (t.form !== "feld" || t.n <= 30);
+        if (art === "reihe") {
+          gut = gut && t.zahlen.length === 5 && t.zahlen.every((x, j) => ganz(x) && x >= 0 && x <= max && (!j || x - t.zahlen[j - 1] === t.schritt)) && t.zahlen[t.luecke] === t.loesung;
+          gut = gut && !!W.de.saetze.zaReihe[String(t.schritt)] && opt.filter(x => t.zahlen.includes(x)).length === 1;
+        }
+        if (art === "mehr") gut = gut && t.a !== t.b && [t.a, t.b].every(x => ganz(x) && x >= 1 && x <= max) && t.loesung === (t.frage === "mehr" ? Math.max(t.a, t.b) : Math.min(t.a, t.b)) && (t.form !== "bild" || Math.max(t.a, t.b) <= 10);
+        if (art === "ordnen") gut = gut && t.zahlen.length === 4 && new Set(t.zahlen).size === 4 && t.zahlen.every(x => x >= 0 && x <= max) && t.soll.every((x, j) => !j || (t.ab ? x < t.soll[j - 1] : x > t.soll[j - 1])) && t.zahlen.join() !== t.soll.join();
+        if (!gut) { melde(wo, "zaehlen.js: Stufe " + stufe + ", Art " + art + " liefert eine unpassende Aufgabe: " + JSON.stringify(t) + " Auswahl " + opt); break; }
+      }
+    });
+  }
+  // Mampfis Geschenke
+  const ids = {}, plaetze = [...M.svg().matchAll(/data-slot="([^"]+)"/g)].map(x => x[1]).concat(["farbe"]);
+  M.SACHEN.forEach(s => {
+    if (ids[s.id]) melde(wo, "mampfi.js: Geschenk doppelt: " + s.id); ids[s.id] = 1;
+    if (!plaetze.includes(s.slot) || !s.de || !s.en || !s.blick || !(s.slot === "farbe" ? s.farbe && s.farbe.k : s.svg)) melde(wo, "mampfi.js: Geschenk " + s.id + " ist unvollständig (slot, de, en, blick, svg oder farbe)");
+  });
+  console.log("Lernecke: " + B.KONZEPTE.length + " Wörter (" + B.SILBEN.length + " mit Silben), " + M.SACHEN.length + " Geschenke für Mampfi, Aufgaben aller Stufen durchgerechnet");
 }
 
 if (fehler.length) { console.error("\n" + fehler.length + " Fehler:\n- " + fehler.join("\n- ")); process.exit(1); }

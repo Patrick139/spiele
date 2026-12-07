@@ -3,7 +3,7 @@
 // Eine geaenderte Datei ist damit beim uebernaechsten Oeffnen da, auch wenn VERSION einmal nicht erhoeht wurde.
 // VERSION trotzdem erhoehen, wenn Dateien dazukommen oder wegfallen: Dann werden alle Dateien der Liste neu vorab geladen
 // und die alte Ablage geloescht.
-var VERSION = "sammlung-v32";
+var VERSION = "sammlung-v33";
 var DATEIEN = ["icon-192.png", "icon-512.png", "icon.svg", "index.html", "manifest.json", "style.css", "zurueck.js",
   "./",
   "js/input.js", "js/qrcode.js", "js/render.js", "js/render_wurf.js", "js/sound.js", "js/spiel.js", "js/tetris.js", "js/verbindung.js",
@@ -13,7 +13,7 @@ var DATEIEN = ["icon-192.png", "icon-512.png", "icon.svg", "index.html", "manife
   "spiele/dungeon/js/audio.js", "spiele/dungeon/js/baer.js", "spiele/dungeon/js/bildschirme.js", "spiele/dungeon/js/boss.js", "spiele/dungeon/js/bossgrafik.js", "spiele/dungeon/js/dorf.js", "spiele/dungeon/js/dorfgrafik.js", "spiele/dungeon/js/dreid.js", "spiele/dungeon/js/effekte.js", "spiele/dungeon/js/faehigkeiten.js", "spiele/dungeon/js/figuren.js", "spiele/dungeon/js/fortschritt.js", "spiele/dungeon/js/gebaeude.js", "spiele/dungeon/js/gegner.js", "spiele/dungeon/js/gegner2.js", "spiele/dungeon/js/gegnerbilder.js", "spiele/dungeon/js/geschichte.js", "spiele/dungeon/js/grafik.js", "spiele/dungeon/js/held.js", "spiele/dungeon/js/hud.js", "spiele/dungeon/js/itemgrafik.js", "spiele/dungeon/js/items.js", "spiele/dungeon/js/kammer.js", "spiele/dungeon/js/kampf.js", "spiele/dungeon/js/karte.js", "spiele/dungeon/js/klang.js", "spiele/dungeon/js/klassen.js", "spiele/dungeon/js/klassenbaum.js", "spiele/dungeon/js/leistung.js", "spiele/dungeon/js/musik.js", "spiele/dungeon/js/pause.js", "spiele/dungeon/js/raeume.js", "spiele/dungeon/js/speicher.js", "spiele/dungeon/js/spiel.js", "spiele/dungeon/js/spieler.js", "spiele/dungeon/js/sprites.js", "spiele/dungeon/js/szenen.js", "spiele/dungeon/js/wege.js", "spiele/dungeon/js/zauber.js",
   "spiele/gitarre/index.html",
   "spiele/lernen/index.html",
-  "spiele/lernen/js/anlaut.js", "spiele/lernen/js/bauen.js", "spiele/lernen/js/fuettern.js", "spiele/lernen/js/lernen.js", "spiele/lernen/js/mampfi.js", "spiele/lernen/js/rechnen.js", "spiele/lernen/js/schrift.js", "spiele/lernen/js/spuren.js", "spiele/lernen/js/stimme.js", "spiele/lernen/js/uhr.js", "spiele/lernen/js/woerter.js",
+  "spiele/lernen/js/anlaut.js", "spiele/lernen/js/bauen.js", "spiele/lernen/js/fuettern.js", "spiele/lernen/js/lernen.js", "spiele/lernen/js/mampfi.js", "spiele/lernen/js/rechnen.js", "spiele/lernen/js/schrift.js", "spiele/lernen/js/spuren.js", "spiele/lernen/js/stimme.js", "spiele/lernen/js/uhr.js", "spiele/lernen/js/woerter.js", "spiele/lernen/js/zaehlen.js",
   "spiele/lernen/koreanisch/index.html",
   "spiele/lernen/koreanisch/daten/a1_1.js", "spiele/lernen/koreanisch/daten/a1_2.js", "spiele/lernen/koreanisch/daten/a2_1.js", "spiele/lernen/koreanisch/daten/a2_2.js", "spiele/lernen/koreanisch/daten/b1_1.js", "spiele/lernen/koreanisch/daten/grammatik.js", "spiele/lernen/koreanisch/daten/grammatik_a2_1.js", "spiele/lernen/koreanisch/daten/grammatik_a2_2.js", "spiele/lernen/koreanisch/daten/grammatik_b1_1.js",
   "spiele/lernen/koreanisch/js/ansicht.js", "spiele/lernen/koreanisch/js/kern.js", "spiele/lernen/koreanisch/js/srs.js", "spiele/lernen/koreanisch/js/ueben.js",
