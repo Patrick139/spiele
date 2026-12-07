@@ -1,11 +1,11 @@
-// lernen.js — Kinderecke: Startseite, Wechsel der Bildschirme, Sprache, Fortschritt, Sterne, Belohnung und Konfetti.
-// Kein Modul; globales Objekt LERNEN. Die Spiele (anlaut.js, spuren.js, rechnen.js) rufen LERNEN.zeige, .sag, .punkte und .belohnung.
-// Gespeichert wird nur auf diesem Geraet (localStorage): Sprache, Sterne und wie weit jedes Spiel schon ist.
-
-var TIERE = ["🐻", "🐼", "🦁", "🐯", "🐸", "🐵", "🦊", "🐰", "🐨", "🐷", "🦄", "🐙", "🦒", "🐧", "🐢", "🦉"];
+// lernen.js — Kinderecke: Startseite, Wechsel der Bildschirme, Sprache, Fortschritt, Sterne, Belohnung mit Geschenken fuer Mampfi,
+// Mampfis Schrank, Einstellungen und Konfetti.
+// Kein Modul; globales Objekt LERNEN. Die Spiele (anlaut.js, spuren.js, rechnen.js, bauen.js, fuettern.js, zaehlen.js, uhr.js) rufen
+// LERNEN.zeige, .sag, .punkte und .belohnung.
+// Gespeichert wird nur auf diesem Geraet (localStorage): Sprache, Name des Kindes, Sterne, wie weit jedes Spiel schon ist und was Mampfi traegt.
 
 var LERNEN = {
-  sprache: "de", gen: 0, ansage: "", RUNDE: 5,
+  sprache: "de", gen: 0, ansage: "", RUNDE: 5, hubNeu: true,
   el: function (id) { return document.getElementById(id); },
   lies: function (k, std) {
     var o = {}, x;
@@ -36,8 +36,10 @@ var LERNEN = {
     for (var i = 0; i < n; i++) h += '<span class="' + (i < fertig ? "voll" : "") + '"></span>';
     for (var k = 0; k < p.length; k++) p[k].innerHTML = h;
   },
-  sterne: function () { return this.lies("sterne", { anlaut: 0, spuren: 0, rechnen: 0, bauen: 0, fuettern: 0, uhr: 0 }); },
-  einstellung: function () { return this.lies("einstellung", { sprache: "de", uhrstil: "standard" }); },
+  sterne: function () { return this.lies("sterne", { anlaut: 0, spuren: 0, rechnen: 0, bauen: 0, fuettern: 0, uhr: 0, zaehlen: 0 }); },
+  gesamt: function () { var st = this.sterne(), n = 0; for (var k in st) n += +st[k] || 0; return n; },
+  einstellung: function () { return this.lies("einstellung", { sprache: "de", uhrstil: "standard", name: "" }); },
+  name: function () { return String(this.einstellung().name || "").trim(); },
 
   // ---- Stufen: 3 Aufgaben hintereinander auf Anhieb richtig -> eine Stufe hinauf; 2 Aufgaben hintereinander mit Fehlern -> eine hinunter.
   // In den Einstellungen laesst sich die Stufe je Spiel setzen und festhalten (dann aendert sie sich nicht von selbst).
@@ -63,19 +65,81 @@ var LERNEN = {
     if (hoch) { void c.offsetWidth; c.classList.add("hoch"); }
   },
   setzeEinstellung: function (k, v) { var e = this.einstellung(); e[k] = v; this.schreib("einstellung", e); },
+  // Nach einer Runde: Stern, Mampfi tanzt. Ist ein Geschenk verdient, liegt es zum Auspacken da; sonst zeigt eine Leiste, wie weit es noch ist.
   belohnung: function (spiel, nochmal) {
-    var st = this.sterne(); st[spiel] = (st[spiel] || 0) + 1; this.schreib("sterne", st);
+    var st = this.sterne(), S = this.W().saetze, name = this.name(), m = this.el("beMampfi");
+    st[spiel] = (st[spiel] || 0) + 1; this.schreib("sterne", st);
     this.zeige("belohnung");
-    this.el("beTier").textContent = this.zufall(TIERE);
+    if (!m.querySelector("svg")) { MAMPFI.einsetzen(m); m.onclick = function () { MAMPFI.kitzeln(m); }; }
+    MAMPFI.letzte = Date.now(); MAMPFI.gegaehnt = false;             // zum Feiern ist er wach
+    MAMPFI.ruhe(m, "tanzt");
     this.el("beZahl").textContent = "⭐ " + st[spiel];
     this.el("beNochmal").onclick = function () { TOENE.tipp(); nochmal(); };
     TOENE.geschafft(); this.konfetti(46);
-    this.sag(this.W().saetze.runde);
+    var wartet = MAMPFI.wartet();
+    this.geschenkLeiste(this.el("beGeschenk"), m);
+    this.sag((name ? S.rundeName(name) : S.runde) + (wartet ? " " + S.geschenkDa : ""));
   },
-  heim: function () { TOENE.tipp(); this.zeige("hub"); this.hubAuffrischen(); },
+  // Geschenk zum Antippen oder Fortschritt bis zum naechsten. box: wohin; m: der Mampfi, der es anzieht
+  geschenkLeiste: function (box, m, danach) {
+    var self = this, S = this.W().saetze;
+    box.innerHTML = "";
+    if (MAMPFI.wartet()) {
+      var b = document.createElement("button");
+      b.className = "geschenk"; b.textContent = "🎁"; b.setAttribute("aria-label", S.geschenkDa);
+      b.onclick = function () {
+        var s = MAMPFI.oeffne();
+        if (!s) return;
+        TOENE.stufe(); self.konfetti(40); self.konfetti(24, b);
+        MAMPFI.setze(m, "begeistert", 2200); MAMPFI.blase(m, MAMPFI.spruch("geschenk"), 2200);
+        var p = self.sagNur(S.geschenkAuf(self.sprache === "en" ? s.en : s.de));
+        self.geschenkLeiste(box, m, danach);
+        if (danach) danach(s, p);
+      };
+      box.appendChild(b);
+      return;
+    }
+    var f = MAMPFI.bisNaechstes();
+    if (!f) return;
+    var h = '<span class="weg-zum-geschenk" aria-label="' + S.geschenkNoch(f.von - f.hat) + '">';
+    for (var i = 0; i < f.von; i++) h += '<i class="' + (i < f.hat ? "voll" : "") + '">⭐</i>';
+    box.innerHTML = h + '<b>🎁</b></span>';
+  },
+  heim: function () { TOENE.tipp(); this.zeige("hub"); this.hubNeu = true; this.hubAuffrischen(); },
+  // ---- Mampfis Schrank: ausgepackte Sachen an- und ausziehen, Geschenk auspacken ----
+  schrank: function () {
+    TOENE.tipp(); this.zeige("schrank");
+    var m = this.el("scMampfi");
+    if (!m.querySelector("svg")) { MAMPFI.einsetzen(m); m.onclick = function () { MAMPFI.kitzeln(m); }; }
+    MAMPFI.ruhe(m, null);
+    this.schrankZeichnen();
+    this.sag(MAMPFI.wartet() ? this.W().saetze.geschenkDa : this.W().saetze.schrank);
+  },
+  schrankZeichnen: function () {
+    var self = this, S = this.W().saetze, m = this.el("scMampfi"), box = this.el("scSachen"), st = MAMPFI.stand(), an = st.an || {}, f = MAMPFI.bisNaechstes();
+    this.geschenkLeiste(this.el("scGeschenk"), m, function () { self.schrankZeichnen(); });
+    this.el("scText").textContent = MAMPFI.wartet() ? S.geschenkDa : f ? S.geschenkNoch(f.von - f.hat) : S.geschenkAlle;
+    box.innerHTML = "";
+    MAMPFI.SACHEN.forEach(function (s, i) {
+      var b = document.createElement("button"), offen = i < st.gesehen;
+      b.className = "sache" + (offen ? "" : " zu") + (offen && an[s.slot] === s.id ? " an" : "");
+      b.setAttribute("aria-label", offen ? (self.sprache === "en" ? s.en : s.de) : "?");
+      if (offen) {
+        MAMPFI.bild(b.appendChild(document.createElement("span")), s);
+        b.onclick = function () {
+          var traegt = MAMPFI.trage(s.id);
+          TOENE.pling(traegt ? 4 : 1); if (traegt) MAMPFI.setze(m, MAMPFI.wahl(m, ["freut", "zwinkert", "tanzt", "lacht"]), 1200);
+          self.schrankZeichnen();
+        };
+      } else { b.textContent = "🔒"; b.onclick = function () { TOENE.weg(); self.sagNur(self.el("scText").textContent); }; }
+      box.appendChild(b);
+    });
+  },
   hubAuffrischen: function () {
     var st = this.sterne(), s = document.querySelectorAll("#hub .sterne");
     for (var i = 0; i < s.length; i++) { var n = st[s[i].getAttribute("data-spiel")] || 0; s[i].textContent = n ? "⭐ " + n : ""; }
+    var sk = this.el("kSchrank"), wartet = MAMPFI.wartet();
+    sk.textContent = wartet ? "🎁" : "👕"; sk.classList.toggle("wartet", wartet);
     var b = document.querySelectorAll("#hub .spr");
     for (var k = 0; k < b.length; k++) b[k].classList.toggle("an", b[k].getAttribute("data-spr") === this.sprache);
     var h = this.el("stimmeHinweis");
@@ -132,6 +196,9 @@ var LERNEN = {
     tempo.value = STIMME.TEMPO;
     tempo.oninput = function () { STIMME.TEMPO = +tempo.value; self.stimmeSpeichern(); };
     tempo.onchange = function () { self.sagNur(self.sprache === "en" ? "This is how fast I talk." : "So schnell spreche ich."); };
+    var name = this.el("einName");
+    name.value = this.name();
+    name.oninput = function () { self.setzeEinstellung("name", name.value.trim().slice(0, 20)); };
     this.stufenZeichnen();
     var stile = document.querySelectorAll("#einstellungen [name=uhrstil]");
     for (var i = 0; i < stile.length; i++) {
@@ -144,7 +211,7 @@ var LERNEN = {
   stufenZeichnen: function () {
     var self = this, box = this.el("einStufen");
     box.innerHTML = "";
-    [["🍪 Mampfi füttern", FUETTERN], ["🕒 Uhr", UHR], ["🧩 Wörter bauen", BAUEN], ["🍎 Rechnen", RECHNEN]].forEach(function (x) {
+    [["🧩 Wörter bauen", BAUEN], ["🔢 Mampfi zählt", ZAEHLEN], ["🍪 Mampfi füttern", FUETTERN], ["🕒 Uhr", UHR], ["🍎 Rechnen", RECHNEN]].forEach(function (x) {
       var spiel = x[1], z = document.createElement("div"), chips = document.createElement("div"), text = document.createElement("small"), fest = document.createElement("label");
       z.className = "stufen-zeile"; chips.className = "chips";
       z.innerHTML = "<b>" + x[0] + "</b>";
@@ -193,6 +260,8 @@ var LERNEN = {
     STIMME.init();
     document.addEventListener("pointerdown", function () { TOENE.start(); }, true);
     MAMPFI.init();
+    var ms = MAMPFI.stand();                                         // Geschenke zaehlen ab dem ersten Start mit dieser Fassung
+    if (ms.basis < 0) { ms.basis = this.gesamt(); this.schreib("mampfi", ms); }
     var self = this, spr = document.querySelectorAll("#hub .spr");
     for (var i = 0; i < spr.length; i++) (function (b) { b.onclick = function () { self.setzeSprache(b.getAttribute("data-spr")); }; })(spr[i]);
     this.el("kAnlautSvg").innerHTML = SCHRIFT.svgPaar("M");
@@ -202,13 +271,23 @@ var LERNEN = {
     this.el("kBauenSvg").innerHTML = SCHRIFT.svgWort("Hund");
     this.el("kBauen").onclick = function () { TOENE.tipp(); BAUEN.start(); };
     this.el("kFuettern").onclick = function () { TOENE.tipp(); FUETTERN.start(); };
+    this.el("kZaehlen").onclick = function () { TOENE.tipp(); ZAEHLEN.start(); };
+    this.el("kSchrank").onclick = function () { self.schrank(); };
     this.el("kUhr").onclick = function () { TOENE.tipp(); UHR.start(); };
     this.el("kKorea").onclick = function () { TOENE.tipp(); location.href = "koreanisch/index.html"; };   // eigene Seite (Koreanisch-Lernkarten)
     this.el("kNoten").onclick = function () { TOENE.tipp(); location.href = "noten/index.html"; };   // eigene Seite (Notenrally)
     this.el("kEinst").onclick = function () { self.einstellungen(); };
     var hm = MAMPFI.einsetzen(this.el("hubMampfi"));
-    hm.onclick = function () { MAMPFI.kitzeln(hm); };
-    MAMPFI.einsetzen(this.el("fuMini"));
+    hm.onclick = function () {                                       // erster Tipp nach dem Heimkommen: Mampfi sagt, wie weit das naechste Geschenk ist
+      var f = MAMPFI.bisNaechstes(), S = self.W().saetze;
+      if (self.hubNeu && (MAMPFI.wartet() || f)) {
+        self.hubNeu = false;
+        var t = MAMPFI.wartet() ? S.geschenkDa : S.geschenkNoch(f.von - f.hat);
+        MAMPFI.setze(hm, MAMPFI.wartet() ? "begeistert" : "zwinkert", 1800); MAMPFI.blase(hm, MAMPFI.wartet() ? "🎁!" : new Array(f.von - f.hat + 1).join("⭐") + " → 🎁", 2600);
+        self.sagNur(t);
+      } else MAMPFI.kitzeln(hm);
+    };
+    MAMPFI.einsetzen(this.el("fuMini")); MAMPFI.einsetzen(this.el("zaMini"));
     var heim = document.querySelectorAll(".heim");
     for (var h = 0; h < heim.length; h++) heim[h].onclick = function () { self.heim(); };
     var ohr = document.querySelectorAll(".hoeren");

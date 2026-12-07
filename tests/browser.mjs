@@ -177,6 +177,69 @@ const ANSPIELEN = {
     await seite.click("#liedTempo"); await seite.click("#liedTempo");
     for (let i = 0; i < 3; i++) await seite.click("#ansichtKnopf");
   },
+  // Kinderecke: jede Stufe von Zählen, Füttern und Wörter bauen (auch Englisch) sowie Rechnen, Anlaute und Uhr je eine Runde durchspielen,
+  // dabei bei jeder zweiten Aufgabe zuerst falsch antworten. Danach Geschenke auspacken, Schrank, Einstellungen.
+  "spiele/lernen/index.html": async (seite, wo) => {
+    // Zeit raffen und Stimme stumm, damit eine Runde in ein, zwei Sekunden durch ist
+    await seite.evaluate(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, (ms || 0) / 15, ...a); window.STIMME.sag = () => Promise.resolve(); window._breit = 0; window._nr = 0; });
+    const schritt = () => seite.evaluate(() => {
+      const schirm = document.querySelector(".schirm:not(.weg)"), id = schirm.id, q = s => document.querySelector(s), klick = el => { if (el) el.click(); return !!el; };
+      const zuBreit = Math.max(document.documentElement.scrollWidth - window.innerWidth, schirm.scrollWidth - schirm.clientWidth);
+      if (zuBreit > window._breit) { window._breit = zuBreit; const sp = { zaehlen: "ZAEHLEN", fuettern: "FUETTERN", bauen: "BAUEN" }[id], a = sp && window[sp].a; window._wo = id + (a ? " " + JSON.stringify(a) + " " + (window[sp].art || "") : ""); }
+      const neu = t => { if (t._gesehen) return false; t._gesehen = true; return window._nr++ % 2 === 0; };       // jede zweite Aufgabe: erst ein Fehler
+      if (id === "zaehlen") { const Z = window.ZAEHLEN, t = Z.a; if (!Z.frei) return id; const falsch = neu(t);
+        if (t.art === "gib") { if (falsch) klick(q("#zaOpt .opt")); if (t._zuviel === undefined) t._zuviel = window._nr % 3 === 0;
+          if (Z.zaehler < t.n + (t._zuviel ? 1 : 0)) klick(q("#zaFeld .zelle:not(.kruemel) .ding")); else { t._zuviel = false; klick(q("#zaOpt .opt")); } }
+        else if (t.art === "mehr") { if (falsch) klick(q('.za-seite:not([data-z="' + t.loesung + '"])')); klick(q('.za-seite[data-z="' + t.loesung + '"]')); }
+        else if (t.art === "ordnen") { if (falsch) { klick(q('#zaFeld .karte-b[data-z="' + t.soll[3] + '"]')); klick(q('#zaFeld .karte-b[data-z="' + t.soll[2] + '"]')); } klick(q('#zaFeld .karte-b[data-z="' + t.soll[Z.zaehler] + '"]')); }
+        else { klick(q("#zaFeld .ding")); if (falsch) klick(q('#zaOpt .opt:not([data-z="' + t.loesung + '"])')); klick(q('#zaOpt [data-z="' + t.loesung + '"]')); } }
+      else if (id === "fuettern") { const F = window.FUETTERN, t = F.a; if (!F.frei) return id; const falsch = neu(t);
+        klick(q("#fuFelder .fehlt:not(.gezaehlt)")); klick(q("#fuFelder .ding:not(.gefressen)"));
+        if (falsch) klick(q('#fuOpt .opt:not([data-z="' + t.loesung + '"])')); klick(q('#fuOpt [data-z="' + t.loesung + '"]')); }
+      else if (id === "bauen") { const B = window.BAUEN, a = B.a; if (!B.frei) return id; const falsch = neu(a);
+        if (B.art === "lesen") { klick(q("#baBild")); if (falsch) { klick(q('#baKarten .bildwahl:not([data-w="' + a.wort + '"]):not(:disabled)')); klick(q('#baKarten .bildwahl:not([data-w="' + a.wort + '"]):not(:disabled)')); } klick(q('#baKarten [data-w="' + a.wort + '"]')); }
+        else { const soll = B.soll[B.offen[B.pos]], ziel = B.tastatur ? soll.toLowerCase() : soll, k = [...document.querySelectorAll("#baKarten .karte-b:not(.benutzt)")];
+          if (falsch) { const f = k.find(e => e.getAttribute("data-z") !== ziel); klick(f); klick(f); }
+          klick(k.find(e => e.getAttribute("data-z") === ziel)); } }
+      else if (id === "rechnen") { const R = window.RECHNEN; if (!R.frei) return id; if (neu(R.a)) klick(q('#reOpt .opt:not([data-z="' + R.a.c + '"])')); klick(q("#reBilder .ding")); klick(q('#reOpt [data-z="' + R.a.c + '"]')); }
+      else if (id === "anlaut") { const A = window.ANLAUT; if (!A.frei) return id; if (neu(A.a)) klick(q('#anOpt .opt:not([data-b="' + A.a.b + '"])')); klick(q('#anOpt [data-b="' + A.a.b + '"]')); }
+      else if (id === "uhr") { const U = window.UHR, a = U.a; if (!U.frei) return id; const falsch = neu(a);
+        if (a.modus === "lesen" || a.modus === "welche") { if (falsch) klick(q('#uhOpt .opt:not([data-t="' + a.ziel + '"])')); klick(q('#uhOpt [data-t="' + a.ziel + '"]')); }
+        else { if (falsch) klick(q("#uhOpt .opt")); U.zeige(a.ziel); klick(q("#uhOpt .opt")); } }
+      return id;
+    });
+    const tippe = sel => seite.evaluate(s => { const e = document.querySelector(s); if (e) e.click(); return !!e; }, sel);   // das Geschenk wackelt; für page.click hält es nie still
+    const runde = async (spiel, start, stufe) => {
+      const vorher = await seite.evaluate(([sp, st, stu]) => { const L = window.LERNEN; if (stu) L.setzeStufe(window[st], stu, true); window[st].start(); return L.sterne()[sp] || 0; }, [spiel, start, stufe]);
+      let id = "";
+      for (let i = 0; i < 400 && id !== "belohnung"; i++) { id = await schritt(); if (id !== "belohnung") await seite.waitForTimeout(25); }
+      const nachher = await seite.evaluate(sp => window.LERNEN.sterne()[sp] || 0, spiel);
+      pruefe(id === "belohnung" && nachher === vorher + 1, wo + ": Kinderecke, " + spiel + (stufe ? " Stufe " + stufe : "") + ": Runde endet nicht mit einem Stern (Bildschirm " + id + ")");
+      await seite.waitForTimeout(60);
+      await tippe("#beGeschenk .geschenk");
+      await seite.click("#beHeim");
+    };
+    for (let stufe = 1; stufe <= 6; stufe++) { await runde("zaehlen", "ZAEHLEN", stufe); await runde("fuettern", "FUETTERN", stufe); await runde("bauen", "BAUEN", stufe); }
+    await seite.click('#hub [data-spr="en"]');
+    for (const stufe of [2, 4, 6]) await runde("bauen", "BAUEN", stufe);
+    await runde("zaehlen", "ZAEHLEN", 5);
+    await seite.click('#hub [data-spr="de"]');
+    await runde("rechnen", "RECHNEN", 5); await runde("anlaut", "ANLAUT", 0);
+    for (const stufe of [1, 4]) await runde("uhr", "UHR", stufe);
+    pruefe(await seite.evaluate(() => window._breit) <= 0, wo + ": Kinderecke, ein Spiel ist " + await seite.evaluate(() => window._breit) + " px breiter als der Bildschirm: " + await seite.evaluate(() => window._wo));
+    // Geschenke: nach so vielen Sternen sind mehrere verdient; im Schrank alle auspacken, eine Sache aus- und wieder anziehen
+    await seite.click("#kSchrank");
+    for (let i = 0; i < 20 && await tippe("#scGeschenk .geschenk"); i++) await seite.waitForTimeout(30);
+    const g = await seite.evaluate(() => { const M = window.MAMPFI, st = M.stand(); return { frei: M.frei(), gesehen: st.gesehen, offen: document.querySelectorAll("#scSachen .sache:not(.zu)").length, an: Object.keys(st.an).length,
+      gemalt: document.querySelectorAll("#hubMampfi .m-s > *").length }; });
+    pruefe(g.frei >= 5 && g.gesehen === g.frei && g.offen === g.frei && g.an >= 2 && g.gemalt > 0, wo + ": Kinderecke, Geschenke: verdient " + g.frei + ", ausgepackt " + g.gesehen + ", im Schrank offen " + g.offen + ", an " + g.an);
+    await seite.click("#scSachen .sache.an"); await seite.click("#scSachen .sache.zu");
+    pruefe(await seite.evaluate(() => Object.keys(window.MAMPFI.stand().an).length) === g.an - 1, wo + ": Kinderecke, Schrank: Ausziehen wirkt nicht");
+    await seite.click("#schrank .heim"); await seite.click("#kEinst");
+    await seite.fill("#einName", "Testkind");
+    pruefe(await seite.evaluate(() => window.LERNEN.name() === "Testkind" && document.querySelectorAll("#einStufen .stufen-zeile").length === 5), wo + ": Kinderecke, Einstellungen: Name oder Stufenliste fehlt");
+    await seite.click("#einstellungen .heim"); await seite.click("#hubMampfi");
+  },
   "spiele/lernen/noten/index.html": async (seite, wo) => {
     await seite.click("#startBtn");
     const falsch = await seite.evaluate(() => {
@@ -359,4 +422,4 @@ await browser.close();
 }
 server.close();
 if (fehler.length) { console.error(fehler.length + " Fehler:\n- " + fehler.join("\n- ")); process.exit(1); }
-console.log("Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Gitarre (mit Stimmgerät am künstlichen Mikrofon), Notenrally, Liederbuch und Koreanisch angespielt.");
+console.log("Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Gitarre (mit Stimmgerät am künstlichen Mikrofon), Kinderecke, Notenrally, Liederbuch und Koreanisch angespielt.");
