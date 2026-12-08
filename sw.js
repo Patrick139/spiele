@@ -3,11 +3,11 @@
 // Eine geaenderte Datei ist damit beim uebernaechsten Oeffnen da, auch wenn VERSION einmal nicht erhoeht wurde.
 // VERSION trotzdem erhoehen, wenn Dateien dazukommen oder wegfallen: Dann werden alle Dateien der Liste neu vorab geladen
 // und die alte Ablage geloescht.
-var VERSION = "sammlung-v33";
+var VERSION = "sammlung-v34";
 var DATEIEN = ["icon-192.png", "icon-512.png", "icon.svg", "index.html", "manifest.json", "style.css", "zurueck.js",
   "./",
   "js/input.js", "js/qrcode.js", "js/render.js", "js/render_wurf.js", "js/sound.js", "js/spiel.js", "js/tetris.js", "js/verbindung.js",
-  "spiele/akkorde.js", "spiele/lieder.js", "spiele/notensatz.js",
+  "spiele/akkorde.js", "spiele/lernweg.js", "spiele/lieder.js", "spiele/notensatz.js",
   "spiele/asteroids/index.html",
   "spiele/dungeon/index.html",
   "spiele/dungeon/js/audio.js", "spiele/dungeon/js/baer.js", "spiele/dungeon/js/bildschirme.js", "spiele/dungeon/js/boss.js", "spiele/dungeon/js/bossgrafik.js", "spiele/dungeon/js/dorf.js", "spiele/dungeon/js/dorfgrafik.js", "spiele/dungeon/js/dreid.js", "spiele/dungeon/js/effekte.js", "spiele/dungeon/js/faehigkeiten.js", "spiele/dungeon/js/figuren.js", "spiele/dungeon/js/fortschritt.js", "spiele/dungeon/js/gebaeude.js", "spiele/dungeon/js/gegner.js", "spiele/dungeon/js/gegner2.js", "spiele/dungeon/js/gegnerbilder.js", "spiele/dungeon/js/geschichte.js", "spiele/dungeon/js/grafik.js", "spiele/dungeon/js/held.js", "spiele/dungeon/js/hud.js", "spiele/dungeon/js/itemgrafik.js", "spiele/dungeon/js/items.js", "spiele/dungeon/js/kammer.js", "spiele/dungeon/js/kampf.js", "spiele/dungeon/js/karte.js", "spiele/dungeon/js/klang.js", "spiele/dungeon/js/klassen.js", "spiele/dungeon/js/klassenbaum.js", "spiele/dungeon/js/leistung.js", "spiele/dungeon/js/musik.js", "spiele/dungeon/js/pause.js", "spiele/dungeon/js/raeume.js", "spiele/dungeon/js/speicher.js", "spiele/dungeon/js/spiel.js", "spiele/dungeon/js/spieler.js", "spiele/dungeon/js/sprites.js", "spiele/dungeon/js/szenen.js", "spiele/dungeon/js/wege.js", "spiele/dungeon/js/zauber.js",

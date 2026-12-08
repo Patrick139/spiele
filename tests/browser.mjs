@@ -1,6 +1,7 @@
 // browser.mjs — startet jede Seite im Browser (PC- und Handygröße) und spielt die Lernprogramme kurz an.
 // Braucht das Paket playwright:  cd tests && npm install --no-save --no-package-lock playwright && npx playwright install chromium
 // Aufruf im Hauptverzeichnis:    node tests/browser.mjs      (eigener Chrome: CHROME=/usr/bin/google-chrome node tests/browser.mjs)
+// Nur ein Teil, z. B. beim Arbeiten an einer Seite:  NUR=gitarre node tests/browser.mjs   (prüft die Seiten, deren Pfad das Wort enthält)
 // Es zählt als Fehler: Meldung in der Konsole, Fehler im Skript, nicht ladbare Datei, Seite breiter als der Bildschirm.
 import http from "node:http";
 import fs from "node:fs";
@@ -19,8 +20,9 @@ const server = http.createServer((anfrage, antwort) => {
 await new Promise(fertig => server.listen(0, "127.0.0.1", fertig));
 const BASIS = "http://127.0.0.1:" + server.address().port + "/";
 
+const NUR = process.env.NUR || "";
 const SEITEN = ["index.html", "spiele/snake/index.html", "spiele/asteroids/index.html", "spiele/dungeon/index.html", "spiele/schiessbude/index.html",
-  "spiele/lernen/index.html", "spiele/lernen/noten/index.html", "spiele/lernen/koreanisch/index.html", "spiele/gitarre/index.html", "spiele/liederbuch/index.html"];
+  "spiele/lernen/index.html", "spiele/lernen/noten/index.html", "spiele/lernen/koreanisch/index.html", "spiele/gitarre/index.html", "spiele/liederbuch/index.html"].filter(s => s.includes(NUR));
 const fehler = [];
 const pruefe = (bedingung, text) => { if (!bedingung) fehler.push(text); };
 
@@ -45,16 +47,38 @@ const ANSPIELEN = {
       });
       pruefe(ok === 12, wo + ": Gitarre " + modus + " wertet richtige Antworten nicht als richtig (" + ok + " von 12)");
     }
-    // Start: Lernweg mit zehn Schritten, abhaken, jeder Knopf führt irgendwohin
+    // Start: Lernweg mit Leveln und Abzeichen, abhaken, jeder Knopf führt irgendwohin
     await seite.click('#modi [data-modus="start"]');
-    pruefe(await seite.evaluate(() => document.querySelectorAll("#weg .schritt").length === window.GITARRE.WEG.length && document.querySelectorAll("#kurz button").length === 3 && document.getElementById("brettBox").classList.contains("weg")), wo + ": Gitarre, Startseite unvollständig");
+    pruefe(await seite.evaluate(() => { const W = window.GITARRE.WEG, aufgaben = W.level.reduce((n, l) => n + l.aufgaben.length, 0);
+      return W.level.length === 7 && document.querySelectorAll("#weg .lw-level").length === 7 && document.querySelectorAll("#weg .lw-aufg").length === aufgaben && document.querySelectorAll("#weg .lw-reihe .lw-abz1").length === 7 + W.extra.length &&
+        !!document.querySelector("#weg .lw-kopf h3") && document.querySelectorAll("#kurz button").length === 3 && document.getElementById("brettBox").classList.contains("weg"); }), wo + ": Gitarre, Startseite unvollständig");
+    pruefe(await seite.evaluate(() => { const ids = {}, W = window.GITARRE.WEG; let gut = true; W.level.forEach(l => { [l].concat(l.aufgaben).forEach(x => { if (ids[x.id]) gut = false; ids[x.id] = 1; }); if (!l.abz.s || !l.abz.n || !l.ziel || l.aufgaben.some(a => !a.t || !a.x || !a.k.length)) gut = false; });
+      W.extra.forEach(x => { if (ids[x.id] || !x.s || !x.n || !x.x || typeof x.hat !== "function") gut = false; ids[x.id] = 1; }); return gut; }), wo + ": Gitarre, Lernweg: Kennung doppelt oder Angabe fehlt");
     pruefe(await seite.evaluate(() => { const G = window.GITARRE, h = document.getElementById("eingangHinweis"), r = [document.querySelectorAll("#anschluss ol.schritte li").length === 7];
       G.eingangHinweis("Scarlett Solo USB Analog Stereo"); r.push(!h.classList.contains("weg")); G.eingangHinweis("Eingebautes Mikrofon"); r.push(h.classList.contains("weg")); return r.every(Boolean); }), wo + ": Gitarre, Anleitung zum Anschließen oder Scarlett-Hinweis fehlt");
-    await seite.click("#weg .schritt:nth-child(2) .nr");
-    pruefe(await seite.evaluate(() => document.querySelectorAll("#weg .schritt.fertig").length === 1 && /1 von/.test(document.getElementById("wegStand").textContent)), wo + ": Gitarre, Schritt lässt sich nicht abhaken");
-    await seite.click("#weg .schritt:nth-child(2) .nr");
-    const ziele = await seite.evaluate(() => { const G = window.GITARRE, schlecht = []; G.WEG.forEach(s => s.k.forEach(k => { try { G.modus("start"); k[1](); if (G.Z.modus === "start" && s.id !== "stimmen") schlecht.push(s.id + "/" + k[0]); } catch (e) { schlecht.push(s.id + "/" + k[0] + ": " + e.message); } })); document.getElementById("gitPanel").classList.add("weg"); return schlecht; });
+    // Haken setzen und wieder nehmen (eine Aufgabe zum Abhaken; von selbst erkannte Aufgaben sind gesperrt)
+    await seite.evaluate(() => { const d = document.querySelector('#weg [data-level="l2"]'); d.open = true; });
+    const vorHaken = await seite.evaluate(() => document.querySelectorAll("#weg .lw-aufg.fertig").length);
+    await seite.click('#weg [data-aufgabe="em"] .lw-haken');
+    pruefe(await seite.evaluate(v => document.querySelectorAll("#weg .lw-aufg.fertig").length === v + 1 && window.GITARRE.lies("haken", {}).em === 1 && document.querySelector('#weg [data-level="l2"]').open, vorHaken), wo + ": Gitarre, Aufgabe lässt sich nicht abhaken");
+    await seite.click('#weg [data-aufgabe="em"] .lw-haken');
+    pruefe(await seite.evaluate(v => document.querySelectorAll("#weg .lw-aufg.fertig").length === v && !("em" in window.GITARRE.lies("haken", {})), vorHaken), wo + ": Gitarre, Haken lässt sich nicht wieder nehmen");
+    const ziele = await seite.evaluate(() => { const G = window.GITARRE, schlecht = []; G.WEG.level.forEach(l => l.aufgaben.forEach(s => s.k.forEach(k => { try { G.modus("start"); k[1](); if (G.Z.modus === "start" && s.id !== "stimmen") schlecht.push(s.id + "/" + k[0]); } catch (e) { schlecht.push(s.id + "/" + k[0] + ": " + e.message); } }))); document.getElementById("gitPanel").classList.add("weg"); G.modus("start"); return schlecht; });
     pruefe(ziele.length === 0, wo + ": Gitarre, Lernweg-Knopf führt nicht ans Ziel: " + ziele.join(", "));
+    // Abzeichen: Sobald alle Aufgaben eines Levels geschafft sind, wird es gemeldet und gemerkt; ein Level 1 aus gespielten Liedern, Haken und Stimmgerät
+    const abz = await seite.evaluate(() => { const G = window.GITARRE, r = { vorher: G.lies("abz", []).indexOf("l1") >= 0 };
+      G.schreib("lieder", Object.assign(G.lies("lieder", {}), { buns: 0, entchen: 2, ue_leer: 0 })); G.schreib("gestimmt", "2026-01-01"); G.schreib("haken", { tab: 1 });
+      r.gemeldet = G.abzPruefen(); r.toast = document.getElementById("toast").textContent; r.gemerkt = G.lies("abz", []).indexOf("l1") >= 0; r.nochmal = G.abzPruefen();
+      r.kopf = document.querySelector("#weg .lw-kopf h3").textContent; r.fertig = document.querySelector('#weg [data-level="l1"]').classList.contains("fertig"); r.gesperrt = document.querySelector('#weg [data-aufgabe="buns"] .lw-haken').disabled;
+      G.schreib("haken", {}); G.startZeigen(); r.zurueck = !document.querySelector('#weg [data-level="l1"]').classList.contains("fertig"); return r; });
+    pruefe(!abz.vorher && abz.gemeldet && /Startklar/.test(abz.toast) && abz.gemerkt && !abz.nochmal && /Level 2 von 7/.test(abz.kopf) && abz.fertig && abz.gesperrt && abz.zurueck, wo + ": Gitarre, Abzeichen für Level 1 stimmt nicht: " + JSON.stringify(abz));
+    // Technik: Tonleitern auf dem Griffbrett; das Griffbrett steht dort in der Karte und danach wieder an seinem Platz
+    await seite.click('#modi [data-modus="technik"]');
+    await seite.click('#technik [data-skala="ue_pent_a"]');
+    pruefe(await seite.evaluate(() => { const b = document.getElementById("brettBox"), p = document.querySelectorAll("#marken .punkt"); return b.parentNode.id === "tkBrett" && !b.classList.contains("weg") && p.length === 12 && document.querySelectorAll("#marken .punkt.ziel").length === 3 &&
+      window.GITARRE.Z.brettBis === 8 && /5\. Bund/.test(document.getElementById("tkText").textContent) && document.querySelectorAll("#technik .karte").length === 6; }), wo + ": Gitarre, Technik: Pentatonik in der 5. Lage wird nicht richtig gezeigt");
+    await seite.click('#tkText [data-lied="ue_pent_a"]');
+    pruefe(await seite.evaluate(() => { const G = window.GITARRE, L = G.Z.lied; return G.Z.modus === "lied" && L.id === "ue_pent_a" && L.t.every(t => t.lage.f >= 5 && t.lage.f <= 8) && document.getElementById("brettBox").parentNode.id === "wrap" && document.getElementById("liedKlavier").style.display === "none"; }), wo + ": Gitarre, Übung in der 5. Lage liegt nicht in der Lage");
     // Stimmgerät ohne Mikrofon: sechs Saitenknöpfe und „Auto“, Anweisung je nach Abweichung, Schließen
     await seite.click("#gitKnopf");
     pruefe(await seite.evaluate(() => !document.getElementById("gitPanel").classList.contains("weg") && document.querySelectorAll("#stimmSaiten button").length === 7 && /Verbinden/.test(document.getElementById("stimmRat").textContent)), wo + ": Gitarre, Stimmgerät unvollständig");
@@ -122,7 +146,19 @@ const ANSPIELEN = {
     pruefe(await seite.evaluate(() => window.GITARRE.W.laeuft && window.GITARRE.W.schlag >= 2 && !!document.querySelector("#wJetzt svg") && document.querySelectorAll("#wZaehler i").length === 2), wo + ": Gitarre, Wechsel im Takt läuft nicht");
     await seite.click("#wStart");
     pruefe(await seite.evaluate(() => !window.GITARRE.W.laeuft), wo + ": Gitarre, Wechsel im Takt hält nicht an");
+    // mit Schlagmuster: Achtel laufen, das Muster steht da, Wechsel am Stück werden gemerkt (auch die mit Aufschlägen)
+    await seite.click("#wMuster button:nth-child(2)"); await seite.click("#wStart"); await seite.waitForTimeout(1900);
+    pruefe(await seite.evaluate(() => { const G = window.GITARRE, e = G.lies("wLog", {})["G-C-D"] || {}; return G.W.laeuft && G.W.muster === 1 && document.querySelectorAll("#wPfeile .ns-muster > span").length === 8 && document.querySelectorAll("#wPfeile .ns-muster > span.an").length === 1 && e.n >= 1 && e.m >= 1 && G.HAT.muster() >= 1; }), wo + ": Gitarre, Wechsel im Takt mit Schlagmuster läuft nicht oder merkt nichts");
+    await seite.click("#wStart"); await seite.click("#wMuster button:nth-child(1)");
     await seite.click("#wFolgen button:nth-child(1)"); await seite.click("#wTempi button:nth-child(2)"); await seite.click("#wSchlaege button:nth-child(2)");
+    // Minuten-Wechsel: Uhr läuft ab (für die Prüfung verkürzt), Zahl eintragen, Bestwert steht am Griffpaar
+    await seite.evaluate(() => { window.GITARRE.MW.dauer = 1; });
+    await seite.click("#mPaare button:nth-child(3)"); await seite.click("#mStart");
+    pruefe(await seite.evaluate(() => window.GITARRE.MW.laeuft && /Abbrechen/.test(document.getElementById("mStart").textContent) && document.querySelectorAll("#mBuehne svg.griff").length === 2), wo + ": Gitarre, Minuten-Wechsel startet nicht");
+    await seite.waitForFunction(() => !document.getElementById("mEingabe").classList.contains("weg"), null, { timeout: 5000 }).catch(() => fehler.push(wo + ": Gitarre, Minuten-Wechsel endet nicht"));
+    await seite.click('#mEingabe [data-m="5"]'); await seite.click('#mEingabe [data-m="-1"]'); await seite.click("#mSpeichern");
+    pruefe(await seite.evaluate(() => { const G = window.GITARRE, e = G.lies("minute", {})["G-D"] || {}; return e.best === 24 && e.letzte === 24 && e.verlauf.length === 1 && /24/.test(document.querySelector("#mPaare button:nth-child(3)").textContent) && /Bestwert/.test(document.getElementById("mInfo").textContent) && G.HAT.minute() === 24 && document.getElementById("mEingabe").classList.contains("weg"); }), wo + ": Gitarre, Minuten-Wechsel merkt den Wert nicht");
+    await seite.evaluate(() => { window.GITARRE.MW.dauer = 60; }); await seite.click("#mPaare button:nth-child(1)");
     const griffe = await seite.evaluate(() => Object.keys(window.GITARRE.AKK).filter(n => { window.GITARRE.akkKarte(n); const k = document.getElementById("akkKarte"); return !k.querySelector("svg") || k.querySelectorAll("li").length < 2; }));
     pruefe(griffe.length === 0, wo + ": Gitarre, Nachschlagen ohne Bild oder Beschreibung: " + griffe.join(" "));
     // Lesen: alle Schaubilder da
@@ -170,6 +206,10 @@ const ANSPIELEN = {
     pruefe(await seite.evaluate(() => window.GITARRE.Z.lied.spielt >= 0 && document.querySelectorAll("#tabBox .liedMelodie .ns-zeile:not(.weg) .ton.jetzt").length >= 1 && !!document.querySelector("#tabBox .ns-schema")), wo + ": Gitarre, beim Vorspielen in der Ansicht Akkorde läuft die Melodie nicht mit");
     await seite.click("#liedVor");
     pruefe(await seite.evaluate(() => window.GITARRE.Z.lied.spielt < 0 && document.querySelectorAll("#tabBox .ton.jetzt").length === 0), wo + ": Gitarre, Vorspielen in der Ansicht Akkorde hält nicht an");
+    // nach dem Vorspielen: „mitgespielt?“ zählt für den Lernweg
+    await seite.evaluate(() => window.GITARRE.begleitFrage());
+    await seite.click("#wahl button:nth-child(1)");
+    pruefe(await seite.evaluate(() => { const G = window.GITARRE; return G.lies("begleitet", {}).haenschen === 1 && G.HAT.begleitet() >= 1 && /begleitet/.test(document.getElementById("rueck").textContent) && /schon begleitet/.test(document.getElementById("aufgabe").textContent); }), wo + ": Gitarre, begleitetes Lied wird nicht gemerkt");
     await seite.click('#liedAnsichten [data-ansicht="tab"]');
     pruefe(await seite.evaluate(() => /liederbuch\/index\.html#lied=\w+&fuer=gitarre&art=tab$/.test(document.getElementById("liedDruck").getAttribute("href")) && /noten\/index\.html#lied=\w+$/.test(document.getElementById("liedKlavier").getAttribute("href"))), wo + ": Gitarre, Druckknopf oder Klavierknopf zeigt ins Leere");
     await seite.click("#liedTempo");
@@ -241,7 +281,18 @@ const ANSPIELEN = {
     await seite.click("#einstellungen .heim"); await seite.click("#hubMampfi");
   },
   "spiele/lernen/noten/index.html": async (seite, wo) => {
+    // erster Besuch: Lernweg mit sechs Leveln; ein Haken lässt sich setzen und wieder nehmen
     await seite.click("#startBtn");
+    pruefe(await seite.evaluate(() => { const W = window.GAME.WEG, ids = {}; let gut = document.body.classList.contains("lernweg") && W.level.length === 6 && document.querySelectorAll("#weg .lw-level").length === 6 && document.querySelectorAll("#weg .lw-reihe .lw-abz1").length === 6 + W.extra.length;
+      W.level.forEach(l => { [l].concat(l.aufgaben).forEach(x => { if (ids[x.id]) gut = false; ids[x.id] = 1; }); if (!l.abz.s || !l.abz.n || !l.ziel || l.aufgaben.some(a => !a.t || !a.x || !a.k.length)) gut = false; });
+      W.extra.forEach(x => { if (ids[x.id] || !x.s || !x.n || !x.x) gut = false; ids[x.id] = 1; }); return gut; }), wo + ": Notenrally, Lernweg unvollständig");
+    await seite.click('#weg [data-aufgabe="lesen2"] .lw-haken');
+    pruefe(await seite.evaluate(() => window.GAME.S.haken.lesen2 === 1 && document.querySelector('#weg [data-aufgabe="lesen2"]').classList.contains("fertig")), wo + ": Notenrally, Aufgabe lässt sich nicht abhaken");
+    await seite.click('#weg [data-aufgabe="lesen2"] .lw-haken');
+    const ziele = await seite.evaluate(() => { const G = window.GAME, schlecht = []; G.WEG.level.forEach(l => l.aufgaben.forEach(a => a.k.forEach(k => { try { G.mode = "lernweg"; k[1](); if (G.mode === "lernweg" || (G.mode === "lieder" && !G.lied)) schlecht.push(a.id + "/" + k[0]); } catch (e) { schlecht.push(a.id + "/" + k[0] + ": " + e.message); } })));
+      G.S.liedStufe = 0; G.S.liedArt = ""; G.S.nurLeicht = false; G.S.liedLh = "melodie"; G.S.liedHand = "r"; return schlecht; });
+    pruefe(ziele.length === 0, wo + ": Notenrally, Lernweg-Knopf führt nicht ans Ziel: " + ziele.join(", "));
+    await seite.click('#modeSeg [data-mode="lesen"]');
     const falsch = await seite.evaluate(() => {
       const G = window.GAME; let falsch = 0;
       for (const d of ["einsteiger", "normal", "expert"]) for (const c of ["violin", "bass"]) for (const m of ["lesen", "hoeren"]) {
@@ -251,23 +302,60 @@ const ANSPIELEN = {
       G.diff = "normal"; G.clef = "violin"; return falsch;
     });
     pruefe(falsch === 0, wo + ": Notenrally wertet " + falsch + " Antworten falsch");
+    // Lesen: Mit richtigen Antworten steigt die Stufe; die erreichte Stufe wird für den Lernweg gemerkt
+    const rally = await seite.evaluate(() => { const G = window.GAME; G.diff = "einsteiger"; G.clef = "violin"; G.mode = "lesen"; G.level = 1; G.S.correctTotal = 0; G.S.rally = {};
+      for (let i = 0; i < 5; i++) { G.newQuestion(); G.answer(G.current().m); }
+      const r = { stufe: G.S.rally["einsteiger|violin|lesen"], hat: G.HAT.rally("einsteiger|violin|lesen"), tage: G.S.tage.length }; G.diff = "normal"; return r; });
+    pruefe(rally.stufe === 2 && rally.hat === 2 && rally.tage === 1, wo + ": Notenrally merkt die erreichte Stufe nicht: " + JSON.stringify(rally));
     await seite.click('#modeSeg [data-mode="lieder"]');
+    await seite.evaluate(() => { document.getElementById("liedMehr").open = true; });
     const lieder = await seite.evaluate(() => document.getElementById("liedWahl").options.length);
     for (let i = 0; i < lieder; i++) {
       await seite.selectOption("#liedWahl", { index: i });
-      // linke Hand: jede angebotene Art zeichnen
+      // linke Hand: jede angebotene Art zeichnen. Durchspielen: bei jedem Lied die leichteste Art mit der linken Hand allein und mit beiden
+      // Händen; am PC bei jedem dritten Lied auch alle übrigen Arten mit beiden Händen (alles bei allen würde mehrere Minuten länger dauern).
       const arten = await seite.evaluate(() => [...document.getElementById("liedLh").options].filter(o => !o.disabled).map(o => o.value));
+      const erste = arten[1], breit = seite.viewportSize().width > 600;
       for (const art of arten.reverse()) {
         await seite.selectOption("#liedLh", art);
         pruefe(await seite.evaluate(() => { const b = document.getElementById("liedNoten"); return !!b.querySelector(".ns-zeile .ton.jetzt") && !/NaN|undefined/.test(b.innerHTML); }), wo + ": Notenrally, Lied " + (i + 1) + ", linke Hand „" + art + "“ wird nicht richtig gezeichnet");
+        if (art === "melodie" || (art !== erste && (!breit || i % 3))) continue;
+        const h = await seite.evaluate(([a, haende]) => { const G = window.GAME, r = [];
+          for (const hand of haende) {
+            G.liedHand(hand); const L = G.lied; let n = 0, gut = L.hand === hand && L.lh === a && L.schritte.length > 0 && (L.schritte[0].l >= 0) === !!document.querySelector("#liedNoten .lton.jetzt") && (L.schritte[0].r >= 0) === !!document.querySelector("#liedNoten .ton.jetzt") && (hand === "b" || L.schritte[0].l >= 0);
+            gut = gut && L.schritte.every(s => s.m.every(m => !!document.querySelector('#kb [data-midi="' + m + '"]'))) && document.querySelectorAll("#kb .hint").length === L.schritte[0].m.length;
+            while (L.pos < L.schritte.length && n++ < 3000) L.offen.slice().forEach(m => G.submit(m, true));      // ohne Ton: Zehntausende Klänge würden die Prüfung bremsen
+            gut = gut && L.pos === L.schritte.length && L.fehler === 0 && ((G.S.hand[L.id] || {})[hand] || {})[a] === 0;
+            if (!gut) r.push(hand);
+          }
+          G.liedHand("r"); return r; }, [art, art === erste ? ["l", "b"] : ["b"]]);
+        pruefe(h.length === 0, wo + ": Notenrally, Lied " + (i + 1) + ", linke Hand „" + art + "“ lässt sich nicht durchspielen: " + h.join(" "));
       }
       const r = await seite.evaluate(() => { const L = window.GAME.lied; let n = 0; while (L.pos < L.t.length && n++ < 500) { const m = L.t[L.pos].m; if (!document.querySelector('#kb [data-midi="' + m + '"]')) return false; window.GAME.submit(m); } return L.pos === L.t.length && L.fehler === 0; });
       pruefe(r, wo + ": Notenrally, Lied " + (i + 1) + " lässt sich nicht fehlerfrei durchspielen");
     }
-    pruefe(lieder >= 45, wo + ": Notenrally, Liedauswahl unvollständig (" + lieder + ")");
+    pruefe(lieder >= 45 && lieder === await seite.evaluate(() => LIEDER.filter({ fuer: "klavier" }).length), wo + ": Notenrally, Liedauswahl unvollständig (" + lieder + ")");
+    // beide Hände: Ein Schritt wartet auf alle Töne; ein falscher Ton zählt als Fehler, ein schon gedrückter nicht; Tasten des E-Pianos zählen wie getippte
+    const beide = await seite.evaluate(() => { const G = window.GAME; G.liedLaden("entchen"); G.liedLh("leicht"); G.liedHand("b"); const L = G.lied, r = { schritte: L.schritte.length, erster: L.schritte[0].m.slice().sort().join() };
+      G.submit(60); r.halb = L.pos === 0 && L.offen.join() === "48"; G.submit(60); r.doppelt = L.fehler === 0; G.submit(50); r.fehler = L.fehler === 1 && L.pos === 0;
+      G.midiEingang({ data: [0x90, 48, 80] }); r.midi = L.pos === 1; G.midiEingang({ data: [0x80, 48, 0] }); G.midiEingang({ data: [0x90, 62, 0] }); r.los = L.pos === 1 && L.fehler === 1;
+      r.stand = document.getElementById("stats").textContent; G.liedHand("r"); G.liedLh("melodie");
+      document.querySelector('#liedHand [data-hand="l"]').click(); r.knopf = G.lied.hand === "l" && G.lied.lh === "leicht" && document.getElementById("liedLh").value === "leicht";      // „linke Hand“ bei „nur Melodie“: nimmt die leichteste Art
+      G.liedLaden("cancan"); r.ohne = document.querySelector('#liedHand [data-hand="b"]').disabled === !LIEDER.begleitArten(LIEDER.finde("cancan")).length;
+      G.liedLaden("bergkoenig"); r.gesperrt = document.querySelector('#liedHand [data-hand="b"]').disabled && G.lied.hand === "r";
+      G.liedHand("r"); G.liedLh("melodie"); return r; });
+    pruefe(beide.schritte === 27 && beide.erster === "48,60" && beide.halb && beide.doppelt && beide.fehler && beide.midi && beide.los && beide.knopf && beide.ohne && beide.gesperrt && /beide Hände · Schritt 2 von 27/.test(beide.stand), wo + ": Notenrally, Spiel mit beiden Händen stimmt nicht: " + JSON.stringify(beide));
+    // Lernweg: Die durchgespielten Lieder haben Aufgaben abgehakt und Abzeichen gebracht
+    const weg = await seite.evaluate(() => { const G = window.GAME, st = LERNWEG.stand(G.WEG, G.S.haken); return { abz: G.S.abz.length, k3: st.level[2].fertig === (G.HAT.rally("einsteiger|bass|lesen") >= 3), beide: G.HAT.hand("b") >= 20 && G.HAT.hand("l") >= 20, sauber: G.S.abz.indexOf("sauber") >= 0, lieder: G.S.abz.indexOf("lieder25") >= 0 }; });
+    pruefe(weg.abz >= 4 && weg.k3 && weg.beide && weg.sauber && weg.lieder, wo + ": Notenrally, Lernweg erkennt die gespielten Lieder nicht: " + JSON.stringify(weg));
     await seite.selectOption("#liedStufe", "4"); await seite.selectOption("#liedArt", "klassik");
     pruefe(await seite.evaluate(() => document.getElementById("liedWahl").options.length === LIEDER.filter({ stufe: 4, art: "klassik" }).length && window.GAME.lied.lied.stufe === 4), wo + ": Notenrally, Filter geht nicht");
     await seite.selectOption("#liedArt", ""); await seite.selectOption("#liedStufe", "0");
+    await seite.click("#liedLeicht");
+    pruefe(await seite.evaluate(() => document.getElementById("liedWahl").options.length === LIEDER.filter({ fuer: "klavier", leicht: true }).length && !!window.GAME.lied.lied.leicht && document.getElementById("liedLeicht").classList.contains("on")), wo + ": Notenrally, Filter „leichte linke Hand“ geht nicht");
+    await seite.click("#liedLeicht");
+    await seite.click('#modeSeg [data-mode="lernweg"]');
+    pruefe(await seite.evaluate(() => ["buns", "entchen", "m5", "beide3", "beide8", "quintlied"].every(id => { const a = document.querySelector('#weg [data-aufgabe="' + id + '"]'); return a.classList.contains("fertig") && a.querySelector(".lw-haken").disabled; }) && getComputedStyle(document.getElementById("stage")).display === "none"), wo + ": Notenrally, Lernweg zeigt den Stand nicht");
     await seite.click('#modeSeg [data-mode="lesen"]');
   },
   "spiele/liederbuch/index.html": async (seite, wo) => {
@@ -285,7 +373,7 @@ const ANSPIELEN = {
       B.Z.fuer = "klavier"; B.Z.art = "akkord"; B.Z.alle = true; B.zeichne(true);
       const alle = document.querySelectorAll("#blatt article").length;
       B.Z.alle = false; B.Z.lied = "stille"; B.alles();
-      return { schlecht: schlecht, blaetter: blaetter, alle: alle, lieder: LIEDER.liste.length };
+      return { schlecht: schlecht, blaetter: blaetter, alle: alle, lieder: LIEDER.filter({ fuer: "klavier" }).length };
     });
     pruefe(r.schlecht.length === 0, wo + ": Liederbuch zeichnet nicht richtig: " + r.schlecht.join(", "));
     pruefe(r.alle === r.lieder && r.blaetter > 4 * r.lieder, wo + ": Liederbuch, „alle drucken“ zeigt " + r.alle + " von " + r.lieder + " Liedern");
@@ -295,12 +383,23 @@ const ANSPIELEN = {
     await seite.click('#lieder [data-lied="arirang"]');
     pruefe(await seite.evaluate(() => /아리랑/.test(document.querySelector("#blatt h2").textContent)), wo + ": Liederbuch, koreanischer Titel fehlt auf dem Blatt");
     await seite.click("#fWeg"); await seite.click("#fSatz");
-    pruefe(await seite.evaluate(() => document.querySelectorAll("#lieder button").length === LIEDER.liste.filter(l => l.links).length), wo + ": Liederbuch, Filter „linke Hand ausgeschrieben“ stimmt nicht");
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#lieder button").length === LIEDER.liste.filter(l => (l.links || l.leicht) && l.nur !== "gitarre").length), wo + ": Liederbuch, Filter „linke Hand ausgeschrieben“ stimmt nicht");
     await seite.click("#fWeg");
-    pruefe(await seite.evaluate(() => document.querySelectorAll("#lieder button").length === LIEDER.liste.length), wo + ": Liederbuch, „Filter löschen“ geht nicht");
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#lieder button").length === LIEDER.filter({ fuer: "klavier" }).length), wo + ": Liederbuch, „Filter löschen“ geht nicht");
+    // leichte linke Hand: Filter, Darstellung „leichter Satz“ mit Bassschlüssel, nie mehr als zwei Töne zugleich
+    await seite.click("#fLeicht"); await seite.click('#lieder [data-lied="sailor"]'); await seite.selectOption("#art", "leicht");
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#lieder button").length === LIEDER.filter({ fuer: "klavier", leicht: true }).length && /leichter Satz/.test(document.querySelector("#blatt .von").textContent) && document.querySelectorAll("#blatt .ns-zeile .lton").length >= 16 &&
+      /art=leicht$/.test(location.hash) && /Quinte/.test(document.getElementById("hinweis").textContent)), wo + ": Liederbuch, leichter Satz für die linke Hand fehlt");
+    await seite.click("#fLeicht");
+    // Gitarrenübung in der 5. Lage: Tabulatur mit Bund 5 bis 8, kein Klavierblatt
+    await seite.click('[data-fuer="gitarre"]'); await seite.click('#lieder [data-lied="ue_pent_a"]'); await seite.selectOption("#art", "tab");
+    pruefe(await seite.evaluate(() => { const z = [...document.querySelectorAll("#blatt .ns-zeile .ton text")].map(t => +t.textContent).filter(n => !isNaN(n)); return z.length === 24 && z.every(n => n >= 5 && n <= 8) && !!document.querySelector("#blatt .erkl") &&
+      document.querySelectorAll("#lieder button").length === LIEDER.filter({ fuer: "gitarre" }).length && document.getElementById("fLeicht").style.display === "none"; }), wo + ": Liederbuch, Übung in der 5. Lage steht nicht in der Lage");
+    await seite.click('[data-fuer="klavier"]');
+    pruefe(await seite.evaluate(() => LIEDER.finde(window.LIEDERBUCH.Z.lied).nur !== "gitarre"), wo + ": Liederbuch zeigt eine Gitarrenübung als Klavierblatt");
     await seite.click('[data-fuer="gitarre"]'); await seite.selectOption("#art", "akkorde"); await seite.selectOption("#stufe", "3"); await seite.click("#namen"); await seite.click("#gross");
     await seite.click('#lieder [data-lied="greensleeves"]');
-    pruefe(await seite.evaluate(() => /#lied=greensleeves&fuer=gitarre&art=akkorde$/.test(location.hash) && document.querySelectorAll("#lieder button").length === LIEDER.liste.filter(l => l.stufe === 3).length), wo + ": Liederbuch, Auswahl oder Adresse stimmt nicht");
+    pruefe(await seite.evaluate(() => /#lied=greensleeves&fuer=gitarre&art=akkorde$/.test(location.hash) && document.querySelectorAll("#lieder button").length === LIEDER.filter({ stufe: 3, fuer: "gitarre" }).length), wo + ": Liederbuch, Auswahl oder Adresse stimmt nicht");
     await seite.selectOption("#stufe", "0"); await seite.click("#namen"); await seite.click("#gross");
   },
   "spiele/lernen/koreanisch/index.html": async (seite, wo) => {
@@ -377,7 +476,7 @@ for (const [breite, hoehe] of [[1280, 800], [390, 780]]) {
     pruefe(zuBreit <= 0, wo + ": Seite ist " + zuBreit + " px breiter als der Bildschirm");
     await seite.close();
   }
-  { // Wechsel zwischen den Instrumenten: #lied=... öffnet dasselbe Lied auf der anderen Seite
+  if (!NUR) { // Wechsel zwischen den Instrumenten: #lied=... öffnet dasselbe Lied auf der anderen Seite
     const seite = await fenster.newPage(), wo = "Verweis mit #lied (" + breite + " px)";
     seite.on("pageerror", e => fehler.push(wo + ": Fehler im Skript: " + e.message));
     await seite.goto(BASIS + "spiele/gitarre/index.html#lied=arirang"); await seite.waitForTimeout(500);
@@ -392,7 +491,7 @@ await browser.close();
 
 // ---------- Stimmgerät mit künstlichem Mikrofon: der Browser spielt eine erzeugte Tondatei als Eingang ab ----------
 // Leise A-Saite mit Rauschen, erst 30 Cent zu tief, dann richtig; die Datei läuft in Schleife. Erwartet: erst „zu tief“, dann „stimmt“.
-{
+if (!NUR || "spiele/gitarre/index.html".includes(NUR)) {
   const os = await import("node:os"), datei = path.join(os.tmpdir(), "stimmtest-" + process.pid + ".wav"), sr = 48000, teile = [[0, 1], [-30, 3], [0, 1], [1, 3], [0, 1]];
   const n = teile.reduce((a, t) => a + t[1], 0) * sr, x = new Float32Array(n); let pos = 0, saat = 9;
   const zufall = () => { saat = (saat * 1664525 + 1013904223) >>> 0; return saat / 4294967296; };
@@ -422,4 +521,5 @@ await browser.close();
 }
 server.close();
 if (fehler.length) { console.error(fehler.length + " Fehler:\n- " + fehler.join("\n- ")); process.exit(1); }
-console.log("Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Gitarre (mit Stimmgerät am künstlichen Mikrofon), Kinderecke, Notenrally, Liederbuch und Koreanisch angespielt.");
+console.log(NUR ? "Alles in Ordnung (nur „" + NUR + "“): " + SEITEN.length + " Seiten in zwei Größen gestartet und angespielt."
+  : "Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Gitarre (mit Stimmgerät am künstlichen Mikrofon), Kinderecke, Notenrally, Liederbuch und Koreanisch angespielt.");

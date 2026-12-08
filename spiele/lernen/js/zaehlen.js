@@ -144,7 +144,8 @@ var ZAEHLEN = {
     t.essen = LERNEN.zufall(FUETTERN.ESSEN); t.freund = LERNEN.zufall(this.FREUNDE);
     this.a = t; this.erster = true; this.frei = true; this.zaehler = 0; this.fehler = 0;
     var m = LERNEN.el("zaMampfi");
-    m.style.transform = ""; MAMPFI.ruhe(m, null);
+    m.style.transition = "none"; m.style.transform = ""; void m.offsetWidth; m.style.transition = "";   // ohne Gleiten zurueck: sonst ragt er nach der Zahlenreihe kurz ueber den Rand
+    MAMPFI.ruhe(m, null);
     LERNEN.el("zaSzene").className = "za-szene art-" + art + (t.form ? " form-" + t.form : "");
     LERNEN.el("zaFeld").innerHTML = ""; LERNEN.el("zaOpt").innerHTML = ""; LERNEN.el("zaOpt").className = "optionen zahlen";
     this["zeige_" + art](t);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="../../../icon.svg" type="image/svg+xml">
-<title>Notenrally — Noten lernen</title>
+<title>Notenrally — Klavier lernen: Noten, Lieder, beide Hände</title>
 <style>
   :root{
     --bg:#0e1425; --card:#17203a; --card2:#1d2949; --ink:#e8edf7; --dim:#93a0bd;
@@ -53,9 +53,27 @@
   #liedBar select{color:var(--ink);flex:1 1 220px;min-width:0;max-width:340px} #liedBar #liedLh, #liedBar #liedStufe, #liedBar #liedArt{flex:0 1 auto}
   #liedBar button:hover{color:var(--ink)}
   #liedBar button.on{background:var(--cyan);color:#06283a;font-weight:700;border-color:var(--cyan)}
-  @media (max-width:599px){ body.lieder h1 .sub{display:none} body.lieder #staffBox{min-height:150px} #liedBar select{flex-basis:100%;max-width:none} }
+  #liedHand{flex:none} #liedHand button{border:none;border-radius:0;padding:8px 11px} #liedHand button:disabled{opacity:.4;cursor:default}
+  #midiBtn{background:none;border:1px solid #26325a;color:var(--dim);border-radius:11px;padding:8px 14px;font-size:14px;cursor:pointer;margin-left:auto}
+  #midiBtn:hover{color:var(--ink)} #midiBtn.on{color:var(--ok);border-color:var(--ok)} #midiBtn + #neuBtn{margin-left:0}
+  /* Lernweg: Level und Abzeichen (gezeichnet von ../../lernweg.js) */
+  #lernweg{display:none;background:var(--card);border:1px solid #26325a;border-radius:16px;padding:14px 14px 12px;
+    --lw-karte:var(--card2);--lw-rand:#33437a;--lw-tinte:var(--ink);--lw-sanft:var(--dim);--lw-akzent:var(--cyan);--lw-gut:var(--ok);--lw-gold:var(--amber)}
+  #lernweg h2{margin:0 0 4px;font-size:20px} #lernweg .unter{color:var(--dim);font-size:14px;margin:0 0 12px;line-height:1.5}
+  #lernweg .lw-kn button.haupt{color:#06283a} #lernweg .lw-level.fertig .lw-nr, #lernweg .lw-aufg.fertig .lw-haken{color:#06283a}
+  body.lernweg #lernweg{display:block}
+  body.lernweg #stage, body.lernweg #hud, body.lernweg #help, body.lernweg #stats, body.lernweg #clefSeg, body.lernweg #sharpWrap,
+  body.lernweg #diffSeg, body.lernweg #neuBtn, body.lernweg #liedBar{display:none}
+  #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--amber);color:#2b2200;font-weight:800;padding:10px 18px;
+    border-radius:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:120;max-width:92vw;text-align:center}
+  #toast.zeigen{opacity:1}
+  #liedMehr{flex-basis:100%} #liedMehr > div{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  #liedMehr summary{cursor:pointer;color:var(--dim);font-size:14px;padding:2px 2px 8px}
+  @media (min-width:600px){ #liedMehr summary{display:none} }        /* am PC steht alles offen da, am Handy klappt der Rest auf */
+  @media (max-width:599px){ body.lieder h1 .sub, body.lernweg h1 .sub{display:none} body.lieder #staffBox{min-height:150px} #liedBar select{flex-basis:100%;max-width:none}
+    #liedMehr[open] summary{padding-bottom:8px} #liedMehr:not([open]) summary{padding-bottom:0} }
   body.lieder #liedBar{display:flex} body.lieder #liedNoten{display:block} body.lieder #staff{display:none!important}
-  body.lieder #hud, body.lieder #clefSeg, body.lieder #sharpWrap{display:none}
+  body.lieder #hud, body.lieder #clefSeg, body.lieder #sharpWrap, body.lieder #neuBtn{display:none}
   #earbox{text-align:center;font-size:54px;padding:34px 0}
   #earbox .hint{display:block;font-size:15px;color:var(--dim);margin-top:10px}
   #replay{background:var(--card2);border:1px solid #2c3a66;color:var(--ink);border-radius:10px;
@@ -68,7 +86,7 @@
   #ftext b{color:var(--amber)}
   .fok #ftext b{color:var(--ok)} .fbad #ftext b{color:var(--bad)}
 
-  #kbWrap{margin-top:6px;user-select:none}
+  #kbWrap{margin-top:6px;user-select:none;overflow-x:auto}                 /* viele Tasten (beide Hände) am Handy: seitlich verschiebbar */
   #kb{position:relative;height:150px;display:flex;touch-action:manipulation}
   #kb.pc .wk[data-taste]::before,#kb.pc .bk[data-taste]::before{content:attr(data-taste);display:block;text-align:center;
     margin-top:6px;font-size:12px;font-weight:700;text-transform:uppercase;color:#8a8270}
@@ -84,6 +102,7 @@
   .wk.hint,.bk.hint{background:#ffe9a8!important;animation:puls 1.2s ease-in-out infinite}
   @keyframes puls{50%{background:#ffd75e!important}}
   .wk.flash-ok,.bk.flash-ok{background:var(--ok)!important}
+  #kb.pc .wk.links[data-taste]::before{color:#3d6fb3}
   .wk.flash-bad,.bk.flash-bad{background:var(--bad)!important;animation:shake .35s}
   @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
@@ -109,7 +128,7 @@
 <div id="wrap">
   <header>
     <a id="heim" href="../index.html" aria-label="Zurück zur Lernecke" title="Zurück zur Lernecke">🏠</a>
-    <h1>🎼 Notenrally <span class="sub">Noten lesen &amp; hören — für Kinder und Erwachsene</span></h1>
+    <h1>🎼 Notenrally <span class="sub">Klavier: Noten lesen, hören, Lieder mit beiden Händen</span></h1>
   </header>
 
   <div id="hud">
@@ -126,6 +145,7 @@
       <button data-diff="expert">🚀 Experte</button>
     </div>
     <div class="seg" id="modeSeg">
+      <button data-mode="lernweg">🧭 Lernweg</button>
       <button data-mode="lesen" class="on">👁 Lesen</button>
       <button data-mode="hoeren">🎧 Hören</button>
       <button data-mode="lieder">🎵 Lieder</button>
@@ -135,20 +155,37 @@
       <button data-clef="bass">Bassschlüssel</button>
     </div>
     <label class="toggle" id="sharpWrap"><input type="checkbox" id="sharpTgl"> <span id="sharpLbl">schwarze Tasten</span></label>
+    <button id="midiBtn" title="Ein E-Piano mit USB-Anschluss verbinden: Dann zählen die Tasten des Instruments.">🎹 E-Piano verbinden</button>
     <button id="neuBtn">Neues Spiel</button>
   </div>
 
   <div id="liedBar">
-    <select id="liedStufe" aria-label="Lieder nach Stufe filtern"></select>
-    <select id="liedArt" aria-label="Lieder nach Genre filtern"></select>
     <select id="liedWahl" aria-label="Lied wählen"></select>
+    <select id="liedLh" aria-label="Linke Hand"></select>
+    <div class="seg" id="liedHand" role="group" aria-label="Welche Hand nachgespielt wird">
+      <button data-hand="r">rechte Hand</button><button data-hand="l">linke Hand</button><button data-hand="b">beide</button>
+    </div>
     <button id="liedVor">▶ Vorspielen</button>
     <button id="liedNeu">↺ Von vorn</button>
-    <button id="liedHilfe">💡 Taste zeigen</button>
-    <select id="liedLh" aria-label="Linke Hand"></select>
-    <button id="liedTempo" title="Tempo beim Vorspielen">Tempo 100 %</button>
-    <a id="liedDruck" href="../../liederbuch/index.html">🖨 Drucken</a>
-    <a id="liedGitarre" href="../../gitarre/index.html">🎸 Auf der Gitarre</a>
+    <details id="liedMehr">
+      <summary>⚙ Filter, Hilfe, Tempo, Drucken</summary>
+      <div>
+        <select id="liedStufe" aria-label="Lieder nach Stufe filtern"></select>
+        <select id="liedArt" aria-label="Lieder nach Genre filtern"></select>
+        <button id="liedLeicht" title="Nur Lieder zeigen, die einen leichten Satz für die linke Hand haben (einzelne Töne oder Quinten, keine Dreiklänge)">leichte linke Hand</button>
+        <button id="liedHilfe">💡 Taste zeigen</button>
+        <button id="liedTempo" title="Tempo beim Vorspielen">Tempo 100 %</button>
+        <a id="liedDruck" href="../../liederbuch/index.html">🖨 Drucken</a>
+        <a id="liedGitarre" href="../../gitarre/index.html">🎸 Auf der Gitarre</a>
+      </div>
+    </details>
+  </div>
+
+  <div id="lernweg">
+    <h2>Dein Lernweg am Klavier</h2>
+    <p class="unter">Sechs Level von den ersten Tönen bis zu Stücken mit beiden Händen. Jede Aufgabe hat einen Knopf, der an die richtige Stelle führt.
+      Vieles hakt sich von selbst ab; wer am Klavier ohne angeschlossenes E-Piano übt oder etwas schon kann, hakt selbst ab. Für jedes Level gibt es ein Abzeichen.</p>
+    <div id="weg"></div>
   </div>
 
   <div id="stage">
@@ -164,11 +201,14 @@
 
   <div id="help">Im Einsteiger-Modus steht der Notenname auf der Taste. Notennamen mit Oktave: c′ ist das mittlere C,
     c″ eine Oktave höher, c eine tiefer.<br>Am Computer: <b>A&nbsp;S&nbsp;D&nbsp;F&nbsp;G&nbsp;H&nbsp;J&nbsp;K&nbsp;L&nbsp;Ö&nbsp;Ä</b> = weiße Tasten,
-    <b>W&nbsp;E&nbsp;T&nbsp;Z&nbsp;U&nbsp;…</b> = schwarze; nach dem ersten Tastendruck stehen die Buchstaben auf den Tasten.</div>
+    <b>W&nbsp;E&nbsp;T&nbsp;Z&nbsp;U&nbsp;…</b> = schwarze; nach dem ersten Tastendruck stehen die Buchstaben auf den Tasten.
+    Bei „beide“ Hände liegt die linke Hand auf der unteren Reihe <b>Y&nbsp;X&nbsp;C&nbsp;V&nbsp;B&nbsp;N&nbsp;M</b>.<br>
+    Lieder: erst die rechte Hand, dann die linke allein, dann beide. Bei „beide“ wartet das Lied, bis alle Töne eines Schlags gedrückt sind.</div>
   <div id="stats"></div>
 </div>
 
 <div id="ptsup"></div>
+<div id="toast"></div>
 <div id="intro">
   <div id="introCard">
     <h2>🎼 Notenrally</h2>
@@ -177,13 +217,15 @@
     <p>Mit jeder richtigen Antwort kommen neue Töne dazu — drei Level:
        🌱 Einsteiger (Tasten beschriftet), ⚙️ Normal, 🚀 Experte
        (große Klaviatur, ♯ und ♭). Violin- und Bassschlüssel.</p>
-    <p>Unter 🎵 Lieder spielst du Lieder in vier Stufen Ton für Ton nach, auf Wunsch mit linker Hand im Notenbild, und druckst sie aus.</p>
+    <p>Unter 🎵 Lieder spielst du Lieder in vier Stufen Ton für Ton nach: rechte Hand, linke Hand oder beide, und druckst sie aus.
+       Der 🧭 Lernweg zeigt, was schon sitzt und was als Nächstes kommt.</p>
     <button id="startBtn">Los geht’s!</button>
   </div>
 </div>
 
 <script src="../../lieder.js"></script>
 <script src="../../notensatz.js"></script>
+<script src="../../lernweg.js"></script>
 <script>
 "use strict";
 // ---------------- Noten-Wissen (deutsche Namen: H statt B) ----------------
@@ -240,13 +282,19 @@ const S = { mode:"lesen", clef:"violin", diff:"normal", sharp:false, started:fal
             score:0, best:0, streak:0, level:1, correctTotal:0,
             current:null, locked:true, repeat:null, qStart:0,
             gen:0, ersteAntwort:false, wiederholung:false, gefragt:0, anhieb:0 };
-// Gespeichert werden Bestwert, Einstellungen (Stufe, Modus, Schluessel) und die geschafften Lieder; die Trefferquote gilt fuer das laufende Spiel.
+// Gespeichert werden Bestwert, Einstellungen (Stufe, Modus, Schluessel), die geschafften Lieder und der Stand des Lernwegs; die Trefferquote
+// gilt fuer das laufende Spiel. Alles steht unter dem Schluessel "notenrally":
+//   lieder {id: Fehler}                  mit der rechten Hand zu Ende gespielt
+//   hand   {id: {l|b: {art: Fehler}}}    mit der linken Hand (l) oder beiden (b) gespielt, je Art der linken Hand (siehe LIEDER.HAND)
+//   rally  {"stufe|schluessel|modus": n} hoechste erreichte Stufe beim Lesen und Hoeren (mit "|#" am Ende: mit schwarzen Tasten)
+//   tage [Datum], haken {Aufgabe: 1}, abz [Abzeichen]   Uebetage und Lernweg (siehe ../../lernweg.js)
 S.lied=null; S.liedId=""; S.liedHilfe=true; S.lieder={}; S.liedLh="melodie"; S.liedStufe=0; S.liedArt=""; S.liedTempo=100;
+S.liedHand="r"; S.nurLeicht=false; S.hand={}; S.rally={}; S.tage=[]; S.haken={}; S.abz=null; S.midi=false; S.midiStumm=false; S.wegGesehen=false;
 try{
   const g=JSON.parse(localStorage.getItem("notenrally")||"{}")||{};
   S.best=g.best||0;
   if(g.diff in {einsteiger:1,normal:1,expert:1}) S.diff=g.diff;
-  if(g.mode in {lesen:1,hoeren:1,lieder:1}) S.mode=g.mode;
+  if(g.mode in {lesen:1,hoeren:1,lieder:1,lernweg:1}) S.mode=g.mode;
   if(g.clef in {violin:1,bass:1}) S.clef=g.clef;
   S.sharp=!!g.sharp && S.diff!=="einsteiger";
   if(typeof g.lied==="string") S.liedId=g.lied;
@@ -256,14 +304,21 @@ try{
   if(g.liedStufe>=0 && g.liedStufe<=4) S.liedStufe=+g.liedStufe;
   if(typeof g.liedArt==="string" && (g.liedArt==="" || LIEDER.ARTEN[g.liedArt])) S.liedArt=g.liedArt;
   if(g.liedTempo===75 || g.liedTempo===50) S.liedTempo=g.liedTempo;
+  if(g.liedHand in {r:1,l:1,b:1}) S.liedHand=g.liedHand;
+  S.nurLeicht=!!g.nurLeicht; S.midi=!!g.midi; S.midiStumm=!!g.midiStumm; S.wegGesehen=!!g.wegGesehen;
+  ["hand","rally","haken"].forEach(k=>{ if(g[k] && typeof g[k]==="object" && !Array.isArray(g[k])) S[k]=g[k]; });
+  if(Array.isArray(g.tage)) S.tage=g.tage;
+  if(Array.isArray(g.abz)) S.abz=g.abz;
 }catch(e){}
+if(!S.wegGesehen){ S.mode="lernweg"; S.wegGesehen=true; }                 // den Lernweg einmal zeigen; danach oeffnet die Seite dort, wo man zuletzt war
 try{ // Aufruf mit #lied=... (von der Gitarre oder aus dem Liederbuch): gleich dieses Lied zeigen
   const wunsch=LIEDER.finde(new URLSearchParams(location.hash.slice(1)).get("lied")||"");
   if(wunsch){ S.mode="lieder"; S.liedId=wunsch.id; S.liedStufe=0; S.liedArt=""; S.direkt=true; }
 }catch(e){}
 function save(){
   try{ localStorage.setItem("notenrally", JSON.stringify({best:S.best,diff:S.diff,mode:S.mode,clef:S.clefVor||S.clef,sharp:S.sharp,
-    lied:S.liedId,liedHilfe:S.liedHilfe,lieder:S.lieder,liedLh:S.liedLh,liedStufe:S.liedStufe,liedArt:S.liedArt,liedTempo:S.liedTempo})); }catch(e){}
+    lied:S.liedId,liedHilfe:S.liedHilfe,lieder:S.lieder,liedLh:S.liedLh,liedStufe:S.liedStufe,liedArt:S.liedArt,liedTempo:S.liedTempo,
+    liedHand:S.liedHand,nurLeicht:S.nurLeicht,hand:S.hand,rally:S.rally,tage:S.tage,haken:S.haken,abz:S.abz,midi:S.midi,midiStumm:S.midiStumm,wegGesehen:S.wegGesehen})); }catch(e){}
 }
 
 // ---------------- Klang ----------------
@@ -396,51 +451,102 @@ function renderStaff(midi){
 
 // ---------------- Lieder ----------------
 // Lieder aus ../../lieder.js (gemeinsam mit der Gitarre), gezeichnet von ../../notensatz.js. Das "c" der Melodie ist c′ (mittleres C).
-// Nachgespielt wird die Melodie (rechte Hand). Die linke Hand laesst sich im Notenbild und beim Vorspielen dazunehmen:
-// ein Basston, Akkorde oder gebrochene Akkorde (aus den Akkorden des Lieds berechnet) oder, wo vorhanden, die ausgeschriebene Stimme.
-// Gezeigt wird die Zeile mit dem naechsten Ton, am PC dazu blass die folgende. Gespielte Toene gruen, der naechste gelb.
+// Nachgespielt wird wahlweise die rechte Hand (Melodie), die linke Hand allein oder beide zusammen. Die linke Hand ist ein leichter
+// ausgeschriebener Satz, ein Basston, Quinten, Wechselbass, Akkorde oder gebrochene Akkorde (aus den Akkorden des Lieds berechnet) oder,
+// wo vorhanden, die ausgeschriebene Stimme (siehe LIEDER.HAND). Das Lied laeuft in Schritten: Ein Schritt sind alle Toene, die zur selben
+// Zeit angeschlagen werden; er ist geschafft, wenn alle gedrueckt sind, in beliebiger Reihenfolge.
+// Gezeigt wird die Zeile mit dem naechsten Ton, am PC dazu blass die folgende. Gespielte Toene gruen, die naechsten gelb.
 const LIED_C=60;
-const LH_NAMEN={melodie:"nur Melodie",grund:"links: Basston",akkord:"links: Akkorde",gebrochen:"links: gebrochene Akkorde",satz:"links: ausgeschrieben"};
+const LH_NAMEN={}; LIEDER.HAND.forEach(h=>{ LH_NAMEN[h.k]=h.kurz; });
+const HAND_NAMEN={r:"rechte Hand",l:"linke Hand",b:"beide Hände"};
+const liedF=()=>({stufe:S.liedStufe,art:S.liedArt,fuer:"klavier",leicht:S.nurLeicht});
+let listeNeu=true;                                                  // die Haken in der Liedliste nur neu schreiben, wenn sich etwas geaendert hat (nicht bei jedem Ton)
 function lhFuer(L){
   const a=LIEDER.begleitArten(L.lied);
   if(S.liedLh==="melodie" || !a.length) return "melodie";
-  return a.includes(S.liedLh) ? S.liedLh : a.includes("satz") ? "satz" : "akkord";
+  if(a.includes(S.liedLh)) return S.liedLh;
+  if(a.includes("satz")) return "satz";
+  if(S.liedLh==="leicht") return "grund";                       // kein leichter Satz geschrieben: das Leichteste aus den Akkorden
+  if(S.liedLh==="satz") return a.includes("leicht") ? "leicht" : "akkord";
+  return a[0];
 }
 function liedLaden(id){
-  const lied=LIEDER.finde(id)||LIEDER.liste[0], M=LIEDER.lesen(lied);
+  let lied=LIEDER.finde(id); if(!lied || lied.nur==="gitarre") lied=LIEDER.filter({fuer:"klavier"})[0];
+  const M=LIEDER.lesen(lied);
   liedStopp();
-  let lo=Math.min(60,M.tief), hi=Math.max(72,M.hoch);
-  if(!isWhite(lo)) lo--; if(!isWhite(hi)) hi++;
-  S.lied={id:lied.id,titel:LIEDER.name(lied),tempo:lied.tempo,lied:lied,t:LIEDER.toene(lied,LIED_C),pos:0,fehler:0,spielt:-1,osz:[],zeiten:[],
-    kb:[lo,hi],tief:M.tief,schwarz:M.schwarz,satz:null,key:""};
-  S.liedId=lied.id; save();
+  S.lied={id:lied.id,titel:LIEDER.name(lied),tempo:lied.tempo,lied:lied,t:LIEDER.toene(lied,LIED_C),pos:0,fehler:0,spielt:-1,spieltL:-1,osz:[],zeiten:[],
+    kb:[60,72],tief:M.tief,schwarz:M.schwarz,satz:null,key:"",schritte:[],offen:[],links:[],hand:"r",lh:"melodie"};
+  S.liedId=lied.id; liedSchritte(); save();
   if(S.mode==="lieder") buildKb();
+}
+// Schritte fuer die gewaehlte Hand aufbauen und von vorn beginnen. Rechte Hand: die Melodie Ton fuer Ton (bei Mehrklaengen zaehlt der oberste).
+// Linke Hand: jeder Anschlag der Begleitung mit allen seinen Toenen. Beide: nach der Zeit zusammengefuehrt.
+function liedSchritte(){
+  const L=S.lied, lh=lhFuer(L), hand=lh==="melodie"?"r":S.liedHand;
+  const r=L.t.map((n,i)=>({t:n.t,r:i,l:-1,m:[n.m]}));
+  let nr=0;
+  const l=lh==="melodie"?[]:LIEDER.begleitung(L.lied,lh).filter(e=>!e.pause&&!e.geb).map(e=>({t:e.t,r:-1,l:nr++,m:e.koepfe.map(k=>k.m)}));
+  let s=hand==="r"?r:l;
+  if(hand==="b"){
+    s=[];
+    r.concat(l).sort((x,y)=>x.t-y.t).forEach(x=>{
+      const v=s[s.length-1];
+      if(v && Math.abs(v.t-x.t)<1e-6){ if(x.r>=0) v.r=x.r; if(x.l>=0) v.l=x.l; x.m.forEach(m=>{ if(!v.m.includes(m)) v.m.push(m); }); }
+      else s.push({t:x.t,r:x.r,l:x.l,m:x.m.slice()});
+    });
+  }
+  L.lh=lh; L.hand=hand; L.links=l; L.schritte=s; L.pos=0; L.fehler=0; L.offen=s.length?s[0].m.slice():[];
+  // Tastenbereich: so weit wie die Toene dieser Hand, mindestens eine Oktave
+  const alle=[].concat.apply([],s.map(x=>x.m)), toeneL=[].concat.apply([],l.map(x=>x.m));
+  let lo=Math.min.apply(null,alle), hi=Math.max.apply(null,alle);
+  if(hand==="r"){ lo=Math.min(60,lo); hi=Math.max(72,hi); } else if(hand==="l") hi=Math.max(hi,lo+12);
+  if(!isWhite(lo)) lo--; if(!isWhite(hi)) hi++;
+  L.kb=[lo,hi]; L.tiefL=toeneL.length?Math.min.apply(null,toeneL):lo; L.schwarzHand=alle.some(m=>!isWhite(m));
 }
 function liedStopp(){
   const L=S.lied; if(!L) return;
   L.osz.forEach(o=>{ try{ o.stop(); }catch(e){ /* schon zu Ende */ } });
   L.zeiten.forEach(clearTimeout);
-  L.osz=[]; L.zeiten=[]; L.spielt=-1;
+  L.osz=[]; L.zeiten=[]; L.spielt=-1; L.spieltL=-1;
+}
+// welcher Ton je Hand als naechster kommt (r, l = Nummer im Notenbild) und ob er im laufenden Schritt schon dran ist
+function liedMarken(){
+  const L=S.lied, aus={r:L.hand==="l"?-1:L.t.length, l:L.hand==="r"?-1:L.links.length, rDran:false, lDran:false};
+  let rDa=L.hand==="l", lDa=L.hand==="r";
+  for(let i=L.pos;i<L.schritte.length && !(rDa&&lDa);i++){
+    const st=L.schritte[i];
+    if(!rDa && st.r>=0){ aus.r=st.r; aus.rDran=i===L.pos; rDa=true; }
+    if(!lDa && st.l>=0){ aus.l=st.l; aus.lDran=i===L.pos; lDa=true; }
+  }
+  return aus;
 }
 function renderLied(){
-  const L=S.lied, box=document.getElementById("liedNoten"), schmal=window.innerWidth<600, lh=lhFuer(L), key=lh+(schmal?"s":"b")+S.diff;
+  const L=S.lied, box=document.getElementById("liedNoten"), schmal=window.innerWidth<600, lh=L.lh, key=lh+(schmal?"s":"b")+S.diff;
   if(L.key!==key){
     L.key=key;
     L.satz=NOTENSATZ.zeichne(L.lied,{breite:schmal?470:760,gap:schmal?10:11,gewicht:schmal?10.4:13,bass:lh==="melodie"?null:lh,namen:S.diff==="einsteiger",akkorde:true});
   }
-  const bei=Math.min(L.t.length-1, L.spielt>=0?L.spielt:L.pos), z=L.satz.zeileVon[bei], n=L.satz.zeilen.length;
-  L.satz.markiere(L.spielt>=0?L.spielt:L.pos, L.spielt>=0);
+  const n=L.satz.zeilen.length; let z;
+  if(L.spielt>=0){                                                  // Vorspielen: der klingende Ton jeder Hand ist markiert
+    L.satz.markiere(L.spielt,true); L.satz.markiereLinks(L.spieltL,true);
+    z=L.hand==="l" && L.spieltL>=0 ? L.satz.zeileVonL[L.spieltL] : L.satz.zeileVon[Math.min(L.t.length-1,L.spielt)];
+  }else{
+    const mk=liedMarken();
+    L.satz.markiere(mk.r,false,!mk.rDran); L.satz.markiereLinks(mk.l,false,!mk.lDran);
+    z=L.hand==="l" ? L.satz.zeileVonL[Math.min(L.links.length-1,mk.l)] : L.satz.zeileVon[Math.min(L.t.length-1,mk.r)];
+  }
+  z=z||0;
   box.innerHTML=""; L.satz.zeilen[z].classList.remove("danach"); box.appendChild(L.satz.zeilen[z]);
   if(!schmal && lh==="melodie" && z+1<n){ L.satz.zeilen[z+1].classList.add("danach"); box.appendChild(L.satz.zeilen[z+1]); }
   L.zeile=z+1; L.zeilen=n;
 }
 function liedZeigen(){
   const L=S.lied, wahl=document.getElementById("liedWahl"), lhs=document.getElementById("liedLh"), fs=document.getElementById("liedStufe"), fa=document.getElementById("liedArt");
-  if(!LIEDER.passt(L.lied,{stufe:S.liedStufe,art:S.liedArt})){ S.liedStufe=0; S.liedArt=""; }      // das geladene Lied muss in der Auswahl stehen
-  const fkey=S.liedStufe+"|"+S.liedArt;
+  if(!LIEDER.passt(L.lied,liedF())){ S.liedStufe=0; S.liedArt=""; S.nurLeicht=false; }      // das geladene Lied muss in der Auswahl stehen
+  const fkey=S.liedStufe+"|"+S.liedArt+"|"+S.nurLeicht;
   if(wahl.dataset.key!==fkey){
-    wahl.dataset.key=fkey; wahl.innerHTML=""; fs.innerHTML=""; fa.innerHTML="";
-    const zahl=(stufe,art)=>LIEDER.filter({stufe:stufe,art:art}).length;
+    wahl.dataset.key=fkey; wahl.innerHTML=""; fs.innerHTML=""; fa.innerHTML=""; listeNeu=true;
+    const zahl=(stufe,art)=>LIEDER.filter({stufe:stufe,art:art,fuer:"klavier",leicht:S.nurLeicht}).length;
     const punkt=(sel,wert,text,n)=>{ const o=document.createElement("option"); o.value=wert; o.textContent=text+" ("+n+")"; o.disabled=!n; sel.appendChild(o); };
     punkt(fs,0,"alle Stufen",zahl(0,S.liedArt));
     for(let s=1;s<=4;s++) punkt(fs,s,"Stufe "+s,zahl(s,S.liedArt));
@@ -448,7 +554,7 @@ function liedZeigen(){
     Object.keys(LIEDER.ARTEN).forEach(k=>punkt(fa,k,LIEDER.ARTEN[k],zahl(S.liedStufe,k)));
     fs.value=S.liedStufe; fa.value=S.liedArt;
     let gruppe=null, stufe=0;
-    LIEDER.filter({stufe:S.liedStufe,art:S.liedArt}).forEach(l=>{
+    LIEDER.filter(liedF()).forEach(l=>{
       if(l.stufe!==stufe){ stufe=l.stufe; gruppe=document.createElement("optgroup"); gruppe.label=LIEDER.STUFEN[stufe]; wahl.appendChild(gruppe); }
       const o=document.createElement("option"); o.value=l.id; gruppe.appendChild(o);
     });
@@ -456,11 +562,14 @@ function liedZeigen(){
   if(!lhs.options.length){
     Object.keys(LH_NAMEN).forEach(k=>{ const o=document.createElement("option"); o.value=k; o.textContent=LH_NAMEN[k]; lhs.appendChild(o); });
   }
-  [].forEach.call(wahl.options,o=>{ o.textContent=(o.value in S.lieder?"✓ ":"")+LIEDER.name(LIEDER.finde(o.value)); });
+  // Haken in der Liste: ✓ rechte Hand gespielt, ✓✓ auch mit beiden Haenden
+  if(listeNeu){ listeNeu=false; [].forEach.call(wahl.options,o=>{ o.textContent=((S.hand[o.value]||{}).b?"✓✓ ":o.value in S.lieder?"✓ ":"")+LIEDER.name(LIEDER.finde(o.value)); }); }
   wahl.value=L.id;
-  const arten=["melodie"].concat(LIEDER.begleitArten(L.lied)), lh=lhFuer(L);
+  const arten=["melodie"].concat(LIEDER.begleitArten(L.lied)), lh=L.lh;
   [].forEach.call(lhs.options,o=>{ o.disabled=!arten.includes(o.value); });
   lhs.value=lh;
+  document.querySelectorAll("#liedHand button").forEach(b=>{ b.classList.toggle("on",b.dataset.hand===L.hand); b.disabled=b.dataset.hand!=="r" && arten.length<2; });      // ohne Akkorde und ohne geschriebene linke Hand gibt es nur die Melodie
+  document.getElementById("liedLeicht").classList.toggle("on",S.nurLeicht);
   document.getElementById("liedDruck").href="../../liederbuch/index.html#lied="+L.id+"&fuer=klavier"+(lh==="melodie"?"":"&art="+lh);   // ohne Angabe nimmt das Liederbuch seine eigene Einstellung (beide Hände)
   const git=document.getElementById("liedGitarre"); git.href="../../gitarre/index.html#lied="+L.id; git.style.display=L.lied.nur==="klavier"?"none":"";
   document.getElementById("liedTempo").textContent="Tempo "+S.liedTempo+" %";
@@ -468,25 +577,35 @@ function liedZeigen(){
   document.getElementById("liedVor").textContent=L.spielt>=0?"■ Stopp":"▶ Vorspielen";
   renderLied();
   document.querySelectorAll("#kb .hint").forEach(x=>x.classList.remove("hint"));
-  if(S.liedHilfe && L.spielt<0 && L.pos<L.t.length){ const k=keyByMidi(L.t[L.pos].m); if(k) k.classList.add("hint"); }
+  if(S.liedHilfe && L.spielt<0) L.offen.forEach(m=>{ const k=keyByMidi(m); if(k) k.classList.add("hint"); });
+  tasteZeigen();
   renderStats();
 }
-function liedAntwort(midi){
+// Name eines Tons fuer die Rueckmeldung: in der Melodie so, wie er im Lied heisst (B statt Ais)
+function liedTonName(st,m){ const L=S.lied; return st.r>=0 && L.t[st.r].m===m ? L.t[st.r].name : zeigName(mkEntry(m)); }
+function liedAntwort(midi,stumm){
   const L=S.lied;
   if(!S.started || !L || L.spielt>=0) return null;
-  playNote(midi,0,.9,.4);
-  if(L.pos>=L.t.length) return null;                  // Lied ist zu Ende: frei klimpern
-  const n=L.t[L.pos], ok=midi===n.m;
+  if(!stumm) playNote(midi,0,.9,.4);
+  if(L.pos>=L.schritte.length) return null;           // Lied ist zu Ende: frei klimpern
+  const st=L.schritte[L.pos], i=L.offen.indexOf(midi);
+  if(i<0 && st.m.includes(midi)) return true;         // in diesem Schritt schon gedrueckt
+  const ok=i>=0;
   if(ok){
-    flash(midi,"flash-ok"); L.pos++;
-    if(L.pos>=L.t.length){
-      if(!(L.id in S.lieder) || L.fehler<S.lieder[L.id]) S.lieder[L.id]=L.fehler;
-      save(); confetti(); setTimeout(sfxOk,450);
-      setFeedback(`<b>Geschafft!</b> „${L.titel}“ ${L.fehler? "mit "+L.fehler+(L.fehler===1?" Fehler":" Fehlern") : "ohne Fehler"}. Mit ▶ hörst du das ganze Lied.`,"","😄","fok");
-    }else setFeedback("Weiter so.","","🙂","");
+    flash(midi,"flash-ok"); L.offen.splice(i,1);
+    if(!L.offen.length){ L.pos++; L.offen=L.pos<L.schritte.length?L.schritte[L.pos].m.slice():[]; }
+    if(L.pos>=L.schritte.length){
+      if(L.hand==="r"){ if(!(L.id in S.lieder) || L.fehler<S.lieder[L.id]) S.lieder[L.id]=L.fehler; }
+      else{ const h=S.hand[L.id]=S.hand[L.id]||{}, k=h[L.hand]=h[L.hand]||{}; if(!(L.lh in k) || L.fehler<k[L.lh]) k[L.lh]=L.fehler; }
+      merkTag(); save(); confetti(); setTimeout(sfxOk,450); listeNeu=true;
+      const weiter=L.hand==="r" ? (LIEDER.begleitArten(L.lied).length ? "Als Nächstes die linke Hand allein: oben „linke Hand“ wählen." : "Mit ▶ hörst du das ganze Lied.")
+        : L.hand==="l" ? "Jetzt beide Hände zusammen: oben „beide“ wählen." : "Mit ▶ hörst du das ganze Stück.";
+      setFeedback(`<b>Geschafft!</b> „${L.titel}“, ${HAND_NAMEN[L.hand]}, ${L.fehler? "mit "+L.fehler+(L.fehler===1?" Fehler":" Fehlern") : "ohne Fehler"}. ${weiter}`,"","😄","fok");
+      abzPruefen();
+    }else setFeedback(L.offen.length && L.offen.length<st.m.length && L.pos<L.schritte.length && L.schritte[L.pos]===st ? "Und der andere Ton dazu." : "Weiter so.","","🙂","");
   }else{
     L.fehler++; flash(midi,"flash-bad");
-    setFeedback(`Das war <b>${zeigName(mkEntry(midi))}</b>, gesucht ist <b>${n.name}</b>.`,"","😅","fbad");
+    setFeedback(`Das war <b>${zeigName(mkEntry(midi))}</b>, gesucht ${L.offen.length>1?"sind":"ist"} <b>${L.offen.map(m=>liedTonName(st,m)).join(" und ")}</b>.`,"","😅","fbad");
   }
   liedZeigen();
   return ok;
@@ -495,23 +614,36 @@ function liedVorspielen(){
   const L=S.lied;
   if(L.spielt>=0){ liedStopp(); liedZeigen(); return; }
   if(!ac()) return;
-  const sek=60/L.tempo*100/S.liedTempo, lh=lhFuer(L), M=LIEDER.lesen(L.lied);
-  L.spielt=0;
+  const sek=60/L.tempo*100/S.liedTempo, lh=L.lh, M=LIEDER.lesen(L.lied), lautR=L.hand==="l"?.22:.4, lautL=L.hand==="l"?.36:.2;
+  L.spielt=0; L.spieltL=-1;
   L.t.forEach((n,i)=>{
     const t=0.15+n.t*sek;                             // n.t = Zeit seit Liedanfang in Schlaegen, Pausen eingerechnet
-    (playNote(n.m,t,Math.max(.35,n.dauer*sek*1.1),.4)||[]).forEach(o=>L.osz.push(o));
+    (playNote(n.m,t,Math.max(.35,n.dauer*sek*1.1),lautR)||[]).forEach(o=>L.osz.push(o));
     L.zeiten.push(setTimeout(()=>{ L.spielt=i; liedZeigen(); flash(n.m,"flash-ok"); },t*1000));
   });
-  if(lh!=="melodie") LIEDER.begleitung(L.lied,lh).forEach(e=>{ if(e.pause||e.geb) return;
-    e.koepfe.forEach(k=>(playNote(k.m,0.15+e.t*sek,Math.max(.35,e.dauer*sek*1.1),.2)||[]).forEach(o=>L.osz.push(o))); });
-  L.zeiten.push(setTimeout(()=>{ L.spielt=-1; L.osz=[]; L.zeiten=[]; liedZeigen(); },(0.15+M.dauer*sek)*1000+500));
+  if(lh!=="melodie"){
+    let nr=0;
+    LIEDER.begleitung(L.lied,lh).forEach(e=>{ if(e.pause||e.geb) return;
+      const i=nr++, t=0.15+e.t*sek;
+      e.koepfe.forEach(k=>(playNote(k.m,t,Math.max(.35,e.dauer*sek*1.1),lautL)||[]).forEach(o=>L.osz.push(o)));
+      L.zeiten.push(setTimeout(()=>{ L.spieltL=i; if(L.hand!=="r"){ liedZeigen(); e.koepfe.forEach(k=>flash(k.m,"flash-ok")); } },t*1000));
+    });
+  }
+  L.zeiten.push(setTimeout(()=>{ L.spielt=-1; L.spieltL=-1; L.osz=[]; L.zeiten=[]; liedZeigen(); },(0.15+M.dauer*sek)*1000+500));
   setFeedback("Zuhören …","","🎵","");
+  liedZeigen();
+}
+// Hand oder Art der linken Hand gewechselt: Schritte neu aufbauen, Klaviatur anpassen, von vorn
+function liedNeuStellen(){
+  liedStopp(); liedSchritte(); buildKb(); save();
+  const L=S.lied;
+  setFeedback(L.hand==="l" ? "Linke Hand allein: Spiel die gelben Töne." : L.hand==="b" ? "Beide Hände: Jeder Schritt wartet, bis alle gelben Töne gedrückt sind." : "Spiel den gelben Ton.","","🙂","");
   liedZeigen();
 }
 // Anzeige an den Modus anpassen (Lieder: kein Punktestand, immer Violinschluessel)
 function modusUi(){
   const lieder=S.mode==="lieder";
-  document.body.classList.toggle("lieder",lieder);
+  document.body.classList.toggle("lieder",lieder); document.body.classList.toggle("lernweg",S.mode==="lernweg");
   if(!lieder) liedStopp();
   if(lieder && S.clef!=="violin"){ S.clefVor=S.clef; S.clef="violin"; }
   else if(!lieder && S.clefVor){ S.clef=S.clefVor; S.clefVor=null; }
@@ -527,11 +659,12 @@ function buildKb(){
   const [lo,hi]=kbRange();
   const kb=document.getElementById("kb");
   const pc=kb.classList.contains("pc");
-  const schwarz = S.mode==="lieder" && S.lied && S.lied.schwarz;   // Lied mit schwarzen Tasten: auch für Einsteiger zeigen
+  const schwarz = S.mode==="lieder" && S.lied && S.lied.schwarzHand;   // Lied mit schwarzen Tasten: auch für Einsteiger zeigen
   kb.className = (S.diff==="einsteiger" ? "labels" + (schwarz ? "" : " hideBlack") : "") + (pc ? " pc" : "");
   kb.innerHTML="";
   let whiteIdx=0, whites=0;
   for(let m=lo;m<=hi;m++) if(isWhite(m)) whites++;
+  kb.style.minWidth=whites>14 ? whites*24+"px" : "";      // viele Tasten: nicht schmaler als ein Finger, dafür seitlich verschiebbar
   for(let m=lo;m<=hi;m++){
     const k=document.createElement("div");
     k.dataset.midi=m;
@@ -558,18 +691,26 @@ function schwarzeBreite(){
   kb.querySelectorAll(".bk").forEach(b=>{ b.style.width=bw+"px"; b.style.marginLeft=(-bw/2)+"px"; });
 }
 window.addEventListener("resize", schwarzeBreite);
+// verschiebbare Klaviatur: die naechste Taste ins Bild holen
+function tasteZeigen(){
+  const w=document.getElementById("kbWrap"), k=document.querySelector("#kb .hint") || (S.lied && S.lied.offen.length ? keyByMidi(S.lied.offen[0]) : null);
+  if(!k || !document.getElementById("kb").style.minWidth || w.scrollWidth<=w.clientWidth+2) return;      // nur bei vielen Tasten wird ueberhaupt verschoben
+  const x=k.offsetLeft+k.offsetWidth/2;
+  if(x<w.scrollLeft+30 || x>w.scrollLeft+w.clientWidth-30) w.scrollLeft=Math.max(0,x-w.clientWidth/2);
+}
 
 // ---------------- Ablauf ----------------
 const PRAISE=["Top!","Genau!","Perfekt!","Stark!","Weiter so!","Klasse!","Ja!"];
 function startQuestion(){
   S.locked=false; S.qStart=Date.now();
   const gen=++S.gen;                     // alte Zeitgeber (Tipp, naechste Frage) laufen ins Leere
+  if(S.mode==="lernweg"){ S.locked=true; wegZeigen(); return; }      // Lernweg: nichts zu spielen
   if(S.mode==="lieder"){                 // Lieder: kein Fragen-Ablauf, das Lied selbst fuehrt
     if(!S.lied) liedLaden(S.liedId);
     document.getElementById("earbox").style.display="none";
     document.getElementById("replay").style.display="none";
     tastenBeschriften();
-    if(S.lied.pos===0 && S.lied.spielt<0) setFeedback("Spiel den gelben Ton.","","🙂","");
+    if(S.lied.pos===0 && S.lied.spielt<0 && S.lied.offen.length===S.lied.schritte[0].m.length) setFeedback(S.lied.hand==="r" ? "Spiel den gelben Ton." : "Spiel die gelben Töne.","","🙂","");
     liedZeigen();
     return;
   }
@@ -638,15 +779,15 @@ function ptsUp(pts){
     el2.style.top=(chip.top-38)+"px"; el2.style.opacity=0;
   });
 }
-function answer(midi){
-  if(S.mode==="lieder") return liedAntwort(midi);
-  if(!S.started || S.locked) return null;
+function answer(midi,stumm){
+  if(S.mode==="lieder") return liedAntwort(midi,stumm);
+  if(S.mode==="lernweg" || !S.started || S.locked) return null;
   const cur=S.current, target=cur.m;
   const ok = (midi===target);
   S.locked=true;
   if(S.ersteAntwort){ S.ersteAntwort=false; if(!S.wiederholung){ S.gefragt++; if(ok) S.anhieb++; } }
   const gen=S.gen, weiter=ms=>setTimeout(()=>{ if(gen===S.gen) startQuestion(); },ms);
-  playNote(midi,0,.9,.4);
+  if(!stumm) playNote(midi,0,.9,.4);
   if(ok){
     flash(midi,"flash-ok"); sfxOk();
     S.streak++;
@@ -659,7 +800,8 @@ function answer(midi){
     S.correctTotal++;
     const every=DIFFS[S.diff].every;
     const nl=Math.min(4,1+Math.floor(S.correctTotal/every));
-    if(nl>S.level){ S.level=nl; msg=`<b>Stufe ${S.level}!</b> Jetzt kommen neue Töne dazu.`; confetti(); }
+    merkTag();
+    if(nl>S.level){ S.level=nl; msg=`<b>Stufe ${S.level}!</b> Jetzt kommen neue Töne dazu.`; confetti(); rallyMerken(); }
     else if(S.streak%5===0) confetti();
     setFeedback(msg+" Das war <b>"+zeigName(cur)+"</b>.","",  "😄","fok");
     weiter(950);
@@ -690,30 +832,36 @@ function updateHud(){
 function renderStats(){
   const L=S.lied;
   document.getElementById("stats").textContent =
-    S.mode==="lieder" ? (L ? (L.pos>=L.t.length ? "Lied zu Ende" : `Ton ${L.pos+1} von ${L.t.length}`)+(L.fehler?` · Fehler: ${L.fehler}`:"")+(L.zeilen?` · Zeile ${L.zeile} von ${L.zeilen}`:"") : "")
+    S.mode==="lieder" ? (L ? (L.pos>=L.schritte.length ? "Lied zu Ende" : `${HAND_NAMEN[L.hand]} · ${L.hand==="r"?"Ton":"Schritt"} ${L.pos+1} von ${L.schritte.length}`)+(L.fehler?` · Fehler: ${L.fehler}`:"")+(L.zeilen?` · Zeile ${L.zeile} von ${L.zeilen}`:"") : "")
+    : S.mode==="lernweg" ? ""
     : S.gefragt? `Auf Anhieb richtig: ${S.anhieb} von ${S.gefragt}` : "";
 }
-function submit(m){ answer(m); }   // Klick-/Tastatur-Eingang
+function submit(m,stumm){ return answer(m,stumm); }   // Eingang für Klick, Computertastatur und E-Piano (stumm: das Instrument klingt selbst)
 // Computertastatur (deutsches Layout): A S D F G H J K L Ö Ä = weisse Tasten, W E R T Z U I O P Ü = schwarze dazwischen.
 // Die Reihe beginnt bei der tiefsten Taste des aktuellen Tonbereichs, damit alle gefragten Toene erreichbar sind.
-const WMAP=["a","s","d","f","g","h","j","k","l","ö","ä"];
+// Lieder mit beiden Haenden: Die linke Hand liegt zusaetzlich auf der unteren Reihe Y X C V B N M , . - (nur weisse Tasten).
+const WMAP=["a","s","d","f","g","h","j","k","l","ö","ä"], LMAP=["y","x","c","v","b","n","m",",",".","-"];
 const BGAP={w:0,e:1,r:2,t:3,z:4,u:5,i:6,o:7,p:8,"ü":9};
 function tastenBelegung(){
   const [lo,hi]=kbRange(), whites=[];
   for(let m=lo;m<=hi;m++) if(isWhite(m)) whites.push(m);
-  const tief=S.mode==="lieder" ? (S.lied ? S.lied.tief : 60) : DIFFS[S.diff].ranges[S.clef][S.level-1][0];   // Lieder: ab dem tiefsten Ton des Lieds
+  const tief=S.mode==="lieder" ? (S.lied ? (S.lied.hand==="l" ? S.lied.tiefL : S.lied.tief) : 60) : DIFFS[S.diff].ranges[S.clef][S.level-1][0];   // Lieder: ab dem tiefsten Ton der Hand
   let start=whites.findIndex(m=>m>=tief); if(start<0) start=0;
   start=Math.max(0,Math.min(start,whites.length-WMAP.length));
   const belegung={};
   WMAP.forEach((b,i)=>{ const m=whites[start+i]; if(m!=null) belegung[b]=m; });
   for(const b in BGAP){ const w1=whites[start+BGAP[b]], w2=whites[start+BGAP[b]+1];
-    if(w1!=null && w2!=null && w2-w1===2 && (S.diff!=="einsteiger" || (S.mode==="lieder" && S.lied && S.lied.schwarz))) belegung[b]=w1+1; }
+    if(w1!=null && w2!=null && w2-w1===2 && (S.diff!=="einsteiger" || (S.mode==="lieder" && S.lied && S.lied.schwarzHand))) belegung[b]=w1+1; }
+  if(S.mode==="lieder" && S.lied && S.lied.hand==="b"){
+    let st=whites.findIndex(m=>m>=S.lied.tiefL); if(st<0) st=0;
+    LMAP.forEach((b,i)=>{ const m=whites[st+i]; if(m!=null) belegung[b]=m; });
+  }
   return belegung;
 }
 function tastenBeschriften(){
   const bel=tastenBelegung();
-  document.querySelectorAll("#kb [data-taste]").forEach(k=>k.removeAttribute("data-taste"));
-  for(const b in bel){ const k=keyByMidi(bel[b]); if(k) k.dataset.taste=b; }
+  document.querySelectorAll("#kb [data-taste]").forEach(k=>{ k.removeAttribute("data-taste"); k.classList.remove("links"); });
+  for(const b in bel){ const k=keyByMidi(bel[b]); if(k && !(k.dataset.taste && LMAP.includes(b))){ k.dataset.taste=b; k.classList.toggle("links",LMAP.includes(b)); } }
 }
 document.addEventListener("keydown",ev=>{
   if(ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
@@ -761,20 +909,201 @@ document.getElementById("liedVor").addEventListener("click",()=>liedVorspielen()
 document.getElementById("liedNeu").addEventListener("click",()=>{ liedLaden(S.lied.id); setFeedback("Spiel den gelben Ton.","","🙂",""); liedZeigen(); });
 document.getElementById("liedHilfe").addEventListener("click",()=>{ S.liedHilfe=!S.liedHilfe; save(); liedZeigen(); });
 document.getElementById("liedTempo").addEventListener("click",()=>{ liedStopp(); S.liedTempo={100:75,75:50,50:100}[S.liedTempo]; save(); liedZeigen(); });
-document.getElementById("liedLh").addEventListener("change",ev=>{ liedStopp(); S.liedLh=ev.target.value; save(); liedZeigen(); });
+document.getElementById("liedLh").addEventListener("change",ev=>{ S.liedLh=ev.target.value; liedNeuStellen(); });
+document.getElementById("liedHand").addEventListener("click",ev=>{
+  const b=ev.target.closest("button"); if(!b || b.disabled) return;
+  S.liedHand=b.dataset.hand;
+  if(S.liedHand!=="r" && lhFuer(S.lied)==="melodie"){               // linke Hand verlangt, aber noch „nur Melodie“ gewählt: die leichteste Art nehmen, die das Lied hat
+    const a=LIEDER.begleitArten(S.lied.lied); S.liedLh=LIEDER.HAND.map(h=>h.k).find(k=>a.includes(k))||"melodie";
+  }
+  liedNeuStellen();
+});
+document.getElementById("liedLeicht").addEventListener("click",()=>{ S.nurLeicht=!S.nurLeicht; liedFilterNeu(); });
 // Filter geändert: passt das laufende Lied nicht mehr, das erste der neuen Auswahl laden
 function liedFilterNeu(){
-  let liste=LIEDER.filter({stufe:S.liedStufe,art:S.liedArt});
-  if(!liste.length){ S.liedArt=""; liste=LIEDER.filter({stufe:S.liedStufe}); }
+  let liste=LIEDER.filter(liedF());
+  if(!liste.length){ S.liedArt=""; liste=LIEDER.filter(liedF()); }
+  if(!liste.length){ S.liedStufe=0; liste=LIEDER.filter(liedF()); }
   if(!liste.some(l=>l.id===S.lied.id)){ liedLaden(liste[0].id); setFeedback("Spiel den gelben Ton.","","🙂",""); }
   save(); liedZeigen();
 }
 document.getElementById("liedStufe").addEventListener("change",ev=>{ S.liedStufe=+ev.target.value; liedFilterNeu(); });
 document.getElementById("liedArt").addEventListener("change",ev=>{ S.liedArt=ev.target.value; liedFilterNeu(); });
 let breiteT=0, schmalWar=window.innerWidth<600;
-window.addEventListener("resize",()=>{ clearTimeout(breiteT); breiteT=setTimeout(()=>{ const s=window.innerWidth<600; if(s!==schmalWar){ schmalWar=s; if(S.mode==="lieder"&&S.lied&&S.started) liedZeigen(); } },200); });
+document.getElementById("liedMehr").open=!schmalWar;                    // Filter und Einstellungen der Lieder: am PC offen, am Handy zum Aufklappen
+window.addEventListener("resize",()=>{ clearTimeout(breiteT); breiteT=setTimeout(()=>{ const s=window.innerWidth<600; if(s!==schmalWar){ schmalWar=s; document.getElementById("liedMehr").open=!s; if(S.mode==="lieder"&&S.lied&&S.started) liedZeigen(); } },200); });
 document.getElementById("replay").addEventListener("click",()=>{
   if(S.current!=null) playNote(S.current.m,0,1.3,.45);
+});
+
+// ---------------- Lernweg: Level und Abzeichen ----------------
+// Aufbau siehe ../../lernweg.js. Kennungen der Level, Aufgaben und Abzeichen nie aendern: daran haengen die gespeicherten Haken.
+function toast(t,ms){ const e=document.getElementById("toast"); e.textContent=t; e.classList.add("zeigen"); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove("zeigen"),ms||4500); }
+const heute=()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+function merkTag(){ const h=heute(); if(S.tage[S.tage.length-1]!==h){ S.tage.push(h); S.tage=S.tage.slice(-400); save(); } }
+// hoechste erreichte Stufe beim Lesen und Hoeren merken; mit schwarzen Tasten zaehlt sie auch fuer die Uebung ohne
+function rallyKey(){ return S.diff+"|"+S.clef+"|"+S.mode; }
+function rallyMerken(){
+  const k=rallyKey();
+  (accOn() ? [k,k+"|#"] : [k]).forEach(x=>{ if(!(S.rally[x]>=S.level)) S.rally[x]=S.level; });
+  save(); abzPruefen();
+}
+const echt=l=>l.art!=="technik";                                    // Lieder, keine Uebungen
+const HAT={
+  lied:id=>id in S.lieder,
+  lieder:f=>Object.keys(S.lieder).filter(id=>{ const l=LIEDER.finde(id); return l && (!f || f(l)); }).length,
+  fehlerfrei:()=>Object.keys(S.lieder).filter(id=>S.lieder[id]===0 && LIEDER.finde(id)).length,
+  rally:k=>S.rally[k]||1,
+  // wie viele Lieder mit der Hand h (l oder b) gespielt sind; f(lied, art) schraenkt ein
+  hand:(h,f)=>Object.keys(S.hand).filter(id=>{ const l=LIEDER.finde(id), x=(S.hand[id]||{})[h]; return l && x && Object.keys(x).some(art=>!f || f(l,art)); }).length,
+  handLied:(h,id)=>!!((S.hand[id]||{})[h]),
+  tage:()=>S.tage.length,
+  gitarre:()=>{ let g={}; try{ g=JSON.parse(localStorage.getItem("gitarre_lieder")||"{}")||{}; }catch(e){ g={}; } return Object.keys(S.lieder).some(id=>id in g); }
+};
+const istQuinte=(l,art)=>art==="quinte" || (art==="leicht" && l.leicht.indexOf("+")>=0);
+const istWechsel=(l,art)=>art==="wechsel" || (art==="leicht" && /,c2 ,g2/.test(l.leicht));
+function bereit(){ ac(); S.started=true; document.getElementById("intro").style.display="none"; }
+function spielOeffnen(mode,diff,clef,sharp){
+  bereit(); S.mode=mode; S.diff=diff; S.clef=clef; S.clefVor=null; S.sharp=!!sharp && diff!=="einsteiger";
+  S.score=0; S.streak=0; S.level=1; S.correctTotal=0; S.gefragt=0; S.anhieb=0;
+  document.getElementById("sharpTgl").checked=S.sharp; syncSharpCtl(); modusUi(); save(); startQuestion(); updateHud(); renderStats(); window.scrollTo(0,0);
+}
+function liedOeffnen(id,lh,hand){
+  bereit(); S.mode="lieder"; S.liedStufe=0; S.liedArt=""; S.nurLeicht=false; S.liedLh=lh||"melodie"; S.liedHand=hand||"r";
+  liedLaden(id); modusUi(); save(); startQuestion(); liedNeuStellen(); window.scrollTo(0,0);
+}
+function liederOeffnen(stufe,leicht){
+  bereit(); S.mode="lieder"; S.liedStufe=stufe; S.liedArt=""; S.nurLeicht=!!leicht; if(leicht){ S.liedLh="leicht"; S.liedHand="l"; }
+  if(!S.lied || !LIEDER.passt(S.lied.lied,liedF())) liedLaden(LIEDER.filter(liedF())[0].id);
+  modusUi(); save(); startQuestion(); liedNeuStellen(); window.scrollTo(0,0);
+}
+const stufeText=k=>()=>"Stufe "+HAT.rally(k)+" erreicht";
+const WEG={ schluessel:"klavier", level:[
+  { id:"k1", titel:"Erste Töne", abz:{s:"🎹",n:"Erste Töne"}, ziel:"Die weißen Tasten um das mittlere C kennen, Noten im Violinschlüssel lesen und eine erste Melodie spielen.", aufgaben:[
+    { id:"lesen2", t:"Noten lesen: Stufe 2 (Einsteiger)", x:"Unter „Lesen“ steht eine Note im System, du spielst sie. Auf den Tasten stehen die Namen. Nach vier richtigen Antworten kommen neue Töne dazu.",
+      auto:()=>HAT.rally("einsteiger|violin|lesen")>=2, stand:stufeText("einsteiger|violin|lesen"), k:[["Noten lesen, Einsteiger",()=>spielOeffnen("lesen","einsteiger","violin")]] },
+    { id:"lesen4", t:"Noten lesen: Stufe 4 (Einsteiger)", x:"Alle Töne vom a unter dem mittleren C bis zum c″ sicher lesen.",
+      auto:()=>HAT.rally("einsteiger|violin|lesen")>=4, stand:stufeText("einsteiger|violin|lesen"), k:[["Noten lesen, Einsteiger",()=>spielOeffnen("lesen","einsteiger","violin")]] },
+    { id:"hoeren2", t:"Töne hören: Stufe 2 (Einsteiger)", x:"Unter „Hören“ klingt ein Ton, du suchst die Taste. Das schult das Ohr für Abstände.",
+      auto:()=>HAT.rally("einsteiger|violin|hoeren")>=2, stand:stufeText("einsteiger|violin|hoeren"), k:[["Töne hören, Einsteiger",()=>spielOeffnen("hoeren","einsteiger","violin")]] },
+    { id:"buns", t:"Erste Melodie: Hot Cross Buns", x:"Drei Töne (E, D, C), Ton für Ton nachspielen.",
+      auto:()=>HAT.lied("buns"), k:[["Hot Cross Buns",()=>liedOeffnen("buns")]] },
+    { id:"entchen", t:"Alle meine Entchen", x:"Sechs Töne vom C aufwärts; die Hand bleibt fast an einer Stelle.",
+      auto:()=>HAT.lied("entchen"), k:[["Alle meine Entchen",()=>liedOeffnen("entchen")]] }
+  ] },
+  { id:"k2", titel:"Melodien mit der rechten Hand", abz:{s:"🎵",n:"Melodien"}, ziel:"Melodien spielen, auch ohne Namen auf den Tasten, und den Daumenuntersatz kennen.", aufgaben:[
+    { id:"m5", t:"Fünf Lieder der Stufe 1", x:"Ton für Ton nachspielen. Ein Lied zählt, wenn es einmal bis zum Ende gespielt ist.",
+      auto:()=>HAT.lieder(l=>l.stufe===1 && echt(l))>=5, stand:()=>HAT.lieder(l=>l.stufe===1 && echt(l))+" von 5 Liedern", k:[["Lieder der Stufe 1",()=>liederOeffnen(1)]] },
+    { id:"normal3", t:"Noten lesen ohne Namen auf den Tasten: Stufe 3 (Normal)", x:"Dieselbe Übung, aber die Tasten sind nicht mehr beschriftet.",
+      auto:()=>HAT.rally("normal|violin|lesen")>=3, stand:stufeText("normal|violin|lesen"), k:[["Noten lesen, Normal",()=>spielOeffnen("lesen","normal","violin")]] },
+    { id:"tonleiter", t:"C-Dur-Tonleiter mit Daumenuntersatz", x:"Acht Töne mit fünf Fingern: Nach dem Mittelfinger geht der Daumen unten durch. Der Fingersatz steht unter den Noten im Liederbuch (🖨 Drucken).",
+      auto:()=>HAT.lied("kl_tonleiter"), k:[["Übung: C-Dur-Tonleiter",()=>liedOeffnen("kl_tonleiter")]] },
+    { id:"sauber1", t:"Ein Lied ohne Fehler", x:"Langsam ist erlaubt: Es zählt, dass kein falscher Ton dabei ist.",
+      auto:()=>HAT.fehlerfrei()>=1, k:[["Lieder der Stufe 1",()=>liederOeffnen(1)]] }
+  ] },
+  { id:"k3", titel:"Die linke Hand kommt dazu", abz:{s:"🤝",n:"Beide Hände"}, ziel:"Den Bassschlüssel lesen und die linke Hand mit einzelnen Tönen mitspielen lassen: erst jede Hand allein, dann beide zusammen.", aufgaben:[
+    { id:"bass3", t:"Bassschlüssel lesen: Stufe 3 (Einsteiger)", x:"Die Noten der linken Hand stehen im Bassschlüssel. Dieselbe Leseübung, andere Linien.",
+      auto:()=>HAT.rally("einsteiger|bass|lesen")>=3, stand:stufeText("einsteiger|bass|lesen"), k:[["Bassschlüssel lesen, Einsteiger",()=>spielOeffnen("lesen","einsteiger","bass")]] },
+    { id:"fuenf", t:"Übung „Fünf Finger, beide Hände“", x:"Beide Hände spielen dasselbe, eine Oktave auseinander. Erst die linke Hand allein, dann beide.",
+      auto:()=>HAT.handLied("b","kl_fuenf"), k:[["Linke Hand allein",()=>liedOeffnen("kl_fuenf","leicht","l")],["Beide Hände",()=>liedOeffnen("kl_fuenf","leicht","b")]] },
+    { id:"links1", t:"Linke Hand allein: Alle meine Entchen", x:"Im leichten Satz spielt die linke Hand einen Ton je Takt: C, F oder G. Geschafft ist die Aufgabe mit einem beliebigen Lied.",
+      auto:()=>HAT.hand("l",echt)>=1, k:[["Alle meine Entchen, linke Hand",()=>liedOeffnen("entchen","leicht","l")]] },
+    { id:"beide1", t:"Beide Hände: Alle meine Entchen", x:"Rechts die Melodie, links ein Ton je Takt. Jeder Schritt wartet, bis beide Töne gedrückt sind; das Tempo bestimmst du.",
+      auto:()=>HAT.hand("b",echt)>=1, k:[["Alle meine Entchen, beide Hände",()=>liedOeffnen("entchen","leicht","b")]] },
+    { id:"beide3", t:"Drei Lieder mit beiden Händen", x:"Mit dem Knopf „leichte linke Hand“ zeigt die Liste nur Lieder mit leichtem Satz: einzelne Töne oder Quinten, keine Dreiklänge.",
+      auto:()=>HAT.hand("b",echt)>=3, stand:()=>HAT.hand("b",echt)+" von 3 Liedern", k:[["Lieder mit leichter linker Hand",()=>liederOeffnen(0,true)]] }
+  ] },
+  { id:"k4", titel:"Quinten und Wechselbass", abz:{s:"🎼",n:"Begleitung"}, ziel:"Die linke Hand bekommt mehr zu tun: zwei Töne zugleich (Quinten) und Grundton und Quinte im Wechsel. Noch ohne Dreiklänge.", aufgaben:[
+    { id:"quinten", t:"Übung „Quinten in der linken Hand“", x:"Kleiner Finger und Daumen greifen zwei Töne und lassen sie den ganzen Takt liegen.",
+      auto:()=>HAT.handLied("b","kl_quinten"), k:[["Linke Hand allein",()=>liedOeffnen("kl_quinten","leicht","l")],["Beide Hände",()=>liedOeffnen("kl_quinten","leicht","b")]] },
+    { id:"quintlied", t:"Ein Lied mit Quinten", x:"Drunken Sailor und Row, Row, Row Your Boat haben im leichten Satz Quinten; bei jedem anderen Lied geht es mit „links: Quinten“.",
+      auto:()=>HAT.hand("b",(l,art)=>echt(l) && istQuinte(l,art))>=1, k:[["Drunken Sailor",()=>liedOeffnen("sailor","leicht","b")],["Row, Row, Row Your Boat",()=>liedOeffnen("row","leicht","b")]] },
+    { id:"wechsel", t:"Ein Lied mit Wechselbass", x:"Links wechseln Grundton und Quinte einander ab. Hänschen klein hat das im leichten Satz; bei jedem anderen Lied geht es mit „links: Wechselbass“.",
+      auto:()=>HAT.hand("b",(l,art)=>echt(l) && istWechsel(l,art))>=1, k:[["Hänschen klein",()=>liedOeffnen("haenschen","leicht","b")],["Skip to My Lou",()=>liedOeffnen("skip","leicht","b")]] },
+    { id:"walzer", t:"Ein Lied im Dreivierteltakt", x:"Drei Schläge je Takt, mit beiden Händen.",
+      auto:()=>HAT.hand("b",l=>l.takt==="3/4")>=1, k:[["Kuckuck",()=>liedOeffnen("kuckuck","leicht","b")],["Stille Nacht",()=>liedOeffnen("stille","leicht","b")],["O du lieber Augustin, Wechselbass",()=>liedOeffnen("augustin","wechsel","b")]] },
+    { id:"beide8", t:"Acht Lieder mit beiden Händen", x:"Übung macht den Unterschied: Je mehr Lieder, desto selbstverständlicher laufen die Hände zusammen.",
+      auto:()=>HAT.hand("b",echt)>=8, stand:()=>HAT.hand("b",echt)+" von 8 Liedern", k:[["Lieder mit leichter linker Hand",()=>liederOeffnen(0,true)]] }
+  ] },
+  { id:"k5", titel:"Dreiklänge und schwarze Tasten", abz:{s:"🌟",n:"Akkorde"}, ziel:"Die linke Hand greift ganze Akkorde aus drei Tönen, und die schwarzen Tasten kommen dazu.", aufgaben:[
+    { id:"akk1", t:"Ein Lied mit Akkorden links", x:"„links: Akkorde“ wählen: Die linke Hand greift drei Töne zugleich. Die Griffe liegen eng beieinander.",
+      auto:()=>HAT.hand("b",(l,art)=>art==="akkord")>=1, k:[["Alle meine Entchen mit Akkorden",()=>liedOeffnen("entchen","akkord","b")]] },
+    { id:"schwarz3", t:"Schwarze Tasten lesen: Stufe 3 (Normal)", x:"Unter „Lesen“ das Häkchen „schwarze Tasten“ setzen: Jetzt kommen Töne mit ♯ dazu.",
+      auto:()=>HAT.rally("normal|violin|lesen|#")>=3, stand:stufeText("normal|violin|lesen|#"), k:[["Noten lesen mit schwarzen Tasten",()=>spielOeffnen("lesen","normal","violin",true)]] },
+    { id:"st2", t:"Fünf Lieder der Stufe 2", x:"Mit Achteln, punktierten Noten und Auftakt.",
+      auto:()=>HAT.lieder(l=>l.stufe===2 && echt(l))>=5, stand:()=>HAT.lieder(l=>l.stufe===2 && echt(l))+" von 5 Liedern", k:[["Lieder der Stufe 2",()=>liederOeffnen(2)]] },
+    { id:"akk3", t:"Drei Lieder mit Akkorden links", x:"Zum Beispiel Stille Nacht, Freude schöner Götterfunken oder Oh! Susanna.",
+      auto:()=>HAT.hand("b",(l,art)=>art==="akkord")>=3, stand:()=>HAT.hand("b",(l,art)=>art==="akkord")+" von 3 Liedern", k:[["Stille Nacht mit Akkorden",()=>liedOeffnen("stille","akkord","b")],["Freude schöner Götterfunken mit Akkorden",()=>liedOeffnen("freude","akkord","b")]] }
+  ] },
+  { id:"k6", titel:"Gebrochene Akkorde und erste Klassik", abz:{s:"🏆",n:"Klavierspieler"}, ziel:"Die linke Hand zerlegt Akkorde in einzelne Töne, und die ersten Stücke stehen so da, wie sie geschrieben wurden.", aufgaben:[
+    { id:"gebrochen", t:"Ein Lied mit gebrochenen Akkorden", x:"„links: gebrochene Akkorde“ wählen: derselbe Griff, aber Ton für Ton nacheinander.",
+      auto:()=>HAT.hand("b",(l,art)=>art==="gebrochen")>=1, k:[["Stille Nacht, gebrochene Akkorde",()=>liedOeffnen("stille","gebrochen","b")]] },
+    { id:"bassN", t:"Bassschlüssel ohne Namen auf den Tasten: Stufe 4 (Normal)", x:"Bis hinunter zum großen C.",
+      auto:()=>HAT.rally("normal|bass|lesen")>=4, stand:stufeText("normal|bass|lesen"), k:[["Bassschlüssel lesen, Normal",()=>spielOeffnen("lesen","normal","bass")]] },
+    { id:"satz", t:"Ein Stück mit ausgeschriebener linker Hand", x:"Im Menuett in G hat die linke Hand eine eigene Stimme. Erst jede Hand allein.",
+      auto:()=>HAT.hand("b",(l,art)=>art==="satz")>=1, k:[["Menuett in G, linke Hand",()=>liedOeffnen("menuett","satz","l")],["Menuett in G, beide Hände",()=>liedOeffnen("menuett","satz","b")]] },
+    { id:"st3", t:"Drei Stücke der Stufe 3 oder 4", x:"Mit Vorzeichen und Läufen, zum Beispiel Greensleeves oder das Thema von „Für Elise“.",
+      auto:()=>HAT.lieder(l=>l.stufe>=3 && echt(l))>=3, stand:()=>HAT.lieder(l=>l.stufe>=3 && echt(l))+" von 3 Stücken", k:[["Stücke der Stufe 3",()=>liederOeffnen(3)]] },
+    { id:"experte3", t:"Noten lesen für Experten: Stufe 3", x:"Große Klaviatur über drei Oktaven.",
+      auto:()=>HAT.rally("expert|violin|lesen")>=3, stand:stufeText("expert|violin|lesen"), k:[["Noten lesen, Experte",()=>spielOeffnen("lesen","expert","violin")]] }
+  ] }
+], extra:[
+  { id:"tage3", s:"🌱", n:"Drei Übetage", x:"An drei verschiedenen Tagen geübt", hat:()=>HAT.tage()>=3, stand:()=>HAT.tage()+" von 3" },
+  { id:"tage10", s:"🌿", n:"Zehn Übetage", x:"An zehn verschiedenen Tagen geübt", hat:()=>HAT.tage()>=10, stand:()=>HAT.tage()+" von 10" },
+  { id:"tage30", s:"🌳", n:"30 Übetage", x:"An dreißig verschiedenen Tagen geübt", hat:()=>HAT.tage()>=30, stand:()=>HAT.tage()+" von 30" },
+  { id:"lieder10", s:"🎶", n:"Zehn Lieder", x:"Zehn Lieder mit der rechten Hand zu Ende gespielt (ohne Übungen)", hat:()=>HAT.lieder(echt)>=10, stand:()=>HAT.lieder(echt)+" von 10" },
+  { id:"lieder25", s:"📚", n:"25 Lieder", x:"25 Lieder mit der rechten Hand zu Ende gespielt (ohne Übungen)", hat:()=>HAT.lieder(echt)>=25, stand:()=>HAT.lieder(echt)+" von 25" },
+  { id:"sauber", s:"✨", n:"Fehlerfrei", x:"Fünf Lieder oder Übungen ohne einen falschen Ton gespielt", hat:()=>HAT.fehlerfrei()>=5, stand:()=>HAT.fehlerfrei()+" von 5" },
+  { id:"winter", s:"🎄", n:"Weihnachten", x:"Drei Weihnachtslieder gespielt", hat:()=>HAT.lieder(l=>l.art==="weihnacht")>=3, stand:()=>HAT.lieder(l=>l.art==="weihnacht")+" von 3" },
+  { id:"korea", s:"한", n:"Arirang", x:"Ein koreanisches Lied gespielt", hat:()=>HAT.lieder(l=>l.art==="korea")>=1 },
+  { id:"beide", s:"🎸", n:"Zwei Instrumente", x:"Dasselbe Lied am Klavier und auf der Gitarre gespielt", hat:()=>HAT.gitarre() }
+] };
+// Neue Abzeichen melden. Beim allerersten Aufruf gilt alles schon Erreichte als bekannt.
+function abzPruefen(){
+  if(!Array.isArray(S.abz)){ S.abz=LERNWEG.stand(WEG,S.haken).abz; save(); return false; }
+  const neu=LERNWEG.neue(WEG,S.haken,S.abz);
+  if(!neu.length) return false;
+  S.abz=S.abz.concat(neu.map(a=>a.id)); save();
+  toast("Abzeichen erreicht: "+neu.map(a=>a.s+" "+a.n).join(", "));
+  if(S.mode==="lernweg") wegZeigen();
+  return true;
+}
+function wegZeigen(){
+  LERNWEG.zeichne(document.getElementById("weg"),WEG,{haken:S.haken,abhaken:(id,an)=>{
+    if(an){ S.haken[id]=1; merkTag(); } else delete S.haken[id];
+    save(); if(!abzPruefen()) wegZeigen();
+  }});
+}
+
+// ---------------- E-Piano am USB-Anschluss (Web MIDI) ----------------
+// Verbundene Tasteninstrumente melden jeden Tastendruck; er zaehlt wie ein Tippen auf die Klaviatur der Seite. Ein Klick auf den Knopf
+// schaltet danach den Ton der Seite fuer gespielte Tasten aus oder ein (ein E-Piano klingt selbst, ein reines Tastenbrett nicht).
+let MIDI=null;
+const midiKnopf=document.getElementById("midiBtn");
+function midiEingang(ev){
+  const d=ev.data; if(!d || d.length<3) return;
+  if((d[0]&0xf0)===0x90 && d[2]>0) submit(d[1],S.midiStumm);      // Taste gedrueckt (Note an mit Anschlagstaerke)
+}
+function midiHoeren(){
+  const namen=[]; MIDI.inputs.forEach(e=>{ e.onmidimessage=midiEingang; namen.push(e.name||"E-Piano"); });
+  midiKnopf.textContent=namen.length ? "🎹 "+namen[0]+(S.midiStumm?" · Ton der Seite aus":" · Ton der Seite an") : "🎹 kein E-Piano gefunden";
+  midiKnopf.classList.toggle("on",namen.length>0);
+  return namen.length;
+}
+async function midiVerbinden(leise){
+  try{
+    MIDI=await navigator.requestMIDIAccess(); MIDI.onstatechange=()=>midiHoeren();
+    const n=midiHoeren(); S.midi=n>0; save();
+    if(!leise) setFeedback(n ? "E-Piano verbunden: Die Tasten des Instruments zählen jetzt. Noch ein Klick auf den Knopf schaltet den Ton der Seite aus." : "Kein Gerät gefunden. Das E-Piano per USB anschließen und einschalten, dann noch einmal.","","🎹",n?"fok":"");
+  }catch(e){
+    MIDI=null; midiKnopf.textContent="🎹 E-Piano: kein Zugriff";
+    if(!leise) setFeedback("Der Browser erlaubt den Zugriff auf das E-Piano nicht.","","😅","fbad");
+  }
+}
+if(!navigator.requestMIDIAccess) midiKnopf.style.display="none";   // Browser ohne diese Schnittstelle: Knopf weglassen
+midiKnopf.addEventListener("click",()=>{
+  if(MIDI && midiKnopf.classList.contains("on")){ S.midiStumm=!S.midiStumm; save(); midiHoeren(); return; }
+  midiVerbinden(false);
 });
 
 // ---------------- Debug-API fuer Tests ----------------
@@ -784,6 +1113,8 @@ window.GAME={
   get level(){return S.level}, set level(v){S.level=Math.max(1,Math.min(4,v));updateHud()},
   get mode(){return S.mode}, set mode(v){S.mode=v; modusUi();},
   get lied(){return S.lied}, liedLaden:id=>{liedLaden(id);liedZeigen();},
+  S:S, get WEG(){return WEG}, HAT:HAT, wegZeigen:()=>wegZeigen(), abzPruefen:()=>abzPruefen(), midiEingang:ev=>midiEingang(ev), rallyKey:()=>rallyKey(),
+  liedHand:h=>{ S.liedHand=h; liedNeuStellen(); }, liedLh:a=>{ S.liedLh=a; liedNeuStellen(); },
   get clef(){return S.clef}, set clef(v){S.clef=v;buildKb();
     document.querySelectorAll("#clefSeg button").forEach(x=>x.classList.toggle("on",x.dataset.clef===v));},
   get sharp(){return S.sharp}, set sharp(v){S.sharp=(!!v)&&S.diff!=="einsteiger";},
@@ -812,7 +1143,9 @@ document.getElementById("startBtn").addEventListener("click",()=>{
   buildKb(); startQuestion(); updateHud(); renderStats();
 });
 document.getElementById("sharpTgl").checked=S.sharp;
-syncSharpCtl(); modusUi(); buildKb(); updateHud(); renderStats();
+syncSharpCtl(); modusUi(); buildKb(); updateHud(); renderStats(); abzPruefen();
+if(S.mode==="lernweg" && !S.direkt) wegZeigen();
+if(S.midi && navigator.requestMIDIAccess) midiVerbinden(true);            // war beim letzten Mal ein E-Piano verbunden, gleich wieder verbinden
 if(S.direkt){ S.started=true; document.getElementById("intro").style.display="none"; startQuestion(); updateHud(); renderStats(); }   // verlinktes Lied ohne Startbild zeigen; der Ton wird beim ersten Tastendruck freigeschaltet
 // Offline-Ablage auch bei direktem Einstieg (Lesezeichen) einrichten
 if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("../../../sw.js").catch(()=>{});

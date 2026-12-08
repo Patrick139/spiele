@@ -1,13 +1,15 @@
 // notensatz.js — zeichnet ein Lied aus lieder.js als Noten, Tabulatur, Klaviersystem oder Liedblatt. Gemeinsam fuer Gitarre, Klavier und Liederbuch.
 // Kein Modul; globales Objekt NOTENSATZ. Braucht LIEDER (lieder.js), fuer Griffbilder im Liedblatt auch AKKORDE (akkorde.js).
-//   NOTENSATZ.zeichne(lied, opt) -> { zeilen: [SVG je Notenzeile], zeileVon: [Zeile je Ton], markiere(pos) }
+//   NOTENSATZ.zeichne(lied, opt) -> { zeilen: [SVG je Notenzeile], zeileVon: [Zeile je Ton], markiere(pos),
+//                                    zeileVonL: [Zeile je Anschlag der linken Hand], markiereLinks(pos) }
 //     opt.breite    Breite einer Zeile in Zeicheneinheiten (1000 = Druck und PC, rund 480 = Handy)
 //     opt.gewicht   wie viel in eine Zeile passt (17 = Druck; kleiner = weniger Takte je Zeile)
 //     opt.noten     Notensystem zeigen;  opt.gitarre  Violinschluessel mit 8 (Gitarre klingt eine Oktave tiefer)
 //     opt.tab       Tabulatur zeigen; opt.lage(nr) liefert {s, f} = Saite (0 = tiefe E) und Bund fuer den Ton nr
-//     opt.bass      linke Hand: "grund", "akkord", "gebrochen" oder "satz" (siehe LIEDER.begleitung)
+//     opt.bass      linke Hand: eine Art aus LIEDER.HAND, z. B. "leicht", "grund", "quinte", "akkord" (siehe LIEDER.begleitung)
 //     opt.akkorde   Akkordnamen ueber den Noten;  opt.namen  Tonnamen an den Noten;  opt.taktart  false = Taktart weglassen (Schaubilder)
 //   NOTENSATZ.liedblatt(lied, opt) -> Element mit Griffbildern, Text mit Akkorden darueber, weiteren Strophen (lied.strophen) und Akkordfolge je Takt
+//   NOTENSATZ.stil()   legt die Formatvorlage an (fuer Seiten, die z. B. ein Schlagmuster zeigen, bevor das erste Lied gezeichnet ist)
 // Farben kommen aus der Seite: Die Zeichnung nimmt die Schriftfarbe; "ton jetzt" und "ton fertig" faerben den naechsten und die gespielten Toene
 // (--ns-jetzt, --ns-fertig, --ns-papier, --ns-marke).
 var NOTENSATZ = (function () {
@@ -17,7 +19,7 @@ var NOTENSATZ = (function () {
   function breit(d) { return d <= 0.25 ? 0.64 : d <= 0.5 ? 0.82 : d <= 0.75 ? 0.98 : d <= 1 ? 1.12 : d <= 1.5 ? 1.36 : d <= 2 ? 1.6 : d <= 3 ? 2 : 2.4; }
   var PUNKT = { 0.75: 1, 1.5: 1, 3: 1, 6: 1 };
   var CSS = ".ns-zeile{display:block;width:100%;height:auto;overflow:visible;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}" +
-    ".ns-zeile .ton.jetzt{color:var(--ns-jetzt,#c4572a)}.ns-zeile .ton.fertig{color:var(--ns-fertig,#3f9c55)}" +
+    ".ns-zeile .ton.jetzt,.ns-zeile .lton.jetzt{color:var(--ns-jetzt,#c4572a)}.ns-zeile .ton.fertig,.ns-zeile .lton.fertig{color:var(--ns-fertig,#3f9c55)}" +
     ".ns-zeile .ns-hg{fill:var(--ns-papier,#fff)}.ns-zeile .ton.jetzt .ns-hg{fill:var(--ns-marke,#f3c13a)}" +
     ".ns-blatt{line-height:1.3}.ns-griffe{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 14px}.ns-griffe figure{margin:0;text-align:center;width:92px;cursor:pointer}" +
     ".ns-griffe figure svg{width:100%;height:auto;display:block}.ns-griffe figcaption{font-size:12px;opacity:.75}.ns-griffe b{font-size:17px}" +
@@ -44,8 +46,9 @@ var NOTENSATZ = (function () {
       return { takt: e.takt, tt: e.tt, dauer: e.dauer, pause: !!e.pause, bind: e.bind, geb: e.geb, nr: e.nr, name: e.pause ? "" : LIEDER.tonName(e.bst, e.alt),
         koepfe: e.pause ? [] : e.koepfe.map(function (x) { return { stufe: x.stufe, alt: x.alt }; }) };
     });
+    var lnr = 0;                                                                     // Anschlaege der linken Hand zaehlen (ohne Pausen und angebundene Noten)
     var bas = bassAn ? LIEDER.begleitung(lied, o.bass).map(function (e) {
-      return { takt: e.takt, tt: e.tt, dauer: e.dauer, pause: e.pause, bind: e.bind, geb: e.geb, nr: -1, koepfe: e.koepfe.map(function (x) { return { stufe: x.stufe, alt: x.alt }; }).sort(function (a, b) { return a.stufe - b.stufe; }) };
+      return { takt: e.takt, tt: e.tt, dauer: e.dauer, pause: e.pause, bind: e.bind, geb: e.geb, nr: -1, lnr: e.pause ? -1 : e.geb ? lnr - 1 : lnr++, koepfe: e.koepfe.map(function (x) { return { stufe: x.stufe, alt: x.alt }; }).sort(function (a, b) { return a.stufe - b.stufe; }) };
     }) : [];
     // Versetzungszeichen: nur zeigen, wo ein Ton von der Tonart oder vom Stand im Takt abweicht
     function versetzung(liste) {
@@ -92,7 +95,7 @@ var NOTENSATZ = (function () {
     if (o.tab) { Y.tOben = y + (o.noten ? 1.1 * g : 0.9 * g); Y.tUnten = Y.tOben + 5 * tg; y = Y.tUnten + 1.3 * g; }
     var H = y + 0.3 * g;
 
-    var zeileVon = [], svgs = [], alleToene = [];
+    var zeileVon = [], zeileVonL = [], svgs = [], alleToene = [], alleLinks = [];
 
     zeilen.forEach(function (takte, znr) {
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, class: "ns-zeile", role: "img", "aria-label": lied.titel + ", Zeile " + (znr + 1) });
@@ -183,7 +186,7 @@ var NOTENSATZ = (function () {
 
           ev.forEach(function (e) {
             var ganzerTakt = e.pause && ev.length === 1 && t.lang === M.lang, xx = ganzerTakt ? t.x0 + t.breite / 2 : xVon(e);
-            var G = el("g", e.nr >= 0 ? { class: "ton", "data-nr": e.nr } : {});
+            var G = el("g", e.nr >= 0 ? { class: "ton", "data-nr": e.nr } : e.lnr >= 0 ? { class: "lton", "data-lnr": e.lnr } : {});
             svg.appendChild(G); e.G = G; e.x = xx;
             function L(x1, y1, x2, y2, w) { G.appendChild(el("line", { x1: x1, y1: y1, x2: x2, y2: y2, stroke: F, "stroke-width": w || 0.12 * g, "stroke-linecap": "butt" })); }
             if (e.pause) { pause(G, xx, mitteY, ganzerTakt ? 4 : e.dauer); return; }
@@ -301,13 +304,18 @@ var NOTENSATZ = (function () {
 
       svgs.push(svg);
       [].forEach.call(svg.querySelectorAll(".ton"), function (G) { var nr = +G.getAttribute("data-nr"); zeileVon[nr] = znr; (alleToene[nr] = alleToene[nr] || []).push(G); });
+      [].forEach.call(svg.querySelectorAll(".lton"), function (G) { var nr = +G.getAttribute("data-lnr"); if (zeileVonL[nr] === undefined) zeileVonL[nr] = znr; (alleLinks[nr] = alleLinks[nr] || []).push(G); });
     });
 
     return {
-      zeilen: svgs, zeileVon: zeileVon, toene: M.toene.length,
-      // Toene vor pos als gespielt faerben, den Ton pos als naechsten
-      markiere: function (pos, ohneFertig) {
-        alleToene.forEach(function (liste, nr) { liste.forEach(function (G) { G.setAttribute("class", "ton" + (nr === pos ? " jetzt" : nr < pos && !ohneFertig ? " fertig" : "")); }); });
+      zeilen: svgs, zeileVon: zeileVon, zeileVonL: zeileVonL, toene: M.toene.length, links: alleLinks.length,
+      // Toene vor pos als gespielt faerben, den Ton pos als naechsten (ohneJetzt: der naechste Ton ist noch nicht dran und bleibt ungefaerbt)
+      markiere: function (pos, ohneFertig, ohneJetzt) {
+        alleToene.forEach(function (liste, nr) { liste.forEach(function (G) { G.setAttribute("class", "ton" + (nr === pos && !ohneJetzt ? " jetzt" : nr < pos && !ohneFertig ? " fertig" : "")); }); });
+      },
+      // dasselbe fuer die linke Hand: pos zaehlt ihre Anschlaege (ein Griff aus mehreren Toenen ist ein Anschlag)
+      markiereLinks: function (pos, ohneFertig, ohneJetzt) {
+        alleLinks.forEach(function (liste, nr) { liste.forEach(function (G) { G.setAttribute("class", "lton" + (nr === pos && !ohneJetzt ? " jetzt" : nr < pos && !ohneFertig ? " fertig" : "")); }); });
       }
     };
   }
@@ -362,5 +370,5 @@ var NOTENSATZ = (function () {
     return d;
   }
 
-  return { zeichne: zeichne, liedblatt: liedblatt };
+  return { zeichne: zeichne, liedblatt: liedblatt, stil: stil };
 })();
