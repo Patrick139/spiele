@@ -5,9 +5,11 @@
 // Ein Lied:  id (nie aendern, daran haengen die gespeicherten Haken), titel, titel2 (Titel in der Originalsprache, z. B. koreanisch),
 //            von (Herkunft), art (Schluessel aus ARTEN), stufe 1 bis 4,
 //            takt ("4/4", "3/4", "3/8"), tonart ("C", "G", "D", "Am", "Em", "Dm", "Hm"), tempo (Viertel je Minute),
-//            noten (Melodie), links (ausgeschriebene linke Hand, selten), text (Zeilen mit Akkorden in eckigen Klammern), vz (Vorzeichen
-//            abweichend von der Tonart, z. B. 0 bei dorischen Liedern), dazu (Zeilen unter dem Liedblatt, z. B. Umschrift und Uebersetzung),
-//            nur ("klavier": fuer die Gitarre zu tief), dicht (kleiner als 1: Noten enger setzen, fuer Stuecke aus lauter Sechzehnteln).
+//            noten (Melodie), links (ausgeschriebene linke Hand, selten), leicht (leichte linke Hand, ausgeschrieben: einzelne Toene oder
+//            Quinten, keine Dreiklaenge), text (Zeilen mit Akkorden in eckigen Klammern), vz (Vorzeichen abweichend von der Tonart, z. B. 0 bei
+//            dorischen Liedern), dazu (Zeilen unter dem Liedblatt, z. B. Umschrift und Uebersetzung), nur ("klavier": fuer die Gitarre zu tief
+//            oder zweihaendig gedacht; "gitarre": Uebung nur fuer die Gitarre), lage (Gitarre: in dieser Lage greifen, z. B. 5 = Zeigefinger im
+//            5. Bund; ohne Angabe moeglichst tief am Hals), dicht (kleiner als 1: Noten enger setzen, fuer Stuecke aus lauter Sechzehnteln).
 // Die Reihenfolge in der Liste ist frei; am Ende der Datei wird nach Stufen geordnet.
 // Schreibweise der Melodie: Zeichen durch Leerzeichen getrennt, Takte durch "|".
 //   c d e f g a h     Stammtoene (deutsch: h, nicht b), c = c′ (mittleres C)
@@ -24,10 +26,24 @@
 // Ein kuerzerer erster Takt ist ein Auftakt; der letzte Takt ist dann um so viel kuerzer.
 // LIEDER.toene(lied, c) liefert die spielbaren Toene der Melodie {m, dauer, t, takt, name}; c = MIDI-Nummer, auf der das "c" liegen soll
 // (Klavier 60 = c′, Gitarre 48 = klingendes c, A-Saite 3. Bund). LIEDER.lesen(lied) liefert alles fuer den Notensatz,
-// LIEDER.begleitung(lied, art) die linke Hand ("grund", "akkord", "gebrochen" aus den Akkorden berechnet, "satz" = ausgeschrieben).
+// LIEDER.begleitung(lied, art) die linke Hand: "grund", "quinte", "wechsel", "akkord", "gebrochen" aus den Akkorden berechnet,
+// "leicht" und "satz" = ausgeschrieben (Felder leicht und links). LIEDER.HAND beschreibt diese Arten in der Reihenfolge, in der man sie lernt.
+// LIEDER.stelle(m, lage) nennt Saite und Bund fuer einen klingenden Ton auf der Gitarre.
 var LIEDER = {
   STUFEN: ["", "Stufe 1 · erste Lieder, nur Stammtöne", "Stufe 2 · Achtel, punktierte Noten, Auftakt", "Stufe 3 · Vorzeichen, Läufe, mehr Akkorde", "Stufe 4 · klassische Stücke"],
-  ARTEN: { kinder: "Kinderlieder", volk: "Volkslieder", weihnacht: "Weihnachten", welt: "Aus aller Welt", korea: "Korea", rock: "Rock und Blues", klassik: "Klassik" },
+  ARTEN: { kinder: "Kinderlieder", volk: "Volkslieder", weihnacht: "Weihnachten", welt: "Aus aller Welt", korea: "Korea", rock: "Rock und Blues", klassik: "Klassik", technik: "Übungen" },
+  // Linke Hand am Klavier, vom Leichten zum Schweren. kurz = Name in Auswahllisten, lang = Name auf dem Notenblatt, x = Erklaerung.
+  HAND: [
+    { k: "melodie", kurz: "nur Melodie", lang: "nur Melodie (rechte Hand)", x: "Nur die Melodie für die rechte Hand. Die Akkordnamen über den Noten zeigen, was die linke Hand dazu greifen kann." },
+    { k: "leicht", kurz: "links: leichter Satz", lang: "beide Hände: leichter Satz", x: "Rechts die Melodie, links eine ausgeschriebene leichte Begleitung: einzelne Töne oder zwei Töne im Abstand einer Quinte, noch keine Dreiklänge. Die linke Hand bleibt fast an einer Stelle." },
+    { k: "grund", kurz: "links: ein Basston", lang: "beide Hände: links ein Basston", x: "Rechts die Melodie, links ein einzelner Basston je Akkord (sein Grundton). Der leichteste Einstieg in das Spiel mit beiden Händen." },
+    { k: "quinte", kurz: "links: Quinten", lang: "beide Hände: links Quinten", x: "Rechts die Melodie, links zwei Töne zugleich: Grundton und Quinte, mit kleinem Finger und Daumen gegriffen. Klingt voller als ein einzelner Ton und ist noch kein Dreiklang." },
+    { k: "wechsel", kurz: "links: Wechselbass", lang: "beide Hände: links Wechselbass", x: "Rechts die Melodie, links wechseln Grundton und Quinte einander ab, Ton für Ton (im 3/4-Takt: Grundton, dann zweimal die Quinte). Die linke Hand bekommt einen eigenen Rhythmus." },
+    { k: "akkord", kurz: "links: Akkorde", lang: "beide Hände: links Akkorde", x: "Rechts die Melodie, links der Akkord als Griff mit drei Tönen. Die Griffe liegen eng beieinander, die Hand bleibt fast an einer Stelle." },
+    { k: "gebrochen", kurz: "links: gebrochene Akkorde", lang: "beide Hände: links gebrochene Akkorde", x: "Rechts die Melodie, links derselbe Griff, aber Ton für Ton nacheinander (im 3/4-Takt: Basston, dann zweimal die beiden oberen Töne)." },
+    { k: "satz", kurz: "links: ausgeschrieben", lang: "beide Hände, ausgeschrieben", x: "Beide Hände ausgeschrieben, die linke Hand hat eine eigene Stimme." }
+  ],
+  hand: function (k) { for (var i = 0; i < this.HAND.length; i++) if (this.HAND[i].k === k) return this.HAND[i]; return this.HAND[0]; },
   liste: [
     // ---------- Stufe 1 ----------
     { id: "entchen", titel: "Alle meine Entchen", von: "Kinderlied, 19. Jh.", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 100,
@@ -272,7 +288,85 @@ var LIEDER = {
     { id: "riff_e", titel: "Rock-Riff in E (tiefe Saiten)", von: "Übungsstück", art: "rock", stufe: 2, takt: "4/4", tonart: "Em", tempo: 104,
       noten: "[E5] ,e/ ,e/ ,g/ ,e/ ,a/ ,e/ ,g/ ,a/ | ,e/ ,e/ ,g/ ,e/ ,h/ ,a/ ,g | ,e/ ,e/ ,g/ ,e/ ,a/ ,e/ ,g/ ,a/ | ,e/ ,e/ ,g/ ,e/ d/ ,h/ ,a/ ,g/ | " +
              "[A5] ,a/ ,a/ c/ ,a/ d/ ,a/ c/ d/ | ,a/ ,a/ c/ ,a/ e/ d/ c | [E5] ,e/ ,e/ ,g/ ,e/ ,a/ ,e/ ,g/ ,a/ | ,h/ ,h/ ,a/ ,a/ ,g/ ,fis/ ,e",
-      dazu: ["Eigenes Übungsstück auf den drei tiefen Saiten, fast nur leere Saiten und 2. und 3. Bund. Mit Verzerrung und leicht abgedämpft (Handballen an der Brücke) klingt es nach Rock. Erst langsam und gleichmäßig, dann schneller."] }
+      dazu: ["Eigenes Übungsstück auf den drei tiefen Saiten, fast nur leere Saiten und 2. und 3. Bund. Mit Verzerrung und leicht abgedämpft (Handballen an der Brücke) klingt es nach Rock. Erst langsam und gleichmäßig, dann schneller."] },
+    // ---------- dritte Runde: weitere Lieder mit wenigen Akkorden, zwei klassische Themen ----------
+    { id: "skip", titel: "Skip to My Lou", von: "Tanzlied aus den USA, 19. Jh.", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 112,
+      noten: "[C] e e c c | e e g2 | [G7] d d ,h ,h | d d f2 | [C] e e c c | e e g2 | [G7] d e/ f/ e d | [C] c2 c2",
+      text: ["[C]Lost my partner, what’ll I do? [G7]Lost my partner, what’ll I do?", "[C]Lost my partner, what’ll I do? [G7]Skip to my Lou, my [C]darling.",
+             "[C]Lou, Lou, skip to my Lou, [G7]Lou, Lou, skip to my Lou,", "[C]Lou, Lou, skip to my Lou, [G7]skip to my Lou, my [C]darling."],
+      dazu: ["Zwei Akkorde reichen: C und G7, jeder bleibt zwei Takte liegen. Der Kehrvers („Lou, Lou“) hat dieselbe Melodie wie die Strophe."] },
+    { id: "oldman", titel: "This Old Man", von: "Zähllied aus England, überliefert", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 108,
+      noten: "[C] g e g2 | g e g2 | [F] a g f e | [G7] d e f e/ f/ | [C] g c c/ c/ c | c/ d/ e/ f/ g2 | [G7] g d d f | [C] e d c2",
+      text: ["[C]This old man, he played one,", "[F]he played knick-knack [G7]on my thumb,", "with a [C]knick-knack paddywhack, give a dog a bone,", "[G7]this old man came [C]rolling home."] },
+    { id: "avignon", titel: "Sur le pont d’Avignon", von: "Volkslied aus Frankreich", art: "welt", stufe: 1, takt: "2/4", tonart: "C", tempo: 100,
+      noten: "[C] c/ c/ c | [G7] d/ d/ d | [C] e/ f/ g/ c/ | [G7] ,h/ c/ d/ ,g/ | [C] c/ c/ c | [G7] d/ d/ d | [C] e/ f/ g/ c/ | [G7] d/ ,h/ [C] c",
+      text: ["[C]Sur le pont [G7]d’Avignon, [C]l’on y danse, [G7]l’on y danse,", "[C]sur le pont [G7]d’Avignon, [C]l’on y danse [G7]tous en [C]rond."] },
+    { id: "wenceslas", titel: "Good King Wenceslas", von: "Melodie aus der Sammlung Piae Cantiones 1582, Text John Mason Neale 1853", art: "weihnacht", stufe: 1, takt: "4/4", tonart: "C", tempo: 108,
+      noten: "[C] c c c d | c c ,g2 | [F] ,a ,g [G7] ,a ,h | [C] c2 c2 | [C] c c c d | c c ,g2 | [F] ,a ,g [G7] ,a ,h | [C] c2 c2 | " +
+             "[C] g f e d | [G7] e d [C] c2 | [F] ,a ,g [G7] ,a ,h | [C] c2 c2 | [C] ,g ,g [G7] ,a ,h | [C] c c [G7] d2 | [C] g f e d | [C] c2 [F] f2 | [C] c4",
+      text: ["[C]Good King Wenceslas looked out [F]on the [G7]feast of [C]Stephen,", "[C]when the snow lay round about, [F]deep and [G7]crisp and [C]even.",
+             "[C]Brightly shone the [G7]moon that [C]night, [F]though the [G7]frost was [C]cruel,", "[C]when a [G7]poor man [C]came in [G7]sight, [C]gath’ring winter [F]fu[C]el."] },
+    { id: "augustin", titel: "O du lieber Augustin", von: "Volkslied aus Wien, um 1800", art: "volk", stufe: 2, takt: "3/4", tonart: "C", tempo: 126,
+      noten: "[C] g1.5 a/ g/ f/ | e c c | [G7] d ,g ,g | [C] e c c | [C] g1.5 a/ g/ f/ | e c c | [G7] d ,g ,g | [C] c3 | " +
+             "[G7] d ,g ,g | [C] e c c | [G7] d ,g ,g | [C] e c c | [C] g1.5 a/ g/ f/ | e c c | [G7] d ,g ,g | [C] c3",
+      text: ["[C]O du lieber Augustin, [G7]Augustin, [C]Augustin,", "[C]o du lieber Augustin, [G7]alles ist [C]hin.",
+             "[G7]Geld ist weg, [C]Mäd’l ist weg, [G7]alles weg, [C]alles weg,", "[C]o du lieber Augustin, [G7]alles ist [C]hin."],
+      dazu: ["Ein Walzer mit zwei Akkorden. Auf der Gitarre: Basston auf die Eins, dann zweimal leicht über die hohen Saiten (hm – ta – ta)."] },
+    { id: "row", titel: "Row, Row, Row Your Boat", von: "Kanon aus den USA, 1852", art: "kinder", stufe: 2, takt: "6/8", tonart: "C", tempo: 96,
+      noten: "[C] c1.5 c1.5 | c d/ e1.5 | e d/ e f/ | g3 | c'/ c'/ c'/ g/ g/ g/ | e/ e/ e/ c/ c/ c/ | [G7] g f/ e d/ | [C] c3",
+      text: ["[C]Row, row, row your boat gently down the stream,", "merrily, merrily, merrily, merrily, [G7]life is but a [C]dream."],
+      dazu: ["Als Kanon: Die zweite Stimme beginnt von vorn, wenn die erste bei „gently“ (Takt 3) angekommen ist."] },
+    { id: "largo", titel: "Largo (aus der Sinfonie „Aus der Neuen Welt“)", von: "Antonín Dvořák 1893", art: "klassik", stufe: 2, takt: "4/4", tonart: "C", tempo: 60,
+      noten: "[C] e1.5 g/ g2 | [Am] e1.5 d/ c2 | [G] d1.5 e/ g1.5 e/ | d4 | [C] e1.5 g/ g2 | [Am] e1.5 d/ c2 | [G] d1.5 e/ d1.5 c/ | [C] c4 | " +
+             "[Am] a1.5 c'/ c'2 | h1.5 g/ a2 | a1.5 c'/ [G] h1.5 g/ | [Am] a4 | [C] e1.5 g/ g2 | [Am] e1.5 d/ c2 | [G] d1.5 e/ d1.5 c/ | [C] c4",
+      dazu: ["Das Thema des langsamen Satzes, im Original in Des-Dur, hier in C-Dur. Ruhig und gebunden spielen; die Melodie kommt mit fünf Tönen aus (C D E G A)."] },
+    { id: "pauke", titel: "Sinfonie mit dem Paukenschlag (Thema)", von: "Joseph Haydn 1791", art: "klassik", stufe: 2, takt: "2/4", tonart: "C", tempo: 100,
+      noten: "[C] c/ c/ e/ e/ | g/ g/ e | [G7] f/ f/ d/ d/ | ,h/ ,h/ ,g | [C] c/ c/ e/ e/ | g/ g/ e | [D7] c'/ c'/ fis/ fis/ | [G] g r | " +
+             "[C] c/ c/ e/ e/ | g/ g/ e | [G7] f/ f/ d/ d/ | ,h/ ,h/ ,g | [C] c/ c/ e/ e/ | g/ g/ e | [D7] c'/ c'/ fis/ fis/ | [G] ,h+d+g r",
+      dazu: ["Im Konzert spielt das Orchester das Thema leise und beim zweiten Mal noch leiser, und setzt dann auf den letzten Ton einen lauten Schlag mit der Pauke. Die Achtel kurz und leicht spielen."] },
+    { id: "schtschedryk", titel: "Schtschedryk (Carol of the Bells)", titel2: "Щедрик", von: "Mykola Leontowytsch 1916, nach einem alten Neujahrslied aus der Ukraine", art: "weihnacht", stufe: 2, takt: "3/4", tonart: "Am", tempo: 132,
+      noten: "[Am] c' h/ c'/ a | c' h/ c'/ a | c' h/ c'/ a | c' h/ c'/ a | [Am] c' h/ c'/ a | [G] c' h/ c'/ a | [F] c' h/ c'/ a | [Em] c' h/ c'/ a | " +
+             "[Am] e' d'/ e'/ c' | [G] e' d'/ e'/ c' | [F] e' d'/ e'/ c' | [Em] e' d'/ e'/ c' | [F] a' g'/ a'/ f' | a' g'/ a'/ f' | [Dm] a' g'/ a'/ f' | a' g'/ a'/ f' | " +
+             "[Dm] a' a'/ a'/ g'/ f'/ | [Am] e' e'/ e'/ d'/ c'/ | [E7] d' d'/ d'/ e'/ d'/ | [Am] a a/ a/ a | [Am] c' h/ c'/ a | [Em] c' h/ c'/ a | [Am] a3",
+      dazu: ["Ein Motiv aus vier Tönen trägt das ganze Stück; es wandert zweimal eine Stufe höher und kehrt am Ende zurück. Darunter steigt der Bass Ton für Ton ab. Weltbekannt wurde das Lied mit englischem Text als „Carol of the Bells“. Hier in a-Moll, gekürzt."] },
+    // ---------- Uebungen: eigene Stuecke fuer Technik und Begleitung ----------
+    { id: "zwei", titel: "Zwei Griffe: Am und Em", von: "Übungsstück", art: "technik", stufe: 1, takt: "4/4", tonart: "Am", tempo: 92,
+      noten: "[Am] a2 c' e' | [Em] h2 g2 | [Am] a c' e' c' | [Em] h4 | [Am] e'2 c' a | [Em] h2 g2 | h g e g | [Am] a4",
+      dazu: ["Zum Begleiten mit den ersten zwei Griffen: je Takt ein Griff, vier ruhige Abschläge. ▶ spielt die Melodie, du schlägst die Griffe dazu. Am Klavier greift die linke Hand dazu Quinten."] },
+    { id: "ue_leer", titel: "Leere Saiten", von: "Übung", art: "technik", stufe: 1, takt: "4/4", tonart: "C", tempo: 80, nur: "gitarre",
+      noten: ",e ,e ,e ,e | ,a ,a ,a ,a | d d d d | g g g g | h h h h | e' e' e' e' | e' h g d | ,a2 ,e2",
+      dazu: ["Von der dicksten zur dünnsten Saite: E – A – D – G – H – e. Merksatz: Eine alte Dame geht Hering essen. Nichts greifen, nur anschlagen und die Namen mitsprechen."] },
+    { id: "ue_wechsel", titel: "Wechselschlag auf leeren Saiten", von: "Übung", art: "technik", stufe: 1, takt: "4/4", tonart: "C", tempo: 80, nur: "gitarre",
+      noten: ",e/ ,e/ ,e/ ,e/ ,e/ ,e/ ,e/ ,e/ | ,a/ ,a/ ,a/ ,a/ ,a/ ,a/ ,a/ ,a/ | d/ d/ d/ d/ d/ d/ d/ d/ | g/ g/ g/ g/ g/ g/ g/ g/ | h/ h/ h/ h/ h/ h/ h/ h/ | e'/ e'/ e'/ e'/ e'/ e'/ e'/ e'/ | " +
+             "e'/ e'/ h/ h/ g/ g/ d/ d/ | ,a/ ,a/ ,e/ ,e/ ,e2",
+      dazu: ["Mit dem Plektrum abwechselnd nach unten (auf die Zahl) und nach oben (auf „und“) anschlagen: ab – auf – ab – auf. Die Hand schwingt gleichmäßig weiter, auch beim Wechsel auf die nächste Saite."] },
+    { id: "ue_cdur", titel: "C-Dur-Tonleiter in der ersten Lage", von: "Übung", art: "technik", stufe: 1, takt: "4/4", tonart: "C", tempo: 80, nur: "gitarre",
+      noten: "c d e f | g a h c' | c' h a g | f e d c | c4",
+      dazu: ["Die acht Töne von C bis C: A-Saite 3. Bund, D-Saite leer – 2 – 3, G-Saite leer – 2, H-Saite leer – 1. Der Finger entspricht dem Bund (1. Bund Zeigefinger, 2. Bund Mittelfinger, 3. Bund Ringfinger). Auf und ab spielen und die Namen mitsprechen."] },
+    { id: "ue_spinne", titel: "Spinne: Finger 1 – 2 – 3 – 4", von: "Übung", art: "technik", stufe: 2, takt: "4/4", tonart: "C", tempo: 72, nur: "gitarre", lage: 1,
+      noten: ",f ,fis ,g ,gis | ,b ,h c cis | dis e f fis | gis a b h | c' cis' d' dis' | f' fis' g' gis' | gis' g' fis' f' | dis' d' cis' c' | h b a gis | fis f e dis | cis c ,h ,b | ,gis ,g ,fis ,f",
+      dazu: ["Ein Finger je Bund: Zeigefinger 1. Bund, Mittelfinger 2., Ringfinger 3., kleiner Finger 4. Bund, Saite für Saite hinauf und wieder zurück. Die Finger bleiben nah an den Saiten. Langsam und gleichmäßig; die Übung wärmt auf und macht die Finger voneinander unabhängig."] },
+    { id: "ue_gdur", titel: "G-Dur-Tonleiter über zwei Oktaven", von: "Übung", art: "technik", stufe: 2, takt: "4/4", tonart: "G", tempo: 84, nur: "gitarre",
+      noten: ",g ,a ,h c | d e fis g | a h c' d' | e' fis' g'2 | g' fis' e' d' | c' h a g | fis e d c | ,h ,a ,g2",
+      dazu: ["Von der tiefen E-Saite (3. Bund) bis zur hohen e-Saite (3. Bund), alles in der ersten Lage. Das eine Kreuz am Anfang heißt: jedes F ist ein Fis (D-Saite 4. Bund, e-Saite 2. Bund)."] },
+    { id: "ue_pent_e", titel: "e-Moll-Pentatonik, offene Lage", von: "Übung", art: "technik", stufe: 2, takt: "4/4", tonart: "Em", tempo: 84, nur: "gitarre",
+      noten: ",e ,g ,a ,h | d e g a | h d' e' g' | g' e' d' h | a g e d | ,h ,a ,g ,e",
+      dazu: ["Fünf Töne (E G A H D), auf jeder Saite zwei: die leere Saite und der 2. oder 3. Bund. Aus dieser Tonleiter bestehen unzählige Soli in Rock und Blues. Erst auf und ab, dann frei damit spielen: Jeder dieser Töne passt über e-Moll."] },
+    { id: "ue_pent_a", titel: "a-Moll-Pentatonik in der 5. Lage", von: "Übung", art: "technik", stufe: 3, takt: "4/4", tonart: "Am", tempo: 84, nur: "gitarre", lage: 5,
+      noten: ",a c d e | g a c' d' | e' g' a' c'' | c'' a' g' e' | d' c' a g | e d c ,a",
+      dazu: ["Dasselbe Muster wie die e-Moll-Pentatonik, um fünf Bünde verschoben: Der Zeigefinger liegt im 5. Bund und bleibt dort; Ringfinger (7. Bund) oder kleiner Finger (8. Bund) greifen den zweiten Ton jeder Saite. Das bekannteste Griffmuster für Soli."] },
+    { id: "ue_blues", titel: "Blues-Tonleiter in A, 5. Lage", von: "Übung", art: "technik", stufe: 3, takt: "4/4", tonart: "Am", tempo: 84, nur: "gitarre", lage: 5,
+      noten: ",a c d dis | e g a c' | d' dis' e' g' | a'4 | a' g' e' dis' | d' c' a g | e dis d c | ,a4",
+      dazu: ["Die a-Moll-Pentatonik mit einem Zusatzton, dem Dis (die „Blue Note“): A-Saite 6. Bund und G-Saite 8. Bund. Passt über den Blues in A unter den Liedern."] },
+    { id: "kl_fuenf", titel: "Fünf Finger, beide Hände", von: "Übung", art: "technik", stufe: 1, takt: "4/4", tonart: "C", tempo: 80, nur: "klavier",
+      noten: "c d e f | g f e d | c e g e | c4",
+      dazu: ["Jeder Finger hat seine Taste. Rechts liegt der Daumen auf dem c′, links der kleine Finger auf dem c darunter. Beide Hände spielen dasselbe, eine Oktave auseinander. Erst jede Hand allein, dann zusammen."] },
+    { id: "kl_quinten", titel: "Quinten in der linken Hand", von: "Übung", art: "technik", stufe: 1, takt: "4/4", tonart: "C", tempo: 84, nur: "klavier",
+      noten: "[C] e2 g2 | e d c2 | [F] f2 a2 | [C] g4 | [G] h2 g2 | [C] e d c2",
+      dazu: ["Die linke Hand greift zwei Töne im Abstand einer Quinte (kleiner Finger und Daumen) und lässt sie den ganzen Takt liegen. So klingt eine Begleitung schon voll, ganz ohne Dreiklang."] },
+    { id: "kl_tonleiter", titel: "C-Dur-Tonleiter, rechte Hand", von: "Übung", art: "technik", stufe: 1, takt: "4/4", tonart: "C", tempo: 80, nur: "klavier",
+      noten: "c d e f | g a h c' | c' h a g | f e d c | c4",
+      dazu: ["Fingersatz aufwärts: 1 – 2 – 3, dann der Daumen unter dem Mittelfinger hindurch auf das F, weiter 1 – 2 – 3 – 4 – 5. Abwärts 5 – 4 – 3 – 2 – 1, dann der Mittelfinger über den Daumen auf das E, weiter 3 – 2 – 1."] }
   ],
   STUFE: { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, h: 11 },
   BUCHST: "cdefgah",
@@ -281,14 +375,17 @@ var LIEDER = {
   KREUZE: [3, 0, 4, 1, 5, 2, 6], BES: [6, 2, 5, 1, 4, 0, 3],                  // Reihenfolge der Vorzeichen als Buchstabennummern (f c g d a e h / h e a d g c f)
   // Titel fuer Listen: deutsch, dahinter der Titel in der Originalsprache
   name: function (l) { return l.titel + (l.titel2 ? " · " + l.titel2 : ""); },
-  // Filter: f.stufe (0 = alle), f.art ("" = alle), f.suche (Text in Titel, Originaltitel oder Herkunft), f.fuer ("gitarre": ohne reine Klavierstuecke),
-  // f.satz (nur Stuecke mit ausgeschriebener linker Hand), f.text (nur Lieder mit Liedtext)
+  // Filter: f.stufe (0 = alle), f.art ("" = alle), f.suche (Text in Titel, Originaltitel oder Herkunft), f.fuer ("gitarre": ohne reine Klavierstuecke,
+  // "klavier": ohne reine Gitarrenuebungen), f.satz (nur Stuecke mit ausgeschriebener linker Hand, leicht oder im Original),
+  // f.leicht (nur Stuecke mit leichtem Satz fuer die linke Hand), f.text (nur Lieder mit Liedtext)
   passt: function (l, f) {
     f = f || {};
     if (f.stufe && l.stufe !== +f.stufe) return false;
     if (f.art && l.art !== f.art) return false;
     if (f.fuer === "gitarre" && l.nur === "klavier") return false;
-    if (f.satz && !l.links) return false;
+    if (f.fuer === "klavier" && l.nur === "gitarre") return false;
+    if (f.satz && !l.links && !l.leicht) return false;
+    if (f.leicht && !l.leicht) return false;
     if (f.text && !l.text) return false;
     if (f.suche) { var s = String(f.suche).toLowerCase().trim(); if (s && (l.titel + " " + (l.titel2 || "") + " " + l.von + " " + this.ARTEN[l.art]).toLowerCase().indexOf(s) < 0) return false; }
     return true;
@@ -362,6 +459,8 @@ var LIEDER = {
     var M = { zaehler: +tk[0], nenner: +tk[1], lang: (+tk[0]) * 4 / (+tk[1]), vz: lied.vz != null ? lied.vz : (this.VORZ[lied.tonart] || 0), fehler: [], akkorde: [], auftakt: 0 };
     M.r = this.stimme(lied.noten, M, true);
     M.l = lied.links ? this.stimme(lied.links, M, false) : null;
+    M.e = null;
+    if (lied.leicht) { var sl = M.summenL; M.e = this.stimme(lied.leicht, M, false); M.summenE = M.summenL; M.summenL = sl; }
     var nr = 0, letzter = null;
     M.r.forEach(function (e) {
       if (e.akkord) M.akkorde.push({ name: e.akkord, t: e.t, takt: e.takt, tt: e.tt });
@@ -397,15 +496,20 @@ var LIEDER = {
     }
     return aus;
   },
-  // Linke Hand. "satz": die ausgeschriebene Stimme. Sonst aus den Akkorden: "grund" (ein Basston), "akkord" (Dreiklang, liegen lassen),
-  // "gebrochen" (4/4: unten – oben – Mitte – oben; 3/4: unten – zwei obere – zwei obere; 6/8: unten – zwei obere). Die Griffe liegen eng beieinander unter der Melodie.
+  // Linke Hand. "satz" und "leicht": die ausgeschriebene Stimme (Felder links und leicht). Sonst aus den Akkorden berechnet:
+  // "grund" (ein Basston), "quinte" (Grundton und Quinte zugleich), "wechsel" (Grundton und Quinte nacheinander; 4/4: je zwei Schlaege,
+  // 3/4: Grundton – Quinte – Quinte, 6/8: je ein halber Takt), "akkord" (Dreiklang, liegen lassen), "gebrochen" (4/4: unten – oben – Mitte – oben;
+  // 3/4: unten – zwei obere – zwei obere; 6/8: unten – zwei obere). Alles liegt unter der Melodie, die Dreiklaenge eng beieinander.
   begleitung: function (lied, art) {
     var M = this.lesen(lied), self = this, aus = [];
-    if (art === "satz") { return (M.l || []).map(function (e) { return { t: e.t, takt: e.takt, tt: e.tt, dauer: e.dauer, pause: !!e.pause, bind: e.bind, geb: e.geb, koepfe: e.pause ? [] : e.koepfe.map(function (x) { return { m: x.m, stufe: x.stufe, alt: x.alt }; }) }; }); }
+    if (art === "satz" || art === "leicht") { return ((art === "satz" ? M.l : M.e) || []).map(function (e) { return { t: e.t, takt: e.takt, tt: e.tt, dauer: e.dauer, pause: !!e.pause, bind: e.bind, geb: e.geb, koepfe: e.pause ? [] : e.koepfe.map(function (x) { return { m: x.m, stufe: x.stufe, alt: x.alt }; }) }; }); }
     var jeTakt = this.akkordeJeTakt(lied), oben = Math.min(60, M.tief - 1), unten = oben - 16, vorher = null, start = 0;
     function griff(name) {
       var a = self.akkord(name); if (!a) return null;
-      if (art === "grund") { var g = 36 + a.grund; if (g < 41) g += 12; while (g >= M.tief) g -= 12; return [g]; }
+      if (art === "grund" || art === "quinte" || art === "wechsel") {                 // Grundton, bei Quinte und Wechselbass mit der Quinte darueber
+        var g = 36 + a.grund, mit = art === "grund" ? 0 : 7; if (g < 41) g += 12; while (g + mit >= M.tief) g -= 12;
+        return mit ? [g, g + 7] : [g];
+      }
       var pcs = a.toene.map(function (x) { return (a.grund + x) % 12; }), best = null, wert = 1e9;
       for (var u = 0; u < pcs.length; u++) for (var o = 2; o <= 4; o++) {             // jede Umkehrung in jeder Lage
         var t = [], m = 12 * (o + 1) + pcs[u];
@@ -431,11 +535,16 @@ var LIEDER = {
         var ab = liste[i].tt, bis = i + 1 < liste.length ? liste[i + 1].tt : von + lang, laenge = bis - ab, g = liste[i].name ? griff(liste[i].name) : null;
         if (laenge <= 0) continue;
         if (!g) { aus.push({ t: start + ab - von, takt: nr, tt: ab, dauer: laenge, pause: true, koepfe: [] }); continue; }
-        vorher = art === "grund" ? vorher : g;
-        var letzter = nr === M.takte - 1, teile = [];
-        if (art !== "gebrochen" || g.length < 3 || letzter || laenge < 2 || laenge % 1) teile.push([laenge, g]);
+        vorher = art === "grund" || art === "quinte" || art === "wechsel" ? vorher : g;
+        var letzter = nr === M.takte - 1, teile = [], b;
+        if (art === "wechsel") {
+          if (letzter || laenge < 2 || laenge % 1) teile.push([laenge, [g[0]]]);
+          else if (M.nenner === 8 || (M.zaehler !== 3 && laenge >= 4)) { teile.push([laenge / 2, [g[0]]]); teile.push([laenge / 2, [g[1]]]); }
+          else { teile.push([1, [g[0]]]); for (b = 1; b < laenge; b++) teile.push([1, [g[1]]]); }
+        }
+        else if (art !== "gebrochen" || g.length < 3 || letzter || laenge < 2 || laenge % 1) teile.push([laenge, g]);
         else if (M.nenner === 8) { teile.push([laenge / 2, [g[0]]]); teile.push([laenge / 2, [g[1], g[2]]]); }
-        else if (M.zaehler === 3) { teile.push([1, [g[0]]]); for (var b = 1; b < laenge; b++) teile.push([1, [g[1], g[2]]]); }
+        else if (M.zaehler === 3) { teile.push([1, [g[0]]]); for (b = 1; b < laenge; b++) teile.push([1, [g[1], g[2]]]); }
         else for (b = 0; b < laenge; b++) teile.push([1, [g[[0, 2, 1, 2][b % 4]]]]);
         var zeit = ab;
         teile.forEach(function (p) {
@@ -452,8 +561,21 @@ var LIEDER = {
   begleitArten: function (lied) {
     var M = this.lesen(lied), a = [];
     if (M.l) a.push("satz");
-    if (M.akkorde.length && !M.l) a.push("grund", "akkord", "gebrochen");
+    if (M.e) a.push("leicht");
+    if (M.akkorde.length && !M.l) a.push("grund", "quinte", "wechsel", "akkord", "gebrochen");
     return a;
+  },
+  // Gitarre: wo ein klingender Ton m (MIDI) gegriffen wird, {s: Saite (0 = tiefe E-Saite), f: Bund}. Ohne Lage moeglichst tief am Hals;
+  // mit Lage (z. B. 5) in den Buenden lage bis lage + 4, damit die Hand an einer Stelle bleibt.
+  STIMMUNG: [40, 45, 50, 55, 59, 64],
+  stelle: function (m, lage) {
+    var tief = null, inLage = null;
+    for (var s = 0; s < 6; s++) {
+      var f = m - this.STIMMUNG[s]; if (f < 0 || f > 12) continue;
+      if (!tief || f < tief.f) tief = { s: s, f: f };
+      if (lage && f >= lage && f <= lage + 4 && (!inLage || f < inLage.f)) inLage = { s: s, f: f };
+    }
+    return inLage || tief;
   }
 };
 // ---------- Weitere Strophen ----------
@@ -486,5 +608,50 @@ var STROPHEN = {
   ]
 };
 Object.keys(STROPHEN).forEach(function (id) { LIEDER.finde(id).strophen = STROPHEN[id]; });
+
+// ---------- Leichte linke Hand ----------
+// Eigene, einfache Saetze fuer den Einstieg ins Spiel mit beiden Haenden: einzelne Toene oder zwei Toene im Abstand einer Quinte, noch keine
+// Dreiklaenge. Die linke Hand bleibt moeglichst in einer Lage (kleiner Finger auf dem c oder auf dem tiefen G). Schreibweise wie die Melodie,
+// Takt fuer Takt gleich lang wie diese; ein Auftakt beginnt mit einer Pause.
+var LEICHT = {
+  // ein Ton je Takt
+  entchen: ",c4 | ,c4 | ,f4 | ,c4 | ,f4 | ,c4 | ,g4 | ,c4 | ,g4 | ,c4",
+  lamm: ",c4 | ,c4 | ,g4 | ,c4 | ,c4 | ,c4 | ,g4 | ,c4",
+  kuckuck: ",c3 | ,c3 | ,g3 | ,c3 | ,g3 | ,g3 | ,c3 | ,c3 | ,c3 | ,c3 | ,g3 | ,c3",
+  summ: ",c2 ,g2 | ,c4 | ,g4 | ,c4 | ,c4 | ,g4 | ,c4 | ,g4 | ,c2 ,g2 | ,c4 | ,g4 | ,c4",
+  fuchs: ",c4 | ,c4 | ,f4 | ,c4 | ,f4 | ,c4 | ,g4 | ,c4 | ,g4 | ,c4 | ,g4 | ,c4 | ,g4 | ,c4",
+  buns: ",c4 | ,c4 | ,c2 ,g2 | ,c4",
+  oldman: ",c4 | ,c4 | ,f2 ,c2 | ,g4 | ,c4 | ,c4 | ,g4 | ,c4",
+  aura: ",c4 | ,d4 | ,g4 | ,c4 | ,c4 | ,d4 | ,g4 | ,c4 | ,c4 | ,a4 | ,c2 ,g2 | ,c4 | ,c4 | ,d4 | ,g4 | ,c4",
+  // zwei Toene je Takt: Grundton und Quinte im Wechsel oder der Akkordwechsel in halben Noten
+  haenschen: ",c2 ,g2 | ,g2 ,d2 | ,c2 ,g2 | ,c2 ,g2 | ,c2 ,g2 | ,g2 ,d2 | ,c2 ,g2 | ,c4 | ,g2 ,d2 | ,g2 ,d2 | ,c2 ,g2 | ,c2 ,g2 | ,c2 ,g2 | ,g2 ,d2 | ,c2 ,g2 | ,c4",
+  jakob: ",c2 ,g2 | ,c2 ,g2 | ,c2 ,g2 | ,c2 ,g2 | ,c2 ,g2 | ,c2 ,g2 | ,c4 | ,c4",
+  weihnachtsmann: ",c4 | ,f2 ,c2 | ,f2 ,c2 | ,g2 ,c2 | ,c2 ,f2 | ,c2 ,g2 | ,c2 ,f2 | ,c2 ,g2 | ,c4 | ,f2 ,c2 | ,f2 ,c2 | ,g2 ,c2",
+  clair: ",c4 | ,g4 | ,c2 ,g2 | ,c4 | ,c4 | ,g4 | ,c2 ,g2 | ,c4 | ,g4 | ,d4 | ,,g4 | ,,g4 | ,c4 | ,g4 | ,c2 ,g2 | ,c4",
+  macdonald: ",c4 | ,f2 ,c2 | ,c2 ,g2 | ,c4 | ,c4 | ,f2 ,c2 | ,c2 ,g2 | ,c4 | ,c4 | ,c4 | ,c4 | ,c4 | ,c4 | ,f2 ,c2 | ,c2 ,g2 | ,c4",
+  skip: ",c2 ,g2 | ,c2 ,g2 | ,g2 ,d2 | ,g2 ,d2 | ,c2 ,g2 | ,c2 ,g2 | ,g4 | ,c4",
+  avignon: ",c2 | ,,g2 | ,c2 | ,,g2 | ,c2 | ,,g2 | ,c2 | ,,g ,c",
+  london: ",c2 ,g2 | ,c2 ,g2 | ,g2 ,d2 | ,c2 ,g2 | ,c2 ,g2 | ,c2 ,g2 | ,g4 | ,c4",
+  freude: ",c4 | ,g4 | ,c4 | ,g4 | ,c4 | ,g4 | ,c4 | ,g2 ,c2 | ,g2 ,c2 | ,g2 ,c2 | ,g2 ,c2 | ,c2 r2 | ,c4 | ,g4 | ,c4 | ,g2 ,c2",
+  jingle: ",c4 | ,c4 | ,c4 | ,f4 | ,f2 ,c2 | ,g4 | ,g4 | ,c4 | ,c4 | ,c4 | ,c4 | ,f4 | ,f2 ,c2 | ,c4 | ,g4 | ,c2 ,g2 | " +
+          ",c2 ,g2 | ,c2 ,g2 | ,c2 ,g2 | ,c4 | ,f2 ,c2 | ,c2 ,g2 | ,g2 ,d2 | ,g4 | ,c2 ,g2 | ,c2 ,g2 | ,c2 ,g2 | ,c4 | ,f2 ,c2 | ,c2 ,g2 | ,g2 ,d2 | ,c4",
+  // Dreivierteltakt: ein Ton je Takt
+  stille: ",c3 | ,g3 | ,c3 | ,g3 | ,g3 | ,d3 | ,c3 | ,g3 | ,f3 | ,f3 | ,c3 | ,g3 | ,f3 | ,f3 | ,c3 | ,g3 | ,g3 | ,d3 | ,c3 | ,g3 | ,c3 | ,g3 | ,c3~ | ,c3",
+  amazing: "r | ,,g3 | ,,g3 | ,c3 | ,,g3 | ,,g3 | ,,g3 | ,d3 | ,d3 | ,,g3 | ,,g3 | ,c3 | ,,g3 | ,,g3 | ,,g2 ,d | ,,g3~ | ,,g2",
+  arirang: ",,g3 | ,,g3 | ,e3 | ,d3 | ,,g3 | ,e3 | ,c3 | ,,g3 | ,d3 | ,d3 | ,,g3 | ,d3 | ,,g3 | ,e3 | ,c3 | ,,g3",
+  augustin: ",c3 | ,c3 | ,,g3 | ,c3 | ,c3 | ,c3 | ,,g3 | ,c3 | ,,g3 | ,c3 | ,,g3 | ,c3 | ,c3 | ,c3 | ,,g3 | ,c3",
+  schtschedryk: "r3 | r3 | r3 | r3 | ,,a3 | ,,g3 | ,,f3 | ,,e3 | ,,a3 | ,,g3 | ,,f3 | ,,e3 | ,,f3 | ,,f3 | ,d3 | ,d3 | ,d3 | ,,a3 | ,,e3 | ,,a3 | ,,a3 | ,,e3 | ,,a3",
+  pauke: ",c2 | ,c2 | ,,g2 | ,,g2 | ,c2 | ,c2 | ,d2 | ,,g r | ,c2 | ,c2 | ,,g2 | ,,g2 | ,c2 | ,c2 | ,d2 | ,,g+,d r",
+  // Quinten: zwei Toene zugleich, wie ein Dudelsack
+  sailor: ",d+,a2 ,d+,a2 | ,d+,a2 ,d+,a2 | ,c+,g2 ,c+,g2 | ,c+,g2 ,c+,g2 | ,d+,a2 ,d+,a2 | ,d+,a2 ,d+,a2 | ,c+,g2 ,c+,g2 | ,d+,a2 ,d+,a2 | " +
+          ",d+,a2 ,d+,a2 | ,d+,a2 ,d+,a2 | ,c+,g2 ,c+,g2 | ,c+,g2 ,c+,g2 | ,d+,a2 ,d+,a2 | ,d+,a2 ,d+,a2 | ,c+,g2 ,c+,g2 | ,d+,a4",
+  scarborough: ",d+,a3 | ,d+,a3 | ,c+,g3 | ,d+,a3 | ,f+c3 | ,d+,a3 | ,f+c ,g+d2 | ,d+,a3 | ,d+,a3 | ,f+c3 | ,c+,g3 | ,d+,a3 | ,c+,g3 | ,c+,g3 | ,d+,a3 | ,c+,g3 | ,d+,a2 ,c+,g | ,d+,a3 | ,d+,a3",
+  row: ",c+,g3 | ,c+,g3 | ,c+,g3 | ,c+,g3 | ,c+,g3 | ,c+,g3 | ,c+,g3 | ,c+,g3",
+  largo: ",c+,g4 | ,,a+,e4 | ,,g+,d4 | ,,g+,d4 | ,c+,g4 | ,,a+,e4 | ,,g+,d4 | ,c+,g4 | ,,a+,e4 | ,,a+,e4 | ,,a+,e2 ,,g+,d2 | ,,a+,e4 | ,c+,g4 | ,,a+,e4 | ,,g+,d4 | ,c+,g4",
+  zwei: ",,a+,e4 | ,e+,h4 | ,,a+,e4 | ,e+,h4 | ,,a+,e4 | ,e+,h4 | ,e+,h4 | ,,a+,e4",
+  kl_quinten: ",c+,g4 | ,c+,g4 | ,f+c4 | ,c+,g4 | ,g+d4 | ,c+,g4",
+  kl_fuenf: ",c ,d ,e ,f | ,g ,f ,e ,d | ,c ,e ,g ,e | ,c4"
+};
+Object.keys(LEICHT).forEach(function (id) { LIEDER.finde(id).leicht = LEICHT[id]; });
 
 LIEDER.liste.sort(function (a, b) { return a.stufe - b.stufe; });      // nach Stufen ordnen; innerhalb einer Stufe bleibt die Reihenfolge der Datei
