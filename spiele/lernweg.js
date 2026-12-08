@@ -31,7 +31,7 @@ var LERNWEG = (function () {
     ".lw-naechste{margin:12px 0 0;padding:10px 12px;border-radius:12px;border:2px solid var(--lw-akzent,#c4572a)}" +
     ".lw-naechste b{display:block}.lw-naechste .lw-kn{margin-top:6px}" +
     ".lw-reihe{display:flex;flex-wrap:wrap;gap:4px 6px;margin:14px 0 4px}" +
-    ".lw-abz1{width:74px;text-align:center;font-size:11.5px;line-height:1.2;color:var(--lw-sanft,#76685a)}" +
+    ".lw-abz1{width:78px;text-align:center;font-size:12.5px;line-height:1.2;color:var(--lw-sanft,#76685a)}" +
     ".lw-abz1 svg{display:block;width:52px;height:62px;margin:0 auto 2px}.lw-abz1.gross{width:auto}.lw-abz1.gross svg{width:72px;height:86px}" +
     ".lw-abz1 .lw-ring{fill:var(--lw-rand,#e2d4ba)}.lw-abz1 .lw-mitte{fill:var(--lw-karte,#fffaf0)}.lw-abz1 .lw-band{fill:var(--lw-rand,#e2d4ba)}" +
     ".lw-abz1 text{opacity:.35;filter:grayscale(1)}" +

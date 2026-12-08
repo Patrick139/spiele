@@ -582,6 +582,46 @@ var LIEDER = {
 // Die erste Strophe steht mit Akkorden im Feld "text"; hier folgen die übrigen, nur als Text (je Strophe eine Liste von Zeilen).
 // Nur gemeinfreie Texte: Verfasser seit mehr als 70 Jahren tot oder überliefertes Volksgut. Das Sterbejahr steht jeweils dabei.
 var STROPHEN = {
+  // Joseph Mohr (gest. 1848)
+  stille: [
+    ["Stille Nacht, heilige Nacht!", "Hirten erst kundgemacht,", "durch der Engel Halleluja", "tönt es laut von fern und nah:",
+     "Christ, der Retter, ist da!", "Christ, der Retter, ist da!"],
+    ["Stille Nacht, heilige Nacht!", "Gottes Sohn, o wie lacht", "Lieb aus deinem göttlichen Mund,", "da uns schlägt die rettende Stund,",
+     "Christ, in deiner Geburt!", "Christ, in deiner Geburt!"]
+  ],
+  // Ernst Anschütz (gest. 1861)
+  tannenbaum: [
+    ["O Tannenbaum, o Tannenbaum, du kannst mir sehr gefallen!", "O Tannenbaum, o Tannenbaum, du kannst mir sehr gefallen!",
+     "Wie oft hat nicht zur Weihnachtszeit ein Baum von dir mich hoch erfreut!", "O Tannenbaum, o Tannenbaum, du kannst mir sehr gefallen!"],
+    ["O Tannenbaum, o Tannenbaum, dein Kleid will mich was lehren:", "O Tannenbaum, o Tannenbaum, dein Kleid will mich was lehren:",
+     "Die Hoffnung und Beständigkeit gibt Trost und Kraft zu jeder Zeit.", "O Tannenbaum, o Tannenbaum, dein Kleid will mich was lehren!"]
+  ],
+  // 2. und 3. Strophe: Heinrich Holzschuher (gest. 1847)
+  froehliche: [
+    ["O du fröhliche, o du selige,", "gnadenbringende Weihnachtszeit!", "Christ ist erschienen, uns zu versühnen:", "Freue, freue dich, o Christenheit!"],
+    ["O du fröhliche, o du selige,", "gnadenbringende Weihnachtszeit!", "Himmlische Heere jauchzen dir Ehre:", "Freue, freue dich, o Christenheit!"]
+  ],
+  // Matthias Claudius (gest. 1815); gesungen werden meist die Strophen 1, 2, 3 und 7
+  mond: [
+    ["Wie ist die Welt so stille", "und in der Dämmrung Hülle", "so traulich und so hold!", "Als eine stille Kammer,",
+     "wo ihr des Tages Jammer", "verschlafen und vergessen sollt."],
+    ["Seht ihr den Mond dort stehen?", "Er ist nur halb zu sehen", "und ist doch rund und schön.", "So sind wohl manche Sachen,",
+     "die wir getrost belachen,", "weil unsre Augen sie nicht sehn."],
+    ["So legt euch denn, ihr Brüder,", "in Gottes Namen nieder;", "kalt ist der Abendhauch.", "Verschon uns, Gott, mit Strafen",
+     "und lass uns ruhig schlafen", "und unsern kranken Nachbarn auch!"]
+  ],
+  // August Heinrich Hoffmann von Fallersleben (gest. 1874)
+  summ: [
+    ["Summ, summ, summ, Bienchen summ herum!", "Such in Blumen, such in Blümchen dir ein Tröpfchen, dir ein Krümchen!", "Summ, summ, summ, Bienchen summ herum!"],
+    ["Summ, summ, summ, Bienchen summ herum!", "Kehre heim mit reicher Habe, bau uns manche volle Wabe!", "Summ, summ, summ, Bienchen summ herum!"]
+  ],
+  // Ernst Anschütz (gest. 1861)
+  fuchs: [
+    ["Seine große, lange Flinte schießt auf dich den Schrot, schießt auf dich den Schrot,",
+     "dass dich färbt die rote Tinte, und dann bist du tot,", "dass dich färbt die rote Tinte, und dann bist du tot."],
+    ["Liebes Füchslein, lass dir raten, sei doch nur kein Dieb, sei doch nur kein Dieb;",
+     "nimm, du brauchst nicht Gänsebraten, mit der Maus vorlieb,", "nimm, du brauchst nicht Gänsebraten, mit der Maus vorlieb."]
+  ],
   // Franz Wiedemann (gest. 1882)
   haenschen: [
     ["Sieben Jahr, trüb und klar, Hänschen in der Fremde war.", "Da besinnt sich das Kind, eilet heim geschwind.",
