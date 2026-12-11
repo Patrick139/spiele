@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3eee3">
+<link rel="icon" href="../../../icon.svg" type="image/svg+xml">
+<title>Linux im Terminal</title>
+<style>
+  :root { --papier:#f3eee3; --karte:#fbf8f1; --tinte:#26221d; --grau:#6d655a; --linie:#d9d0bf; --blau:#1f4e5f; --gut:#2e6b3f; --schlecht:#9c3b2e; --gold:#a8791c; --sicht:100vh;
+    --fest: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--papier); color: var(--tinte); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; justify-content: space-between; max-width: 720px; margin: 0 auto; padding: 10px 16px 0; }
+  header a { color: var(--grau); text-decoration: none; font-size: 14px; }
+  header span { font-weight: 600; letter-spacing: .02em; color: var(--grau); font-size: 14px; }
+  main { max-width: 720px; margin: 0 auto; padding: 4px 16px 96px; }
+  body.lernt main { padding-bottom: 24px; }
+  body.lernt nav, body.lernt header { display: none; }
+  h1 { font-size: 24px; margin: 14px 0 6px; font-weight: 650; }
+  h2 { font-size: 15px; margin: 22px 0 8px; color: var(--grau); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  p { margin: 8px 0; }
+  .klein { font-size: 13.5px; color: var(--grau); }
+  code, kbd, .fest { font-family: var(--fest); }
+  code { font-size: .92em; background: #ebe4d4; border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+  kbd { font-size: 12.5px; border: 1px solid var(--linie); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: #fffdf8; white-space: nowrap; }
+  .karte { background: var(--karte); border: 1px solid var(--linie); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .haupt, .neben { display: block; width: 100%; padding: 13px 14px; border-radius: 8px; font-weight: 600; margin-top: 10px; text-align: center; }
+  .haupt { background: var(--blau); color: #fff; border: 1px solid var(--blau); }
+  .neben { background: transparent; border: 1px solid var(--linie); color: var(--blau); }
+  .link { background: none; border: 0; padding: 6px 0; color: var(--grau); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+  .knopfzeile { display: flex; gap: 10px; flex-wrap: wrap; } .knopfzeile > * { flex: 1 1 180px; }
+  .etikett { font-size: 13px; color: var(--grau); text-transform: uppercase; letter-spacing: .06em; }
+  /* Start */
+  .rang { display: flex; align-items: center; gap: 14px; } .rang .tier { font-size: 44px; line-height: 1; } .rang b { font-size: 21px; font-weight: 650; display: block; }
+  .fz { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; width: 100%; padding: 9px 0; border: 0; border-bottom: 1px solid var(--linie); background: none; text-align: left; }
+  .fz:last-child { border-bottom: 0; } .fz .zahl { font-size: 13.5px; color: var(--grau); font-variant-numeric: tabular-nums; }
+  .fort { grid-column: 1 / -1; display: block; height: 5px; background: var(--linie); border-radius: 3px; overflow: hidden; } .fort i { display: block; height: 100%; background: var(--blau); }
+  ul.schlicht { margin: 6px 0 0; padding-left: 20px; } ul.schlicht li { margin: 5px 0; }
+  /* Befehle */
+  .reiter { display: flex; border: 1px solid var(--linie); border-radius: 8px; overflow: hidden; margin: 12px 0; } .reiter button { flex: 1; padding: 9px 4px; border: 0; background: var(--karte); color: var(--grau); line-height: 1.25; }
+  .reiter button small { display: block; font-size: 12px; } .reiter .an { background: var(--blau); color: #fff; }
+  input.suche, .tipp input { display: block; width: 100%; padding: 10px 12px; border: 1px solid var(--linie); border-radius: 8px; background: #fffdf8; font-size: 16px; }
+  details.karte { padding: 0; margin: 8px 0; } details.karte > summary { padding: 11px 14px; cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+  details.karte > summary::-webkit-details-marker { display: none; }
+  summary code { background: none; padding: 0; font-size: 16.5px; font-weight: 650; color: var(--blau); flex: none; max-width: 46%; }
+  summary .kurz { flex: 1; min-width: 0; font-size: 14.5px; color: var(--grau); } summary .haken { color: var(--gut); font-weight: 700; flex: none; }
+  summary b { font-weight: 600; }
+  .notiz { border-top: 1px solid var(--linie); padding: 6px 14px 12px; }
+  .bsp > div { padding: 7px 0; border-top: 1px dashed var(--linie); } .bsp > div:first-child { border-top: 0; }
+  .bsp code { display: inline-block; font-size: 14.5px; } .bsp span { display: block; font-size: 14.5px; margin-top: 2px; }
+  .falle { border-left: 4px solid var(--gold); padding: 2px 0 2px 10px; font-size: 14.5px; }
+  .paar > div { display: grid; grid-template-columns: minmax(96px, 30%) 1fr; gap: 10px; padding: 7px 0; border-top: 1px dashed var(--linie); font-size: 14.5px; } .paar > div:first-child { border-top: 0; }
+  .paar.satz > div { grid-template-columns: 1fr; gap: 0; } .paar.satz b { font-weight: 600; }
+  table.vgl { width: 100%; border-collapse: collapse; font-size: 14px; } .vgl th, .vgl td { border-top: 1px solid var(--linie); padding: 6px 6px 6px 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; } .vgl th { font-weight: 600; color: var(--grau); border-top: 0; }
+  /* Üben */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; } .chips button { border: 1px solid var(--linie); background: var(--karte); border-radius: 18px; padding: 7px 13px; font-size: 14.5px; color: var(--grau); } .chips .an { background: var(--blau); border-color: var(--blau); color: #fff; }
+  .ekopf { display: flex; align-items: center; gap: 12px; padding-top: 10px; } .ekopf .fort { flex: 1; height: 6px; }
+  .flaeche { background: var(--karte); border: 1px solid var(--linie); border-radius: 12px; padding: 22px 16px; margin-top: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+  .flaeche .frage { font-size: 14.5px; color: var(--grau); } .flaeche .gross { font-size: 20px; font-weight: 550; line-height: 1.35; } .flaeche code.gross { font-size: 21px; background: none; color: var(--blau); font-weight: 650; }
+  .wahl { display: grid; grid-template-columns: 1fr; gap: 9px; width: 100%; margin-top: 10px; }
+  .wahl button { border: 1px solid var(--linie); background: var(--papier); border-radius: 8px; padding: 11px 12px; font-size: 15.5px; text-align: left; line-height: 1.35; color: var(--tinte); overflow-wrap: anywhere; }
+  .wahl button.fest { font-size: 15px; } .wahl button.gut { border-color: var(--gut); background: #e1eee2; color: var(--gut); font-weight: 600; } .wahl button.schlecht { border-color: var(--schlecht); background: #f4e1dd; color: var(--schlecht); } .wahl button.blass { opacity: .45; }
+  .wahl kbd { display: none; margin-right: 8px; font-size: 11px; padding: 0 4px; } @media (hover: hover) and (pointer: fine) { .wahl kbd { display: inline-block; } }
+  .tipp { display: flex; gap: 8px; width: 100%; margin-top: 10px; align-items: stretch; } .tipp .p { font-family: var(--fest); align-self: center; color: var(--grau); }
+  .tipp input { font-family: var(--fest); flex: 1; min-width: 0; } .tipp button { width: auto; margin: 0; padding: 0 16px; }
+  .urteil { width: 100%; text-align: left; border-top: 1px solid var(--linie); padding-top: 10px; margin-top: 6px; font-size: 15px; } .urteil .gut { color: var(--gut); font-weight: 650; } .urteil .schlecht { color: var(--schlecht); font-weight: 650; }
+  .zahlen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; } .zahlen b { display: block; font-size: 30px; font-weight: 650; line-height: 1.1; } .zahlen span { font-size: 13px; color: var(--grau); }
+  /* Missionen und Übungsterminal */
+  .liste { border: 1px solid var(--linie); border-radius: 10px; background: var(--karte); overflow: hidden; }
+  .zeile { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--linie); background: none; text-align: left; } .liste > :last-child { border-bottom: 0; }
+  .zeile .nr { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--linie); display: grid; place-items: center; font-size: 13px; color: var(--grau); flex: none; } .zeile .nr.an { background: var(--gut); border-color: var(--gut); color: #fff; }
+  .zeile .mitte { flex: 1; min-width: 0; } .zeile .mitte b { display: block; font-weight: 600; } .zeile .mitte span { font-size: 13.5px; color: var(--grau); } .zeile .rechts { font-size: 12.5px; color: var(--grau); white-space: nowrap; }
+  #v-mission:not([hidden]) { display: flex; flex-direction: column; height: var(--sicht); padding: 8px 0 8px; gap: 8px; }
+  .auftrag { margin: 0; padding: 10px 14px; flex: none; } .auftrag .oben { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .auftrag .link { padding: 0; }
+  .auftrag p { margin: 4px 0 0; } #mText { font-size: 16.5px; font-weight: 550; } #mTipp code { background: #ebe4d4; }
+  .term { flex: 1 1 auto; min-height: 120px; background: #1f2024; color: #e8e3d7; border-radius: 10px; padding: 10px 12px; overflow-y: auto; font: 14px/1.45 var(--fest); cursor: text; }
+  .term pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; } .term .o { color: #7fb2e5; font-weight: 600; } .term .p { color: #9ccf8f; }
+  .term .info { color: #e3c27a; font-family: system-ui, sans-serif; font-size: 14px; margin: 4px 0 6px; white-space: pre-wrap; } .term .info.gut { color: #9ccf8f; }
+  .tz { display: flex; } .tz span { white-space: pre; color: #9ccf8f; } .tz input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: inherit; font: inherit; padding: 0; caret-color: #e8e3d7; }
+  .tasten { display: flex; gap: 6px; overflow-x: auto; flex: none; padding-bottom: 2px; } .tasten button { flex: none; min-width: 40px; padding: 7px 10px; border: 1px solid var(--linie); border-bottom-width: 2px; border-radius: 6px; background: var(--karte); font: 14px var(--fest); }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--karte); border-top: 1px solid var(--linie); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); }
+  nav button { flex: 1 1 0; min-width: 0; max-width: 150px; padding: 14px 0 13px; border: 0; background: none; color: var(--grau); font-size: 13.5px; border-top: 3px solid transparent; } nav button.an { color: var(--blau); font-weight: 650; border-top-color: var(--blau); }
+  @media (max-width: 420px) { nav button { font-size: 12.5px; letter-spacing: -.02em; } .term { font-size: 11.5px; padding: 8px 8px; } summary code { max-width: 42%; } }
+</style>
+</head>
+<body>
+<header><a href="../index.html">‹ Lernecke</a><span>Linux · Fedora</span></header>
+<main>
+  <section id="v-start"></section>
+  <section id="v-befehle" hidden></section>
+  <section id="v-ueben" hidden></section>
+  <section id="v-runde" hidden></section>
+  <section id="v-terminal" hidden></section>
+  <section id="v-mission" hidden>
+    <div class="karte auftrag">
+      <div class="oben"><span class="etikett" id="mKopf"></span><button class="link" data-akt="mEnde">beenden</button></div>
+      <p id="mText"></p>
+      <p id="mTipp" class="klein" hidden></p>
+      <div id="mKnoepfe"></div>
+    </div>
+    <div class="term" id="term">
+      <div id="tAus"></div>
+      <div class="tz"><span id="tPrompt"></span><input id="tEin" aria-label="Befehl eingeben" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></div>
+    </div>
+    <div class="tasten" id="tTasten">
+      <button data-akt="taste" data-t="Tab">Tab</button><button data-akt="taste" data-t="hoch">↑</button><button data-akt="taste" data-t="runter">↓</button>
+      <button data-akt="taste" data-z="/">/</button><button data-akt="taste" data-z="-">-</button><button data-akt="taste" data-z=".">.</button><button data-akt="taste" data-z="~">~</button>
+      <button data-akt="taste" data-z="|">|</button><button data-akt="taste" data-z=">">&gt;</button><button data-akt="taste" data-z="*">*</button><button data-akt="taste" data-z='"'>"</button>
+      <button data-akt="taste" data-t="los">Enter</button>
+    </div>
+  </section>
+  <section id="v-mitreden" hidden></section>
+</main>
+<nav>
+  <button data-akt="nav" data-ziel="start">Start</button>
+  <button data-akt="nav" data-ziel="befehle">Befehle</button>
+  <button data-akt="nav" data-ziel="ueben">Üben</button>
+  <button data-akt="nav" data-ziel="terminal">Terminal</button>
+  <button data-akt="nav" data-ziel="mitreden">Mitreden</button>
+</nav>
+<script src="daten.js"></script>
+<script src="terminal.js"></script>
+<script src="missionen.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

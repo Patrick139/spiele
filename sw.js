@@ -3,7 +3,7 @@
 // Eine geaenderte Datei ist damit beim uebernaechsten Oeffnen da, auch wenn VERSION einmal nicht erhoeht wurde.
 // VERSION trotzdem erhoehen, wenn Dateien dazukommen oder wegfallen: Dann werden alle Dateien der Liste neu vorab geladen
 // und die alte Ablage geloescht.
-var VERSION = "sammlung-v34";
+var VERSION = "sammlung-v35";
 var DATEIEN = ["icon-192.png", "icon-512.png", "icon.svg", "index.html", "manifest.json", "style.css", "zurueck.js",
   "./",
   "js/input.js", "js/qrcode.js", "js/render.js", "js/render_wurf.js", "js/sound.js", "js/spiel.js", "js/tetris.js", "js/verbindung.js",
@@ -17,6 +17,7 @@ var DATEIEN = ["icon-192.png", "icon-512.png", "icon.svg", "index.html", "manife
   "spiele/lernen/koreanisch/index.html",
   "spiele/lernen/koreanisch/daten/a1_1.js", "spiele/lernen/koreanisch/daten/a1_2.js", "spiele/lernen/koreanisch/daten/a2_1.js", "spiele/lernen/koreanisch/daten/a2_2.js", "spiele/lernen/koreanisch/daten/b1_1.js", "spiele/lernen/koreanisch/daten/grammatik.js", "spiele/lernen/koreanisch/daten/grammatik_a2_1.js", "spiele/lernen/koreanisch/daten/grammatik_a2_2.js", "spiele/lernen/koreanisch/daten/grammatik_b1_1.js",
   "spiele/lernen/koreanisch/js/ansicht.js", "spiele/lernen/koreanisch/js/kern.js", "spiele/lernen/koreanisch/js/srs.js", "spiele/lernen/koreanisch/js/ueben.js",
+  "spiele/lernen/linux/app.js", "spiele/lernen/linux/daten.js", "spiele/lernen/linux/index.html", "spiele/lernen/linux/missionen.js", "spiele/lernen/linux/terminal.js",
   "spiele/lernen/noten/index.html",
   "spiele/liederbuch/index.html",
   "spiele/schiessbude/index.html",

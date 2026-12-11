@@ -22,7 +22,7 @@ const BASIS = "http://127.0.0.1:" + server.address().port + "/";
 
 const NUR = process.env.NUR || "";
 const SEITEN = ["index.html", "spiele/snake/index.html", "spiele/asteroids/index.html", "spiele/dungeon/index.html", "spiele/schiessbude/index.html",
-  "spiele/lernen/index.html", "spiele/lernen/noten/index.html", "spiele/lernen/koreanisch/index.html", "spiele/gitarre/index.html", "spiele/liederbuch/index.html"].filter(s => s.includes(NUR));
+  "spiele/lernen/index.html", "spiele/lernen/noten/index.html", "spiele/lernen/koreanisch/index.html", "spiele/lernen/linux/index.html", "spiele/gitarre/index.html", "spiele/liederbuch/index.html"].filter(s => s.includes(NUR));
 const fehler = [];
 const pruefe = (bedingung, text) => { if (!bedingung) fehler.push(text); };
 
@@ -457,6 +457,54 @@ const ANSPIELEN = {
     await seite.click('#v-heute [data-akt="kopieLaden"]');
     pruefe(await seite.evaluate(() => Object.keys(window.KO.stand.karten).length) === vorher && vorher > 0, wo + ": Koreanisch, Kopie stellt den Lernstand nicht wieder her");
     for (const ziel of ["ueben", "lektionen", "grammatik", "karten", "mehr", "heute"]) await seite.click('nav [data-ziel="' + ziel + '"]');
+  },
+  "spiele/lernen/linux/index.html": async (seite, wo) => {
+    // jede Ansicht öffnen, Befehlsliste in allen Stufen, Suche
+    for (const ziel of ["befehle", "ueben", "terminal", "mitreden", "start"]) await seite.click('nav [data-ziel="' + ziel + '"]');
+    await seite.click('nav [data-ziel="befehle"]');
+    for (const s of [2, 3, 1]) { await seite.click('#v-befehle .reiter [data-s="' + s + '"]'); pruefe(await seite.evaluate(st => document.querySelectorAll("#bListe details").length === window.LX.L.befehle.filter(c => c.s === st).length, s), wo + ": Linux, Befehlsliste der Stufe " + s + " unvollständig"); }
+    await seite.evaluate(() => document.querySelectorAll("#bListe details").forEach(d => { d.open = true; }));
+    await seite.fill("#bSuche", "journal"); pruefe(await seite.evaluate(() => !!document.getElementById("b-journalctl") && !document.getElementById("b-pwd")), wo + ": Linux, Suche filtert nicht");
+    await seite.click('nav [data-ziel="mitreden"]'); await seite.evaluate(() => document.querySelectorAll("#v-mitreden details").forEach(d => { d.open = true; }));
+    // Fragerunden: jede Art einmal durch, die dritte Frage absichtlich falsch (sie kommt am Ende wieder)
+    for (const art of ["mix", "tip", "bed", "bef", "beg"]) {
+      await seite.click('nav [data-ziel="ueben"]'); await seite.click('#v-ueben [data-s="0"]'); await seite.click('#v-ueben [data-art="' + art + '"]'); await seite.click('#v-ueben [data-akt="rundeLos"]');
+      let n = 0, ende = false;
+      for (; n < 40 && !ende; n++) {
+        const f = await seite.evaluate(() => { const R = window.LX.runde(), q = R && R.nr < R.fragen.length ? R.fragen[R.nr] : null; return q && { typ: q.typ, a: q.a, wahl: q.wahl, richtig: q.richtig, wdh: !!q.wdh }; });
+        if (!f) { ende = true; break; }
+        const falsch = n === 2;
+        if (f.typ === "tip") { await seite.fill("#rEin", falsch ? "quatsch" : "  " + f.a[f.a.length - 1].replace(/ /g, "  ")); await seite.click("#rForm button"); }
+        else { if (f.wahl.length !== 4 || new Set(f.wahl).size !== 4 || !f.wahl.includes(f.richtig)) fehler.push(wo + ": Linux, Antworten unbrauchbar: " + JSON.stringify(f.wahl)); await seite.click('#v-runde .wahl [data-i="' + (falsch ? f.wahl.findIndex(w => w !== f.richtig) : f.wahl.indexOf(f.richtig)) + '"]'); }
+        pruefe(await seite.evaluate(falsch => { const u = document.getElementById("rUrteil"); return !u.hidden && !!u.querySelector(falsch ? ".schlecht" : ".gut"); }, falsch), wo + ": Linux, Runde " + art + ": Frage " + (n + 1) + " falsch gewertet");
+        await seite.click("#rWeiter");
+        ende = await seite.evaluate(() => { const R = window.LX.runde(); return R.nr >= R.fragen.length; });
+      }
+      pruefe(n === 11 && await seite.evaluate(() => { const R = window.LX.runde(); return R.richtig === 9 && R.erste === 10 && !!document.querySelector("#v-runde .zahlen"); }), wo + ": Linux, Runde " + art + " endet nicht nach zehn Fragen und einer Wiederholung mit der Auswertung (" + n + " Fragen)");
+    }
+    pruefe(await seite.evaluate(() => { const st = window.LX.stand(), s = JSON.parse(localStorage.getItem("linux_v1")); return Object.keys(st.k).length > 20 && JSON.stringify(s.k) === JSON.stringify(st.k); }), wo + ": Linux, Lernstand wird nicht gespeichert");
+    // Übungsterminal: erste Mission über die Tastatur, mit Tab, Verlauf und Tipp; dann alle Missionen mit ihren Musterlösungen
+    await seite.click('nav [data-ziel="terminal"]'); await seite.click('#v-terminal [data-id="erste"]');
+    await seite.click('#v-mission [data-akt="tipp"]'); pruefe(await seite.evaluate(() => /Tipp/.test(document.getElementById("mTipp").textContent)), wo + ": Linux, Tipp erscheint nicht");
+    for (const z of ["pwd", "ls"]) { await seite.fill("#tEin", z); await seite.press("#tEin", "Enter"); }
+    await seite.fill("#tEin", "cd Dok"); await seite.press("#tEin", "Tab"); pruefe(await seite.inputValue("#tEin") === "cd Dokumente/", wo + ": Linux, Tab ergänzt den Ordner nicht"); await seite.press("#tEin", "Enter");
+    await seite.press("#tEin", "ArrowUp"); pruefe(await seite.inputValue("#tEin") === "cd Dokumente/", wo + ": Linux, Pfeil hoch holt den letzten Befehl nicht"); await seite.fill("#tEin", "");
+    pruefe(await seite.evaluate(() => window.LX.mission().nr === 3 && document.querySelectorAll("#tAus .o").length >= 4 && /Schritt 4 von 7/.test(document.getElementById("mKopf").textContent)), wo + ": Linux, Mission zählt die Schritte nicht");
+    await seite.click('#tTasten [data-z="/"]'); pruefe(await seite.inputValue("#tEin") === "/", wo + ": Linux, Zeichentaste schreibt nicht"); await seite.fill("#tEin", "");
+    const anzahl = await seite.evaluate(() => window.LX.L.missionen.length);
+    for (let m = 0; m < anzahl; m++) {
+      await seite.click('#v-mission [data-akt="mEnde"]'); await seite.click("#v-terminal .liste .zeile:nth-child(" + (m + 1) + ")");
+      const zeilen = await seite.evaluate(m => window.LX.L.missionen[m].schritte.flatMap(s => [].concat(s.l)), m);
+      for (const z of zeilen) { await seite.fill("#tEin", z); await seite.press("#tEin", "Enter"); }
+      pruefe(await seite.evaluate(m => { const M = window.LX.L.missionen[m]; return !!window.LX.stand().m[M.id] && /geschafft/.test(document.getElementById("mKopf").textContent); }, m), wo + ": Linux, Mission " + (m + 1) + " wird mit den Musterlösungen nicht fertig");
+      const breit = await seite.evaluate(() => { const t = document.getElementById("term"); return Math.max(document.documentElement.scrollWidth - window.innerWidth, t.scrollWidth - t.clientWidth); });
+      pruefe(breit <= 0, wo + ": Linux, Mission " + (m + 1) + ": Übungsterminal ist " + breit + " px zu breit");
+    }
+    await seite.click('#v-mission [data-akt="mEnde"]'); await seite.click('#v-terminal [data-akt="frei"]');
+    await seite.fill("#tEin", "sudo dnf install cowsay && cowsay Muh"); await seite.press("#tEin", "Enter"); await seite.press("#tEin", "Control+l");
+    pruefe(await seite.evaluate(() => document.getElementById("tAus").children.length === 0 && !!window.LX.mission().sh.pakete.cowsay), wo + ": Linux, freies Üben oder Strg+L geht nicht");
+    await seite.click('#v-mission [data-akt="mEnde"]'); await seite.click('nav [data-ziel="start"]');
+    pruefe(await seite.evaluate(() => window.LX.punkte() >= 30 && document.getElementById("rangName").textContent === window.LX.rang(window.LX.punkte()).n && document.querySelectorAll("#v-start .fz").length === 5), wo + ": Linux, Startseite zeigt Rang oder Fortschritt nicht");
   }
 };
 
@@ -522,4 +570,4 @@ if (!NUR || "spiele/gitarre/index.html".includes(NUR)) {
 server.close();
 if (fehler.length) { console.error(fehler.length + " Fehler:\n- " + fehler.join("\n- ")); process.exit(1); }
 console.log(NUR ? "Alles in Ordnung (nur „" + NUR + "“): " + SEITEN.length + " Seiten in zwei Größen gestartet und angespielt."
-  : "Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Gitarre (mit Stimmgerät am künstlichen Mikrofon), Kinderecke, Notenrally, Liederbuch und Koreanisch angespielt.");
+  : "Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Gitarre (mit Stimmgerät am künstlichen Mikrofon), Kinderecke, Notenrally, Liederbuch, Koreanisch und Linux angespielt.");
