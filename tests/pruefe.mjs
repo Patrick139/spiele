@@ -8,6 +8,8 @@
 //   5. Koreanisch: Kennungen eindeutig, zu jedem Eintrag eine Tondatei, Grammatikseiten passen zu den Lektionen
 //   6. Lernecke für Kinder: Wörter mit der eigenen Schrift schreibbar, Silben passen zu den Wörtern, Rechen- und Zählaufgaben jeder Stufe
 //      bleiben in ihrem Zahlenraum und haben genau eine richtige Antwort, Sätze in Deutsch und Englisch vollständig, Mampfis Geschenke
+//   7. Linux: Kennungen eindeutig, Beispiele und Erklärungen im Quiz eindeutig, jede Mission des Übungsterminals geht mit ihren
+//      Musterlösungen Schritt für Schritt auf
 // Mit --sw wird die Liste in sw.js neu geschrieben und VERSION um eins erhöht (nach dem Anlegen oder Löschen von Dateien).
 import fs from "node:fs";
 import path from "node:path";
@@ -253,6 +255,48 @@ seiten.forEach(s => {
     if (!plaetze.includes(s.slot) || !s.de || !s.en || !s.blick || !(s.slot === "farbe" ? s.farbe && s.farbe.k : s.svg)) melde(wo, "mampfi.js: Geschenk " + s.id + " ist unvollständig (slot, de, en, blick, svg oder farbe)");
   });
   console.log("Lernecke: " + B.KONZEPTE.length + " Wörter (" + B.SILBEN.length + " mit Silben), " + M.SACHEN.length + " Geschenke für Mampfi, Aufgaben aller Stufen durchgerechnet");
+}
+
+// ---------- 7. Linux ----------
+{
+  const k = {}; vm.createContext(k); const ord = "spiele/lernen/linux/";
+  vm.runInContext(lies(ord + "daten.js") + "\n" + lies(ord + "terminal.js") + "\n" + lies(ord + "missionen.js") + "\n;this.LINUX = LINUX; this.T = LINUX_TERMINAL;", k);
+  const L = k.LINUX, T = k.T, wo = "Linux", ids = {}, texte = {}, gruppen = {};
+  L.gruppen.forEach(g => { if (gruppen[g.id]) melde(wo, "Gruppe doppelt: " + g.id); gruppen[g.id] = g; });
+  const einmal = (t, wer) => { if (texte[t]) melde(wo, "Beispiel oder Erklärung doppelt (im Quiz nicht eindeutig): „" + t + "“ bei " + texte[t] + " und " + wer); texte[t] = wer; };
+  L.befehle.forEach(c => {
+    if (ids[c.id]) melde(wo, "Kennung doppelt: " + c.id); ids[c.id] = 1;
+    if (!c.b || !c.kurz || !(c.s >= 1 && c.s <= 3) || !Array.isArray(c.bsp) || !c.bsp.length) melde(wo, "Befehl " + c.id + " ist unvollständig (b, kurz, s, bsp)");
+    if (!gruppen[c.g] || gruppen[c.g].s !== c.s) melde(wo, "Befehl " + c.id + ": Gruppe fehlt oder gehört zu einer anderen Stufe");
+    (c.bsp || []).forEach(b => { if (!b[0] || !b[1]) melde(wo, "Befehl " + c.id + ": Beispiel ohne Befehl oder Erklärung"); if (b[2] !== 0) { einmal(b[0], c.id); einmal(b[1], c.id); } });
+    (c.tipp || []).forEach(t => { if (!t.f || !Array.isArray(t.a) || !t.a.length || t.a.some(x => !x || x !== x.trim())) melde(wo, "Befehl " + c.id + ": Tippaufgabe ohne Frage oder mit leerer Antwort"); });
+  });
+  [1, 2, 3].forEach(s => { if (L.befehle.filter(c => c.s === s && (c.tipp || []).length).length < 10) melde(wo, "Stufe " + s + " hat weniger als zehn Befehle mit Tippaufgabe (eine Runde hat zehn Fragen)"); });
+  L.begriffe.forEach(g => { if (ids["g_" + g.id]) melde(wo, "Begriff doppelt: " + g.id); ids["g_" + g.id] = 1; if (!g.w || !g.kurz) melde(wo, "Begriff " + g.id + " ist unvollständig"); einmal(g.kurz, "Begriff " + g.id); });
+  [["saetze", 2], ["tasten", 2], ["zeichen", 2], ["baum", 2], ["vergleich", 3]].forEach(([n, lang]) => { if (!L[n].length || L[n].some(z => z.length !== lang || z.some(t => !t))) melde(wo, "Liste " + n + ": jede Zeile braucht " + lang + " Angaben"); });
+  // Missionen mit den Musterlösungen durchspielen: jeder Schritt geht auf und ist nicht schon vorher erfüllt
+  const mids = {};
+  L.missionen.forEach(m => {
+    if (mids[m.id]) melde(wo, "Mission doppelt: " + m.id); mids[m.id] = 1;
+    if (!m.n || !m.kurz || !(m.s >= 1 && m.s <= 3) || !m.schritte.length) melde(wo, "Mission " + m.id + " ist unvollständig");
+    const S = new T.Shell(); if (m.start) m.start(S); let z = "", aus = "";
+    m.schritte.forEach((s, i) => {
+      const ort = "Mission " + m.id + ", Schritt " + (i + 1);
+      if (!s.t || !s.l || typeof s.ok !== "function") { melde(wo, ort + ": Aufgabe, Musterlösung oder Prüfung fehlt"); return; }
+      if (i && s.ok(S, z, aus)) melde(wo, ort + " ist schon erfüllt, bevor etwas getippt wurde");
+      [].concat(s.l).forEach(l => { z = l; aus = S.ausfuehren(l).aus; });
+      if (!s.ok(S, z, aus)) melde(wo, ort + ": Die Musterlösung „" + z + "“ erfüllt die Aufgabe nicht (Ausgabe: " + JSON.stringify(aus) + ")");
+    });
+  });
+  // Übungsterminal: Grundverhalten
+  const S = new T.Shell(), lauf = z => S.ausfuehren(z).aus;
+  const soll = (z, erwartet) => { const a = lauf(z); if (!(erwartet instanceof RegExp ? erwartet.test(a) : a === erwartet)) melde(wo, "Übungsterminal: „" + z + "“ liefert " + JSON.stringify(a)); };
+  soll("pwd", "/home/lerner"); soll("ls", "Bilder  Dokumente  Downloads  Musik"); soll("cd Dokumente && pwd", "/home/lerner/Dokumente"); soll("cd - ", "/home/lerner");
+  soll("touch /etc/neu", /Keine Berechtigung/); soll("sudo touch /etc/neu && ls /etc | grep neu", /neu$/); soll("rm -rf /", /gefährlich/); soll("unsinn", /Befehl nicht gefunden/);
+  soll("echo eins > a.txt; echo zwei >> a.txt; cat a.txt | wc -l", "2"); soll("cp -r Dokumente Kopie && ls Kopie | wc -l", "3"); soll("rm Kopie", /Ist ein Verzeichnis/); soll("rm -r Kopie; ls", /^(?!.*Kopie)/);
+  if (S.vervollstaendigen("cd Dok").zeile !== "cd Dokumente/" || S.vervollstaendigen("cd Do").liste.length !== 2 || S.vervollstaendigen("sudo syst").zeile !== "sudo systemctl ") melde(wo, "Übungsterminal: Tab ergänzt nicht richtig");
+  if (S.prompt() !== "[lerner@fedora ~]$ ") melde(wo, "Übungsterminal: Eingabezeile sieht anders aus als bei Fedora");
+  console.log("Linux: " + L.befehle.length + " Befehle (je Stufe " + [1, 2, 3].map(s => L.befehle.filter(c => c.s === s).length).join(", ") + "), " + L.begriffe.length + " Begriffe, " + L.missionen.length + " Missionen mit ihren Musterlösungen durchgespielt");
 }
 
 if (fehler.length) { console.error("\n" + fehler.length + " Fehler:\n- " + fehler.join("\n- ")); process.exit(1); }
