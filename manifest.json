@@ -1,7 +1,7 @@
 {
   "name": "Spielesammlung",
   "short_name": "Spiele",
-  "description": "Spielesammlung: Tetris zu zweit, Lernspiele für Kinder, Gitarre, Snake und mehr. Ohne Werbung, ohne Server.",
+  "description": "Spielesammlung: Tetris zu zweit, Lernspiele für Kinder, Klavier, Gitarre, Liederbuch, Snake und mehr. Ohne Werbung, ohne Server.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
@@ -13,5 +13,28 @@
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Liederbuch",
+      "short_name": "Liederbuch",
+      "description": "Alle Lieder als Notenblatt für Klavier und Gitarre",
+      "url": "./spiele/liederbuch/index.html",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Klavier",
+      "short_name": "Klavier",
+      "description": "Notenrally: Lernweg, Noten lesen, Lieder nachspielen",
+      "url": "./spiele/lernen/noten/index.html",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Gitarre",
+      "short_name": "Gitarre",
+      "description": "Lernweg, Lieder, Akkorde, Stimmgerät",
+      "url": "./spiele/gitarre/index.html",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

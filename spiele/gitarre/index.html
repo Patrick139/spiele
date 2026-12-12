@@ -43,7 +43,7 @@
     font-weight: 700; cursor: pointer; box-shadow: 0 2px 0 var(--rand); }
   .knopf:active { transform: translateY(1px); }
   .knopf.an { background: var(--akzent); border-color: var(--akzent); color: #fff; box-shadow: none; }
-  #gitKnopf { margin-left: auto; }
+  #buchLink { margin-left: auto; text-decoration: none; } #gitKnopf { margin-left: 0; }
   #gitKnopf.hoert { background: var(--gut); border-color: var(--gut); color: #fff; }
   nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 8px; position: relative; }
   /* am Handy eine Zeile zum seitlichen Wischen statt drei Zeilen Knoepfe; der angeschnittene Knopf am Rand zeigt, dass es weitergeht */
@@ -232,6 +232,7 @@
 <div id="wrap">
   <header>
     <h1>🎸 Gitarre <small>Lernweg · Lieder · Akkorde · Technik</small></h1>
+    <a class="knopf" id="buchLink" href="../liederbuch/index.html#fuer=gitarre" title="Alle Lieder als Notenblatt: ansehen, anhören, drucken">📖 Liederbuch</a>
     <button class="knopf" id="gitKnopf">🎸 Stimmen · Anschließen</button>
   </header>
 
@@ -694,7 +695,7 @@ E|---------------------|</pre>
     <select id="liedWahl" aria-label="Lied wählen"></select>
     <div id="liedKopf">
       <span id="liedAnsichten"></span>
-      <a class="knopf" id="liedDruck" href="../liederbuch/index.html">🖨 Drucken</a>
+      <a class="knopf" id="liedDruck" href="../liederbuch/index.html" title="Dieses Lied als ganzes Notenblatt im Liederbuch: ansehen, anhören, drucken">📖 Notenblatt</a>
       <a class="knopf" id="liedKlavier" href="../lernen/noten/index.html" style="text-decoration:none">🎹 Am Klavier</a>
     </div>
     <div id="tabBox"></div>

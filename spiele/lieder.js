@@ -10,6 +10,7 @@
 //            dorischen Liedern), dazu (Zeilen unter dem Liedblatt, z. B. Umschrift und Uebersetzung), nur ("klavier": fuer die Gitarre zu tief
 //            oder zweihaendig gedacht; "gitarre": Uebung nur fuer die Gitarre), lage (Gitarre: in dieser Lage greifen, z. B. 5 = Zeigefinger im
 //            5. Bund; ohne Angabe moeglichst tief am Hals), dicht (kleiner als 1: Noten enger setzen, fuer Stuecke aus lauter Sechzehnteln).
+//            linksViolin (true: die ausgeschriebene linke Hand steht im Violinschluessel, weil sie hoch liegt).
 // Die Reihenfolge in der Liste ist frei; am Ende der Datei wird nach Stufen geordnet.
 // Schreibweise der Melodie: Zeichen durch Leerzeichen getrennt, Takte durch "|".
 //   c d e f g a h     Stammtoene (deutsch: h, nicht b), c = c′ (mittleres C)
@@ -195,10 +196,20 @@ var LIEDER = {
              "[G] d' g/ a/ h/ c'/ | d' g g | [C] e' c'/ d'/ e'/ fis'/ | [G] g' g g | [Am] c' d'/ c'/ h/ a/ | [G] h c'/ h/ a/ g/ | [D7] a h/ a/ g/ fis/ | [G] g3",
       links: ",g2 ,a | ,h3 | c3 | ,h3 | ,a3 | ,g3 | d ,h ,g | d ,d/ c/ ,h/ ,a/ | ,h2 ,a | ,g ,h ,g | c3 | ,h c/ ,h/ ,a/ ,g/ | ,a2 ,fis | ,g2 ,h | c d ,d | ,g3" },
     // ---------- Stufe 4 ----------
-    { id: "elise", titel: "Für Elise (Thema)", von: "Ludwig van Beethoven 1810", art: "klassik", stufe: 4, takt: "3/8", tonart: "Am", tempo: 56,
+    { id: "elise", titel: "Für Elise (erster Teil)", von: "Ludwig van Beethoven 1810", art: "klassik", stufe: 4, takt: "3/8", tonart: "Am", tempo: 56,
       noten: "e'// dis'// | [Am] e'// dis'// e'// h// d'// c'// | a/ r// c// e// a// | [E] h/ r// e// gis// h// | [Am] c'/ r// e// e'// dis'// | " +
-             "e'// dis'// e'// h// d'// c'// | a/ r// c// e// a// | [E] h/ r// e// c'// h// | [Am] a/ r/",
-      links: "r/ | r1.5 | ,,a// ,e// ,a// r// r/ | ,,e// ,e// ,gis// r// r/ | ,,a// ,e// ,a// r// r/ | r1.5 | ,,a// ,e// ,a// r// r/ | ,,e// ,e// ,gis// r// r/ | ,,a// ,e// ,a// r//" },
+             "e'// dis'// e'// h// d'// c'// | a/ r// c// e// a// | [E] h/ r// e// c'// h// | [Am] a/ r// h// c'// d'// | " +
+             "[C] e'/. g// f'// e'// | [G] d'/. f// e'// d'// | [Am] c'/. e// d'// c'// | [E] h/ r// e// e'// e// | " +
+             "e'// e'// e''// dis'// e'// dis'// | e'// dis'// e'// dis'// e'// dis'// | [Am] e'// dis'// e'// h// d'// c'// | a/ r// c// e// a// | " +
+             "[E] h/ r// e// gis// h// | [Am] c'/ r// e// e'// dis'// | e'// dis'// e'// h// d'// c'// | a/ r// c// e// a// | " +
+             "[E] h/ r// e// c'// h// | [Am] a/ r/",
+      links: "r/ | r1.5 | ,,a// ,e// ,a// r// r/ | ,,e// ,e// ,gis// r// r/ | ,,a// ,e// ,a// r// r/ | " +
+             "r1.5 | ,,a// ,e// ,a// r// r/ | ,,e// ,e// ,gis// r// r/ | ,,a// ,e// ,a// r// r/ | " +
+             ",c// ,g// c// r// r/ | ,,g// ,g// ,h// r// r/ | ,,a// ,e// ,a// r// r/ | ,,e// ,e// e// r// r/ | " +
+             "r1.5 | r1.5 | r1.5 | ,,a// ,e// ,a// r// r/ | " +
+             ",,e// ,e// ,gis// r// r/ | ,,a// ,e// ,a// r// r/ | r1.5 | ,,a// ,e// ,a// r// r/ | " +
+             ",,e// ,e// ,gis// r// r/ | ,,a// ,e// ,a// r//",
+      dazu: ["Der ganze erste Teil, ohne Wiederholungen ausgeschrieben. In den Takten 12 bis 14 wechseln sich im Original die Hände mit den Tönen e und dis ab; hier spielt die rechte Hand sie allein."] },
     { id: "kanon", titel: "Kanon in D (Anfang)", von: "Johann Pachelbel, um 1680", art: "klassik", stufe: 4, takt: "4/4", tonart: "D", tempo: 76,
       noten: "[D] fis'2 [A] e'2 | [Hm] d'2 [F♯m] cis'2 | [G] h2 [D] a2 | [G] h2 [A] cis'2 | [D] d'2 [A] cis'2 | [Hm] h2 [F♯m] a2 | [G] g2 [D] fis2 | [G] g2 [A] e2 | " +
              "[D] d'/ cis'/ d'/ d/ [A] cis/ a/ e/ fis/ | [Hm] d/ d'/ cis'/ h/ [F♯m] cis'/ fis'/ a'/ h'/ | [G] g'/ fis'/ e'/ g'/ [D] fis'/ e'/ d'/ cis'/ | [G] h/ a/ g/ fis/ [A] e/ g/ fis/ e/ | [D] d4",
@@ -255,15 +266,40 @@ var LIEDER = {
              "[D7] d/ fis/ a/ h/ c'/ h/ a/ fis/ | d/ fis/ a/ h/ c'/ h/ a/ fis/ | [A7] ,a/ cis/ e/ fis/ g/ fis/ e/ cis/ | ,a/ cis/ e/ fis/ g/ fis/ e/ cis/ | " +
              "[E7] ,e/ ,gis/ ,h/ cis/ d/ cis/ ,h/ ,gis/ | [D7] d/ fis/ a/ h/ c'/ h/ a/ fis/ | [A7] ,a/ cis/ e/ fis/ g/ fis/ e/ cis/ | [E7] ,e/ ,gis/ ,h/ cis/ d/ cis/ ,h/ ,gis/ | [A7] ,a4",
       dazu: ["Zwölf Takte, drei Akkorde: viermal A7, zweimal D7, zweimal A7, dann E7 – D7 – A7 – E7. Dieses Schema steckt in sehr vielen Blues- und Rockstücken. Die Achtel leicht schaukelnd spielen (lang – kurz)."] },
-    { id: "entertainer", titel: "The Entertainer (Anfang)", von: "Scott Joplin 1902", art: "klassik", stufe: 4, takt: "2/4", tonart: "C", tempo: 72,
-      noten: "d// dis// | [C] e// c'/ e// c'/ e// c'//~ | c'~ c'// c'// d'// dis'// | e'// c'// d'// e'/ [G7] h// d'/ | [C] c'1.5 d// dis// | " +
-             "[C] e// c'/ e// c'/ e// c'//~ | c'~ c'// c'// d'// dis'// | [D7] a// g// fis// a// c'// e'/ d'// | c'// a// [G7] d' d// dis// | " +
-             "[C] e// c'/ e// c'/ e// c'//~ | c'~ c'// c'// d'// dis'// | e'// c'// d'// e'/ [G7] h// d'/ | [C] c'1.5 c'// d'// | " +
-             "[C] e'// c'// d'// e'/ c'// d'// c'// | e'// c'// d'// e'/ c'// d'// c'// | e'// c'// d'// e'/ [G7] h// d'/ | [C] c'1.5" },
-    { id: "tuerkisch", titel: "Rondo alla turca (Anfang)", von: "Wolfgang Amadeus Mozart, um 1783", art: "klassik", stufe: 4, takt: "2/4", tonart: "Am", tempo: 84,
+    { id: "entertainer", titel: "The Entertainer", von: "Scott Joplin 1902", art: "klassik", stufe: 4, takt: "2/4", tonart: "C", tempo: 72,
+      noten: "d''// e''// c''// a'//~ a'// h'// g'/ | d'// e'// c'// a//~ a// h// g/ | d// e// c// ,a//~ ,a// ,h// ,a// ,as// | ,g/ r/ [G7] h+d'+g'/ d// dis// | " +
+             "[C] e// c'/ e// c'/ e// c'//~ | [F] c'~ [C] c'// c'// d'// dis'// | e'// c'// d'// e'//~ [G7] e'// h// d'/ | [C] c'1.5 d// dis// | " +
+             "[C] e// c'/ e// c'/ e// c'//~ | [F] c'1.5 a// g// | [D7] fis// a// c'// e'//~ e'// d'// c'// a// | [G7] d'1.5 d// dis// | " +
+             "[C] e// c'/ e// c'/ e// c'//~ | [F] c'~ [C] c'// c'// d'// dis'// | e'// c'// d'// e'//~ [G7] e'// h// d'/ | [C] c'1.5 c'// d'// | " +
+             "[C] e'// c'// d'// e'//~ e'// c'// d'// c'// | [F] e'// c'// d'// e'//~ [Fm] e'// c'// d'// c'// | [C] e'// c'// d'// e'//~ [G7] e'// h// d'/ | [C] c'~ c'// e'// f'// fis'// | " +
+             "[C] g'/ a'// g'//~ g'// e'// f'// fis'// | g'/ a'// g'//~ g'// e'// c'// g// | [F] a// h// c'// d'// [Fm] e'// d'// c'// d'// | [C] g// e'// f'// g'// a'// g'// e'// f'// | " +
+             "g'/ a'// g'//~ g'// e'// f'// fis'// | g'/ a'// g'//~ g'// g'// a'// ais'// | [G] h'// h'/ h'//~ [D7] h'// a'// fis'// d'// | [G7] g'~ g'// e'// f'// fis'// | " +
+             "[C] g'/ a'// g'//~ g'// e'// f'// fis'// | g'/ a'// g'//~ g'// e'// c'// g// | [F] a// h// c'// d'// [Fm] e'// d'// c'// d'// | [C] c'~ c'// g// fis// g// | " +
+             "[F] c'/ a// c'//~ c'// a// c'// a// | [C] g// c'// e'// g'//~ g'// e'// c'// g// | [D7] a/ c'/ [G7] e'// d'/ c'//~ | [C] c'2",
+      links: "r2 | d// e// c// ,a//~ ,a// ,h// ,g/ | ,d// ,e// ,c// ,,a//~ ,,a// ,,h// ,,a// ,,as// | ,,g/ r/ ,,g/ ,g+,h/ | " +
+             ",c/ ,e+,g+c/ ,,g/ ,g+,b+c/ | ,,f/ ,a+c/ ,,e/ ,g+c/ | ,,g/ ,e+,g+c/ ,,g/ ,f+,g+,h/ | ,c/ ,e+,g+c/ ,e+,g+c/ ,g+,h/ | " +
+             ",c/ ,e+,g+c/ ,,g/ ,g+,b+c/ | ,,f/ ,a+c/ ,,e/ ,,es/ | ,,d/ ,fis+,a+c/ ,d/ ,fis+,a+c/ | ,g+,h/ ,,g/ ,,a/ ,,h/ | " +
+             ",c/ ,e+,g+c/ ,,g/ ,g+,b+c/ | ,,f/ ,a+c/ ,,e/ ,g+c/ | ,,g/ ,e+,g+c/ ,,g/ ,f+,g+,h/ | ,c/ ,e+,g+c/ ,g+c+e/ r/ | " +
+             ",c/ ,g+c+e/ ,,b/ ,g+c+e/ | ,,a/ ,a+c+f/ ,,as/ ,as+c+f/ | ,,g/ ,g+c+e/ ,,g/ ,g+,h/ | ,c/ ,,g/ ,,c/ r/ | " +
+             ",c/ ,g+c+e/ ,,g/ ,g+c+e/ | ,c/ ,g+c+e/ ,,g/ ,g+c+e/ | ,,f/ ,a+c+f/ ,f/ ,as+c+f/ | ,e/ ,g+c+e/ ,,g/ ,g+c+e/ | " +
+             ",c/ ,g+c+e/ ,,g/ ,g+c+e/ | ,c/ ,g+c+e/ ,e/ ,es/ | ,d/ ,g+,h+d/ ,d/ ,a+c+d/ | ,g+,h+d/ ,,f/ ,,e/ ,,d/ | " +
+             ",,c/ ,g+c+e/ ,,g/ ,g+c+e/ | ,c/ ,g+c+e/ ,,g/ ,g+c+e/ | ,,f/ ,a+c+f/ ,f/ ,as+c+f/ | ,e/ ,g+c+e/ ,c/ ,b+c+e/ | " +
+             ",f+,a+c/ ,f+,a+c/ ,fis+,a+c/ ,fis+,a+c/ | ,g+c+e/ ,g+c+e/ ,g+c+e/ ,g+c+e/ | ,d+c/ ,d+,a/ ,g+,h/ ,g+,h/ | ,c/ ,,g/ ,,c",
+      dazu: ["Ragtime: Die linke Hand läuft gleichmäßig in Achteln (Basston – Akkord), die rechte spielt dagegen versetzt. Hier das Vorspiel, Teil A und Teil B; im Original werden A und B wiederholt, danach folgt noch einmal Teil A. Die Melodie steht ohne die Oktavgriffe des Originals, die linke Hand ohne Oktaven im Bass. Erst jede Hand allein und langsam: „Not fast“ steht bei Joplin selbst über den Noten."] },
+    { id: "tuerkisch", titel: "Rondo alla turca (erster Teil)", von: "Wolfgang Amadeus Mozart, um 1783", art: "klassik", stufe: 4, takt: "2/4", tonart: "Am", tempo: 84,
       noten: "h// a// gis// a// | [Am] c'/ r/ d'// c'// h// c'// | e'/ r/ f'// e'// dis'// e'// | h'// a'// gis'// a'// h'// a'// gis'// a'// | c'' a'/ c''/ | " +
-             "[Em] h'/ a'/ g'/ a'/ | h'/ a'/ g'/ a'/ | [H7] h'/ a'/ g'/ fis'/ | [Em] e'",
-      links: "r | ,a/ c+e/ c+e/ c+e/ | ,a/ c+e/ c+e/ c+e/ | ,a/ c+e/ ,a/ c+e/ | ,a/ c+e/ c+e/ c+e/ | ,e/ ,h+e/ ,h+e/ ,h+e/ | ,e/ ,h+e/ ,h+e/ ,h+e/ | ,e/ ,h+e/ ,,h/ ,h/ | ,e" },
+             "[Em] h'/ fis'+a'/ e'+g'/ fis'+a'/ | h'/ fis'+a'/ e'+g'/ fis'+a'/ | [H7] h'/ fis'+a'/ e'+g'/ dis'+fis'/ | [Em] e' c'+e'/ d'+f'/ | " +
+             "[C] e'+g'/ e'+g'/ a'// g'// f'// e'// | [G] h+d' c'+e'/ d'+f'/ | [C] e'+g'/ e'+g'/ a'// g'// f'// e'// | [G] h+d' a+c'/ h+d'/ | " +
+             "[Am] c'+e'/ c'+e'/ f'// e'// d'// c'// | [E] gis+h a+c'/ h+d'/ | [Am] c'+e'/ c'+e'/ f'// e'// d'// c'// | [E] gis+h h// a// gis// a// | " +
+             "[Am] c'/ r/ d'// c'// h// c'// | e'/ r/ f'// e'// dis'// e'// | h'// a'// gis'// a'// h'// a'// gis'// a'// | [F] c'' a'/ h'/ | " +
+             "[Am] c''/ h'/ a'/ gis'/ | a'/ e'/ f'/ d'/ | c' [E] h | [Am] a",
+      links: "r | ,a/ c+e/ c+e/ c+e/ | ,a/ c+e/ c+e/ c+e/ | ,a/ c+e/ ,a/ c+e/ | ,a/ c+e/ c+e/ c+e/ | " +
+             ",e/ ,h+e/ ,h+e/ ,h+e/ | ,e/ ,h+e/ ,h+e/ ,h+e/ | ,e/ ,h+e/ ,,h/ ,h/ | ,e r | " +
+             ",c/ c/ ,e/ e/ | ,g r | ,c/ c/ ,e/ e/ | ,g r | " +
+             ",,a/ ,a/ ,c/ c/ | ,e r | ,,a/ ,a/ ,c/ c/ | ,e r | " +
+             ",a/ c+e/ c+e/ c+e/ | ,a/ c+e/ c+e/ c+e/ | ,a/ c+e/ ,a/ c+e/ | ,f/ ,a+dis/ ,a+dis/ ,a+dis/ | " +
+             ",e/ ,a+e/ ,d/ ,f+,h/ | ,c/ ,e+,a/ ,d/ ,f+,h/ | ,e+,a/ ,e+,a/ ,e+,gis/ ,e+,gis/ | ,,a+,a",
+      dazu: ["Der ganze erste Teil in a-Moll, ohne Wiederholungen ausgeschrieben; die Vorschläge und der Triller vor dem Schluss sind weggelassen."] },
     { id: "praeludium", titel: "Präludium in C-Dur (BWV 846)", von: "Johann Sebastian Bach 1722", art: "klassik", stufe: 4, takt: "4/4", tonart: "C", tempo: 60, nur: "klavier", dicht: 0.48,
       noten: "[C] r/ g// c'// e'// g// c'// e'// r/ g// c'// e'// g// c'// e'// | [Dm] r/ a// d'// f'// a// d'// f'// r/ a// d'// f'// a// d'// f'// | [G7] r/ g// d'// f'// g// d'// f'// r/ g// d'// f'// g// d'// f'// | [C] r/ g// c'// e'// g// c'// e'// r/ g// c'// e'// g// c'// e'// | [Am] r/ a// e'// a'// a// e'// a'// r/ a// e'// a'// a// e'// a'// | [D7] r/ fis// a// d'// fis// a// d'// r/ fis// a// d'// fis// a// d'// | [G] r/ g// d'// g'// g// d'// g'// r/ g// d'// g'// g// d'// g'// | [C] r/ e// g// c'// e// g// c'// r/ e// g// c'// e// g// c'// | [Am] r/ e// g// c'// e// g// c'// r/ e// g// c'// e// g// c'// | [D7] r/ d// fis// c'// d// fis// c'// r/ d// fis// c'// d// fis// c'// | [G] r/ d// g// h// d// g// h// r/ d// g// h// d// g// h// | [G] r/ e// g// cis'// e// g// cis'// r/ e// g// cis'// e// g// cis'// | [Dm] r/ d// a// d'// d// a// d'// r/ d// a// d'// d// a// d'// | [Dm] r/ d// f// h// d// f// h// r/ d// f// h// d// f// h// | [C] r/ c// g// c'// c// g// c'// r/ c// g// c'// c// g// c'// | [F] r/ ,a// c// f// ,a// c// f// r/ ,a// c// f// ,a// c// f// | [Dm] r/ ,a// c// f// ,a// c// f// r/ ,a// c// f// ,a// c// f// | [G7] r/ ,g// ,h// f// ,g// ,h// f// r/ ,g// ,h// f// ,g// ,h// f// | [C] r/ ,g// c// e// ,g// c// e// r/ ,g// c// e// ,g// c// e// | [C] r/ ,b// c// e// ,b// c// e// r/ ,b// c// e// ,b// c// e// | [F] r/ ,a// c// e// ,a// c// e// r/ ,a// c// e// ,a// c// e// | [F] r/ ,a// c// es// ,a// c// es// r/ ,a// c// es// ,a// c// es// | [G7] r/ ,h// c// d// ,h// c// d// r/ ,h// c// d// ,h// c// d// | [G7] r/ ,g// ,h// d// ,g// ,h// d// r/ ,g// ,h// d// ,g// ,h// d// | [C] r/ ,g// c// e// ,g// c// e// r/ ,g// c// e// ,g// c// e// | [G7] r/ ,g// c// f// ,g// c// f// r/ ,g// c// f// ,g// c// f// | [G7] r/ ,g// ,h// f// ,g// ,h// f// r/ ,g// ,h// f// ,g// ,h// f// | [D7] r/ ,a// c// fis// ,a// c// fis// r/ ,a// c// fis// ,a// c// fis// | [C] r/ ,g// c// g// ,g// c// g// r/ ,g// c// g// ,g// c// g// | [G7] r/ ,g// c// f// ,g// c// f// r/ ,g// c// f// ,g// c// f// | [G7] r/ ,g// ,h// f// ,g// ,h// f// r/ ,g// ,h// f// ,g// ,h// f// | [C] r/ ,g// ,b// e// ,g// ,b// e// r/ ,g// ,b// e// ,g// ,b// e// | [F] r/ ,f// ,a// c// f// c// ,a// c// ,a// ,f// ,a// ,f// ,d// ,f// ,d// | [G7] r/ g// h// d'// f'// d'// h// d'// h// g// h// d// f// e// d// | [C] e+g+c'4",
       links: "c// e/.~ e c// e/.~ e | c// d/.~ d c// d/.~ d | ,h// d/.~ d ,h// d/.~ d | c// e/.~ e c// e/.~ e | c// e/.~ e c// e/.~ e | c// d/.~ d c// d/.~ d | ,h// d/.~ d ,h// d/.~ d | ,h// c/.~ c ,h// c/.~ c | ,a// c/.~ c ,a// c/.~ c | ,d// ,a/.~ ,a ,d// ,a/.~ ,a | ,g// ,h/.~ ,h ,g// ,h/.~ ,h | ,g// ,b/.~ ,b ,g// ,b/.~ ,b | ,f// ,a/.~ ,a ,f// ,a/.~ ,a | ,f// ,as/.~ ,as ,f// ,as/.~ ,as | ,e// ,g/.~ ,g ,e// ,g/.~ ,g | ,e// ,f/.~ ,f ,e// ,f/.~ ,f | ,d// ,f/.~ ,f ,d// ,f/.~ ,f | ,,g// ,d/.~ ,d ,,g// ,d/.~ ,d | ,c// ,e/.~ ,e ,c// ,e/.~ ,e | ,c// ,g/.~ ,g ,c// ,g/.~ ,g | ,,f// ,f/.~ ,f ,,f// ,f/.~ ,f | ,,fis// ,c/.~ ,c ,,fis// ,c/.~ ,c | ,,as// ,f/.~ ,f ,,as// ,f/.~ ,f | ,,g// ,f/.~ ,f ,,g// ,f/.~ ,f | ,,g// ,e/.~ ,e ,,g// ,e/.~ ,e | ,,g// ,d/.~ ,d ,,g// ,d/.~ ,d | ,,g// ,d/.~ ,d ,,g// ,d/.~ ,d | ,,g// ,es/.~ ,es ,,g// ,es/.~ ,es | ,,g// ,e/.~ ,e ,,g// ,e/.~ ,e | ,,g// ,d/.~ ,d ,,g// ,d/.~ ,d | ,,g// ,d/.~ ,d ,,g// ,d/.~ ,d | ,,c// ,c/.~ ,c ,,c// ,c/.~ ,c | ,,c// ,c/.~ ,c~ ,c2 | ,,c// ,,h/.~ ,,h~ ,,h2 | ,,c+,c4",
@@ -366,7 +402,163 @@ var LIEDER = {
       dazu: ["Die linke Hand greift zwei Töne im Abstand einer Quinte (kleiner Finger und Daumen) und lässt sie den ganzen Takt liegen. So klingt eine Begleitung schon voll, ganz ohne Dreiklang."] },
     { id: "kl_tonleiter", titel: "C-Dur-Tonleiter, rechte Hand", von: "Übung", art: "technik", stufe: 1, takt: "4/4", tonart: "C", tempo: 80, nur: "klavier",
       noten: "c d e f | g a h c' | c' h a g | f e d c | c4",
-      dazu: ["Fingersatz aufwärts: 1 – 2 – 3, dann der Daumen unter dem Mittelfinger hindurch auf das F, weiter 1 – 2 – 3 – 4 – 5. Abwärts 5 – 4 – 3 – 2 – 1, dann der Mittelfinger über den Daumen auf das E, weiter 3 – 2 – 1."] }
+      dazu: ["Fingersatz aufwärts: 1 – 2 – 3, dann der Daumen unter dem Mittelfinger hindurch auf das F, weiter 1 – 2 – 3 – 4 – 5. Abwärts 5 – 4 – 3 – 2 – 1, dann der Mittelfinger über den Daumen auf das E, weiter 3 – 2 – 1."] },
+    // ---------- vierte Runde: Klavierstuecke mit beiden Haenden, die linke Hand wie im Original (Unterrichtsstuecke fuer Stufe 3 und 4) ----------
+    { id: "menuett_g", titel: "Menuett in g-Moll", von: "Christian Petzold, um 1725 (aus dem Notenbüchlein für Anna Magdalena Bach)", art: "klassik", stufe: 3, takt: "3/4", tonart: "Gm", tempo: 100,
+      noten: "b' a' g' | a' d' d' | g' g/ a/ b/ c'/ | d'3 | " +
+             "es' f'/ es'/ d'/ c'/ | d' es'/ d'/ c'/ b/ | c' d'/ c'/ b/ c'/ | a3 | " +
+             "b' a' g' | a' d' d' | g' g/ a/ b/ c'/ | d'3 | " +
+             "f' g'/ f'/ es'/ d'/ | es' f'/ es'/ d'/ c'/ | d' g' c' | d+f+b3 | " +
+             "d' b/ c'/ d'/ e'/ | f' g' a' | b' g'/ a'/ b'/ g'/ | a' g'/ a'/ f' | " +
+             "f/ g/ a/ b/ c'/ d'/ | es' d' c' | f' b a | b3 | " +
+             "g d'/ c'/ d' | g es'/ d'/ es' | g/ d'/ fis/ c'/ g/ b/ | a2 r | " +
+             "d/ e/ fis/ g/ a/ b/ | c' b a | b/ c'// d'// g fis | ,b+d+g3",
+      links: ",g3 | ,f3 | ,es3 | ,d d/ c/ ,b/ ,a/ | " +
+             ",g+,b2 ,a | ,b2 ,g | ,a ,fis ,g | ,d d/ c/ ,b/ ,a/ | " +
+             ",g3 | ,f3 | ,es3 | ,d d/ c/ ,h/ ,a/ | " +
+             ",h+d2 ,g | c ,a ,f | ,b ,es ,f+,a | ,b ,,b2 | " +
+             ",b3 | ,a ,g ,f | ,g ,e ,c | ,f2 r | " +
+             ",a ,g ,f | ,g ,f ,es | ,d ,es ,f | ,,b d c | " +
+             ",h+d3 | c3 | ,b ,a ,g | d ,a/ ,g/ ,fis/ ,e/ | " +
+             ",d2 r | ,es ,d ,c | ,,b ,c ,d | ,g ,,g2",
+      dazu: ["Das Gegenstück zum Menuett in G-Dur; im Notenbüchlein stehen beide hintereinander. Beide Teile werden im Original wiederholt, die Verzierungen sind weggelassen."] },
+    { id: "musette", titel: "Musette in D-Dur", von: "aus dem Notenbüchlein für Anna Magdalena Bach, 1725 (BWV Anh. 126)", art: "klassik", stufe: 3, takt: "2/4", tonart: "D", tempo: 88,
+      noten: "a' g'// fis'// e'// d'// | a' g'// fis'// e'// d'// | fis// g// a/ g/ fis/ | e/ a/ fis/ d/ | " +
+             "a' g'// fis'// e'// d'// | a' g'// fis'// e'// d'// | fis// g// a/ g/ fis/ | e/ a/ d | " +
+             "cis'// d'// e'/ cis'// d'// e'/ | a'/ e'/ e' | a'/ e'/ a'/ e'/ | d'// cis'// h// a// h/ e/ | " +
+             "e'/ dis'/ e/ d'/~ | d'/ cis'/ a'/ gis'/ | e'/ dis'/ e/ d'/~ | d'/ cis'/ a'/ gis'/ | " +
+             "e'// dis'// cis'// dis'// e'// dis'// cis'// dis'// | e'/ gis/ a/ d'/ | cis'// d'// e'/ a/ d/ | cis// d// e/ ,a | " +
+             "a' g'// fis'// e'// d'// | a' g'// fis'// e'// d'// | fis// g// a/ g/ fis/ | e/ a/ fis/ d/ | " +
+             "a' g'// fis'// e'// d'// | a' g'// fis'// e'// d'// | fis// g// a/ g/ fis/ | e/ a/ d",
+      links: ",,d/ ,d/ ,,d/ ,d/ | ,,d/ ,d/ ,,d/ ,d/ | ,fis// ,g// ,a/ ,g/ ,fis/ | ,e/ ,a/ ,fis/ ,d/ | " +
+             ",,d/ ,d/ ,,d/ ,d/ | ,,d/ ,d/ ,,d/ ,d/ | ,fis// ,g// ,a/ ,g/ ,fis/ | ,e/ ,a/ ,d | " +
+             ",,a/ ,a/ ,,a/ ,a/ | ,,a/ ,a/ ,,a/ ,a/ | ,,a/ ,a/ ,,a/ ,a/ | ,,a/ ,a/ ,,e/ ,e/ | " +
+             ",,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ | " +
+             ",,e/ ,e/ ,,e/ ,e/ | ,,e/ ,d/ ,cis/ ,d/ | ,e ,,a/ ,d/ | ,cis// ,d// ,e/ ,,a | " +
+             ",,d/ ,d/ ,,d/ ,d/ | ,,d/ ,d/ ,,d/ ,d/ | ,fis// ,g// ,a/ ,g/ ,fis/ | ,e/ ,a/ ,fis/ ,d/ | " +
+             ",,d/ ,d/ ,,d/ ,d/ | ,,d/ ,d/ ,,d/ ,d/ | ,fis// ,g// ,a/ ,g/ ,fis/ | ,e/ ,a/ ,d",
+      dazu: ["Musette heißt Dudelsack: Die linke Hand springt in Oktaven auf einem Ton wie dessen Bordun. Aufbau A – B – A, hier ausgeschrieben."] },
+    { id: "schumann_melodie", titel: "Melodie (Album für die Jugend Nr. 1)", von: "Robert Schumann 1848", art: "klassik", stufe: 3, takt: "4/4", tonart: "C", tempo: 84, linksViolin: true,
+      noten: "e' d' c' h | a/ c'/ h/ d'/ c' g | g' f' e' c' | h fis+a g r | " +
+             "d' c' h r | f' e' d' r | a' g' f' e' | d'/ f'/ e'/ g'/ f'1.5 d'/ | " +
+             "c'+e' d' c' h | a/ c'/ h/ d'/ c' g | a' g' h+f' c'+e' | d'/ f'/ h/ d'/ c' r | " +
+             "d' c' h r | f' e' d' r | a' g' f' e' | d'/ f'/ e'/ g'/ f'1.5 d'/ | " +
+             "c'+e' d' c' h | a/ c'/ h/ d'/ c' g | a' g' h+f' c'+e' | d'/ f'/ h/ d'/ c' r",
+      links: "c/ g/ f/ g/ e/ g/ c/ e/ | f/ d/ g/ f/ e/ f/ e/ d/ | e/ g/ d/ g/ c/ g/ e/ g/ | d/ g/ c/ d/ ,h/ d/ ,g | " +
+             "f/ g/ e/ g/ d/ g/ fis/ g/ | d/ g/ c/ g/ ,h/ g/ fis/ g/ | f/ g/ e/ g/ d/ g/ c/ g/ | ,h/ g/ c/ cis/ d g | " +
+             "c/ g/ f/ g/ e/ g/ c/ e/ | f/ d/ g/ f/ e/ f/ e/ c/ | f/ c'/ e/ c'/ d/ g/ c/ g/ | f/ a/ g/ f/ e/ g/ c/ e/ | " +
+             "f/ g/ e/ g/ d/ g/ fis/ g/ | d/ g/ c/ g/ ,h/ g/ fis/ g/ | f/ g/ e/ g/ d/ g/ c/ g/ | ,h/ g/ c/ cis/ d g | " +
+             "c/ g/ f/ g/ e/ g/ c/ e/ | f/ d/ g/ f/ e/ f/ e/ c/ | f/ c'/ e/ c'/ d/ g/ c/ g/ | f/ a/ g/ f/ e/ g/ c",
+      dazu: ["Die linke Hand steht wie im Original im Violinschlüssel: Beide Hände liegen dicht beieinander. Die ersten vier Takte werden im Original wiederholt."] },
+    { id: "soldatenmarsch", titel: "Soldatenmarsch (Album für die Jugend Nr. 2)", von: "Robert Schumann 1848", art: "klassik", stufe: 3, takt: "2/4", tonart: "G", tempo: 100,
+      noten: "g+h/. g+c'// g+d'/ r/ | g+e'/ r/ g+d'/ r/ | fis+c'/ r/ g+h/ r/ | fis+a/ r/ g/ r/ | " +
+             "g+h/. g+c'// g+d'/ r/ | g+e'/ r/ g+d'/ r/ | e'+g'/ r/ d'+fis'/ r/ | cis'+e'/ r/ d'/ r/ | " +
+             "g+h/. g+c'// g+d'/ r/ | g+e'/ r/ g+d'/ r/ | fis+c'/ r/ g+h/ r/ | fis+a/ r/ g/ r/ | " +
+             "g+h/. g+c'// g+d'/ r/ | g+e'/ r/ g+d'/ r/ | e'+g'/ r/ d'+fis'/ r/ | cis'+e'/ r/ d'/ r/ | " +
+             "d/. e// fis | e d | fis+e'/ r/ g+d'/ r/ | a+c'/ r/ g+h/ r/ | " +
+             "d+fis+a/. e// fis | e d | a+c'/ r/ g+h/ r/ | fis+a/ r/ g+h/ r/ | " +
+             "g+h/. g+c'// g+d'/ r/ | g+e'/ r/ g+d'/ r/ | fis+c'/ r/ g+h/ r/ | fis+a/ r/ g/ r/ | " +
+             "c/. d// e | d c | d a+d'+fis'/ r/ | h+d'+g'/ r/ r",
+      links: ",g/. ,a// ,h/ r/ | c/ r/ ,h/ r/ | ,a/ r/ ,g/ r/ | ,d+c/ r/ ,g+,h/ r/ | " +
+             ",g/. ,a// ,h/ r/ | c/ r/ ,h/ r/ | cis/ r/ d/ r/ | ,a+g/ r/ d+fis/ r/ | " +
+             ",g/. ,a// ,h/ r/ | c/ r/ ,h/ r/ | ,a/ r/ ,g/ r/ | ,d+c/ r/ ,g+,h/ r/ | " +
+             ",g/. ,a// ,h/ r/ | c/ r/ ,h/ r/ | cis/ r/ d/ r/ | ,a+g/ r/ d+fis/ r/ | " +
+             ",d/. ,e// ,fis | ,e ,d | c/ r/ ,h/ r/ | ,fis+d/ r/ ,g+d/ r/ | " +
+             ",d/. ,e// ,fis | ,e ,d | ,fis+d/ r/ ,g+d/ r/ | ,d+d/ r/ ,g+d/ r/ | " +
+             ",g/. ,a// ,h/ r/ | c/ r/ ,h/ r/ | ,a/ r/ ,g/ r/ | ,d+c/ r/ ,g+,h/ r/ | " +
+             ",c/. ,d// ,e | ,d ,c | ,d d/ r/ | ,g/ r/ r",
+      dazu: ["Munter und straff: Alle Achtel kurz, die Pausen genau einhalten. Der zweite Teil (ab Takt 17) wird im Original wiederholt."] },
+    { id: "candeur", titel: "Aufrichtigkeit (La Candeur), op. 100 Nr. 1", von: "Friedrich Burgmüller 1851", art: "klassik", stufe: 3, takt: "4/4", tonart: "C", tempo: 108,
+      noten: "g'/ e'/ d'/ c'/ g'/ e'/ d'/ c'/ | c''/ a'/ g'/ f'/ c''/ a'/ g'/ f'/ | g'/ e'/ d'/ c'/ h/ c'/ e'/ f'/ | g'/ e'/ d'/ c'/ h/ c'/ d'/ e'/ | " +
+             "g'/ f'/ e'/ d'/ g'/ f'/ e'/ d'/ | f'/ e'/ d'/ c'/ f'/ e'/ d'/ c'/ | h/ a/ c'/ h/ d'/ c'/ h/ a/ | g/ h/ c'/ d'/ g r | " +
+             "f'/ d'/ c'/ h/ f'/ d'/ c'/ h/ | c'+e'4 | f'/ d'/ c'/ h/ f'/ d'/ c'/ h/ | c'+e'4 | " +
+             "g'2 fis'2 | a'/ g'/ c'/ d'/ f'/ e'/ g/ a/ | c'/ h/ g/ a/ c'/ h/ e'/ d'/ | c'/ h/ c'/ d'/ e'/ f'/ g'/ c'/ | " +
+             "f'/ d'/ c'/ h/ f'/ d'/ c'/ h/ | c'/ h/ c'/ d'/ e'/ f'/ g'/ c'/ | f'/ d'/ c'/ h/ f'/ d'/ c'/ h/ | c' r r2 | " +
+             "g+c'+e'2 r2 | e+c'4",
+      links: ",c+,e+,g4 | ,c+,f+,a4 | ,c+,e+,g4~ | ,c+,e+,g4 | " +
+             ",,h+,f+,g4 | ,c+,e+,g4 | ,d+,fis+c4 | ,g+,h3 r | " +
+             ",g/ ,h/ c/ d/ ,g/ ,h/ c/ d/ | ,g/ ,a/ ,h/ c/ d/ c/ e/ c/ | ,g/ ,h/ c/ d/ ,g/ ,h/ c/ d/ | ,g/ ,a/ ,h/ c/ d/ c/ e/ c/ | " +
+             ",a2 ,a+c2 | ,g+c+e4 | ,g+f2 ,g+f2 | c+e2 r2 | " +
+             "c+f+as2 c+f+as2 | c+e+g4 | c+f+as2 c+f+as2 | c+e+g r ,c/ ,e/ ,f/ ,g/ | " +
+             ",c2 ,c/ ,e/ ,f/ ,g/ | ,c+,g4",
+      dazu: ["Die erste der 25 leichten Etüden: gleichmäßige, gebundene Achtel in der rechten Hand, links liegende Akkorde. Beide Teile werden im Original wiederholt; in Takt 13 ist die Mittelstimme weggelassen."] },
+    { id: "gymnopedie", titel: "Gymnopédie Nr. 1", von: "Erik Satie 1888", art: "klassik", stufe: 3, takt: "3/4", tonart: "D", tempo: 72,
+      noten: "r3 | r3 | r3 | r3 | r fis' a' | g' fis' cis' | h cis' d' | a3 | " +
+             "fis3~ | fis3~ | fis3~ | fis3 | r fis' a' | g' fis' cis' | h cis' d' | a3 | " +
+             "cis'3 | fis'3 | e3~ | e3~ | e3 | a h c' | e' d' h | d' c' h | " +
+             "d'3~ | d'2 d' | e' f' g' | a' c' d' | e' d' h | d'3~ | d'2 d' | g'3 | " +
+             "fis'3 | h a h | cis' d' e' | cis' d' e' | fis3 | c+e+a+c'3 | d+fis+a+d'3 | r3 | " +
+             "r3 | r3 | r3 | r fis' a' | g' fis' cis' | h cis' d' | a3 | fis3~ | " +
+             "fis3~ | fis3~ | fis3 | r fis' a' | g' fis' cis' | h cis' d' | a3 | cis'3 | " +
+             "fis'3 | e3~ | e3~ | e3 | a h c' | e' d' h | d' c' h | d'3~ | " +
+             "d'2 d' | e' f' g' | a' c' d' | e' d' h | d'3~ | d'2 d' | g'3 | f'3 | " +
+             "h c' f' | e' d' c' | e' d' c' | f3 | c+e+a+c'3 | d+f+a+d'3",
+      links: ",,g ,h+d+fis2 | ,,d ,a+cis+fis2 | ,,g ,h+d+fis2 | ,,d ,a+cis+fis2 | ,,g ,h+d+fis2 | ,,d ,a+cis+fis2 | ,,g ,h+d+fis2 | ,,d ,a+cis+fis2 | " +
+             ",,g ,h+d+fis2 | ,,d ,a+cis+fis2 | ,,g ,h+d+fis2 | ,,d ,a+cis+fis2 | ,,g ,h+d+fis2 | ,,d ,a+cis+fis2 | ,,g ,h+d+fis2 | ,,d ,a+cis+fis2 | " +
+             ",,fis ,a+cis+fis2 | ,,,h ,h+d+fis2 | ,,e ,g+,h2 | ,,e ,h+d+g2 | ,,d ,f+,a+d2 | ,,,a ,a+c+e2 | ,,d ,g+,h+e2 | ,,d ,g+,h+e2 | " +
+             ",,d ,c+,e+,a2 | ,,d ,c+,fis+,a2 | ,,d ,a+c+f2 | ,,d ,a+c+e2 | ,,d ,g+,h+e2 | ,,d ,c+,e+,a2 | ,,d ,c+,fis+,a2 | ,,e ,h+e+g2 | " +
+             ",,fis ,a+cis+fis2 | ,,,h ,h+d+fis2 | ,,e cis+e+a2 | ,,e ,a+cis+fis2 | ,,e ,a+d ,h+d+g | ,,a+,g3 | ,,d+,,a+,d3 | ,,g ,h+d+fis2 | " +
+             ",,d ,a+cis+fis2 | ,,g ,h+d+fis2 | ,,d ,a+cis+fis2 | ,,g ,h+d+fis2 | ,,d ,a+cis+fis2 | ,,g ,h+d+fis2 | ,,d ,a+cis+fis2 | ,,g ,h+d+fis2 | " +
+             ",,d ,a+cis+fis2 | ,,g ,h+d+fis2 | ,,d ,a+cis+fis2 | ,,g ,h+d+fis2 | ,,d ,a+cis+fis2 | ,,g ,h+d+fis2 | ,,d ,a+cis+fis2 | ,,fis ,a+cis+fis2 | " +
+             ",,,h ,h+d+fis2 | ,,e ,g+,h2 | ,,e ,h+d+g2 | ,,d ,f+,a+d2 | ,,,a ,a+c+e2 | ,,d ,g+,h+e2 | ,,d ,g+,h+e2 | ,,d ,c+,e+,a2 | " +
+             ",,d ,c+,fis+,a2 | ,,d ,a+c+f2 | ,,d ,a+c+e2 | ,,d ,g+,h+e2 | ,,d ,c+,e+,a2 | ,,d ,c+,fis+,a2 | ,,e ,h+e+g2 | ,,e ,a+d+f2 | " +
+             ",,e ,a+c+f2 | ,,e c+e+a2 | ,,e ,a+c+f2 | ,,e ,a+d ,h+d+g | ,,a+,g3 | ,,d+,,a+,d3",
+      dazu: ["Langsam und schmerzlich („Lent et douloureux“). Die linke Hand spielt den Basston und springt dann zum Akkord; mit dem rechten Pedal klingt der Basston den ganzen Takt weiter (Pedal in jedem Takt neu treten). Das ganze Stück: Der zweite Durchgang gleicht dem ersten bis auf die letzten acht Takte und endet in d-Moll. Akkorde mit vier Tönen in der linken Hand sind auf drei gekürzt."] },
+    // ---------- Stufe 4 ----------
+    { id: "wilder_reiter", titel: "Wilder Reiter (Album für die Jugend Nr. 8)", von: "Robert Schumann 1848", art: "klassik", stufe: 4, takt: "6/8", tonart: "Am", tempo: 120,
+      noten: "e/ | a/ e/ a/ c'/ a/ c'/ | e'/ c'/ f'/ e'/ c'/ a/ | h/ gis/ c'/ h/ gis/ e/ | a/ e/ c'/ h/ r/ e/ | " +
+             "a/ e/ a/ c'/ a/ c'/ | e'/ c'/ f'/ e'/ c'/ a/ | h/ gis/ c'/ h/ gis/ e/ | a/ e/ gis/ a/ r/ r/ | " +
+             "c+f+a/ r/ r/ c+f+a/ r/ r/ | f+a f+a/ f+a/ r/ r/ | e+g+c' e+g+c'/ e+g+c'/ r/ r/ | f+a+c'/ a/ f/ e+g/ r/ r/ | " +
+             "c+f+a/ r/ r/ c+f+a/ r/ r/ | f+a f+a/ f+a/ r/ r/ | e+g+c' e+g+c'/ e+g+c'/ r/ r/ | c+f+a/ r/ c+g/ f/ r/ e/ | " +
+             "a/ e/ a/ c'/ a/ c'/ | e'/ c'/ f'/ e'/ c'/ a/ | h/ gis/ c'/ h/ gis/ e/ | a/ e/ c'/ h/ r/ e/ | " +
+             "a/ e/ a/ c'/ a/ c'/ | e'/ c'/ f'/ e'/ c'/ a/ | h/ gis/ c'/ h/ gis/ e/ | a/ e/ gis/ a/ r/",
+      links: "r/ | ,a+c/ r/ r/ ,a+c+e/ r/ r/ | ,a+c+e ,a+d+f/ ,a+c+e/ r/ r/ | ,e+,gis+,h ,e+,a+c/ ,e+,gis+,h/ r/ r/ | ,a+c/ r/ ,a+c/ ,e+,gis+,h/ r/ r/ | " +
+             ",a+c/ r/ r/ ,a+c+e/ r/ r/ | ,a+c+e ,a+d+f/ ,a+c+e/ r/ r/ | ,e+,gis+,h ,e+,a+c/ ,e+,gis+,h/ r/ r/ | ,a+c/ r/ ,e+,h/ ,a+c/ r/ ,c/ | " +
+             ",f/ ,c/ ,f/ ,a/ ,f/ ,a/ | c/ ,a/ d/ c/ ,a/ ,f/ | ,g/ ,e/ ,a/ ,g/ ,e/ ,c/ | ,f/ ,c/ ,a/ ,c+,g/ r/ ,c/ | " +
+             ",f/ ,c/ ,f/ ,a/ ,f/ ,a/ | c/ ,a/ d/ c/ ,a/ ,f/ | ,g/ ,e/ ,a/ ,g/ ,e/ ,c/ | ,f/ ,c/ ,e/ ,f/ r/ r/ | " +
+             ",a+c/ r/ r/ ,a+c+e/ r/ r/ | ,a+c+e ,a+d+f/ ,a+c+e/ r/ r/ | ,e+,gis+,h ,e+,a+c/ ,e+,gis+,h/ r/ r/ | ,a+c/ r/ ,a+c/ ,e+,gis+,h/ r/ r/ | " +
+             ",a+c/ r/ r/ ,a+c+e/ r/ r/ | ,a+c+e ,a+d+f/ ,a+c+e/ r/ r/ | ,e+,gis+,h ,e+,a+c/ ,e+,gis+,h/ r/ r/ | ,a+c/ r/ ,e+,h/ ,a+c/ r/",
+      dazu: ["Alle Achtel kurz und federnd. Im Mittelteil (F-Dur, ab Takt 9) tauschen die Hände: Die Melodie liegt in der linken Hand, die rechte begleitet mit Akkorden. Der erste Teil wird im Original wiederholt."] },
+    { id: "arabeske", titel: "Arabeske, op. 100 Nr. 2", von: "Friedrich Burgmüller 1851", art: "klassik", stufe: 4, takt: "2/4", tonart: "Am", tempo: 112, nur: "klavier",
+      noten: "r2 | r2 | a// h// c'// h// a/ r/ | a// h// c'// d'// e'/ r/ | " +
+             "d'// e'// f'// g'// a'/ r/ | a'// h'// c''// d''// e''/ r/ | r/ e'/ e'/ f'/ | d'/ r/ d'~ | " +
+             "d'/ g'/ d'/ e'/ | c' c''/ r/ | e'1.5 h/ | c'1.5 a/ | " +
+             "e'1.5 h/ | c'1.5 a/ | a'1.5 e'/ | f'1.5 e'/ | " +
+             "d'/ c'/ h/ a/ | gis e' | a// h// c'// h// a/ r/ | a// h// c'// d'// e'/ r/ | " +
+             "d'// e'// f'// g'// a'/ r/ | a'// h'// c''// d''// e''/ r/ | r/ h/ h/ c'/ | a e'~ | " +
+             "e'/ h/ h/ c'/ | a// h// c'// h// a/ r/ | d'// e'// f'// g'// a'/ r/ | a'// h'// c''// h'// a'/ r/ | " +
+             "d''// e''// f''// g''// a''/ r/ | e// d// c// ,h// ,a/ r/ | c'+a'2",
+      links: ",a+c+e ,a+c+e | ,a+c+e ,a+c+e | ,a+c+e ,a+c+e | ,a+c+e ,a+c+e | " +
+             ",a+d+f ,a+d+f | ,a+c+e ,a+c+e | ,g+c+e ,g+c+e | ,g+,h+f ,g+,h+f | " +
+             ",g+,h+f ,g+,h+f | c+e1.5 r/ | ,gis// ,a// ,h// ,a// ,gis/ r/ | ,a// ,h// c// d// e/ r/ | " +
+             ",gis// ,a// ,h// ,a// ,gis/ r/ | ,a// ,h// c// d// e/ r/ | cis// d// e// d// cis/ r/ | d// e// f// g// a/ g/ | " +
+             "f/ e/ d/ dis/ | e/ d/ c/ ,h/ | ,a+c+e ,a+c+e | ,a+c+e ,a+c+e | " +
+             ",a+d+f ,a+d+f | ,a+c+e ,a+c+e | ,a+d+e ,a+d+e | ,a+c+e ,a+c+e | " +
+             ",a+d+e ,a+d+e | ,a+c+e ,a+c+e | ,a+d+f ,a+d+f | ,a+c+e ,a+c+e | " +
+             ",a+d+f ,a+d+f | ,e// ,d// ,c// ,,h// ,,a/ r/ | ,a+e2",
+      dazu: ["Aus den 25 leichten Etüden. Die Sechzehntel-Läufe leicht und gleichmäßig, die Akkorde der linken Hand kurz. Im Mittelteil (ab Takt 11) übernimmt die linke Hand die Läufe. Beide Teile werden im Original wiederholt; das Originaltempo ist deutlich schneller."] },
+    { id: "clementi", titel: "Sonatine in C-Dur, op. 36 Nr. 1 (1. Satz)", von: "Muzio Clementi 1797", art: "klassik", stufe: 4, takt: "4/4", tonart: "C", tempo: 112,
+      noten: "c' e'/ c'/ g g | c' e'/ c'/ g g' | f'/ e'/ d'/ c'/ h/ c'/ h/ c'/ | d'/ c'/ h/ a/ g r | " +
+             "c' e'/ c'/ g g | e' g'/ e'/ c' e'/ c'/ | d'/ h/ c'/ a/ h/ g/ a/ fis/ | g/ a/ h/ c'/ d'/ e'/ fis'/ g'/ | " +
+             "a a' a' a' | h/ c'/ d'/ e'/ fis'/ g'/ a'/ h'/ | c' c'' c'' c'' | d'/ g'/ h'/ d''/ c''/ h'/ a'/ g'/ | " +
+             "fis'/ e'/ g'/ fis'/ a'/ g'/ fis'/ e'/ | e'/ d'/ c'/ h/ d'/ c'/ h/ a/ | g2 r2 | h d'/ h/ g g | " +
+             "c' es'/ c'/ g g' | f' d' es' c' | h/ c'/ d'/ h/ g g | g'/ g/ g'/ g/ g'/ g/ g'/ g/ | " +
+             "g'/ g/ g'/ g/ g'/ g/ g'/ g/ | d'/ es'/ f'/ d'/ f'/ es'/ d'/ c'/ | h+g' r r2 | c e/ c/ ,g ,g | " +
+             "c e/ c/ ,g g | f/ e/ d/ c/ ,h/ c/ ,h/ c/ | d/ c/ ,h/ ,a/ ,g r | c ,g/ c/ e e | " +
+             "e c/ e/ g c' | e+g d+f c+e ,h+d | c/ d/ e/ f/ g/ a/ h/ c'/ | d d' d' d' | " +
+             "e/ f/ g/ a/ h/ c'/ d'/ e'/ | f f' f' f' | g/ c'/ e'/ g'/ f'/ e'/ d'/ c'/ | a'/ g'/ f'/ e'/ d'/ c'/ h/ a/ | " +
+             "g/ a/ f/ g/ e/ f/ d/ e/ | c r r2",
+      links: ",c r r2 | ,c r r2 | ,c r ,c r | ,,g r ,g/ ,f/ ,e/ ,d/ | " +
+             ",c r r2 | c r r ,fis | ,g ,c ,d ,,d | ,,g r r2 | " +
+             ",fis/ d/ ,a/ d/ ,fis/ d/ ,a/ d/ | ,g r r2 | ,a/ d/ c/ d/ ,a/ d/ c/ d/ | ,h r r2 | " +
+             "c r ,c r | ,d r ,,d r | ,,g/ ,,h/ ,d/ ,g/ ,,g r | f4 | " +
+             "es4 | ,h2 c2 | ,g2 r2 | f ,g d ,g | " +
+             "es ,g c ,g | ,h r c r | ,g ,,g ,g/ ,f/ ,e/ ,d/ | ,c r r2 | " +
+             ",c r r2 | ,c r ,c r | ,,g r ,,g/ ,,f/ ,,e/ ,,d/ | ,,c r r2 | " +
+             ",c r r2 | ,g r ,,g r | ,c r r2 | ,,h/ ,g/ ,d/ ,g/ ,,h/ ,g/ ,d/ ,g/ | " +
+             ",c r r2 | ,d/ ,g/ ,f/ ,g/ ,d/ ,g/ ,f/ ,g/ | ,e r r2 | ,f r ,f r | " +
+             ",g r ,,g r | ,,c/ ,,e/ ,,g/ ,c/ ,,c r",
+      dazu: ["Der ganze erste Satz (Allegro). Drei Teile wie in einer großen Sonate: das Thema in C-Dur, ein kurzer Mittelteil in Moll (ab Takt 16) und die Wiederkehr des Themas (ab Takt 24), zuerst eine Oktave tiefer. Beide Abschnitte werden im Original wiederholt."] }
   ],
   STUFE: { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, h: 11 },
   BUCHST: "cdefgah",
@@ -562,7 +754,7 @@ var LIEDER = {
     var M = this.lesen(lied), a = [];
     if (M.l) a.push("satz");
     if (M.e) a.push("leicht");
-    if (M.akkorde.length && !M.l) a.push("grund", "quinte", "wechsel", "akkord", "gebrochen");
+    if (M.akkorde.length) a.push("grund", "quinte", "wechsel", "akkord", "gebrochen");   // auch neben der ausgeschriebenen Stimme: erst ein Basston, spaeter das Original
     return a;
   },
   // Gitarre: wo ein klingender Ton m (MIDI) gegriffen wird, {s: Saite (0 = tiefe E-Saite), f: Bund}. Ohne Lage moeglichst tief am Hals;

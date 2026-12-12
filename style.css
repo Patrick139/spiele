@@ -26,6 +26,8 @@ h2 { margin: 0; font-size: clamp(28px, 8vw, 42px); font-weight: 900; text-shadow
 a.kachel { text-decoration: none; background: rgba(255,255,255,.1); }
 .kachel:active { transform: scale(.96); }
 .kachel b { font-size: 22px; } .kachel small { color: #e0d6ff; font-size: 12px; line-height: 1.3; }
+.kachel.breit { width: min(354px, calc(84vw + 14px)); flex-direction: row; gap: 12px; padding: 10px 16px; text-align: left; border-color: rgba(255,214,110,.75); background: rgba(255,214,110,.16); }
+.kachel.breit > span:last-child { display: flex; flex-direction: column; gap: 4px; } .kachel.breit .gross { font-size: 46px; line-height: 56px; }
 .kachel.bald { opacity: .45; cursor: default; background: rgba(255,255,255,.06); } .kachel .gross { font-size: 56px; line-height: 72px; }
 
 .gross-knopf, .knopf { font: inherit; color: #fff; border: 0; cursor: pointer; border-radius: 18px; font-weight: 800; box-shadow: 0 6px 0 rgba(0,0,0,.35), 0 10px 24px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.35); }

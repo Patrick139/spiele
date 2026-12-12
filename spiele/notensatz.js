@@ -40,6 +40,7 @@ var NOTENSATZ = (function () {
     for (k in opt) o[k] = opt[k];
     var M = LIEDER.lesen(lied), g = o.gap, VZ = LIEDER.vorzeichen(M.vz), rx = 0.62 * g, W = o.breite;
     var bassAn = !!o.bass && o.noten, tg = 1.3 * g;                                  // tg = Abstand der Tabulaturlinien
+    var basL = bassAn && o.bass === "satz" && lied.linksViolin ? 37 : 25;            // unterste Linie der linken Hand: Bassschluessel, bei hoch liegender Stimme Violinschluessel
 
     // ---------- Ereignisse ----------
     var mel = M.r.map(function (e) {
@@ -83,9 +84,9 @@ var NOTENSATZ = (function () {
 
     // ---------- Hoehen ----------
     function grenzen(liste, tief, hoch) { liste.forEach(function (e) { e.koepfe.forEach(function (x) { if (x.stufe < tief) tief = x.stufe; if (x.stufe > hoch) hoch = x.stufe; }); }); return [tief, hoch]; }
-    var gr = grenzen(mel, 37, 45), gl = grenzen(bas, 25, 33);
+    var gr = grenzen(mel, 37, 45), gl = grenzen(bas, basL, basL + 8);
     var oberR = Math.max(2.7 * g, (gr[1] - 45) * g / 2 + 1.7 * g), unterR = Math.max(2.5 * g, (37 - gr[0]) * g / 2 + 1.7 * g);
-    var oberL = Math.max(1.6 * g, (gl[1] - 33) * g / 2 + 1.4 * g), unterL = Math.max(2.4 * g, (25 - gl[0]) * g / 2 + 1.7 * g);
+    var oberL = Math.max(1.6 * g, (gl[1] - basL - 8) * g / 2 + 1.4 * g), unterL = Math.max(2.4 * g, (basL - gl[0]) * g / 2 + 1.7 * g);
     var y = 0.3 * g, Y = {};
     if (o.akkorde && M.akkorde.length) { Y.akk = y + 1.5 * g; y += 1.9 * g; }
     if (o.noten) { Y.rOben = y + oberR; Y.rUnten = Y.rOben + 4 * g; y = Y.rUnten + unterR; }
@@ -130,7 +131,7 @@ var NOTENSATZ = (function () {
       }
       x = xL + (o.noten ? 3.5 * g : 2.4 * g);
       if (o.noten) {
-        if (M.vz) { tonart(x, Y.rUnten, 37); if (bassAn) tonart(x, Y.lUnten, 25); x += Math.abs(M.vz) * 0.95 * g + 0.5 * g; }
+        if (M.vz) { tonart(x, Y.rUnten, 37); if (bassAn) tonart(x, Y.lUnten, basL); x += Math.abs(M.vz) * 0.95 * g + 0.5 * g; }
         if (erste && o.taktart) { taktart(x + 0.9 * g, Y.rOben); if (bassAn) taktart(x + 0.9 * g, Y.lOben); x += 2.2 * g; }
       } else if (erste && o.taktart) { taktart(x + 0.7 * g, Y.tOben + (5 * tg - 4 * g) / 2); x += 2 * g; }
       var xStart = x + 0.3 * g, xR = W - 0.5 * g;
@@ -147,7 +148,7 @@ var NOTENSATZ = (function () {
       function system(yo) { for (var q = 0; q < 5; q++) linie(xL, yo + q * g, xEnde, yo + q * g, 0.1 * g); }
       if (o.noten) { system(Y.rOben); schluessel("violin", Y.rUnten); }
       if (bassAn) {
-        system(Y.lOben); schluessel("bass", Y.lUnten);
+        system(Y.lOben); schluessel(basL === 37 ? "violin" : "bass", Y.lUnten);
         linie(xL, Y.rOben, xL, Y.lUnten, 0.14 * g);
         var ym = (Y.rOben + Y.lUnten) / 2, hh = Y.lUnten - Y.rOben, xb = xL - 0.45 * g;
         svg.appendChild(el("path", { d: "M " + xb + " " + Y.rOben + " C " + (xb - 1.5 * g) + " " + (Y.rOben + hh * 0.2) + " " + (xb + 0.5 * g) + " " + (Y.rOben + hh * 0.4) + " " + (xb - 0.95 * g) + " " + ym +
@@ -277,7 +278,7 @@ var NOTENSATZ = (function () {
       }
 
       if (o.noten) stimme(mel, Y.rUnten, 37, true);
-      if (bassAn) stimme(bas, Y.lUnten, 25, false);
+      if (bassAn) stimme(bas, Y.lUnten, basL, false);
 
       // ----- Tabulatur, Tonnamen ohne Noten -----
       takte.forEach(function (nr) {
