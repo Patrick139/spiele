@@ -90,6 +90,7 @@
       <button class="knopf" id="hoeren">▶ Anhören</button>
       <button class="knopf an" id="drucken">🖨 Dieses Lied drucken</button>
       <button class="knopf" id="druckAlle">🖨 Alle angezeigten drucken</button>
+      <a class="knopf" id="ueben" href="../lernen/noten/index.html">🎹 Am Klavier üben</a>
       <button class="knopf klein" id="namen">Tonnamen</button>
       <button class="knopf klein" id="gross">Große Noten</button>
     </div>
@@ -203,6 +204,8 @@ function leiste() {
   });
   $("hinweis").textContent = HINWEIS[artFuer(lied)] + (LIEDER.lesen(lied).akkorde.length || Z.fuer === "gitarre" ? "" : " Für dieses Stück gibt es keine Akkorde, deshalb nur die Melodie.");
   $("druckAlle").textContent = "🖨 Alle angezeigten drucken (" + gefiltert().length + ")";
+  $("ueben").textContent = Z.fuer === "gitarre" ? "🎸 Auf der Gitarre üben" : "🎹 Am Klavier üben";              // dasselbe Lied zum Nachspielen
+  $("ueben").href = (Z.fuer === "gitarre" ? "../gitarre/index.html" : "../lernen/noten/index.html") + "#lied=" + lied.id;
 }
 function alles() { leiste(); zeichne(false); merke(); }
 document.querySelectorAll("[data-fuer]").forEach(b => b.onclick = () => {

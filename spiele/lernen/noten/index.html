@@ -47,7 +47,11 @@
   #liedNoten .ns-schluessel{color:var(--amber)} #liedNoten .ns-akk{color:var(--cyan)}
   #liedNoten .ns-zeile.danach{opacity:.45}
   #liedDruck, #liedGitarre{text-decoration:none;background:var(--card);border:1px solid #26325a;color:var(--dim);border-radius:11px;padding:8px 13px;font-size:14.5px}
+  #liedDruck{color:var(--ink);border-color:var(--amber)}
   #liedDruck:hover, #liedGitarre:hover{color:var(--ink)}
+  #buchLink{align-self:center;margin-left:auto;text-decoration:none;white-space:nowrap;background:var(--card);border:1px solid var(--amber);color:var(--ink);border-radius:12px;
+    padding:8px 12px;font-size:15px;font-weight:700;position:relative;z-index:101}   /* wie der Knopf zur Lernecke auch ueber dem Startfenster erreichbar */
+  #buchLink:hover{background:var(--card2)}
   #liedBar{display:none;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
   #liedBar button, #liedBar select{background:var(--card);border:1px solid #26325a;color:var(--dim);border-radius:11px;padding:8px 13px;font:inherit;font-size:14.5px;cursor:pointer}
   #liedBar select{color:var(--ink);flex:1 1 220px;min-width:0;max-width:340px} #liedBar #liedLh, #liedBar #liedStufe, #liedBar #liedArt{flex:0 1 auto}
@@ -129,6 +133,7 @@
   <header>
     <a id="heim" href="../index.html" aria-label="Zurück zur Lernecke" title="Zurück zur Lernecke">🏠</a>
     <h1>🎼 Notenrally <span class="sub">Klavier: Noten lesen, hören, Lieder mit beiden Händen</span></h1>
+    <a id="buchLink" href="../../liederbuch/index.html#fuer=klavier" title="Alle Lieder als Notenblatt: ansehen, anhören, drucken">📖 Liederbuch</a>
   </header>
 
   <div id="hud">
@@ -167,15 +172,15 @@
     </div>
     <button id="liedVor">▶ Vorspielen</button>
     <button id="liedNeu">↺ Von vorn</button>
+    <a id="liedDruck" href="../../liederbuch/index.html" title="Dieses Lied als ganzes Notenblatt im Liederbuch: ansehen, anhören, drucken">📖 Notenblatt</a>
     <details id="liedMehr">
-      <summary>⚙ Filter, Hilfe, Tempo, Drucken</summary>
+      <summary>⚙ Filter nach Stufe, Hilfe, Tempo</summary>
       <div>
         <select id="liedStufe" aria-label="Lieder nach Stufe filtern"></select>
         <select id="liedArt" aria-label="Lieder nach Genre filtern"></select>
         <button id="liedLeicht" title="Nur Lieder zeigen, die einen leichten Satz für die linke Hand haben (einzelne Töne oder Quinten, keine Dreiklänge)">leichte linke Hand</button>
         <button id="liedHilfe">💡 Taste zeigen</button>
         <button id="liedTempo" title="Tempo beim Vorspielen">Tempo 100 %</button>
-        <a id="liedDruck" href="../../liederbuch/index.html">🖨 Drucken</a>
         <a id="liedGitarre" href="../../gitarre/index.html">🎸 Auf der Gitarre</a>
       </div>
     </details>
@@ -534,6 +539,8 @@ function renderLied(){
     const mk=liedMarken();
     L.satz.markiere(mk.r,false,!mk.rDran); L.satz.markiereLinks(mk.l,false,!mk.lDran);
     z=L.hand==="l" ? L.satz.zeileVonL[Math.min(L.links.length-1,mk.l)] : L.satz.zeileVon[Math.min(L.t.length-1,mk.r)];
+    // beide Haende: Pausiert die rechte Hand laenger als eine Zeile (Vorspiel der linken), die Zeile zeigen, in der die linke gerade spielt
+    if(L.hand==="b" && mk.l<L.links.length && (mk.r>=L.t.length || L.satz.zeileVonL[mk.l]<z)) z=L.satz.zeileVonL[mk.l];
   }
   z=z||0;
   box.innerHTML=""; L.satz.zeilen[z].classList.remove("danach"); box.appendChild(L.satz.zeilen[z]);
@@ -996,7 +1003,7 @@ const WEG={ schluessel:"klavier", level:[
       auto:()=>HAT.lieder(l=>l.stufe===1 && echt(l))>=5, stand:()=>HAT.lieder(l=>l.stufe===1 && echt(l))+" von 5 Liedern", k:[["Lieder der Stufe 1",()=>liederOeffnen(1)]] },
     { id:"normal3", t:"Noten lesen ohne Namen auf den Tasten: Stufe 3 (Normal)", x:"Dieselbe Übung, aber die Tasten sind nicht mehr beschriftet.",
       auto:()=>HAT.rally("normal|violin|lesen")>=3, stand:stufeText("normal|violin|lesen"), k:[["Noten lesen, Normal",()=>spielOeffnen("lesen","normal","violin")]] },
-    { id:"tonleiter", t:"C-Dur-Tonleiter mit Daumenuntersatz", x:"Acht Töne mit fünf Fingern: Nach dem Mittelfinger geht der Daumen unten durch. Der Fingersatz steht unter den Noten im Liederbuch (🖨 Drucken).",
+    { id:"tonleiter", t:"C-Dur-Tonleiter mit Daumenuntersatz", x:"Acht Töne mit fünf Fingern: Nach dem Mittelfinger geht der Daumen unten durch. Der Fingersatz steht unter den Noten im Liederbuch (📖 Notenblatt).",
       auto:()=>HAT.lied("kl_tonleiter"), k:[["Übung: C-Dur-Tonleiter",()=>liedOeffnen("kl_tonleiter")]] },
     { id:"sauber1", t:"Ein Lied ohne Fehler", x:"Langsam ist erlaubt: Es zählt, dass kein falscher Ton dabei ist.",
       auto:()=>HAT.fehlerfrei()>=1, k:[["Lieder der Stufe 1",()=>liederOeffnen(1)]] }
