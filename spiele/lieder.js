@@ -1,6 +1,9 @@
 // lieder.js — Liedersammlung, gemeinsam fuer Gitarre (spiele/gitarre), Klavier (spiele/lernen/noten) und das Liederbuch (spiele/liederbuch).
 // Kein Modul; globales Objekt LIEDER. Alle Melodien und Texte sind gemeinfrei (Volkslieder, Kirchenlieder und Klassik; Urheber seit mehr als
-// 70 Jahren tot). Die Saetze (Akkorde, linke Hand) sind eigene, einfache Fassungen. Geschuetzte Lieder gehoeren nicht in diese Datei.
+// 70 Jahren tot). Die Saetze (Akkorde, linke Hand) sind eigene, einfache Fassungen. Geschuetzte Lieder gehoeren nicht in diese Datei,
+// auch nicht nachgebaut oder leicht veraendert (das waere eine Bearbeitung und bliebe geschuetzt). Rock gibt es deshalb auf zwei Wegen:
+// alte Volkslieder, die als Rockstuecke bekannt wurden, und eigene Stuecke im Stil (Feld eigen: true; Schemata wie der Zwoelftakter,
+// Bassfiguren und Akkordfolgen sind frei, Melodien und Riffs bekannter Songs nicht).
 //
 // Ein Lied:  id (nie aendern, daran haengen die gespeicherten Haken), titel, titel2 (Titel in der Originalsprache, z. B. koreanisch),
 //            von (Herkunft), art (Schluessel aus ARTEN), stufe 1 bis 4,
@@ -11,6 +14,7 @@
 //            oder zweihaendig gedacht; "gitarre": Uebung nur fuer die Gitarre), lage (Gitarre: in dieser Lage greifen, z. B. 5 = Zeigefinger im
 //            5. Bund; ohne Angabe moeglichst tief am Hals), dicht (kleiner als 1: Noten enger setzen, fuer Stuecke aus lauter Sechzehnteln).
 //            linksViolin (true: die ausgeschriebene linke Hand steht im Violinschluessel, weil sie hoch liegt).
+//            eigen (true: eigenes Stueck der Sammlung, kein ueberliefertes Lied; steht so im Fuss des Notenblatts).
 // Die Reihenfolge in der Liste ist frei; am Ende der Datei wird nach Stufen geordnet.
 // Schreibweise der Melodie: Zeichen durch Leerzeichen getrennt, Takte durch "|".
 //   c d e f g a h     Stammtoene (deutsch: h, nicht b), c = c′ (mittleres C)
@@ -31,7 +35,7 @@
 // "leicht" und "satz" = ausgeschrieben (Felder leicht und links). LIEDER.HAND beschreibt diese Arten in der Reihenfolge, in der man sie lernt.
 // LIEDER.stelle(m, lage) nennt Saite und Bund fuer einen klingenden Ton auf der Gitarre.
 var LIEDER = {
-  STUFEN: ["", "Stufe 1 · erste Lieder, nur Stammtöne", "Stufe 2 · Achtel, punktierte Noten, Auftakt", "Stufe 3 · Vorzeichen, Läufe, mehr Akkorde", "Stufe 4 · klassische Stücke"],
+  STUFEN: ["", "Stufe 1 · erste Lieder, nur Stammtöne", "Stufe 2 · Achtel, punktierte Noten, Auftakt", "Stufe 3 · Vorzeichen, Läufe, mehr Akkorde", "Stufe 4 · anspruchsvollere Stücke"],
   ARTEN: { kinder: "Kinderlieder", volk: "Volkslieder", weihnacht: "Weihnachten", welt: "Aus aller Welt", korea: "Korea", rock: "Rock und Blues", klassik: "Klassik", technik: "Übungen" },
   // Linke Hand am Klavier, vom Leichten zum Schweren. kurz = Name in Auswahllisten, lang = Name auf dem Notenblatt, x = Erklaerung.
   HAND: [
@@ -216,7 +220,9 @@ var LIEDER = {
       links: ",d2 ,,a2 | ,,h2 ,,fis2 | ,,g2 ,,d2 | ,,g2 ,,a2 | ,d2 ,,a2 | ,,h2 ,,fis2 | ,,g2 ,,d2 | ,,g2 ,,a2 | ,d2 ,,a2 | ,,h2 ,,fis2 | ,,g2 ,,d2 | ,,g2 ,,a2 | ,d4" },
     { id: "bergkoenig", titel: "In der Halle des Bergkönigs (Thema)", von: "Edvard Grieg 1875", art: "klassik", stufe: 4, takt: "4/4", tonart: "Hm", tempo: 96,
       noten: ",h/ cis/ d/ e/ fis/ d/ fis | eis/ cis/ eis e/ c/ e | ,h/ cis/ d/ e/ fis/ d/ fis/ h/ | a/ fis/ d/ fis/ a2 | " +
-             ",h/ cis/ d/ e/ fis/ d/ fis | eis/ cis/ eis e/ c/ e | ,h/ cis/ d/ e/ fis/ d/ fis/ h/ | a/ fis/ d/ fis/ a2" },
+             ",h/ cis/ d/ e/ fis/ d/ fis | eis/ cis/ eis e/ c/ e | ,h/ cis/ d/ e/ fis/ d/ fis/ h/ | a/ fis/ d/ fis/ a2",
+      links: ",,h ,fis ,,h ,fis | ,,h ,fis ,,h ,fis | ,,h ,fis ,,h ,fis | ,,h ,fis ,,h ,fis | ,,h ,fis ,,h ,fis | ,,h ,fis ,,h ,fis | ,,h ,fis ,,h ,fis | ,,h ,fis ,,h2",
+      dazu: ["Die linke Hand pendelt wie die tiefen Streicher im Original zwischen H und Fis, kurz gezupft. Leise und langsam anfangen, dann bei jeder Wiederholung schneller und lauter werden: So steigert sich das Stück im Orchester."] },
     // ---------- zweite Runde (Reihenfolge frei, geordnet wird am Dateiende) ----------
     { id: "buns", titel: "Hot Cross Buns", von: "Kinderlied aus England, 18. Jh.", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 96,
       noten: "[C] e d c2 | e d c2 | c/ c/ c/ c/ [G7] d/ d/ d/ d/ | [C] e d c2",
@@ -325,6 +331,48 @@ var LIEDER = {
       noten: "[E5] ,e/ ,e/ ,g/ ,e/ ,a/ ,e/ ,g/ ,a/ | ,e/ ,e/ ,g/ ,e/ ,h/ ,a/ ,g | ,e/ ,e/ ,g/ ,e/ ,a/ ,e/ ,g/ ,a/ | ,e/ ,e/ ,g/ ,e/ d/ ,h/ ,a/ ,g/ | " +
              "[A5] ,a/ ,a/ c/ ,a/ d/ ,a/ c/ d/ | ,a/ ,a/ c/ ,a/ e/ d/ c | [E5] ,e/ ,e/ ,g/ ,e/ ,a/ ,e/ ,g/ ,a/ | ,h/ ,h/ ,a/ ,a/ ,g/ ,fis/ ,e",
       dazu: ["Eigenes Übungsstück auf den drei tiefen Saiten, fast nur leere Saiten und 2. und 3. Bund. Mit Verzerrung und leicht abgedämpft (Handballen an der Brücke) klingt es nach Rock. Erst langsam und gleichmäßig, dann schneller."] },
+    // ---------- Rock, Blues und Boogie fuer das Klavier: eigene Stuecke im Stil (eigen: true) und ein Volkslied, das als Spielmusik bekannt wurde ----------
+    { id: "boogie_c", titel: "Boogie-Woogie in C", von: "eigenes Stück im Zwölf-Takt-Schema", art: "rock", stufe: 3, takt: "4/4", tonart: "C", tempo: 112, nur: "klavier", eigen: true,
+      noten: "[C] r/ es/ e/ g/ a/ g/ e | r/ es/ e/ g/ c'2 | r/ es/ e/ g/ a/ g/ e | r/ es/ e/ g/ b2 | " +
+             "[F] r/ as/ a/ c'/ d'/ c'/ a | r/ as/ a/ c'/ es'2 | [C] r/ es/ e/ g/ a/ g/ e | r/ es/ e/ g/ c'2 | " +
+             "[G7] r/ b/ h/ d'/ e'/ d'/ h | [F] r/ as/ a/ c'/ d'/ c'/ a | [C] c'/ a/ g/ e/ es/ d/ c | [G7] d/ g/ h/ d'/ f'2 | " +
+             "[C] r e+g+c' r/ e+g+c'/ r | r e+g+c' r e+g+b | r e+g+c' r/ e+g+c'/ r | r e+g+c' r e+g+b | " +
+             "[F] r f+a+c' r/ f+a+c'/ r | r f+a+c' r f+a+es' | [C] r e+g+c' r/ e+g+c'/ r | r e+g+c' r e+g+b | " +
+             "[G7] r f+h+d' r/ f+h+d'/ r | [F] r f+a+c' r/ f+a+es'/ r | [C] g/ a/ g/ e/ es/ d/ c | r/ g/ a/ h/ e+g+c'2",
+      links: ",c/ ,e/ ,g/ ,a/ ,b/ ,a/ ,g/ ,e/ | ,c/ ,e/ ,g/ ,a/ ,b/ ,a/ ,g/ ,e/ | ,c/ ,e/ ,g/ ,a/ ,b/ ,a/ ,g/ ,e/ | ,c/ ,e/ ,g/ ,a/ ,b/ ,a/ ,g/ ,e/ | ,,f/ ,,a/ ,c/ ,d/ ,es/ ,d/ ,c/ ,,a/ | ,,f/ ,,a/ ,c/ ,d/ ,es/ ,d/ ,c/ ,,a/ | ,c/ ,e/ ,g/ ,a/ ,b/ ,a/ ,g/ ,e/ | ,c/ ,e/ ,g/ ,a/ ,b/ ,a/ ,g/ ,e/ | ,,g/ ,,h/ ,d/ ,e/ ,f/ ,e/ ,d/ ,,h/ | ,,f/ ,,a/ ,c/ ,d/ ,es/ ,d/ ,c/ ,,a/ | ,c/ ,e/ ,g/ ,a/ ,b/ ,a/ ,g/ ,e/ | ,,g/ ,,h/ ,d/ ,e/ ,f/ ,e/ ,d/ ,,h/ | ,c/ ,e/ ,g/ ,a/ ,b/ ,a/ ,g/ ,e/ | ,c/ ,e/ ,g/ ,a/ ,b/ ,a/ ,g/ ,e/ | ,c/ ,e/ ,g/ ,a/ ,b/ ,a/ ,g/ ,e/ | ,c/ ,e/ ,g/ ,a/ ,b/ ,a/ ,g/ ,e/ | ,,f/ ,,a/ ,c/ ,d/ ,es/ ,d/ ,c/ ,,a/ | ,,f/ ,,a/ ,c/ ,d/ ,es/ ,d/ ,c/ ,,a/ | ,c/ ,e/ ,g/ ,a/ ,b/ ,a/ ,g/ ,e/ | ,c/ ,e/ ,g/ ,a/ ,b/ ,a/ ,g/ ,e/ | ,,g/ ,,h/ ,d/ ,e/ ,f/ ,e/ ,d/ ,,h/ | ,,f/ ,,a/ ,c/ ,d/ ,es/ ,d/ ,c/ ,,a/ | ,c/ ,e/ ,g/ ,a/ ,b/ ,a/ ,g/ ,e/ | ,c/ ,e/ ,g/ ,a/ ,c+c2",
+      dazu: ["Zwei Durchgänge durch den Zwölftakter. Die linke Hand spielt durchgehend die Boogie-Figur: Grundton, Terz, Quinte, Sexte, kleine Septime und wieder zurück, auf C, F und G immer in derselben Handform. Erst die linke Hand allein, bis sie von selbst läuft.",
+             "Rechts im ersten Durchgang ein kurzes Motiv mit der „Blue Note“ (Es rutscht ins E), im zweiten kurze Akkorde zwischen den Zählzeiten. Die Achtel schaukelnd spielen (lang – kurz)."] },
+    { id: "rocknroll_g", titel: "Rock ’n’ Roll in G", von: "eigenes Stück im Zwölf-Takt-Schema", art: "rock", stufe: 3, takt: "4/4", tonart: "G", tempo: 120, nur: "klavier", eigen: true,
+      noten: "[G] g g/ b/ h d' | e' d'/ h/ g2 | g g/ b/ h d' | f' d'/ h/ g2 | " +
+             "[C] c' c'/ es'/ e' g' | a' g'/ e'/ c'2 | [G] g g/ b/ h d' | e' d'/ h/ g2 | " +
+             "[D] d' d'/ f'/ fis' a' | [C] c' c'/ es'/ e' c' | [G] d'/ h/ g/ e/ d/ e/ g | [D7] r/ fis/ a/ c'/ d'2 | " +
+             "[G] ,h+d+g ,h+d+g c+e+g ,h+d+g | ,h+d+g ,h+d+g c+e+g ,h+d+g | ,h+d+g ,h+d+g c+e+g ,h+d+g | ,h+d+g ,h+d+g ,h+d+f2 | " +
+             "[C] c+e+g c+e+g c+f+a c+e+g | c+e+g c+e+g c+f+a c+e+g | [G] ,h+d+g ,h+d+g c+e+g ,h+d+g | ,h+d+g ,h+d+g c+e+g ,h+d+g | " +
+             "[D] d+fis+a d+fis+a d+g+h d+fis+a | [C] c+e+g c+e+g c+f+a c+e+g | [G] g'/ f'/ d'/ h/ g/ f/ d/ ,h/ | ,h+d+g r g+h+d'+g'2",
+      links: ",,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ | ,c+,g/ ,c+,g/ ,c+,a/ ,c+,g/ ,c+,g/ ,c+,g/ ,c+,a/ ,c+,g/ | ,c+,g/ ,c+,g/ ,c+,a/ ,c+,g/ ,c+,g/ ,c+,g/ ,c+,a/ ,c+,g/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ | ,d+,a/ ,d+,a/ ,d+,h/ ,d+,a/ ,d+,a/ ,d+,a/ ,d+,h/ ,d+,a/ | ,c+,g/ ,c+,g/ ,c+,a/ ,c+,g/ ,c+,g/ ,c+,g/ ,c+,a/ ,c+,g/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ | ,d+,a/ ,d+,a/ ,d+,h/ ,d+,a/ ,d+,a/ ,d+,a/ ,d+,h/ ,d+,a/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ | ,c+,g/ ,c+,g/ ,c+,a/ ,c+,g/ ,c+,g/ ,c+,g/ ,c+,a/ ,c+,g/ | ,c+,g/ ,c+,g/ ,c+,a/ ,c+,g/ ,c+,g/ ,c+,g/ ,c+,a/ ,c+,g/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ | ,d+,a/ ,d+,a/ ,d+,h/ ,d+,a/ ,d+,a/ ,d+,a/ ,d+,h/ ,d+,a/ | ,c+,g/ ,c+,g/ ,c+,a/ ,c+,g/ ,c+,g/ ,c+,g/ ,c+,a/ ,c+,g/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,d/ | ,,g+,d r ,,g+,g2",
+      dazu: ["Die linke Hand spielt die Begleitfigur des frühen Rock ’n’ Roll: Grundton und Quinte in Achteln, auf der Zwei und der Vier rutscht der Daumen kurz zur Sexte. Der kleine Finger bleibt liegen.",
+             "Rechts im ersten Durchgang die Melodie (das B vor dem H ist die „Blue Note“), im zweiten gehämmerte Akkorde auf jedem Schlag. Gerade und kräftig spielen, nicht schaukelnd."] },
+    { id: "ballade_am", titel: "Rockballade in a-Moll", von: "eigenes Stück", art: "rock", stufe: 3, takt: "4/4", tonart: "Am", tempo: 76, nur: "klavier", eigen: true,
+      noten: "[Am] e2 a/ h/ c' | [F] c'1.5 h/ a2 | [C] g2 c'/ d'/ e' | [G] d'1.5 c'/ h2 | [Am] e2 a/ h/ c' | [F] c'1.5 d'/ c'/ h/ a | [C] g2 e'/ d'/ c' | [G] d'2 h2 | " +
+             "[F] f'1.5 e'/ f'2 | [G] g'1.5 f'/ g'2 | [Am] a'2 g'/ e'/ c' | e'4 | [F] f'1.5 e'/ f'2 | [G] g'1.5 f'/ d'2 | [C] e'2 d'/ c'/ g | [E] gis2 h2 | " +
+             "[Am] e2 a/ h/ c' | [F] c'1.5 h/ a2 | [C] g2 c'/ d'/ e' | [G] d'1.5 c'/ h2 | [Am] e2 a/ h/ c' | [F] c'1.5 d'/ c'/ h/ a | [G] h1.5 c'/ d' h | [Am] a4",
+      links: ",,a/ ,e/ ,a/ ,e/ ,,a/ ,e/ ,a/ ,e/ | ,,f/ ,c/ ,f/ ,c/ ,,f/ ,c/ ,f/ ,c/ | ,c/ ,g/ c/ ,g/ ,c/ ,g/ c/ ,g/ | ,,g/ ,d/ ,g/ ,d/ ,,g/ ,d/ ,g/ ,d/ | ,,a/ ,e/ ,a/ ,e/ ,,a/ ,e/ ,a/ ,e/ | ,,f/ ,c/ ,f/ ,c/ ,,f/ ,c/ ,f/ ,c/ | ,c/ ,g/ c/ ,g/ ,c/ ,g/ c/ ,g/ | ,,g/ ,d/ ,g/ ,d/ ,,g/ ,d/ ,g/ ,d/ | ,,f/ ,c/ ,f/ ,c/ ,,f/ ,c/ ,f/ ,c/ | ,,g/ ,d/ ,g/ ,d/ ,,g/ ,d/ ,g/ ,d/ | ,,a/ ,e/ ,a/ ,e/ ,,a/ ,e/ ,a/ ,e/ | ,,a/ ,e/ ,a/ ,e/ ,,a/ ,e/ ,a/ ,e/ | ,,f/ ,c/ ,f/ ,c/ ,,f/ ,c/ ,f/ ,c/ | ,,g/ ,d/ ,g/ ,d/ ,,g/ ,d/ ,g/ ,d/ | ,c/ ,g/ c/ ,g/ ,c/ ,g/ c/ ,g/ | ,,e/ ,,h/ ,e/ ,,h/ ,,e/ ,,h/ ,e/ ,,h/ | ,,a/ ,e/ ,a/ ,e/ ,,a/ ,e/ ,a/ ,e/ | ,,f/ ,c/ ,f/ ,c/ ,,f/ ,c/ ,f/ ,c/ | ,c/ ,g/ c/ ,g/ ,c/ ,g/ c/ ,g/ | ,,g/ ,d/ ,g/ ,d/ ,,g/ ,d/ ,g/ ,d/ | ,,a/ ,e/ ,a/ ,e/ ,,a/ ,e/ ,a/ ,e/ | ,,f/ ,c/ ,f/ ,c/ ,,f/ ,c/ ,f/ ,c/ | ,,g/ ,d/ ,g/ ,d/ ,,g/ ,d/ ,g/ ,d/ | ,,a/ ,e/ ,a/ c/ e2",
+      dazu: ["Strophe (Takt 1 bis 8), Refrain (Takt 9 bis 16) und noch einmal die Strophe. Die linke Hand zerlegt jeden Akkord in Grundton, Quinte und Oktave; mit dem rechten Pedal (in jedem Takt neu treten) klingt das voll.",
+             "Die Akkordfolge a-Moll – F – C – G trägt sehr viele Rock- und Popballaden. Akkordfolgen sind frei, die Melodie hier ist eine eigene."] },
+    { id: "riff_em", titel: "Hardrock-Riff in e-Moll", von: "eigenes Stück", art: "rock", stufe: 4, takt: "4/4", tonart: "Em", tempo: 104, nur: "klavier", eigen: true,
+      noten: "[Em] e+h r/ e+h/ g+d' a+e' | r/ e+h/ r/ e+h/ d+a e+h | e+h r/ e+h/ g+d' a+e' | r/ e+h/ r/ e+h/ h+fis'/ a+e'/ g+d' | e+h r/ e+h/ g+d' a+e' | r/ e+h/ r/ e+h/ d+a e+h | e+h r/ e+h/ g+d' a+e' | r/ e+h/ r/ e+h/ h+fis'/ a+e'/ g+d' | " +
+             "[Em] h2 e'/ fis'/ g' | [C] g'1.5 fis'/ e'2 | [G] d'2 g'/ fis'/ d' | [D] fis'1.5 e'/ d'2 | [Em] h2 e'/ fis'/ g' | [C] a'1.5 g'/ e'2 | [D] fis'2 e'/ d'/ a | [H7] h2 dis' fis' | " +
+             "[Em] e+h r/ e+h/ g+d' a+e' | r/ e+h/ r/ e+h/ d+a e+h | e+h r/ e+h/ g+d' a+e' | r/ e+h/ r/ e+h/ h+fis'/ a+e'/ g+d' | e+h+e'4",
+      links: ",,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,h/ ,h/ ,,h/ ,h/ ,,h/ ,h/ ,,h/ ,h/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,e+,e4",
+      dazu: ["Die linke Hand hämmert durchgehend Achtel in Oktaven (kleiner Finger unten, Daumen oben) und hält damit das Tempo wie Bass und Schlagzeug. Rechts liegen leere Quinten, am Klavier das, was auf der Gitarre der Powerchord ist: E, G, A und D, gegen den Schlag gesetzt.",
+             "Aufbau: das Riff zweimal, ein Mittelteil mit Melodie (ab Takt 9), dann wieder das Riff. Erst langsam und mit Metronom; die Pausen der rechten Hand sind so wichtig wie die Töne."] },
+    { id: "korobeiniki", titel: "Korobeiniki (Tetris-Melodie)", von: "Volkslied aus Russland, 19. Jh.", art: "welt", stufe: 3, takt: "4/4", tonart: "Am", tempo: 120,
+      noten: "[E] e' h/ c'/ d' c'/ h/ | [Am] a a/ c'/ e' d'/ c'/ | [E] h1.5 c'/ d' e' | [Am] c' a a2 | [Dm] r/ d' f'/ a' g'/ f'/ | [C] e'1.5 c'/ e' d'/ c'/ | [E] h h/ c'/ d' e' | [Am] c' a a2 | " +
+             "[Am] e'2 c'2 | [E] d'2 h2 | [Am] c'2 a2 | [E] gis2 h2 | [Am] e'2 c'2 | [E] d'2 h2 | [Am] c' e' a'2 | [E] gis'4 | " +
+             "[E] e' h/ c'/ d' c'/ h/ | [Am] a a/ c'/ e' d'/ c'/ | [E] h1.5 c'/ d' e' | [Am] c' a a2 | [Dm] r/ d' f'/ a' g'/ f'/ | [C] e'1.5 c'/ e' d'/ c'/ | [E] h h/ c'/ d' e' | [Am] c' a a r",
+      links: ",,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a r",
+      dazu: ["Ein russisches Volkslied aus dem 19. Jahrhundert; weltbekannt wurde die Melodie 1989 als Musik des Spiels Tetris. Geschützt ist die Bearbeitung aus dem Spiel, die Melodie selbst ist frei.",
+             "Die ausgeschriebene linke Hand springt in Achteln zwischen zwei Oktaven, wie der Bass im Spiel. Erst langsam; das Lied wird traditionell von Durchgang zu Durchgang schneller."] },
     // ---------- dritte Runde: weitere Lieder mit wenigen Akkorden, zwei klassische Themen ----------
     { id: "skip", titel: "Skip to My Lou", von: "Tanzlied aus den USA, 19. Jh.", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 112,
       noten: "[C] e e c c | e e g2 | [G7] d d ,h ,h | d d f2 | [C] e e c c | e e g2 | [G7] d e/ f/ e d | [C] c2 c2",
