@@ -342,7 +342,7 @@ const ANSPIELEN = {
       r.stand = document.getElementById("stats").textContent; G.liedHand("r"); G.liedLh("melodie");
       document.querySelector('#liedHand [data-hand="l"]').click(); r.knopf = G.lied.hand === "l" && G.lied.lh === "leicht" && document.getElementById("liedLh").value === "leicht";      // „linke Hand“ bei „nur Melodie“: nimmt die leichteste Art
       G.liedLaden("cancan"); r.ohne = document.querySelector('#liedHand [data-hand="b"]').disabled === !LIEDER.begleitArten(LIEDER.finde("cancan")).length;
-      G.liedLaden("bergkoenig"); r.gesperrt = document.querySelector('#liedHand [data-hand="b"]').disabled && G.lied.hand === "r";
+      G.liedLaden("kl_tonleiter"); r.gesperrt = document.querySelector('#liedHand [data-hand="b"]').disabled && G.lied.hand === "r";
       G.liedHand("r"); G.liedLh("melodie"); return r; });
     pruefe(beide.schritte === 27 && beide.erster === "48,60" && beide.halb && beide.doppelt && beide.fehler && beide.midi && beide.los && beide.knopf && beide.ohne && beide.gesperrt && /beide Hände · Schritt 2 von 27/.test(beide.stand), wo + ": Notenrally, Spiel mit beiden Händen stimmt nicht: " + JSON.stringify(beide));
     // Lernweg: Die durchgespielten Lieder haben Aufgaben abgehakt und Abzeichen gebracht
@@ -382,19 +382,25 @@ const ANSPIELEN = {
     pruefe(await seite.evaluate(() => document.querySelectorAll("#lieder button").length === 1 && /1 von/.test(document.getElementById("zahl").textContent)), wo + ": Liederbuch, Suche nach koreanischem Titel findet nichts");
     await seite.click('#lieder [data-lied="arirang"]');
     pruefe(await seite.evaluate(() => /아리랑/.test(document.querySelector("#blatt h2").textContent)), wo + ": Liederbuch, koreanischer Titel fehlt auf dem Blatt");
-    await seite.click("#fWeg"); await seite.click("#fSatz");
-    pruefe(await seite.evaluate(() => document.querySelectorAll("#lieder button").length === LIEDER.liste.filter(l => (l.links || l.leicht) && l.nur !== "gitarre").length), wo + ": Liederbuch, Filter „linke Hand ausgeschrieben“ stimmt nicht");
-    await seite.click("#fWeg");
-    pruefe(await seite.evaluate(() => document.querySelectorAll("#lieder button").length === LIEDER.filter({ fuer: "klavier" }).length), wo + ": Liederbuch, „Filter löschen“ geht nicht");
-    // leichte linke Hand: Filter, Darstellung „leichter Satz“ mit Bassschlüssel, nie mehr als zwei Töne zugleich
-    await seite.click("#fLeicht"); await seite.click('#lieder [data-lied="sailor"]'); await seite.selectOption("#art", "leicht");
-    pruefe(await seite.evaluate(() => document.querySelectorAll("#lieder button").length === LIEDER.filter({ fuer: "klavier", leicht: true }).length && /leichter Satz/.test(document.querySelector("#blatt .von").textContent) && document.querySelectorAll("#blatt .ns-zeile .lton").length >= 16 &&
-      /art=leicht$/.test(location.hash) && /Quinte/.test(document.getElementById("hinweis").textContent)), wo + ": Liederbuch, leichter Satz für die linke Hand fehlt");
-    await seite.click("#fLeicht");
+    await seite.selectOption("#stufe", "4"); await seite.click("#fWeg");
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#lieder button").length === LIEDER.filter({ fuer: "klavier" }).length), wo + ": Liederbuch, „alle Lieder zeigen“ geht nicht");
+    // Die Auswahl „Linke Hand“ ist eine Darstellung und kein Filter: Sie blendet nie Lieder aus, auch nicht mit einer alten gespeicherten Auswahl
+    await seite.evaluate(() => { const z = JSON.parse(localStorage.getItem("liederbuch") || "{}"); z.leicht = true; z.satz = true; localStorage.setItem("liederbuch", JSON.stringify(z)); });
+    await seite.reload(); await seite.waitForSelector("#lieder button");
+    await seite.click('#lieder [data-lied="sailor"]'); await seite.selectOption("#art", "leicht");
+    pruefe(await seite.evaluate(() => document.querySelectorAll("#lieder button").length === LIEDER.filter({ fuer: "klavier" }).length && /leichter Satz/.test(document.querySelector("#blatt .von").textContent) && document.querySelectorAll("#blatt .ns-zeile .lton").length >= 16 &&
+      /art=leicht$/.test(location.hash) && /Quinte/.test(document.getElementById("hinweis").textContent) && !document.getElementById("fLeicht") && !document.getElementById("fSatz") &&
+      document.getElementById("artName").textContent === "Linke Hand" && document.getElementById("ersatz").textContent === ""), wo + ": Liederbuch, leichter Satz für die linke Hand fehlt oder blendet Lieder aus");
+    // Gibt es die gewählte Art für ein Lied nicht: nächstliegende zeigen, das sagen, Liste und Auswahl bleiben
+    await seite.click('#lieder [data-lied="menuett_g"]');
+    pruefe(await seite.evaluate(() => document.getElementById("art").value === "satz" && /leichter Satz.*nicht.*ausgeschrieben/.test(document.getElementById("ersatz").textContent) && window.LIEDERBUCH.Z.art === "leicht" &&
+      document.querySelectorAll("#lieder button").length === LIEDER.filter({ fuer: "klavier" }).length), wo + ": Liederbuch sagt nicht, dass es die gewählte linke Hand für dieses Stück nicht gibt");
+    await seite.click('#lieder [data-lied="boogie_c"]'); await seite.selectOption("#art", "satz");
+    pruefe(await seite.evaluate(() => /eigenes Stück/.test(document.querySelector("#blatt .fuss").textContent) && document.querySelectorAll("#blatt .ns-zeile .lton").length >= 180 && document.getElementById("ersatz").textContent === ""), wo + ": Liederbuch, Boogie mit ausgeschriebener linker Hand fehlt");
     // Gitarrenübung in der 5. Lage: Tabulatur mit Bund 5 bis 8, kein Klavierblatt
     await seite.click('[data-fuer="gitarre"]'); await seite.click('#lieder [data-lied="ue_pent_a"]'); await seite.selectOption("#art", "tab");
     pruefe(await seite.evaluate(() => { const z = [...document.querySelectorAll("#blatt .ns-zeile .ton text")].map(t => +t.textContent).filter(n => !isNaN(n)); return z.length === 24 && z.every(n => n >= 5 && n <= 8) && !!document.querySelector("#blatt .erkl") &&
-      document.querySelectorAll("#lieder button").length === LIEDER.filter({ fuer: "gitarre" }).length && document.getElementById("fLeicht").style.display === "none"; }), wo + ": Liederbuch, Übung in der 5. Lage steht nicht in der Lage");
+      document.querySelectorAll("#lieder button").length === LIEDER.filter({ fuer: "gitarre" }).length && document.getElementById("artName").textContent === "Ansicht"; }), wo + ": Liederbuch, Übung in der 5. Lage steht nicht in der Lage");
     await seite.click('[data-fuer="klavier"]');
     pruefe(await seite.evaluate(() => LIEDER.finde(window.LIEDERBUCH.Z.lied).nur !== "gitarre"), wo + ": Liederbuch zeigt eine Gitarrenübung als Klavierblatt");
     await seite.click('[data-fuer="gitarre"]'); await seite.selectOption("#art", "akkorde"); await seite.selectOption("#stufe", "3"); await seite.click("#namen"); await seite.click("#gross");

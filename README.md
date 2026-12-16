@@ -35,7 +35,7 @@ Spiele und Lernprogramme für den Browser, ohne Werbung und ohne Server. Veröff
 - Klavierstücke mit beiden Händen: Die linke Hand steht ausgeschrieben im Feld `links`, Takt für Takt so lang wie die Melodie. Liegt sie hoch, bekommt das Stück `linksViolin: true`; dann steht sie im Violinschlüssel. Wiederholungen ausschreiben oder im Feld `dazu` nennen. Was gegenüber dem Original weggelassen ist (Verzierungen, Oktavgriffe, Mittelstimmen), gehört ebenfalls in `dazu`.
 - Leichte linke Hand: Der Satz eines Lieds steht am Ende von `spiele/lieder.js` in `LEICHT`, Takt für Takt so lang wie die Melodie. Höchstens zwei Töne zugleich (einzelne Töne oder Quinten), und in jedem Augenblick unter dem Melodieton; beides prüft `tests/pruefe.mjs`.
 - Übungen (Art `technik`): `nur: "gitarre"` oder `nur: "klavier"`, wenn sie nur für ein Instrument gedacht sind. Gitarrenübungen in einer höheren Lage bekommen `lage` (5 = Zeigefinger im 5. Bund); dann stehen sie in Tabulatur und auf dem Griffbrett in dieser Lage.
-- Nur gemeinfreie Lieder aufnehmen (Volkslieder, Urheber seit mehr als 70 Jahren tot). Das Repository ist öffentlich; geschützte Lieder wie „White Christmas“ oder „Feliz Navidad“ gehören nicht hinein.
+- Nur gemeinfreie Lieder aufnehmen (Volkslieder, Urheber seit mehr als 70 Jahren tot). Rock, Blues und Boogie deshalb als eigene Stücke im Stil (Feld `eigen: true`) oder als alte Volkslieder, die als Rockstücke bekannt wurden; bekannte Songs auch nicht nachgebaut oder leicht verändert. Das Repository ist öffentlich; geschützte Lieder wie „White Christmas“ oder „Feliz Navidad“ gehören nicht hinein.
 
 ## Prüfungen
 
