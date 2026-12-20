@@ -263,7 +263,7 @@ async function einladen() {
     await VERB.einladen(nummer, S.name, function (text, art) {
       if (lauf !== S.einladLauf) return;
       if (art === "bereit") el("einladStatus").textContent = "Warte auf deinen Freund …";
-      else if (art === "fehler") { ohneNetzEinladen("Kein Internet – so geht es ohne: zwei QR-Codes."); }
+      else if (art === "fehler") { ohneNetzEinladen("Die Vermittlung ist gerade nicht erreichbar (kein Internet oder im WLAN gesperrt). So geht es ohne:"); }
       else el("einladStatus").textContent = text;
     });
   } catch (e) { if (lauf === S.einladLauf) ohneNetzEinladen("Die Spielnummer geht gerade nicht – so geht es ohne Internet:"); }
@@ -274,7 +274,7 @@ function mitspielenZeigen(nummer) {
   el("bScan").classList.toggle("weg", !VERB.scannerMoeglich()); el("videoBox2").classList.add("weg");
   zeige("mitspielen");
   if (nummer) nummerVerbinden();
-  else if (!("ontouchstart" in window)) el("nummerEin").focus();
+  else el("nummerEin").focus();                      // am Handy geht damit gleich die Zifferntastatur auf
 }
 function nummerVerbinden() {
   var nummer = VERB.nummerAus(el("nummerEin").value);
@@ -481,7 +481,7 @@ function aktualisieren(dt) {
     S.zahl -= dt;
     var ganz = Math.ceil(S.zahl);
     if (ganz < S.zahlLetzte && ganz >= 1) { SOUND.ereignis({ art: "zahl", letzte: ganz === 1 }); S.zahlLetzte = ganz; }
-    if (S.zahl <= 0) { S.phase = "lauf"; INPUT.start(s); FX.ereignis({ art: "los" }, s); }
+    if (S.zahl <= 0) { S.phase = "lauf"; INPUT.start(s); FX.ereignis({ art: "los" }, s); SOUND.ereignis({ art: "los" }); }
   } else if (S.phase === "lauf") {
     INPUT.schritt(dt, s); tSchritt(s, dt);
     if (S.huhn) huhnSchritt(dt, s);

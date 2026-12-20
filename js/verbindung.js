@@ -155,6 +155,7 @@ var VERB = {
   // Danach wird die Vermittlung geschlossen. Ablauf: Gast "hallo" (wiederholt) -> Gastgeber "angebot" -> Gast "antwort" (wiederholt).
   // Mehrere Vermittler gleichzeitig: Faellt einer aus, reicht der andere. Fuer Tests: window.SPIELE_VERMITTLER = ["ws://…"].
   VERMITTLER: (typeof window !== "undefined" && window.SPIELE_VERMITTLER) || ["wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"],
+  VERMITTLER_WARTEN: 8000,                          // ms: so lange darf das Anmelden dauern (gesperrte Ports haengen sonst lange)
   vermittlung: null,
   nummerNeu: function () { var a = new Uint32Array(1); crypto.getRandomValues(a); return String(1000 + a[0] % 9000); },
   nummerAus: function (text) {                      // "4713", "47 13" oder ein Link "…#t=4713" -> "4713"; sonst null
@@ -242,9 +243,10 @@ var VERB = {
     };
     var status = function (st) {
       if (st === "bereit" && !meldete) { meldete = true; if (aufStatus) aufStatus("bereit"); if (v.aufBereit) setTimeout(v.aufBereit, 0); }
-      if (st === "fehler" && ++fehler >= v.vermittler.length && !meldete && aufStatus) aufStatus("fehler");
+      if (st === "fehler" && ++fehler === v.vermittler.length && !meldete && aufStatus) aufStatus("fehler");
     };
     v.vermittler = this.VERMITTLER.map(function (url) { return VERB.mqtt(url, r.thema, empfang, status); });
+    setTimeout(function () { if (!meldete && v.offen && fehler < v.vermittler.length) { fehler = v.vermittler.length; if (aufStatus) aufStatus("fehler"); } }, this.VERMITTLER_WARTEN);
     v.senden = async function (obj) {
       if (!v.offen) return 0;
       var iv = crypto.getRandomValues(new Uint8Array(12));
@@ -279,7 +281,7 @@ var VERB = {
     }, function (st) {
       if (pc !== self.pc) return;
       if (st === "bereit" && aufStatus) aufStatus("", "bereit");
-      if (st === "fehler" && aufStatus) aufStatus("Kein Internet: Die Spielnummer geht so nicht.", "fehler");
+      if (st === "fehler" && aufStatus) aufStatus("Die Vermittlung ist nicht erreichbar.", "fehler");
     });
     this.vermittlung = v;
     await pc.setLocalDescription(await pc.createOffer());
@@ -315,14 +317,14 @@ var VERB = {
           .then(function () { antwort = pc.localDescription.sdp; gemeldet = true; ok(String(m.n || "")); if (self.vermittlung && self.vermittlung.aufBereit) self.vermittlung.aufBereit(); })
           .catch(function (e) { ende("Verbinden ging nicht: " + (e && e.message || e)); });
       }, function (st) {
-        if (st === "fehler") ende("Kein Internet. Ohne Internet geht es mit zwei QR-Codes: Lass deinen Freund „Ohne Internet verbinden“ wählen.");
+        if (st === "fehler") ende("Die Vermittlung ist nicht erreichbar (kein Internet oder gesperrt). Dann mit zwei QR-Codes: Dein Freund tippt auf „Kein Internet? Mit zwei QR-Codes verbinden“, du hier unten auf „Kein Internet? Code einlesen“.");
       }).then(function (v) {
         if (fertig) { v.schliessen(); return; }
         self.vermittlung = v;
         // Hallo wiederholen, bis der Gastgeber antwortet; danach die Antwort wiederholen, bis der Kanal offen ist.
         var takt = function () {
           if (pc !== self.pc || self.offen) { ende(); return; }
-          if (!v.bereit()) { if (++versuche > 12 && !host) ende("Die Vermittlung antwortet nicht. Ohne Internet geht es mit zwei QR-Codes."); return; }
+          if (!v.bereit()) return;                                          // Frist fuer das Anmelden: siehe VERMITTLER_WARTEN
           versuche++;
           if (!host) {
             if (versuche > 16) { ende("Kein Spiel mit der Nummer " + nummer + " gefunden. Stimmt die Nummer? Zeigt das andere Handy noch die Einladung?"); return; }
