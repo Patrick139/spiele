@@ -47,5 +47,11 @@ var SOUND = {
     else if (e.art === "tor" && e.offen) { this.ton(660, 0.1, "sine", 0.1); this.ton(990, 0.14, "sine", 0.1, undefined, 0.08); }
     else if (e.art === "verpufft") { this.rausch(0.15, 0.3, 1200); }
     else if (e.art === "zahl") this.ton(e.letzte ? 880 : 520, 0.18, "square", 0.1);
+    else if (e.art === "los") { this.ton(1046, 0.22, "square", 0.1); this.ton(1568, 0.3, "triangle", 0.12, undefined, 0.06); }
+    else if (e.art === "gack") {                     // Huhn: "bok bok bok – baaak"
+      [0, 0.09, 0.18].forEach(function (v) { SOUND.ton(620, 0.06, "square", 0.06, 380, v); });
+      this.ton(980, 0.22, "sawtooth", 0.07, 520, 0.3); this.rausch(0.05, 0.12, 2500, 0.3);
+    } else if (e.art === "gruss") { this.ton(880, 0.12, "sine", 0.14, 1320); this.ton(1320, 0.16, "triangle", 0.1, undefined, 0.1); }
+    if (e.art === "zeilen" && e.ruehrei) { this.rausch(0.06, 0.4, 5000, 0.02); this.rausch(0.05, 0.3, 4000, 0.1); this.ton(300, 0.12, "sine", 0.2, 120, 0.12); }   // Eierschalen knacken
   }
 };

@@ -6,7 +6,8 @@ Spiele und Lernprogramme für den Browser, ohne Werbung und ohne Server. Veröff
 
 | Ordner | Was |
 |---|---|
-| `index.html`, `js/`, `style.css` | Startseite und Tetris (allein oder zu zweit im selben WLAN) |
+| `index.html`, `style.css` | Startseite in drei Gruppen (Spiele, Lernen, Musik) mit „Zuletzt“ (die drei zuletzt geöffneten Kacheln) und Tetris |
+| `js/` | Tetris: allein (klassisch oder mit Huhn, das Eier ins Feld legt) oder zu zweit im selben WLAN (Eier-Duell, Rübergeben, Einbauen; Grüße mit Emojis). Verbinden siehe unten |
 | `spiele/snake`, `spiele/asteroids`, `spiele/schiessbude` | je ein Spiel in einer Datei |
 | `spiele/dungeon` | „Der Zehnte“ (Dungeon), eine Datei je Baustein in `js/` |
 | `spiele/gitarre` | Gitarre: Start (Lernweg in sieben Leveln mit Abzeichen: was sitzt schon, was kommt als Nächstes), Lieder und Übungen, Akkorde (Wechsel im Takt mit Schlagmuster, Minuten-Wechsel mit Bestwert, Erklärung, Nachschlagen), Technik (Haltung, Wechselschlag, Lagen, Tonleitern und Pentatonik auf dem Griffbrett, Powerchords, Übeplan), Lesen (Tabulatur, Noten, Griffbild und Zahlenreihe, Akkorde über dem Text, Schlag- und Zupfmuster), Klavier ↔ Gitarre (derselbe Ton auf beiden Instrumenten), einzeln üben (Griffbrett, Noten, Theorie); Stimmgerät über das Mikrofon (sagt je Saite, ob höher oder tiefer zu stimmen ist); auch mit echter Gitarre |
@@ -20,13 +21,22 @@ Spiele und Lernprogramme für den Browser, ohne Werbung und ohne Server. Veröff
 | `spiele/akkorde.js` | Gitarrengriffe mit Griffbild, Beschreibung in Worten und Schlagmustern |
 | `sw.js`, `manifest.json` | Offline-Ablage und Installation als App |
 | `zurueck.js` | Knopf „‹ Spiele“ in den Einzelspielen |
-| `tests/`, `.github/workflows/` | Prüfungen; laufen bei jedem Pull Request von selbst |
+| `tests/`, `.github/workflows/` | Prüfungen; laufen bei jedem Pull Request von selbst (`tests/vermittler.mjs` ersetzt dabei die öffentlichen Vermittler) |
+
+## Tetris zu zweit: Verbinden
+
+Gespielt wird immer direkt zwischen den beiden Handys (WebRTC im selben WLAN oder Hotspot). Zum Verbinden tauschen die Handys einmal ihre Verbindungsdaten aus:
+
+- **Mit Internet (Standard):** „Freund einladen“ zeigt eine vierstellige Nummer und einen QR-Code. Der Freund scannt den Code mit der Handy-Kamera oder tippt in Tetris auf „Mitspielen“ und gibt die Nummer ein. Die Daten laufen über zwei öffentliche MQTT-Vermittler (HiveMQ, Deutschland, und der Mosquitto-Testserver der Eclipse Foundation; `VERB.VERMITTLER` in `js/verbindung.js`), verschlüsselt mit einem Schlüssel aus der Nummer. Die Nummer ist kurz und damit kein Tresor; über die Vermittler gehen nur die Adressen im WLAN und der Spielername. Sobald die Handys verbunden sind, wird die Vermittlung geschlossen.
+- **Ohne Internet:** „Kein Internet? Mit zwei QR-Codes verbinden“. Der Gast scannt den Code des Gastgebers, zeigt danach seinen eigenen, und der Gastgeber scannt diesen mit „Weiter“. Ist beim Einladen kein Vermittler erreichbar, wechselt das Spiel von selbst auf diesen Weg.
+
+Der Gastgeber wird einmal nach der Kamera gefragt: Erst dann zeigt der Browser die Adressen im WLAN, ohne die sich die Handys oft nicht finden. Es wird nichts aufgenommen. Neue Nachrichtenarten zwischen den Handys nur dazunehmen, nicht umbenennen: Ein Handy mit älterer Fassung übergeht unbekannte Nachrichten.
 
 ## Regeln für Änderungen
 
 - Kein Build-Schritt, keine fremden Bibliotheken außer `js/qrcode.js`. Jede Seite läuft direkt aus dem Ordner.
 - Neue oder entfernte Dateien in `sw.js` in die Liste `DATEIEN` eintragen und dort `VERSION` erhöhen; das erledigt `node tests/pruefe.mjs --sw`. Geänderte Dateien holt sich die Seite im Hintergrund selbst; sie sind beim übernächsten Öffnen da.
-- Spielstände liegen im `localStorage` des Browsers. Schlüssel nicht umbenennen, sonst sind die Stände weg: `snake.hiscore`, `asteroids_high`, `notenrally`, `gitarre_*`, `liederbuch`, `koreanisch_v1`, `linux_v1`, dazu die Schlüssel von Dungeon, Lernecke (`lernen_*`, darunter `lernen_sterne` und `lernen_mampfi`) und Schießbude.
+- Spielstände liegen im `localStorage` des Browsers. Schlüssel nicht umbenennen, sonst sind die Stände weg: `sammlung_name`, `sammlung_zuletzt`, `tetris_hs`, `tetris_hs_huhn`, `tetris_solo`, `tetris_duell`, `snake.hiscore`, `asteroids_high`, `notenrally`, `gitarre_*`, `liederbuch`, `koreanisch_v1`, `linux_v1`, dazu die Schlüssel von Dungeon, Lernecke (`lernen_*`, darunter `lernen_sterne` und `lernen_mampfi`) und Schießbude.
 - Lernweg (Gitarre und Klavier): Die Level stehen als `WEG` in der jeweiligen Seite, der Aufbau ist oben in `spiele/lernweg.js` beschrieben. Kennungen (`id`) von Leveln, Aufgaben und Abzeichen nie ändern, daran hängen die Haken. Eine Aufgabe braucht mindestens einen Knopf, der an die passende Stelle führt; wo die Seite den Erfolg selbst sehen kann, bekommt sie eine Funktion `auto`. Neue Level oder Abzeichen lassen sich jederzeit anhängen.
 - Lernecke: Die Aufgaben jeder Stufe stehen als Daten oben in `zaehlen.js`, `fuettern.js` und `bauen.js` (`MIX`, `ARTEN`, `KONZEPTE`, `SILBEN`). Neue Wörter brauchen ein eigenes Bild und dürfen kein ß und keinen großen Umlaut enthalten (die Schrift in `schrift.js` hat sie nicht). Mampfis Geschenke (`SACHEN` in `mampfi.js`) nur hinten anhängen: Gespeichert ist, wie viele schon ausgepackt sind. Der Name des Kindes steht nur in den Einstellungen des Geräts, nie im Repository.
 - Koreanisch: Einträge in den Datendateien nur am Ende anhängen (siehe `spiele/lernen/koreanisch/LIESMICH.md`).
@@ -42,7 +52,7 @@ Spiele und Lernprogramme für den Browser, ohne Werbung und ohne Server. Veröff
 Bei jedem Pull Request und nach jedem Merge prüft GitHub von selbst (Reiter „Actions“, grüner Haken oder rotes Kreuz am Pull Request):
 
 - `node tests/pruefe.mjs` – Syntax aller Skripte, Verweise in den Seiten, Liste in `sw.js`, Lieder (Takte, Tonumfang, Griffe zu allen Akkorden, linke Hand in jeder Art, leichter Satz ohne Dreiklänge und unter der Melodie, Übungen in ihrer Lage), Koreanisch-Daten samt Tondateien, Lernecke (jede Stufe der Zähl- und Rechenaufgaben einige tausend Mal durchgerechnet, Wörter, Silben, Sätze in beiden Sprachen), Linux (Kennungen, Eindeutigkeit der Beispiele, jede Mission mit ihren Musterlösungen durchgespielt). Braucht nur Node, keine Pakete.
-- `node tests/browser.mjs` – startet jede Seite in PC- und Handygröße und spielt Gitarre, Notenrally, Liederbuch, Koreanisch und Linux kurz an (jedes Lied in jeder Darstellung, am Klavier auch mit der linken Hand und mit beiden; Lernweg, Abzeichen, Minuten-Wechsel, Schlagmuster) und die Lernecke ganz durch (jede Stufe von Zählen, Füttern und Wörter bauen, mit absichtlichen Fehlern, bis zum Stern; Geschenke, Schrank, Einstellungen). Das Stimmgerät wird zusätzlich mit einem künstlichen Mikrofon geprüft: Der Browser bekommt eine erzeugte Tondatei als Eingang. Braucht das Paket `playwright` (Einrichtung steht oben in der Datei). Beim Arbeiten an einer Seite prüft `NUR=gitarre node tests/browser.mjs` nur die Seiten, deren Pfad das Wort enthält.
+- `node tests/browser.mjs` – startet jede Seite in PC- und Handygröße, prüft die Startseite (Gruppen, „Zuletzt“, Zurück-Taste), spielt Tetris allein mit Huhn und verbindet zwei Seiten zu zweit (mit Nummer, über den Link im QR-Code und ohne Internet; Grüße, Eier, Sieg), spielt Gitarre, Notenrally, Liederbuch, Koreanisch und Linux kurz an (jedes Lied in jeder Darstellung, am Klavier auch mit der linken Hand und mit beiden; Lernweg, Abzeichen, Minuten-Wechsel, Schlagmuster) und die Lernecke ganz durch (jede Stufe von Zählen, Füttern und Wörter bauen, mit absichtlichen Fehlern, bis zum Stern; Geschenke, Schrank, Einstellungen). Das Stimmgerät wird zusätzlich mit einem künstlichen Mikrofon geprüft: Der Browser bekommt eine erzeugte Tondatei als Eingang. Braucht das Paket `playwright` (Einrichtung steht oben in der Datei). Beim Arbeiten an einer Seite prüft `NUR=gitarre node tests/browser.mjs` nur die Seiten, deren Pfad das Wort enthält; `NUR=tetris` prüft nur Startseite und Tetris.
 
 Ein rotes Kreuz heißt: nicht übernehmen, die Meldung steht im Protokoll des Laufs.
 

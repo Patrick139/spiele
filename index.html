@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Spielesammlung</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Spielen, lernen, Musik machen: Tetris zu zweit, Lernecke für Kinder, Koreanisch, Linux, Klavier, Gitarre, Liederbuch. Ohne Werbung, auch ohne Internet.">
 <meta name="theme-color" content="#120a2e">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
@@ -16,100 +17,160 @@
 <div id="fps" class="weg"></div>
 
 <div id="kopf" class="weg">
-  <button id="tonKnopf" class="klein" aria-label="Ton">♪</button>
-  <button id="endeKnopf" class="klein" aria-label="Verlassen">✕</button>
+  <button id="grussKnopf" class="klein weg" aria-label="Gruß an den Freund schicken" aria-expanded="false">😀</button>
+  <button id="tonKnopf" class="klein" aria-label="Ton an oder aus">♪</button>
+  <button id="endeKnopf" class="klein" aria-label="Runde verlassen">✕</button>
 </div>
+<div id="grussLeiste" class="weg" role="group" aria-label="Gruß schicken">
+  <button data-g="0">😂</button><button data-g="1">😱</button><button data-g="2">🐔</button><button data-g="3">👍</button><button data-g="4">😎</button><button data-g="5">🙈</button>
+</div>
+<div id="grussAnzeige" aria-live="polite"></div>
 
 <div id="steuer" class="weg">
   <div class="gruppe links">
-    <button data-t="links" class="tast gross">◀</button>
-    <button data-t="runter" class="tast gross">▼</button>
-    <button data-t="rechts" class="tast gross">▶</button>
+    <button data-t="links" class="tast gross" aria-label="nach links">◀</button>
+    <button data-t="runter" class="tast gross" aria-label="nach unten">▼</button>
+    <button data-t="rechts" class="tast gross" aria-label="nach rechts">▶</button>
   </div>
   <div class="gruppe mitte">
     <button data-t="halten" class="tast klein2">HALTEN</button>
     <button data-t="hart" class="tast klein2 rot">FALLEN</button>
   </div>
   <div class="gruppe rechts">
-    <button data-t="drehL" class="tast gross">⟲</button>
-    <button data-t="dreh" class="tast gross gelb">⟳</button>
+    <button data-t="drehL" class="tast gross" aria-label="links drehen">⟲</button>
+    <button data-t="dreh" class="tast gross gelb" aria-label="rechts drehen">⟳</button>
   </div>
 </div>
 
-<!-- Startbild: Spielesammlung -->
-<section id="menu" class="schirm">
-  <h1><span>S</span><span>P</span><span>I</span><span>E</span><span>L</span><span>E</span></h1>
-  <p class="unter">Zwei Handys, ein WLAN, viel Gelächter.</p>
-  <div class="kacheln">
-    <button class="kachel" id="kTetris">
-      <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true">
-        <g stroke="rgba(0,0,0,.35)" stroke-width="1.5">
-          <rect x="8" y="8" width="16" height="16" rx="3" fill="#12cfee"/><rect x="24" y="8" width="16" height="16" rx="3" fill="#12cfee"/><rect x="40" y="8" width="16" height="16" rx="3" fill="#12cfee"/>
-          <rect x="8" y="24" width="16" height="16" rx="3" fill="#b03cf0"/><rect x="24" y="24" width="16" height="16" rx="3" fill="#ffc61a"/><rect x="40" y="24" width="16" height="16" rx="3" fill="#ffc61a"/>
-          <rect x="8" y="40" width="16" height="16" rx="3" fill="#f03442"/><rect x="24" y="40" width="16" height="16" rx="3" fill="#34dc50"/><rect x="40" y="40" width="16" height="16" rx="3" fill="#ff8418"/>
-        </g>
-      </svg>
-      <b>Tetris</b><small>allein oder gegeneinander — mit Eiern</small>
-    </button>
-    <a class="kachel" href="spiele/lernen/index.html"><span class="gross">🧒</span><b>Lernen</b><small>für Kinder: Wörter bauen, Zählen und Rechnen mit Mampfi, Uhr, Noten</small></a>
-    <a class="kachel breit" href="spiele/liederbuch/index.html"><span class="gross">📖</span><span><b>Liederbuch</b><small>alle Lieder als Notenblatt für Klavier und Gitarre: Stufe 1 bis 4, ansehen, anhören, drucken</small></span></a>
-    <a class="kachel" href="spiele/gitarre/index.html"><span class="gross">🎸</span><b>Gitarre</b><small>Lernweg mit Leveln und Abzeichen, Lieder, Akkorde im Takt wechseln, Technik, Schreibweisen lesen</small></a>
-    <a class="kachel" href="spiele/lernen/noten/index.html"><span class="gross">🎹</span><b>Klavier</b><small>Lernweg mit Leveln und Abzeichen, Noten lesen und hören, Lieder mit beiden Händen</small></a>
-    <a class="kachel" href="spiele/snake/index.html"><span class="gross">🐍</span><b>Snake</b><small>allein, Wischen oder Pfeiltasten</small></a>
-    <a class="kachel" href="spiele/asteroids/index.html"><span class="gross">☄️</span><b>Asteroids</b><small>allein, nur mit Tastatur (PC)</small></a>
-    <a class="kachel" href="spiele/dungeon/index.html"><span class="gross">🗡️</span><b>Der Zehnte</b><small>Dungeon, allein, Tastatur und Maus (PC)</small></a>
-    <a class="kachel" href="spiele/schiessbude/index.html"><span class="gross">🎯</span><b>Schießbude</b><small>allein, Maus/Tippen, eigenes Zielbild</small></a>
-    <div class="kachel bald"><span class="gross">💥</span><b>Panzer</b><small>bald</small></div>
+<!-- Startseite: alle Spiele und Lernprogramme, in drei Gruppen -->
+<section id="menu" class="schirm start">
+  <header class="startkopf">
+    <h1 aria-label="Spiele"><span>S</span><span>P</span><span>I</span><span>E</span><span>L</span><span>E</span></h1>
+    <p class="unter">Spielen, lernen, Musik machen – für Groß und Klein.</p>
+  </header>
+  <nav id="zuletzt" class="zuletzt weg" aria-label="Zuletzt geöffnet"><span>Zuletzt</span><div id="zuletztListe"></div></nav>
+  <div class="gruppen">
+    <section class="gruppe-k spiele" aria-labelledby="gSpiele">
+      <h2 class="abschnitt" id="gSpiele">Spiele</h2>
+      <div class="kacheln">
+        <button class="kachel" id="kTetris" data-id="tetris">
+          <svg class="bild" viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+            <g stroke="rgba(0,0,0,.35)" stroke-width="1.5">
+              <rect x="8" y="8" width="16" height="16" rx="3" fill="#12cfee"/><rect x="24" y="8" width="16" height="16" rx="3" fill="#12cfee"/><rect x="40" y="8" width="16" height="16" rx="3" fill="#12cfee"/>
+              <rect x="8" y="24" width="16" height="16" rx="3" fill="#b03cf0"/><rect x="24" y="24" width="16" height="16" rx="3" fill="#ffc61a"/><rect x="40" y="24" width="16" height="16" rx="3" fill="#ffc61a"/>
+              <rect x="8" y="40" width="16" height="16" rx="3" fill="#f03442"/><rect x="24" y="40" width="16" height="16" rx="3" fill="#34dc50"/><rect x="40" y="40" width="16" height="16" rx="3" fill="#ff8418"/>
+            </g>
+          </svg>
+          <b>Tetris</b><small>allein oder zu zweit, mit Eiern und Huhn</small><span class="marke">👥 zu zweit</span>
+        </button>
+        <a class="kachel" data-id="snake" href="spiele/snake/index.html"><span class="bild" aria-hidden="true">🐍</span><b>Snake</b><small>Wischen oder Pfeiltasten</small></a>
+        <a class="kachel" data-id="schiessbude" href="spiele/schiessbude/index.html"><span class="bild" aria-hidden="true">🎯</span><b>Schießbude</b><small>tippen und treffen, eigenes Zielbild</small></a>
+        <a class="kachel" data-id="asteroids" href="spiele/asteroids/index.html"><span class="bild" aria-hidden="true">☄️</span><b>Asteroids</b><small>Raumschiff im Steinhagel</small><span class="marke">⌨️ nur PC</span></a>
+        <a class="kachel" data-id="dungeon" href="spiele/dungeon/index.html"><span class="bild" aria-hidden="true">🗡️</span><b>Der Zehnte</b><small>Abenteuer im Dungeon</small><span class="marke">⌨️ nur PC</span></a>
+        <div class="kachel bald" aria-disabled="true"><span class="bild" aria-hidden="true">💥</span><b>Panzer</b><small>kommt noch</small></div>
+      </div>
+    </section>
+    <section class="gruppe-k" aria-labelledby="gLernen">
+      <h2 class="abschnitt" id="gLernen">Lernen</h2>
+      <div class="kacheln">
+        <a class="kachel breit" data-id="lernecke" href="spiele/lernen/index.html"><span class="bild" aria-hidden="true">🧒</span><span class="text"><b>Lernecke</b><small>für Kinder: Wörter bauen, Zählen und Rechnen mit Mampfi, Uhr</small></span></a>
+        <a class="kachel" data-id="koreanisch" href="spiele/lernen/koreanisch/index.html"><span class="bild hangul" aria-hidden="true">한</span><b>Koreanisch</b><small>Lernkarten und Übungen, A1 bis B1</small></a>
+        <a class="kachel" data-id="linux" href="spiele/lernen/linux/index.html"><span class="bild" aria-hidden="true">🐧</span><b>Linux</b><small>Befehle und Übungsterminal</small></a>
+      </div>
+    </section>
+    <section class="gruppe-k" aria-labelledby="gMusik">
+      <h2 class="abschnitt" id="gMusik">Musik</h2>
+      <div class="kacheln">
+        <a class="kachel" data-id="klavier" href="spiele/lernen/noten/index.html"><span class="bild" aria-hidden="true">🎹</span><b>Klavier</b><small>Lernweg, Noten lesen, Lieder mit beiden Händen</small></a>
+        <a class="kachel" data-id="gitarre" href="spiele/gitarre/index.html"><span class="bild" aria-hidden="true">🎸</span><b>Gitarre</b><small>Lernweg, Akkorde, Technik, Stimmgerät</small></a>
+        <a class="kachel breit gold" data-id="liederbuch" href="spiele/liederbuch/index.html"><span class="bild" aria-hidden="true">📖</span><span class="text"><b>Liederbuch</b><small>alle Lieder als Notenblatt für Klavier und Gitarre: ansehen, anhören, drucken</small></span></a>
+      </div>
+    </section>
   </div>
-  <p class="spende">Kostenlos, ohne Werbung.</p>
+  <p class="spende">Kostenlos und ohne Werbung. Läuft nach dem ersten Besuch auch ohne Internet.</p>
 </section>
 
 <!-- Tetris: Auswahl -->
 <section id="tmenu" class="schirm weg">
   <h2>Tetris</h2>
   <label class="feld">Dein Name<input id="name" maxlength="12" autocomplete="off" value="Du"></label>
-  <button class="gross-knopf" id="bAllein">Allein üben</button>
-  <div class="chips" id="modi">
-    <button class="chip an" id="mEier">Eier-Duell</button><button class="chip" id="mWurf">Rübergeben</button><button class="chip" id="mEinbau">Einbauen</button>
+  <div class="karte">
+    <h3>Allein</h3>
+    <div class="chips" role="group" aria-label="Spielart allein"><button class="chip an" id="mKlassisch">Klassisch</button><button class="chip" id="mHuhn">🐔 Mit Huhn</button></div>
+    <p class="hinweis" id="soloText"></p>
+    <button class="gross-knopf" id="bAllein">Spielen</button>
+    <p class="rekord" id="rekord"></p>
   </div>
-  <p class="hinweis" id="modiText">Zeilen räumen legt dem Freund Eier ins Feld.</p>
-  <button class="gross-knopf lila" id="bHost">Gegen einen Freund: Spiel eröffnen</button>
-  <button class="gross-knopf blau" id="bGast">Gegen einen Freund: Beitreten</button>
-  <p class="hinweis">Beide Handys im selben WLAN oder am selben Hotspot. Internet ist nicht nötig.</p>
-  <button class="link" id="bZurueck1">‹ zurück</button>
+  <div class="karte">
+    <h3>Zu zweit</h3>
+    <div class="chips" id="modi" role="group" aria-label="Spielart zu zweit">
+      <button class="chip an" id="mEier">🥚 Eier-Duell</button><button class="chip" id="mWurf">Rübergeben</button><button class="chip" id="mEinbau">Einbauen</button>
+    </div>
+    <p class="hinweis" id="modiText"></p>
+    <button class="gross-knopf lila" id="bHost">Freund einladen</button>
+    <button class="gross-knopf blau" id="bGast">Mitspielen</button>
+    <p class="hinweis fein">Beide Handys im selben WLAN. Die Spielart wählt, wer einlädt.</p>
+  </div>
+  <button class="link" id="bZurueck1">‹ Alle Spiele</button>
 </section>
 
-<!-- Code zeigen (Gastgeber: Code A, Gast: Code B) -->
+<!-- Zu zweit, mit Internet: Gastgeber zeigt Nummer und QR-Code -->
+<section id="einladen" class="schirm weg">
+  <h2>Freund einladen</h2>
+  <p class="hinweis">Dein Freund scannt den QR-Code mit der Handy-Kamera. Oder er öffnet Tetris, tippt auf „Mitspielen“ und gibt diese Nummer ein:</p>
+  <div class="nummer" id="nummer">····</div>
+  <div class="qrbox"><canvas id="qrEin" width="10" height="10"></canvas></div>
+  <p class="status" id="einladStatus" aria-live="polite"></p>
+  <p class="hinweis fein" id="kameraHinweis">Fragt dein Handy nach der Kamera: bitte erlauben. Nur so finden sich die Handys im WLAN. Es wird nichts aufgenommen.</p>
+  <button class="link" id="bOhneNetz">Kein Internet? Mit zwei QR-Codes verbinden</button>
+  <button class="link" id="bZurueck4">‹ abbrechen</button>
+</section>
+
+<!-- Zu zweit, mit Internet: Gast gibt die Nummer ein oder scannt -->
+<section id="mitspielen" class="schirm weg">
+  <h2>Mitspielen</h2>
+  <p class="hinweis">Gib die Nummer vom Handy deines Freundes ein:</p>
+  <input id="nummerEin" class="nummer-feld" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="····" aria-label="Spielnummer, vier Ziffern">
+  <button class="gross-knopf blau" id="bNummer">Verbinden</button>
+  <button class="knopf weg" id="bScan">📷 QR-Code scannen</button>
+  <div class="videobox weg" id="videoBox2"><video id="video2" muted playsinline></video><div class="zielrahmen"></div></div>
+  <p class="status" id="mitStatus" aria-live="polite"></p>
+  <button class="link" id="bOhneNetz2">Kein Internet? Code einlesen</button>
+  <button class="link" id="bZurueck5">‹ zurück</button>
+</section>
+
+<!-- Zu zweit, ohne Internet: Code zeigen (Gastgeber: Code A, Gast: Code B) -->
 <section id="zeigen" class="schirm weg">
   <h2 id="zeigTitel"></h2>
   <p class="hinweis" id="zeigHinweis"></p>
   <div class="qrbox"><canvas id="qr" width="10" height="10"></canvas><div id="qrWarte" class="warte">…</div></div>
-  <textarea id="zeigText" readonly rows="3"></textarea>
+  <textarea id="zeigText" readonly rows="3" aria-label="Code als Text"></textarea>
   <div class="zeile"><button class="knopf" id="bKopieren">Code kopieren</button><button class="knopf" id="bTeilen">Teilen</button></div>
   <button class="gross-knopf lila weg" id="bWeiter">Weiter: Code vom Freund einlesen</button>
-  <p class="status" id="zeigStatus"></p>
+  <p class="status" id="zeigStatus" aria-live="polite"></p>
   <button class="link" id="bZurueck2">‹ abbrechen</button>
 </section>
 
-<!-- Code einlesen -->
+<!-- Zu zweit, ohne Internet: Code einlesen -->
 <section id="einlesen" class="schirm weg">
   <h2 id="einTitel"></h2>
   <p class="hinweis" id="einHinweis"></p>
   <div class="videobox weg" id="videoBox"><video id="video" muted playsinline></video><div class="zielrahmen"></div></div>
   <button class="knopf weg" id="bKamera">Kamera starten</button>
-  <textarea id="einText" rows="3" placeholder="oder Code hier einfügen"></textarea>
+  <textarea id="einText" rows="3" placeholder="oder Code hier einfügen" aria-label="Code einfügen"></textarea>
   <button class="gross-knopf blau" id="bUebernehmen">Übernehmen</button>
-  <p class="status" id="einStatus"></p>
+  <p class="status" id="einStatus" aria-live="polite"></p>
   <button class="link" id="bZurueck3">‹ zurück</button>
 </section>
 
 <!-- Ende einer Runde -->
 <section id="ende" class="schirm weg">
   <h2 id="endeTitel"></h2>
+  <p class="spruch" id="endeSpruch"></p>
   <div id="endeZahlen"></div>
-  <p class="status" id="endeStatus"></p>
+  <p class="status" id="endeStatus" aria-live="polite"></p>
   <button class="gross-knopf lila" id="bNochmal">Nochmal</button>
-  <button class="link" id="bMenue">Zum Menü</button>
+  <button class="link" id="bMenue">‹ Tetris-Auswahl</button>
 </section>
 
 <script src="js/qrcode.js"></script>

@@ -20,15 +20,72 @@ h2 { margin: 0; font-size: clamp(28px, 8vw, 42px); font-weight: 900; text-shadow
 .hinweis { margin: 0; max-width: 340px; color: #cbbcff; font-size: 14px; line-height: 1.4; }
 .spende { margin: 10px 0 0; color: #8c7dc0; font-size: 13px; }
 .status { margin: 0; min-height: 20px; max-width: 340px; font-size: 14px; color: #ffd98a; }
-.kacheln { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-.kachel { width: min(170px, 42vw); padding: 16px 10px; border-radius: 22px; border: 2px solid rgba(255,255,255,.18); color: #fff; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px;
-  background: linear-gradient(160deg, rgba(120,80,255,.55), rgba(255,70,170,.35)); box-shadow: 0 8px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .12s; }
-a.kachel { text-decoration: none; background: rgba(255,255,255,.1); }
+/* ---- Startseite: drei Gruppen mit Kacheln (Handy: zwei Spalten, breiter Schirm: drei bis sechs) ---- */
+.schirm.start { gap: 18px; padding: max(22px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom)); }
+.startkopf { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.zuletzt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: min(1100px, 100%); }
+.zuletzt > span { color: #8c7dc0; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; }
+.zuletzt a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; color: #fff; text-decoration: none; font-weight: 700; font-size: 14px;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); }
+.zuletzt a:active { transform: scale(.96); }
+.gruppen { width: min(1100px, 100%); display: grid; gap: 22px 28px; text-align: left; }
+.abschnitt { margin: 0 0 10px 4px; font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #cbbcff; text-shadow: none; }
+.kacheln { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kachel { position: relative; min-height: 128px; padding: 14px 10px 12px; border-radius: 20px; border: 2px solid rgba(255,255,255,.18); color: #fff; font: inherit; cursor: pointer; text-align: center; text-decoration: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: rgba(255,255,255,.1); box-shadow: 0 8px 26px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.3); transition: transform .12s, border-color .12s, background .12s; }
+button.kachel { background: linear-gradient(160deg, rgba(120,80,255,.55), rgba(255,70,170,.35)); }
 .kachel:active { transform: scale(.96); }
-.kachel b { font-size: 22px; } .kachel small { color: #e0d6ff; font-size: 12px; line-height: 1.3; }
-.kachel.breit { width: min(354px, calc(84vw + 14px)); flex-direction: row; gap: 12px; padding: 10px 16px; text-align: left; border-color: rgba(255,214,110,.75); background: rgba(255,214,110,.16); }
-.kachel.breit > span:last-child { display: flex; flex-direction: column; gap: 4px; } .kachel.breit .gross { font-size: 46px; line-height: 56px; }
-.kachel.bald { opacity: .45; cursor: default; background: rgba(255,255,255,.06); } .kachel .gross { font-size: 56px; line-height: 72px; }
+.kachel .bild { font-size: 40px; line-height: 50px; height: 50px; display: block; }
+.kachel .bild.hangul { font-weight: 900; color: #9ad8ff; font-size: 38px; text-shadow: 0 2px 12px rgba(80,160,255,.5); }
+.kachel b { font-size: 19px; line-height: 1.15; } .kachel small { color: #e0d6ff; font-size: 12.5px; line-height: 1.3; }
+.kachel:has(.marke) { padding-top: 26px; }
+.kachel .marke { position: absolute; top: 7px; right: 7px; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,.35); color: #ffe7a6; white-space: nowrap; }
+.kachel.breit { grid-column: span 2; min-height: 0; flex-direction: row; justify-content: flex-start; gap: 14px; padding: 12px 16px; text-align: left; }
+.kachel.breit .bild { font-size: 44px; line-height: 54px; height: 54px; } .kachel.breit .text { display: flex; flex-direction: column; gap: 3px; }
+.kachel.gold { border-color: rgba(255,214,110,.75); background: rgba(255,214,110,.16); }
+.kachel.bald { opacity: .45; cursor: default; background: rgba(255,255,255,.05); box-shadow: none; }
+@media (hover: hover) { .kachel:not(.bald):hover { transform: translateY(-3px); border-color: rgba(255,255,255,.5); } .zuletzt a:hover { border-color: rgba(255,255,255,.5); } }
+:focus-visible { outline: 3px solid #ffd24a; outline-offset: 3px; }
+@media (min-width: 640px) {
+  .kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kachel.breit { grid-column: auto; flex-direction: column; justify-content: center; text-align: center; gap: 4px; padding: 14px 10px 12px; }
+  .kachel.breit .text { align-items: center; } .kachel.breit .bild { font-size: 40px; line-height: 50px; height: 50px; }
+}
+@media (min-width: 960px) {
+  .gruppen { grid-template-columns: 1fr 1fr; }
+  .gruppe-k.spiele { grid-column: 1 / -1; } .gruppe-k.spiele .kacheln { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .kachel { min-height: 150px; }
+}
+@media (prefers-reduced-motion: reduce) { h1 span { animation: none; } .kachel, .zuletzt a { transition: none; } }
+
+/* ---- Tetris: Auswahl und Verbinden ---- */
+.karte { width: min(380px, 100%); display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 14px 18px; border-radius: 22px;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+.karte h3 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #cbbcff; }
+.karte .gross-knopf { width: 100%; }
+.hinweis.fein { font-size: 12.5px; color: #a99bd9; }
+.rekord { margin: -2px 0 0; min-height: 18px; font-size: 13px; color: #ffd98a; font-weight: 700; }
+.nummer { font: 900 clamp(46px, 15vw, 64px)/1 ui-monospace, Menlo, monospace; letter-spacing: .18em; padding: 10px 6px 10px 22px; border-radius: 18px; color: #fff;
+  background: rgba(0,0,0,.35); border: 2px solid rgba(255,214,110,.7); text-shadow: 0 0 22px rgba(255,200,90,.6); user-select: text; -webkit-user-select: text; }
+.nummer-feld { width: min(250px, 80vw); text-align: center; font: 900 46px/1 ui-monospace, Menlo, monospace; letter-spacing: .25em; padding: 12px 0 12px .25em; border-radius: 18px;
+  border: 2px solid rgba(60,196,255,.6); background: rgba(0,0,0,.35); color: #fff; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
+.nummer-feld::placeholder { color: rgba(255,255,255,.25); }
+.spruch { margin: -6px 0 0; max-width: 340px; font-size: 16px; color: #ffe6a0; font-weight: 700; min-height: 1px; }
+
+/* ---- Gruesse zwischen den Handys ---- */
+#grussLeiste { position: fixed; top: calc(max(8px, env(safe-area-inset-top)) + 46px); right: 8px; z-index: 6; display: grid; grid-template-columns: repeat(3, 46px); gap: 6px; padding: 8px;
+  border-radius: 18px; background: rgba(20,10,60,.88); border: 1px solid rgba(255,255,255,.25); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+#grussLeiste button { width: 46px; height: 46px; border-radius: 14px; border: 0; background: rgba(255,255,255,.1); font-size: 26px; cursor: pointer; }
+#grussLeiste button:active { transform: scale(.9); }
+#grussAnzeige { position: fixed; inset: 0; pointer-events: none; z-index: 7; overflow: hidden; }
+.gruss { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; animation: gruss 2.2s ease-out forwards; }
+.gruss b { font-size: 96px; line-height: 1; filter: drop-shadow(0 6px 18px rgba(0,0,0,.5)); }
+.gruss span { margin-top: 4px; font-size: 15px; font-weight: 800; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+.gruss.eigen { left: auto; right: 14px; top: 120px; transform: none; animation: grussKlein 1.2s ease-out forwards; } .gruss.eigen b { font-size: 40px; }
+@keyframes gruss { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.3) rotate(-15deg); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(6deg); }
+  22% { transform: translate(-50%, -50%) scale(1) rotate(0); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -110%) scale(.9); } }
+@keyframes grussKlein { 0% { opacity: 0; transform: translateY(10px) scale(.5); } 20% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-50px); } }
 
 .gross-knopf, .knopf { font: inherit; color: #fff; border: 0; cursor: pointer; border-radius: 18px; font-weight: 800; box-shadow: 0 6px 0 rgba(0,0,0,.35), 0 10px 24px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.35); }
 .gross-knopf { width: min(340px, 90vw); padding: 16px 12px; font-size: 18px; background: linear-gradient(180deg, #ff9a3c, #f0542a); }
