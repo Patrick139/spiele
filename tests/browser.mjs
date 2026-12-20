@@ -23,7 +23,7 @@ const BASIS = "http://127.0.0.1:" + server.address().port + "/";
 
 const NUR = process.env.NUR || "";
 const SEITEN = ["index.html", "spiele/snake/index.html", "spiele/asteroids/index.html", "spiele/dungeon/index.html", "spiele/schiessbude/index.html",
-  "spiele/lernen/index.html", "spiele/lernen/noten/index.html", "spiele/lernen/koreanisch/index.html", "spiele/lernen/linux/index.html", "spiele/gitarre/index.html", "spiele/liederbuch/index.html"].filter(s => s.includes(NUR));
+  "spiele/lernen/index.html", "spiele/lernen/noten/index.html", "spiele/lernen/koreanisch/index.html", "spiele/lernen/linux/index.html", "spiele/gitarre/index.html", "spiele/liederbuch/index.html", "spiele/panzer/index.html"].filter(s => s.includes(NUR));
 const fehler = [];
 const pruefe = (bedingung, text) => { if (!bedingung) fehler.push(text); };
 
@@ -513,6 +513,46 @@ const ANSPIELEN = {
     await seite.click('#v-mission [data-akt="mEnde"]'); await seite.click('nav [data-ziel="start"]');
     pruefe(await seite.evaluate(() => window.LX.punkte() >= 30 && document.getElementById("rangName").textContent === window.LX.rang(window.LX.punkte()).n && document.querySelectorAll("#v-start .fz").length === 5), wo + ": Linux, Startseite zeigt Rang oder Fortschritt nicht");
   }
+};
+
+// Panzer: drei Computer spielen zwei Runden ganz durch (Rundenende, Endergebnis); dann Mensch gegen Computer:
+// Zielen über die Knöpfe, Schuss, Laden mit Kauf, Schild in der nächsten Runde, Waffenwahl, Fortsetzen nach dem Neuladen
+ANSPIELEN["spiele/panzer/index.html"] = async (seite, wo) => {
+  await seite.evaluate(() => window.PANZER.neu({ runden: 2, spieler: [{ name: "A", art: "ki", stufe: "schwer" }, { name: "B", art: "ki", stufe: "leicht" }, { name: "C", art: "ki", stufe: "mittel" }] }));
+  for (const runde of [1, 2]) {
+    pruefe(await seite.evaluate(() => window.PANZER.bis("rundeEnde", 900)), wo + ": Panzer, Runde " + runde + " der Computer endet nicht");
+    pruefe(await seite.evaluate(r => { const Z = window.PANZER.Z, b = Z.bericht; return b && b.runde === r && b.zeilen.length === 3 && Z.spieler.every(sp => sp.verdient > 0) &&
+      (b.sieger < 0 || b.zeilen[b.sieger].verdienst >= 2500); }, runde), wo + ": Panzer, Abrechnung der Runde " + runde + " stimmt nicht");
+    await seite.click("#ueber [data-aktion='weiter']");
+  }
+  pruefe(await seite.evaluate(() => window.PANZER.Z.phase === "gesamt" && /Gesamtsieger|Gleichstand/.test(document.getElementById("ueberInhalt").textContent) && !localStorage.getItem("panzer_spiel")),
+    wo + ": Panzer, Endergebnis fehlt oder Spielstand bleibt liegen");
+  await seite.evaluate(() => window.PANZER.neu({ runden: 3, spieler: [{ name: "Mensch", art: "mensch" }, { name: "Rechner", art: "ki", stufe: "leicht" }] }));
+  await seite.waitForTimeout(200);
+  pruefe(await seite.evaluate(() => window.PANZER.Z.phase === "zielen" && window.PANZER.Z.dran === 0), wo + ": Panzer, der Mensch beginnt nicht");
+  const vorher = await seite.evaluate(() => window.PANZER.Z.spieler[0].t.kraft);
+  for (let i = 0; i < 3; i++) await seite.click("#kPlus");
+  await seite.click("#wLinks");
+  pruefe(await seite.evaluate(v => window.PANZER.Z.spieler[0].t.kraft === v + 3, vorher), wo + ": Panzer, Knopf „mehr Kraft“ wirkt nicht");
+  await seite.click("#bFeuer");
+  pruefe(await seite.evaluate(() => window.PANZER.Z.phase === "flug" && window.PANZER.Z.geschosse.length === 1), wo + ": Panzer, FEUER schießt nicht");
+  pruefe(await seite.evaluate(() => { window.PANZER.Z.spieler[0].geld = 5000; return window.PANZER.bis("rundeEnde", 900, true); }), wo + ": Panzer, Runde Mensch gegen Computer endet nicht");
+  await seite.click("#ueber [data-aktion='weiter']");
+  pruefe(await seite.evaluate(() => window.PANZER.Z.phase === "laden" && document.querySelectorAll("#ueber .kauf").length === 9), wo + ": Panzer, Laden fehlt");
+  const geld = await seite.evaluate(() => window.PANZER.Z.spieler[0].geld);
+  await seite.click("#ueber [data-wert='schild']"); await seite.click("#ueber [data-wert='gross']");
+  pruefe(await seite.evaluate(g => { const sp = window.PANZER.Z.spieler[0]; return sp.geld === g - 2200 && sp.dinge.schild === 1 && sp.waffen.gross === 3; }, geld), wo + ": Panzer, Kaufen im Laden stimmt nicht");
+  await seite.click("#ueber [data-aktion='ladenFertig']");
+  pruefe(await seite.evaluate(() => { const Z = window.PANZER.Z; return Z.runde === 2 && Z.spieler[0].t.schild === 50 && Z.spieler[0].dinge.schild === 0; }), wo + ": Panzer, Schild wird in der neuen Runde nicht eingesetzt");
+  pruefe(await seite.evaluate(() => window.PANZER.bis("zielen", 120)), wo + ": Panzer, Mensch kommt in Runde 2 nicht dran");
+  await seite.click("#bWaffe"); await seite.click("#ueber [data-wert='gross']");
+  pruefe(await seite.evaluate(() => window.PANZER.Z.spieler[0].waffe === "gross" && document.getElementById("ueber").classList.contains("weg")), wo + ": Panzer, Waffenwahl wirkt nicht");
+  const stand = await seite.evaluate(() => { const Z = window.PANZER.Z; return { schild: Z.spieler[0].t.schild, hp: Z.spieler.map(sp => sp.t.hp), boden: Array.from(Z.boden) }; });
+  await seite.reload(); await seite.waitForTimeout(300);
+  await seite.click("#bFortsetzen"); await seite.waitForTimeout(200);
+  pruefe(await seite.evaluate(st => { const Z = window.PANZER.Z; return Z.runde === 2 && Z.phase === "zielen" && Z.spieler[0].waffen.gross === 3 && Z.spieler[0].t.schild === st.schild &&
+    Z.spieler.every((sp, i) => sp.t.hp === st.hp[i]) && st.boden.every((v, x) => Math.abs(Z.boden[x] - v) < 0.06); }, stand), wo + ": Panzer, Fortsetzen nach dem Neuladen stimmt nicht");
+  await seite.evaluate(() => localStorage.clear());
 };
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });

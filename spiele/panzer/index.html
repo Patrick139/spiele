@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#120a2e">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<title>Panzer — schießen, einkaufen, weiterschießen</title>
+<style>
+  :root { --bg: #120a2e; --karte: #1f1546; --feld: #2b2160; --rand: rgba(255,255,255,.14); --text: #f3efff; --leise: #b9add9; --gelb: #ffd23f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; overflow: hidden; overscroll-behavior: none; }
+  body.imspiel > a[aria-label="Zurück zur Spielesammlung"] { display: none !important; }   /* im Spiel steht der Weg zurück im Menü ☰ */
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  button:disabled { cursor: default; }
+  .weg { display: none !important; }
+  .leise { color: var(--leise); }
+  .klein { font-size: 13px; }
+
+  /* ---------- Menü ---------- */
+  #menue { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: radial-gradient(120% 70% at 50% 0%, #2c1a66 0%, #120a2e 70%); padding: 22px 14px calc(60px + env(safe-area-inset-bottom)); }
+  .spalte { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  h1 { margin: 4px 0 0; text-align: center; font-size: clamp(46px, 14vw, 66px); font-weight: 900; letter-spacing: .06em; line-height: 1.05;
+    background: linear-gradient(90deg, #ff5252, #ffd23f, #45d16a, #4aa8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .unter { margin: 0; text-align: center; color: var(--leise); }
+  .karte { background: var(--karte); border: 1px solid var(--rand); border-radius: 16px; padding: 12px; }
+  .ueberschrift { font-weight: 700; margin: 0 0 8px; }
+  .sz { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin: 0 0 8px; }
+  .punkt { width: 16px; height: 16px; border-radius: 50%; display: inline-block; flex: none; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
+  .sz input, .sz select { background: var(--feld); border: 1px solid var(--rand); border-radius: 10px; padding: 10px; min-width: 0; min-height: 44px; }
+  .sz input { width: 100%; -webkit-user-select: text; user-select: text; }
+  select option { background: var(--feld); color: #fff; }
+  .zeile { display: flex; gap: 8px; }
+  .zeile > * { flex: 1; }
+  .knopf { background: var(--feld); border: 1px solid var(--rand); border-radius: 12px; padding: 11px 12px; min-height: 44px; }
+  .knopf:disabled { opacity: .4; }
+  .knopf.breit { width: 100%; margin-top: 8px; }
+  .gross-knopf { width: 100%; border: 0; border-radius: 14px; padding: 15px; font-size: 18px; font-weight: 800; color: #fff;
+    background: linear-gradient(180deg, #ff6b4a, #e0382b); box-shadow: 0 4px 0 #8f1f17; margin-top: 6px; }
+  .gross-knopf.gruen { background: linear-gradient(180deg, #4fdc78, #24a94e); box-shadow: 0 4px 0 #13652d; }
+  .gross-knopf:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.4); }
+  .chips { display: flex; gap: 6px; }
+  .chip { flex: 1; background: var(--feld); border: 1px solid var(--rand); border-radius: 999px; padding: 9px 0; min-height: 42px; }
+  .chip.an { background: var(--gelb); color: #241a00; font-weight: 800; }
+  .hilfe summary { cursor: pointer; font-weight: 700; min-height: 28px; }
+  .hilfe ol { padding-left: 20px; margin: 8px 0 0; color: var(--leise); line-height: 1.45; }
+  .hilfe li { margin-bottom: 4px; }
+  .tipp { color: var(--leise); font-size: 14px; text-align: center; margin: 6px 0 0; }
+
+  /* ---------- Spiel ---------- */
+  #spiel { position: fixed; inset: 0; display: flex; flex-direction: column; background: #0b0620;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #kopf { display: flex; align-items: center; gap: 8px; padding: 6px 8px; min-height: 48px; font-size: 14px; white-space: nowrap; overflow: hidden; }
+  #kopf > * { flex: none; }
+  #kName { font-weight: 800; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 3.5em; }
+  .luecke { flex: 1 1 0 !important; min-width: 0; }
+  .wind { font-weight: 700; background: rgba(255,255,255,.08); border-radius: 999px; padding: 4px 10px; }
+  .rund { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--rand); background: rgba(255,255,255,.06); font-size: 17px; }
+  .rund.aus { opacity: .45; text-decoration: line-through; }
+  #buehne { flex: 1 1 auto; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #cv { display: block; touch-action: none; border-radius: 6px; }
+  #banner { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); background: rgba(10,6,30,.8); border: 2px solid currentColor;
+    border-radius: 999px; padding: 5px 16px; font-weight: 800; font-size: 16px; pointer-events: none; opacity: 0; transition: opacity .22s;
+    white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
+  #banner.an { opacity: 1; }
+  #steuer { display: grid; gap: 8px; padding: 6px 10px 12px; max-width: 560px; width: 100%; margin: 0 auto; }
+  #steuer.gesperrt .bedien { opacity: .4; pointer-events: none; }
+  .waffe { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid var(--rand); background: var(--feld); padding: 6px 12px; text-align: left; }
+  #wIcon { font-size: 22px; }
+  #wName { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #wAnz { color: var(--gelb); font-weight: 800; }
+  .regler { display: grid; grid-template-columns: 50px minmax(0, 1fr) 50px; column-gap: 8px; row-gap: 0; align-items: center; }
+  .rkopf { grid-column: 1 / 4; display: flex; justify-content: space-between; font-size: 13px; color: var(--leise); padding: 0 2px; }
+  .rkopf b { color: var(--text); }
+  .pm { height: 44px; border-radius: 12px; border: 1px solid var(--rand); background: var(--feld); font-size: 22px; line-height: 1; padding: 0; }
+  .pm:active, .fahr:active { background: #3d3180; }
+  input[type=range] { width: 100%; height: 36px; margin: 0; accent-color: var(--gelb); }
+  .feuerreihe { display: flex; gap: 8px; }
+  .feuer { flex: 1; min-height: 54px; border: 0; border-radius: 14px; font-size: 20px; font-weight: 900; letter-spacing: .08em; color: #fff;
+    background: linear-gradient(180deg, #ff6b4a, #e0382b); box-shadow: 0 4px 0 #8f1f17; }
+  .feuer:active { transform: translateY(2px); box-shadow: 0 2px 0 #8f1f17; }
+  .fahr { width: 64px; min-height: 54px; border-radius: 14px; border: 1px solid var(--rand); background: var(--feld); font-size: 15px; line-height: 1.1; padding: 0; }
+  .info { min-height: 18px; text-align: center; font-size: 13px; color: var(--leise); }
+  @media (orientation: landscape) and (max-height: 620px) {
+    #spiel { display: grid; grid-template-columns: minmax(0, 1fr) 240px; grid-template-rows: auto minmax(0, 1fr); }
+    #kopf { grid-column: 1 / 3; min-height: 42px; padding: 3px 8px; }
+    #buehne { grid-column: 1; grid-row: 2; }
+    #steuer { grid-column: 2; grid-row: 2; align-content: center; overflow-y: auto; padding: 2px 10px 6px 4px; gap: 5px; }
+    .pm { height: 40px; }
+    .fahr { min-height: 46px; width: 54px; }
+    .feuer { min-height: 46px; }
+    .waffe { min-height: 42px; }
+  }
+  #tafel { display: none; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 2px 8px 6px; font-size: 13.5px; }
+  #tafel > span { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,.07); border-radius: 999px; padding: 4px 10px; white-space: nowrap; color: #fff; }
+  #tafel > span.tot { opacity: .45; text-decoration: line-through; }
+  #tafel > span.dran { box-shadow: 0 0 0 2px var(--f) inset; }
+  #tafel i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  @media (orientation: portrait) { #tafel { display: flex; } #buehne { align-items: flex-end; } }
+  @media (max-width: 440px) { #kRunde { display: none; } #kopf { gap: 6px; } .rund { width: 36px; height: 36px; } .wind { padding: 4px 8px; } }
+
+  /* ---------- Überlagerungen (Rundenende, Laden, Waffenwahl, Pause, Ende) ---------- */
+  #ueber { position: fixed; inset: 0; background: rgba(5,3,15,.74); display: flex; align-items: center; justify-content: center; padding: 10px; z-index: 10; }
+  #ueberInhalt { width: 100%; max-width: 480px; max-height: 100%; overflow-y: auto; overflow-x: hidden; background: var(--karte); border: 1px solid var(--rand); border-radius: 18px; padding: 14px 14px 16px; }
+  #ueberInhalt h2 { margin: 2px 0 8px; font-size: 21px; line-height: 1.25; }
+  #ueberInhalt h3 { margin: 14px 0 2px; font-size: 15px; color: var(--leise); text-transform: uppercase; letter-spacing: .08em; }
+  #ueberInhalt p { margin: 6px 0; line-height: 1.4; }
+  .tabelle { overflow-x: auto; }
+  table.stand { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 6px 0; }
+  table.stand th { font-weight: 600; color: var(--leise); font-size: 12px; }
+  table.stand th, table.stand td { padding: 6px 3px; text-align: right; border-bottom: 1px solid var(--rand); }
+  table.stand th:first-child, table.stand td:first-child { text-align: left; }
+  .nam { font-weight: 700; }
+  .geldzeile { font-size: 18px; }
+  .geldzeile b { color: var(--gelb); }
+  .siegerzeile { background: rgba(255,210,63,.14); border: 1px solid rgba(255,210,63,.5); border-radius: 12px; padding: 8px 10px; }
+  .ware { display: grid; grid-template-columns: 34px minmax(0, 1fr) 100px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--rand); }
+  .wi { font-size: 24px; text-align: center; }
+  .ware small, .wahl small { display: block; color: var(--leise); font-size: 12.5px; line-height: 1.3; }
+  .hat { color: var(--gelb) !important; }
+  .kauf { min-height: 46px; border-radius: 12px; border: 0; background: var(--gelb); color: #241a00; font-weight: 800; font-size: 13.5px; line-height: 1.2; padding: 4px; }
+  .kauf:disabled { background: #3a3170; color: #8f86b5; }
+  .kauf:active:not(:disabled) { transform: translateY(1px); }
+  .wahl { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 10px;
+    margin: 0 0 6px; border-radius: 12px; border: 1px solid var(--rand); background: var(--feld); min-height: 54px; }
+  .wahl.an { border-color: var(--gelb); box-shadow: 0 0 0 1px var(--gelb) inset; }
+  .wahl:disabled { opacity: .38; }
+  .wn { font-weight: 800; color: var(--gelb); }
+  .rang { list-style: none; padding: 0; margin: 8px 0; }
+  .rang li { display: flex; align-items: center; gap: 10px; padding: 9px 4px; border-bottom: 1px solid var(--rand); }
+  .rang .platz { width: 28px; text-align: center; font-weight: 900; font-size: 18px; }
+  .rang .wer { flex: 1; min-width: 0; }
+  .rang small { display: block; color: var(--leise); }
+  .textlink { background: none; border: 0; color: var(--leise); text-decoration: underline; width: 100%; padding: 12px 0 0; min-height: 40px; }
+</style>
+</head>
+<body>
+
+<!-- Menü: wer spielt mit, wie viele Runden -->
+<section id="menue">
+  <div class="spalte">
+    <h1>PANZER</h1>
+    <p class="unter">2 bis 4 Panzer an einem Handy. Wer gewinnt, kauft ein.</p>
+    <div id="fortsetzen" class="weg">
+      <button class="gross-knopf gruen" id="bFortsetzen">Spiel fortsetzen</button>
+      <p class="tipp" id="fortText"></p>
+    </div>
+    <div class="karte">
+      <p class="ueberschrift">Spieler</p>
+      <div id="spielerListe"></div>
+      <div class="zeile"><button class="knopf" id="bWeniger">− Spieler</button><button class="knopf" id="bMehr">+ Spieler</button></div>
+    </div>
+    <div class="karte">
+      <p class="ueberschrift">Runden</p>
+      <div class="chips" id="rundenWahl"></div>
+    </div>
+    <button class="gross-knopf" id="bStart">Los geht's</button>
+    <details class="karte hilfe">
+      <summary>So geht's</summary>
+      <ol>
+        <li>Reihum zielt jeder: Winkel und Kraft einstellen, dann <b>FEUER</b>. Tippen ins Bild richtet das Rohr dorthin aus.</li>
+        <li>Oben steht der Wind. Er treibt die Geschosse ab, und er dreht sich von Zug zu Zug.</li>
+        <li>Wer als Letzter übrig ist, gewinnt die Runde. Geld gibt es für jeden Schadenspunkt, für Abschüsse und am meisten für den Sieg.</li>
+        <li>Nach jeder Runde geht es in den Laden: stärkere Waffen, Panzerung, Schild, Fallschirm, Treibstoff, Zielfernrohr. Der Sieger kauft zuerst.</li>
+        <li>Gesamtsieger ist, wer die meisten Runden gewinnt (bei Gleichstand: wer mehr verdient hat).</li>
+        <li>Mehrere Menschen spielen an einem Handy: einfach weiterreichen. Das Spiel merkt sich den Stand, auch wenn die Seite zugeht.</li>
+        <li>Am PC: Pfeiltasten zum Zielen, Leertaste zum Schießen, W für die Waffe, A und D zum Fahren.</li>
+      </ol>
+    </details>
+    <p class="tipp">Tipp: Handy quer halten, dann wird das Spielfeld größer.</p>
+  </div>
+</section>
+
+<!-- Spielbildschirm -->
+<section id="spiel" class="weg">
+  <div id="kopf">
+    <span class="punkt" id="kPunkt"></span>
+    <b id="kName"></b>
+    <span id="kLeben"></span>
+    <span class="luecke"></span>
+    <span class="wind" id="kWind" title="Wind"></span>
+    <span id="kRunde" class="klein leise"></span>
+    <button id="bTon" class="rund" aria-label="Ton an oder aus">♪</button>
+    <button id="bPause" class="rund" aria-label="Menü">☰</button>
+  </div>
+  <div id="tafel"></div>
+  <div id="buehne">
+    <canvas id="cv"></canvas>
+    <div id="banner"></div>
+  </div>
+  <div id="steuer">
+    <div class="bedien"><button id="bWaffe" class="waffe"><span id="wIcon"></span><span id="wName"></span><span id="wAnz"></span><span class="leise">▾</span></button></div>
+    <div class="regler bedien">
+      <div class="rkopf"><span>Winkel</span><b id="vWinkel"></b></div>
+      <button class="pm" id="wLinks" aria-label="Rohr nach links drehen">⟲</button>
+      <input type="range" id="sWinkel" min="0" max="180" step="1" aria-label="Winkel">
+      <button class="pm" id="wRechts" aria-label="Rohr nach rechts drehen">⟳</button>
+    </div>
+    <div class="regler bedien">
+      <div class="rkopf"><span>Kraft</span><b id="vKraft"></b></div>
+      <button class="pm" id="kMinus" aria-label="weniger Kraft">−</button>
+      <input type="range" id="sKraft" min="5" max="100" step="1" aria-label="Kraft">
+      <button class="pm" id="kPlus" aria-label="mehr Kraft">+</button>
+    </div>
+    <div class="feuerreihe bedien">
+      <button class="fahr" id="bLinks" aria-label="nach links fahren">◀<br>⛽</button>
+      <button class="feuer" id="bFeuer">FEUER</button>
+      <button class="fahr" id="bRechts" aria-label="nach rechts fahren">▶<br>⛽</button>
+    </div>
+    <div class="info" id="sInfo"></div>
+  </div>
+</section>
+
+<section id="ueber" class="weg"><div id="ueberInhalt"></div></section>
+
+<script>
+// Panzer — rundenbasiertes Artilleriespiel nach dem Vorbild von „Scorched Earth“ (1991): 2 bis 4 Panzer, Mensch oder Computer,
+// zerstörbares Gelände, Wind, Laden zwischen den Runden. Alles in dieser Datei; gezeichnet wird auf einer Leinwand in Welteinheiten (W × H).
+// Spielstand: localStorage „panzer_spiel“ (wird zu Beginn jedes Zugs und im Laden geschrieben), Einstellungen „panzer_einst“, Ton „panzer_ton“.
+// Für die Prüfung im Browser: window.PANZER (neu, bis, feuer, Z).
+(function () {
+"use strict";
+
+// ---------- Grundwerte ----------
+var W = 960, H = 600;                                   // Spielwelt in Welteinheiten
+var SCHWERE = 300, KRAFT_V = 6.2, WIND_A = 5;           // Fallbeschleunigung, Geschwindigkeit je Kraftpunkt, Beschleunigung je Windstufe
+var TEMPO = 1.35, DT = 1 / 120;                         // Spieltempo gegenüber Echtzeit; feste Schrittweite der Flugbahn
+var SOLD = 300, GELD_SCHADEN = 10, GELD_ABSCHUSS = 1000, SIEGPRAEMIE = 2500;
+var ZUEGE_JE_SPIELER = 12;                              // danach ist die Zeit um: Sieger ist, wer am meisten Leben hat
+var SCHILD = 50, PANZERUNG = 25;
+var TS = 1.3, ROHR_Y = 14, ROHR_L = 22, MITTE = 9, TREFF = 17;   // Panzer: Zeichenmaßstab, Höhe und Länge des Rohrs, Mitte über dem Boden, Trefferradius
+var FARBEN = ["#ff5252", "#4aa8ff", "#ffd23f", "#45d16a"];
+var EINST_KEY = "panzer_einst", SPIEL_KEY = "panzer_spiel", TON_KEY = "panzer_ton";
+
+var WAFFEN = [
+  { id: "granate", name: "Granate", icon: "⚫", r: 22, schaden: 40, text: "immer dabei, unbegrenzt" },
+  { id: "gross", name: "Große Granate", icon: "💣", r: 36, schaden: 60, preis: 1000, menge: 3, max: 30, text: "größerer Krater, mehr Schaden" },
+  { id: "huepf", name: "Hüpfbombe", icon: "🏀", r: 26, schaden: 45, preis: 1200, menge: 3, max: 30, text: "springt bis zu dreimal weiter, dann knallt sie" },
+  { id: "splitter", name: "Splitterbombe", icon: "🎆", r: 20, schaden: 30, preis: 2000, menge: 2, max: 20, text: "teilt sich am höchsten Punkt in fünf Granaten" },
+  { id: "atom", name: "Atombombe", icon: "☢️", r: 80, schaden: 100, preis: 3500, menge: 1, max: 5, text: "riesiger Krater – selbst Abstand halten" }
+];
+var DINGE = [
+  { id: "panzerung", name: "Panzerung", icon: "🔩", preis: 2500, menge: 1, max: 4, text: "+25 Leben, bleibt für das ganze Spiel" },
+  { id: "schild", name: "Schild", icon: "🛡️", preis: 1200, menge: 1, max: 5, text: "fängt 50 Schaden ab; wirkt eine Runde und wird von selbst eingesetzt" },
+  { id: "fallschirm", name: "Fallschirm", icon: "🪂", preis: 700, menge: 2, max: 10, text: "öffnet sich bei tiefem Sturz: kein Sturzschaden" },
+  { id: "treibstoff", name: "Treibstoff", icon: "⛽", preis: 500, menge: 100, max: 500, text: "zum Fahren mit ◀ ▶ – 100 reichen für gut drei Panzerlängen" },
+  { id: "zielfernrohr", name: "Zielfernrohr", icon: "🔭", preis: 3000, menge: 1, max: 1, text: "zeigt den Anfang der Flugbahn, bleibt für das ganze Spiel" }
+];
+var THEMEN = [
+  { himmel: ["#3f8fe8", "#bfe3ff"], ferne: "rgba(70,120,170,.45)", boden: ["#4c9a2a", "#24480f"], kante: "#86d955", sonne: ["#fff3b0", .83, .15, 30] },
+  { himmel: ["#2b1a4f", "#ff8a4c"], ferne: "rgba(60,30,70,.55)", boden: ["#6b4a2b", "#2e1e10"], kante: "#c08a55", sonne: ["#ffb36b", .2, .5, 44] },
+  { himmel: ["#04061a", "#1c2850"], ferne: "rgba(30,40,80,.7)", boden: ["#3c4a5c", "#151b26"], kante: "#c8d6e8", sonne: ["#f4f1de", .76, .16, 22], sterne: true },
+  { himmel: ["#f09a4a", "#ffe1a8"], ferne: "rgba(190,110,60,.4)", boden: ["#d9a55b", "#8f5f2b"], kante: "#f7d491", sonne: ["#fff6d5", .7, .2, 36] },
+  { himmel: ["#6f8fbf", "#e4edf8"], ferne: "rgba(150,170,200,.55)", boden: ["#eef3f9", "#8a9bb3"], kante: "#ffffff", sonne: ["#fffbe8", .3, .17, 26] }
+];
+
+// ---------- Zustand ----------
+var Z = {
+  phase: "menue",          // menue, zielen (Mensch), ki (Computer), flug, rundeAus, rundeEnde, laden, gesamt
+  pause: false, einst: null, spieler: [], runde: 0, dran: 0, zug: 0, wind: 0, thema: 0, sterne: [],
+  boden: new Float32Array(W), geschosse: [], explosionen: [], teile: [], schrift: [],
+  warte: 0, kiZeit: 0, kiPlan: null, fahren: 0, uhr: 0, wackeln: 0, blitz: 0,
+  bericht: null, ladenReihe: [], ladenPos: 0, skala: 0, pix: 1, himmelNeu: true, bodenNeu: true
+};
+var $ = function (id) { return document.getElementById(id); };
+var cv = $("cv"), ctx = cv.getContext("2d"), himmelBild = document.createElement("canvas"), bodenBild = document.createElement("canvas");
+
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function geld(n) { return Math.round(n).toLocaleString("de-DE") + " €"; }
+function mische(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+function px(n) { return n / (Z.skala || 1); }                                   // Welteinheiten für n Bildschirmpunkte
+function waffeVon(id) { for (var i = 0; i < WAFFEN.length; i++) if (WAFFEN[i].id === id) return WAFFEN[i]; return WAFFEN[0]; }
+function ware(id) { for (var i = 0; i < WAFFEN.length; i++) if (WAFFEN[i].id === id) return WAFFEN[i]; for (i = 0; i < DINGE.length; i++) if (DINGE[i].id === id) return DINGE[i]; return null; }
+function aktiver() { return Z.spieler[Z.dran]; }
+function lebende() { return Z.spieler.filter(function (sp) { return sp.t.lebt; }); }
+function farbName(sp) { return "<span class='nam' style='color:" + sp.farbe + "'>" + esc(sp.name) + "</span>"; }
+
+// ---------- Gelände ----------
+function gelaende() {
+  var b = Z.boden, wellen = [], i, x;
+  for (i = 0; i < 4; i++) wellen.push({ f: (0.5 + i * (0.9 + Math.random())) * 2 * Math.PI / W, a: (1 / (i + 1)) * (0.6 + Math.random() * 0.8), p: Math.random() * 7 });
+  if (Math.random() < 0.35) for (i = 0; i < 3; i++) wellen.push({ f: (6 + Math.random() * 10) * 2 * Math.PI / W, a: 0.06 + Math.random() * 0.08, p: Math.random() * 7 });   // zerklüftet
+  var roh = new Float32Array(W), lo = Infinity, hi = -Infinity;
+  for (x = 0; x < W; x++) { var y = 0; for (i = 0; i < wellen.length; i++) y += Math.sin(x * wellen[i].f + wellen[i].p) * wellen[i].a; roh[x] = y; if (y < lo) lo = y; if (y > hi) hi = y; }
+  var oben = H * (0.26 + Math.random() * 0.17), unten = H * (0.8 + Math.random() * 0.1);
+  for (x = 0; x < W; x++) b[x] = oben + (roh[x] - lo) / (hi - lo || 1) * (unten - oben);
+  Z.bodenNeu = true;
+}
+// Panzer gleichmäßig verteilen (Reihenfolge zufällig) und den Boden unter ihnen ebnen
+function platziere() {
+  var n = Z.spieler.length, reihe = mische(Z.spieler.map(function (sp) { return sp.i; })), b = Z.boden;
+  reihe.forEach(function (k, platz) {
+    var x = Math.round(W * (platz + 0.5) / n + (Math.random() - 0.5) * W / n * 0.45), i, h = 0;
+    x = clamp(x, 40, W - 41);
+    for (i = x - 18; i <= x + 18; i++) h += b[i];
+    h /= 37;
+    for (i = x - 30; i <= x + 30; i++) { var d = Math.abs(i - x), w = d <= 20 ? 1 : (30 - d) / 10; b[i] = b[i] * (1 - w) + h * w; }
+    var t = Z.spieler[k].t; t.x = x; t.y = h;
+  });
+  Z.bodenNeu = true;
+}
+// Krater: Was im Kreis liegt, verschwindet; Erde darüber rutscht nach (Höhenprofil)
+function krater(cx, cy, r) {
+  var b = Z.boden;
+  for (var x = Math.max(0, Math.floor(cx - r)); x <= Math.min(W - 1, Math.ceil(cx + r)); x++) {
+    var dx = x + 0.5 - cx, h2 = r * r - dx * dx; if (h2 <= 0) continue;
+    var h = Math.sqrt(h2), von = Math.max(cy - h, b[x]), bis = Math.min(cy + h, H);
+    if (bis > von) b[x] = Math.min(H - 4, b[x] + (bis - von));
+  }
+  Z.bodenNeu = true;
+}
+// Höchster Bodenpunkt unter der Kette eines Panzers
+function grund(x) {
+  var a = Math.max(0, Math.round(x - 12)), e = Math.min(W - 1, Math.round(x + 12)), m = H;
+  for (var i = a; i <= e; i++) if (Z.boden[i] < m) m = Z.boden[i];
+  return m;
+}
+
+// ---------- Flugbahn ----------
+function geschoss(sp, winkel, kraft, w) {
+  var a = winkel * Math.PI / 180, v = kraft * KRAFT_V, cx = Math.cos(a), cy = Math.sin(a), t = sp.t;
+  return { x: t.x + cx * ROHR_L, y: t.y - ROHR_Y - cy * ROHR_L, vx: cx * v, vy: -cy * v, w: w, von: sp.i, alter: 0, hupf: 0, kind: false, spur: [] };
+}
+// Ein Schritt: null (fliegt weiter), "raus", "boden" oder die Nummer des getroffenen Spielers
+function fliege(g, d) {
+  g.vx += Z.wind * WIND_A * d; g.vy += SCHWERE * d; g.x += g.vx * d; g.y += g.vy * d; g.alter += d;
+  if (g.x < -300 || g.x > W + 300 || g.y > H + 40 || g.alter > 20) return "raus";
+  for (var k = 0; k < Z.spieler.length; k++) {
+    var t = Z.spieler[k].t;
+    if (!t.lebt || (k === g.von && g.alter < 0.12)) continue;
+    var dx = g.x - t.x, dy = g.y - (t.y - MITTE);
+    if (dx * dx + dy * dy < TREFF * TREFF) return k;
+  }
+  if (g.x >= 0 && g.x < W && g.y >= Z.boden[g.x | 0]) return "boden";
+  return null;
+}
+function abprallen(g) {
+  var x = clamp(g.x | 0, 2, W - 3), s = (Z.boden[x + 2] - Z.boden[x - 2]) / 4, l = Math.sqrt(s * s + 1), nx = s / l, ny = -1 / l;   // Normale zeigt aus dem Boden
+  var vn = g.vx * nx + g.vy * ny;
+  if (vn < 0) { g.vx -= 2 * vn * nx; g.vy -= 2 * vn * ny; }
+  g.vx *= 0.62; g.vy *= 0.62; g.y = Z.boden[x] - 1.5; g.hupf++;
+}
+// Für den Computer: wo schlägt ein Schuss ein? (ohne Schaden, ohne Teilen)
+function simuliere(sp, winkel, kraft, w) {
+  var g = geschoss(sp, winkel, kraft, w);
+  for (var n = 0; n < 2400; n++) {
+    var e = fliege(g, DT);
+    if (e === null) continue;
+    if (e === "raus") return null;
+    if (w === "huepf" && e === "boden" && g.hupf < 3) { abprallen(g); if (Math.hypot(g.vx, g.vy) > 45) continue; }
+    return g;
+  }
+  return null;
+}
+function bewegeGeschosse(dt) {
+  var n = Math.max(1, Math.ceil(dt / DT - 1e-6)), d = dt / n;
+  for (var s = 0; s < n; s++) {
+    for (var k = Z.geschosse.length - 1; k >= 0; k--) {
+      var g = Z.geschosse[k], vor = g.vy, e = fliege(g, d);
+      if (g.w === "splitter" && !g.kind && vor < 0 && g.vy >= 0 && e === null) {      // am höchsten Punkt: teilen
+        Z.geschosse.splice(k, 1);
+        [-80, -40, 0, 40, 80].forEach(function (o) { Z.geschosse.push({ x: g.x, y: g.y, vx: g.vx + o, vy: g.vy, w: "splitter", von: g.von, alter: g.alter, hupf: 0, kind: true, spur: [] }); });
+        ton("hupf"); continue;
+      }
+      if (e === null) continue;
+      if (e === "raus") { Z.geschosse.splice(k, 1); continue; }
+      if (g.w === "huepf" && e === "boden" && g.hupf < 3) { abprallen(g); ton("hupf"); if (Math.hypot(g.vx, g.vy) > 45) continue; }
+      var wd = waffeVon(g.w);
+      Z.geschosse.splice(k, 1);
+      explosion(g.x, g.y, wd.r, wd.schaden, g.von, g.w);
+    }
+  }
+  Z.geschosse.forEach(function (g) { g.spur.push(g.x, g.y); if (g.spur.length > 70) g.spur.splice(0, 2); });
+}
+
+// ---------- Treffer, Schaden, Fallen ----------
+function explosion(x, y, r, schaden, von, art) {
+  Z.explosionen.push({ x: x, y: y, r: r, t: 0, dauer: art === "atom" ? 1.1 : 0.6, art: art });
+  krater(x, y, r);
+  Z.spieler.forEach(function (sp) {
+    var t = sp.t; if (!t.lebt) return;
+    var d = Math.hypot(x - t.x, y - (t.y - MITTE)), reich = r + 14;
+    if (d >= reich) return;
+    schadeTank(sp, Math.round(schaden * clamp(1 - Math.max(0, d - 10) / (reich - 10), 0, 1)), von);
+  });
+  var th = THEMEN[Z.thema], n = Math.min(60, 8 + r * 0.8);
+  for (var k = 0; k < n; k++) {
+    var a = Math.random() * Math.PI, v = 60 + Math.random() * (120 + r * 3);
+    Z.teile.push({ x: x, y: y, vx: Math.cos(a) * v, vy: -Math.sin(a) * v, t: 0, leben: 0.7 + Math.random() * 0.9, farbe: Math.random() < 0.35 ? "#ffb347" : th.kante, gr: 1.5 + Math.random() * 2.2 });
+  }
+  Z.wackeln = Math.max(Z.wackeln, Math.min(14, r / 5));
+  if (art === "atom") Z.blitz = 1;
+  ton("knall", r); zittern(r);
+}
+function schadeTank(sp, dmg, von) {
+  var t = sp.t;
+  if (dmg <= 0 || !t.lebt || t.hp <= 0) return;
+  if (t.schild > 0) { var ab = Math.min(t.schild, dmg); t.schild -= ab; dmg -= ab; schrift(t.x, t.y - 46, "🛡 −" + ab, "#8fdcff"); }
+  if (dmg <= 0) return;
+  var echt = Math.min(dmg, t.hp), sch = Z.spieler[von];
+  t.hp -= dmg;
+  schrift(t.x, t.y - 46, "−" + dmg, "#ff6b6b");
+  if (sch && von !== sp.i) sch.rS += echt;
+  if (t.hp <= 0) { t.hp = 0; t.stirbt = 0.55; t.toeter = von; if (sch && von !== sp.i) sch.rK++; }
+}
+function schrift(x, y, text, farbe) {
+  var nah = Z.schrift.filter(function (s) { return s.t < 0.35 && Math.abs(s.x - x) < 20; }).length;
+  Z.schrift.push({ x: x, y: y - nah * 16, text: text, farbe: farbe, t: 0 });
+}
+function fallen(dt) {
+  Z.spieler.forEach(function (sp) {
+    var t = sp.t, gr = grund(t.x);
+    if (!t.faellt) {
+      if (gr <= t.y + 0.5) { if (gr < t.y) t.y = gr; return; }
+      t.faellt = true; t.vy = 0; t.fallStart = t.y; t.schirm = false;
+      if (t.lebt && sp.dinge.fallschirm > 0 && gr - t.y > 30) { t.schirm = true; sp.dinge.fallschirm--; }
+    }
+    t.vy = Math.min(t.vy + SCHWERE * dt, t.schirm ? 45 : 900);
+    t.y += t.vy * dt;
+    if (t.y >= gr) {
+      t.y = gr; t.faellt = false;
+      var h = t.y - t.fallStart;
+      if (t.lebt && !t.schirm && h > 22) schadeTank(sp, Math.round((h - 22) * 0.45), Z.dran);
+      t.schirm = false;
+    }
+  });
+}
+function ruhig() {
+  return !Z.geschosse.length && !Z.explosionen.some(function (e) { return e.t < e.dauer * 0.6; }) &&
+    Z.spieler.every(function (sp) { return !sp.t.faellt && !(sp.t.stirbt > 0); });
+}
+
+// ---------- Ablauf: Spiel, Runde, Zug ----------
+function neuerSpieler(s, i) {
+  return { i: i, name: s.name, farbe: FARBEN[i], art: s.art, stufe: s.stufe || "mittel", geld: 0, siege: 0, verdient: 0,
+    waffen: { gross: 0, huepf: 0, splitter: 0, atom: 0 }, dinge: { panzerung: 0, schild: 0, fallschirm: 0, treibstoff: 0, zielfernrohr: 0 },
+    waffe: "granate", rS: 0, rK: 0, kiZiel: -1, kiFolge: 0,
+    t: { x: 0, y: 0, hp: 100, max: 100, schild: 0, lebt: true, stirbt: 0, faellt: false, vy: 0, fallStart: 0, schirm: false, winkel: 60, kraft: 60, toeter: -1 } };
+}
+function neuesSpiel(e) {
+  Z.einst = { runden: e.runden, spieler: e.spieler.map(function (s) { return { name: s.name, art: s.art, stufe: s.stufe }; }) };
+  Z.spieler = Z.einst.spieler.map(neuerSpieler);
+  Z.runde = 0; Z.bericht = null; Z.pause = false;
+  loescheSpielstand(); zeigeSpiel(); neueRunde();
+  if (innerHeight > innerWidth && innerWidth < 700) banner("Tipp: Handy quer halten – größeres Bild", "#b9add9", 2.2);
+}
+function leereEffekte() { Z.geschosse = []; Z.explosionen = []; Z.teile = []; Z.schrift = []; Z.wackeln = 0; Z.blitz = 0; Z.fahren = 0; Z.kiPlan = null; }
+function neueRunde() {
+  ueberZu(); Z.runde++; Z.zug = 0; leereEffekte();
+  var alt = Z.thema; Z.thema = Math.floor(Math.random() * THEMEN.length);
+  if (Z.thema === alt && Z.runde > 1) Z.thema = (Z.thema + 1) % THEMEN.length;
+  Z.sterne = [];
+  for (var k = 0; k < 70; k++) Z.sterne.push([Math.round(Math.random() * W), Math.round(Math.random() * H * 0.6), Math.random() < 0.2 ? 2 : 1.2]);
+  gelaende(); platziere();
+  Z.wind = Math.round((Math.random() * 2 - 1) * 6);
+  Z.spieler.forEach(function (sp) {
+    var t = sp.t;
+    t.max = 100 + PANZERUNG * sp.dinge.panzerung; t.hp = t.max; t.lebt = true; t.stirbt = 0; t.faellt = false; t.vy = 0; t.schirm = false; t.toeter = -1;
+    t.schild = 0; if (sp.dinge.schild > 0) { sp.dinge.schild--; t.schild = SCHILD; }
+    t.winkel = t.x < W / 2 ? 60 : 120; t.kraft = 60;
+    sp.rS = 0; sp.rK = 0; sp.kiZiel = -1; sp.kiFolge = 0;
+  });
+  Z.himmelNeu = Z.bodenNeu = true;
+  Z.dran = (Z.runde - 2 + Z.spieler.length * 10) % Z.spieler.length;      // naechsterZug geht eins weiter: Runde r beginnt Spieler r
+  Z.phase = "flug";
+  banner("Runde " + Z.runde + " von " + Z.einst.runden, "#ffd23f", 1.4, true);
+  naechsterZug();
+}
+function naechsterZug() {
+  if (lebende().length <= 1) { rundeEnde(false); return; }
+  if (Z.zug >= ZUEGE_JE_SPIELER * Z.spieler.length) { rundeEnde(true); return; }
+  var n = Z.spieler.length, i = Z.dran;
+  for (var k = 0; k < n; k++) { i = (i + 1) % n; if (Z.spieler[i].t.lebt) break; }
+  Z.dran = i; Z.zug++;
+  if (Z.zug > 1 && Math.random() < 0.45) Z.wind = clamp(Z.wind + (Math.random() < 0.5 ? -1 : 1), -8, 8);
+  starteZug();
+}
+function starteZug() {
+  var sp = aktiver();
+  if (sp.waffe !== "granate" && !(sp.waffen[sp.waffe] > 0)) sp.waffe = "granate";
+  Z.kiPlan = null; Z.fahren = 0; Z.warte = 0; Z.kiZeit = 0.7;
+  Z.phase = sp.art === "ki" ? "ki" : "zielen";
+  banner(sp.name + " ist dran", sp.farbe, 1.2);
+  speichern("zug"); zeigeSteuer();
+}
+function feuern() {
+  var sp = aktiver();
+  if (!sp || (Z.phase !== "zielen" && Z.phase !== "ki")) return;
+  var w = sp.waffe;
+  if (w !== "granate") { if (sp.waffen[w] > 0) sp.waffen[w]--; else sp.waffe = w = "granate"; }
+  Z.geschosse.push(geschoss(sp, sp.t.winkel, sp.t.kraft, w));
+  Z.phase = "flug"; Z.warte = 0; Z.fahren = 0; Z.kiPlan = null;
+  ton("schuss"); zeigeSteuer();
+}
+function rundeEnde(zeitAus) {
+  var lebend = lebende(), sieger = null;
+  var staerke = function (sp) { return sp.t.hp + sp.t.schild; };
+  if (lebend.length === 1) sieger = lebend[0];
+  else if (zeitAus && lebend.length) { lebend.sort(function (a, b) { return staerke(b) - staerke(a); }); if (staerke(lebend[0]) > staerke(lebend[1])) sieger = lebend[0]; }
+  var b = { runde: Z.runde, sieger: sieger ? sieger.i : -1, zeitAus: !!zeitAus, zeilen: [] };
+  Z.spieler.forEach(function (sp) {
+    var v = SOLD + sp.rS * GELD_SCHADEN + sp.rK * GELD_ABSCHUSS + (sp === sieger ? SIEGPRAEMIE : 0);
+    sp.geld += v; sp.verdient += v; if (sp === sieger) sp.siege++;
+    b.zeilen.push({ i: sp.i, schaden: sp.rS, abschuesse: sp.rK, verdienst: v, kauf: null });
+  });
+  if (Z.runde < Z.einst.runden) Z.spieler.forEach(function (sp, k) { if (sp.art === "ki") b.zeilen[k].kauf = kiKauf(sp); });
+  Z.bericht = b; Z.phase = "rundeAus"; Z.warte = 1.1;
+  speichern("rundeEnde"); zeigeSteuer();
+  if (sieger) banner("🏆 " + sieger.name + " gewinnt die Runde!", sieger.farbe, 2.5); else banner("Niemand ist übrig!", "#ffffff", 2.5);
+  ton(sieger ? "sieg" : "aus");
+}
+function weiterNachRunde() {
+  if (Z.runde >= Z.einst.runden) { gesamtEnde(); return; }
+  var b = Z.bericht, reihe = [];
+  if (b.sieger >= 0 && Z.spieler[b.sieger].art === "mensch") reihe.push(b.sieger);                     // der Sieger kauft zuerst
+  Z.spieler.forEach(function (sp) { if (sp.art === "mensch" && reihe.indexOf(sp.i) < 0) reihe.push(sp.i); });
+  if (!reihe.length) { neueRunde(); return; }
+  Z.ladenReihe = reihe; Z.ladenPos = 0; Z.phase = "laden";
+  speichern("laden"); zeigeLaden();
+}
+function gesamtEnde() {
+  Z.phase = "gesamt"; loescheSpielstand();
+  var rang = Z.spieler.slice().sort(function (a, b) { return b.siege - a.siege || b.verdient - a.verdient; });
+  var erster = rang[0], gleich = rang[1].siege === erster.siege && rang[1].verdient === erster.verdient;
+  var h = "<h2>" + (gleich ? "Gleichstand an der Spitze!" : "🏆 Gesamtsieger: " + farbName(erster)) + "</h2><ol class='rang'>";
+  rang.forEach(function (sp, k) {
+    h += "<li><span class='platz'>" + (k === 0 ? "🥇" : k === 1 ? "🥈" : k === 2 ? "🥉" : k + 1) + "</span><span class='wer'>" + farbName(sp) +
+      "<small>" + sp.siege + (sp.siege === 1 ? " Sieg" : " Siege") + " · " + geld(sp.verdient) + " verdient</small></span></li>";
+  });
+  h += "</ol><button class='gross-knopf' data-aktion='nochmal'>Revanche mit denselben Spielern</button><button class='textlink' data-aktion='menue'>Zum Menü</button>";
+  ueber(h); ton("fanfare");
+}
+
+// ---------- Laden ----------
+function bestand(sp, id) { return id in sp.waffen ? sp.waffen[id] : sp.dinge[id]; }
+function kannKaufen(sp, id) { var w = ware(id); return !!w && w.preis > 0 && sp.geld >= w.preis && bestand(sp, id) + w.menge <= w.max; }
+function kaufen(sp, id) {
+  if (!kannKaufen(sp, id)) return false;
+  var w = ware(id); sp.geld -= w.preis;
+  if (id in sp.waffen) sp.waffen[id] += w.menge; else sp.dinge[id] += w.menge;
+  return true;
+}
+function kiKauf(sp) {
+  var liste = sp.stufe === "leicht" ? ["gross", "huepf", "schild", "fallschirm", "splitter", "atom"] : ["schild", "panzerung", "gross", "splitter", "atom", "fallschirm", "gross", "panzerung"];
+  var stueck = {};
+  for (var durchgang = 0; durchgang < 3; durchgang++) liste.forEach(function (id) { if (Math.random() < 0.85 && kaufen(sp, id)) stueck[id] = (stueck[id] || 0) + ware(id).menge; });
+  return Object.keys(stueck).map(function (id) { return ware(id).name + (stueck[id] > 1 ? " ×" + stueck[id] : ""); });
+}
+function bestandText(sp, w) {
+  var n = bestand(sp, w.id);
+  if (w.id === "panzerung") return "Stufe " + n + " von " + w.max;
+  if (w.id === "zielfernrohr") return n ? "vorhanden" : "noch keines";
+  if (w.id === "treibstoff") return Math.round(n);
+  return n;
+}
+function zeigeLaden(scroll) {
+  var sp = Z.spieler[Z.ladenReihe[Z.ladenPos]], weiter = Z.ladenReihe[Z.ladenPos + 1];
+  var h = "<h2>Laden: " + farbName(sp) + "</h2>";
+  if (Z.bericht && Z.bericht.sieger === sp.i) h += "<p class='siegerzeile'>🏆 Sieger der Runde – die Siegprämie von " + geld(SIEGPRAEMIE) + " ist schon dabei.</p>";
+  h += "<p class='geldzeile'>Geld: <b>" + geld(sp.geld) + "</b></p>";
+  var zeile = function (w) {
+    var voll = bestand(sp, w.id) + w.menge > w.max, ok = kannKaufen(sp, w.id);
+    var preis = voll ? "voll" : (w.id === "treibstoff" ? "+" + w.menge + "<br>" : w.menge > 1 ? w.menge + " Stück<br>" : "") + geld(w.preis);
+    return "<div class='ware'><span class='wi'>" + w.icon + "</span><span><b>" + w.name + "</b><small>" + w.text + "</small><small class='hat'>Bestand: " + bestandText(sp, w) +
+      "</small></span><button class='kauf' data-aktion='kauf' data-wert='" + w.id + "'" + (ok ? "" : " disabled") + ">" + preis + "</button></div>";
+  };
+  h += "<h3>Waffen</h3>" + WAFFEN.slice(1).map(zeile).join("") + "<h3>Ausrüstung</h3>" + DINGE.map(zeile).join("");
+  h += "<button class='gross-knopf gruen' data-aktion='ladenFertig'>" + (weiter !== undefined ? "Fertig – Handy an " + esc(Z.spieler[weiter].name) : "Fertig – nächste Runde") + "</button>";
+  h += "<button class='textlink' data-aktion='menue'>Zum Menü (Spiel bleibt gespeichert)</button>";
+  ueber(h, scroll);
+}
+
+// ---------- Computer ----------
+function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) * 1.15; }
+function kiWaffe(sp, ziel, gegner) {
+  var h = sp.waffen, z = Math.random(), weit = Math.abs(sp.t.x - ziel.t.x) > 150;
+  var nah = gegner.filter(function (o) { return o !== ziel && Math.abs(o.t.x - ziel.t.x) < 110; }).length;
+  if (h.atom > 0 && weit && (nah > 0 || ziel.t.hp > 70) && z < 0.55) return "atom";
+  if (h.splitter > 0 && z < 0.45) return "splitter";
+  if (h.gross > 0 && z < 0.7) return "gross";
+  if (h.huepf > 0 && z < 0.4) return "huepf";
+  return "granate";
+}
+// Zielt mit der echten Flugbahn (Wind, Gelände) und streut je nach Stufe; trifft ein Ziel mehrmals hintereinander genauer
+function kiPlane(sp, zwang) {
+  var t = sp.t, gegner = Z.spieler.filter(function (o) { return o !== sp && o.t.lebt; }), ziel;
+  if (!gegner.length) return { winkel: t.winkel, kraft: t.kraft, waffe: "granate" };
+  var naeher = function (a, b) { return Math.abs(a.t.x - t.x) - Math.abs(b.t.x - t.x); };
+  if (sp.stufe === "leicht") ziel = gegner[Math.floor(Math.random() * gegner.length)];
+  else if (sp.stufe === "schwer") ziel = gegner.slice().sort(function (a, b) { return (a.t.hp + a.t.schild) - (b.t.hp + b.t.schild) || naeher(a, b); })[0];
+  else ziel = gegner.slice().sort(naeher)[0];
+  var waffe = zwang || kiWaffe(sp, ziel, gegner), wd = waffeVon(waffe), zx = ziel.t.x, zy = ziel.t.y - MITTE, best = null, w, k;
+  var probe = function (w, k) {
+    var g = simuliere(sp, w, k, waffe); if (!g) return;
+    var d = Math.hypot(g.x - zx, (g.y - zy) * 0.6);
+    if (Math.hypot(g.x - t.x, g.y - (t.y - MITTE)) < wd.r + 20) d += 2000;                 // sich nicht selbst treffen
+    if (!best || d < best.d) best = { w: w, k: k, d: d };
+  };
+  for (w = 6; w <= 174; w += 3) for (k = 20; k <= 100; k += 2.5) probe(w, k);
+  if (best) { var bw = best.w, bk = best.k; for (w = bw - 2.5; w <= bw + 2.5; w += 0.5) for (k = bk - 2.5; k <= bk + 2.5; k += 0.5) if (w >= 0 && w <= 180 && k >= 5 && k <= 100) probe(w, k); }
+  else best = { w: t.x < W / 2 ? 55 : 125, k: 65 };
+  if (sp.kiZiel === ziel.i) sp.kiFolge++; else { sp.kiZiel = ziel.i; sp.kiFolge = 0; }
+  var f = { leicht: [5, 8], mittel: [2.2, 3.5], schwer: [0.8, 1.3] }[sp.stufe] || [2.2, 3.5], lern = Math.pow(sp.stufe === "leicht" ? 0.9 : 0.7, sp.kiFolge);
+  return { winkel: Math.round(clamp(best.w + gauss() * f[0] * lern, 0, 180) * 2) / 2, kraft: Math.round(clamp(best.k + gauss() * f[1] * lern, 5, 100) * 2) / 2, waffe: waffe };
+}
+function kiSchritt(sp, dt) {
+  var t = sp.t, p = Z.kiPlan;
+  if (!p) { p = Z.kiPlan = kiPlane(sp); sp.waffe = p.waffe; zeigeSteuer(); }
+  Z.kiZeit -= dt;
+  var dw = p.winkel - t.winkel, sw = 90 * dt, dk = p.kraft - t.kraft, sk = 60 * dt;
+  t.winkel = Math.abs(dw) <= sw ? p.winkel : t.winkel + Math.sign(dw) * sw;
+  t.kraft = Math.abs(dk) <= sk ? p.kraft : t.kraft + Math.sign(dk) * sk;
+  zeigeWerte();
+  if (Z.kiZeit <= 0 && t.winkel === p.winkel && t.kraft === p.kraft) feuern();
+}
+
+// ---------- Schritt (Spiellogik je Bild) ----------
+function schritt(echt) {
+  if (Z.pause || Z.phase === "menue") return;
+  var dt = echt * TEMPO, k;
+  Z.uhr += dt;
+  for (k = 0; k < Z.explosionen.length; k++) Z.explosionen[k].t += dt;
+  Z.explosionen = Z.explosionen.filter(function (e) { return e.t < e.dauer + 0.05; });
+  Z.teile.forEach(function (p) {
+    p.t += dt; p.vy += SCHWERE * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    var xi = p.x | 0; if (xi >= 0 && xi < W && p.y >= Z.boden[xi]) { p.y = Z.boden[xi]; p.vx *= 0.3; p.vy = 0; }
+  });
+  Z.teile = Z.teile.filter(function (p) { return p.t < p.leben && p.y < H + 10; });
+  Z.schrift.forEach(function (s) { s.t += dt; });
+  Z.schrift = Z.schrift.filter(function (s) { return s.t < 1.4; });
+  Z.wackeln = Math.max(0, Z.wackeln - dt * 25); Z.blitz = Math.max(0, Z.blitz - dt * 1.4);
+  if (Z.phase === "rundeEnde" || Z.phase === "laden" || Z.phase === "gesamt") return;
+
+  bewegeGeschosse(dt);
+  Z.spieler.forEach(function (sp) {
+    var t = sp.t;
+    if (t.stirbt > 0) { t.stirbt -= dt; if (t.stirbt <= 0) { t.stirbt = 0; t.lebt = false; explosion(t.x, t.y - MITTE, 30, 35, t.toeter >= 0 ? t.toeter : sp.i, "tod"); } }
+  });
+  var sp = aktiver();
+  if (Z.phase === "zielen" && Z.fahren && sp.dinge.treibstoff > 0 && !sp.t.faellt) {
+    var t = sp.t, nx = clamp(t.x + Z.fahren * 45 * dt, 18, W - 18), ng = grund(nx);
+    if (t.y - ng <= 8) { sp.dinge.treibstoff = Math.max(0, sp.dinge.treibstoff - Math.abs(nx - t.x)); t.x = nx; if (ng < t.y) t.y = ng; zeigeSteuer(); }
+  }
+  fallen(dt);
+  if ((Z.phase === "zielen" || Z.phase === "ki") && (!sp.t.lebt || sp.t.hp <= 0)) { Z.phase = "flug"; Z.warte = 0; zeigeSteuer(); }
+  if (Z.phase === "ki") kiSchritt(sp, dt);
+  else if (Z.phase === "flug") { if (ruhig()) { Z.warte += dt; if (Z.warte > 0.6) naechsterZug(); } else Z.warte = 0; }
+  else if (Z.phase === "rundeAus") { Z.warte -= dt; if (Z.warte <= 0 && ruhig()) { Z.phase = "rundeEnde"; zeigeRundeEnde(); } }
+}
+
+// ---------- Zeichnen ----------
+function groesse() {
+  if ($("spiel").classList.contains("weg")) return;
+  var r = $("buehne").getBoundingClientRect();
+  if (r.width < 10 || r.height < 10) return;
+  var s = Math.min(r.width / W, r.height / H), cw = Math.max(1, Math.floor(W * s)), ch = Math.max(1, Math.floor(H * s)), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.style.width = cw + "px"; cv.style.height = ch + "px";
+  var pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
+  [cv, himmelBild, bodenBild].forEach(function (b) { if (b.width !== pw || b.height !== ph) { b.width = pw; b.height = ph; } });
+  Z.skala = cw / W; Z.pix = pw / W; Z.himmelNeu = Z.bodenNeu = true;
+}
+function baueHimmel() {
+  var c = himmelBild.getContext("2d"), th = THEMEN[Z.thema], gr = c.createLinearGradient(0, 0, 0, H);
+  c.setTransform(Z.pix, 0, 0, Z.pix, 0, 0);
+  gr.addColorStop(0, th.himmel[0]); gr.addColorStop(1, th.himmel[1]);
+  c.fillStyle = gr; c.fillRect(0, 0, W, H);
+  if (th.sterne) { c.fillStyle = "rgba(255,255,255,.85)"; Z.sterne.forEach(function (s) { c.fillRect(s[0], s[1], s[2], s[2]); }); }
+  var so = th.sonne; c.fillStyle = so[0]; c.globalAlpha = 0.25; c.beginPath(); c.arc(so[1] * W, so[2] * H, so[3] * 1.6, 0, 6.283); c.fill();
+  c.globalAlpha = 1; c.beginPath(); c.arc(so[1] * W, so[2] * H, so[3], 0, 6.283); c.fill();
+  c.fillStyle = th.ferne; c.beginPath(); c.moveTo(0, H);                                    // ferne Berge
+  for (var x = 0; x <= W; x += 8) c.lineTo(x, H * 0.52 + Math.sin(x * 0.011 + Z.runde) * 34 + Math.sin(x * 0.027 + Z.runde * 2) * 16);
+  c.lineTo(W, H); c.closePath(); c.fill();
+  Z.himmelNeu = false;
+}
+function baueBoden() {
+  var c = bodenBild.getContext("2d"), th = THEMEN[Z.thema], b = Z.boden, x;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, bodenBild.width, bodenBild.height);
+  c.setTransform(Z.pix, 0, 0, Z.pix, 0, 0);
+  var gr = c.createLinearGradient(0, H * 0.3, 0, H); gr.addColorStop(0, th.boden[0]); gr.addColorStop(1, th.boden[1]);
+  c.beginPath(); c.moveTo(0, H);
+  for (x = 0; x < W; x += 2) c.lineTo(x, b[x]);
+  c.lineTo(W, b[W - 1]); c.lineTo(W, H); c.closePath(); c.fillStyle = gr; c.fill();
+  c.strokeStyle = th.kante; c.lineWidth = Math.max(2.5, px(2)); c.lineJoin = "round"; c.beginPath();
+  for (x = 0; x < W; x += 2) c.lineTo(x, b[x] + 1);
+  c.lineTo(W, b[W - 1] + 1); c.stroke();
+  Z.bodenNeu = false;
+}
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function zeichnePanzer(c, sp, istDran) {
+  var t = sp.t, x = t.x, y = t.y, a = t.winkel * Math.PI / 180;
+  c.save(); c.translate(x, y); c.scale(TS, TS);
+  if (t.faellt && t.schirm) {                                                             // Fallschirm
+    c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = px(1);
+    c.beginPath(); c.moveTo(-13, -10); c.lineTo(-20, -40); c.moveTo(13, -10); c.lineTo(20, -40); c.stroke();
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(0, -40, 21, Math.PI, 0); c.fill();
+    c.fillStyle = sp.farbe; c.beginPath(); c.arc(0, -40, 21, Math.PI * 1.33, Math.PI * 1.66); c.lineTo(0, -40); c.fill();
+  }
+  if (!t.lebt) {                                                                          // Wrack
+    c.fillStyle = "#2a2626"; rr(c, -14, -8, 28, 8, 3); c.fill();
+    c.fillStyle = "#3b3434"; c.beginPath(); c.arc(-2, -8, 6, Math.PI, 0); c.fill();
+    c.restore(); return;
+  }
+  c.lineCap = "round";
+  c.strokeStyle = "#1b1530"; c.lineWidth = 5; c.beginPath(); c.moveTo(0, -11); c.lineTo(Math.cos(a) * 17, -11 - Math.sin(a) * 17); c.stroke();
+  c.strokeStyle = sp.farbe; c.lineWidth = 2.6; c.stroke();
+  c.fillStyle = sp.farbe; c.strokeStyle = "rgba(0,0,0,.55)"; c.lineWidth = 1.2;
+  c.beginPath(); c.arc(0, -10, 7.5, Math.PI, 0); c.fill(); c.stroke();
+  rr(c, -14, -11, 28, 7, 3); c.fill(); c.stroke();
+  c.fillStyle = "#26222e"; rr(c, -15, -5, 30, 6, 3); c.fill();
+  c.fillStyle = "#77708a"; for (var k = -10; k <= 10; k += 5) { c.beginPath(); c.arc(k, -2, 1.6, 0, 6.283); c.fill(); }
+  if (t.schild > 0) {
+    c.fillStyle = "rgba(127,212,255,.13)"; c.strokeStyle = "rgba(127,212,255,.85)"; c.lineWidth = Math.max(1.2, px(1.4));
+    c.beginPath(); c.arc(0, -8, 21, 0, 6.283); c.fill(); c.stroke();
+  }
+  c.restore();
+  var bw = Math.max(36, px(28)), bh = Math.max(4.5, px(4)), by = y - (t.schild > 0 ? 42 : 33) - bh;
+  c.fillStyle = "rgba(0,0,0,.6)"; c.fillRect(x - bw / 2 - 1, by - 1, bw + 2, bh + 2);
+  var q = clamp(t.hp / t.max, 0, 1);
+  c.fillStyle = q > 0.5 ? "#4ed36b" : q > 0.25 ? "#ffd23f" : "#ff5252"; c.fillRect(x - bw / 2, by, bw * q, bh);
+  if (istDran) {
+    var hop = Math.sin(Z.uhr * 6) * px(2.5), my = by - px(7) + hop, s = px(6);
+    c.fillStyle = sp.farbe; c.strokeStyle = "#fff"; c.lineWidth = px(1.2);
+    c.beginPath(); c.moveTo(x, my + s * 0.6); c.lineTo(x - s, my - s * 0.8); c.lineTo(x + s, my - s * 0.8); c.closePath(); c.fill(); c.stroke();
+  }
+}
+function zeichneZiel(c, sp) {
+  var t = sp.t, a = t.winkel * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a), x0 = t.x + cx * (ROHR_L + 4), y0 = t.y - ROHR_Y - cy * (ROHR_L + 4), len = 12 + t.kraft * 0.55;
+  c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = px(1.5); c.setLineDash([px(4), px(4)]);
+  c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + cx * len, y0 - cy * len); c.stroke(); c.setLineDash([]);
+  if (sp.dinge.zielfernrohr) {
+    var g = geschoss(sp, t.winkel, t.kraft, sp.waffe); c.fillStyle = "rgba(255,255,255,.9)";
+    for (var n = 1; n <= 120; n++) { if (fliege(g, DT) !== null) break; if (n % 6 === 0) { c.beginPath(); c.arc(g.x, g.y, px(1.8), 0, 6.283); c.fill(); } }
+  }
+}
+function zeichne() {
+  var c = ctx, sp = aktiver(), ox = 0, oy = 0;
+  if (Z.wackeln > 0) { ox = (Math.random() - 0.5) * Z.wackeln; oy = (Math.random() - 0.5) * Z.wackeln; }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  if (Z.himmelNeu) baueHimmel();
+  if (Z.bodenNeu) baueBoden();
+  c.drawImage(himmelBild, 0, 0);
+  c.drawImage(bodenBild, ox * Z.pix, oy * Z.pix);
+  c.setTransform(Z.pix, 0, 0, Z.pix, ox * Z.pix, oy * Z.pix);
+  if (Z.phase === "zielen" && sp && sp.art === "mensch" && sp.t.lebt) zeichneZiel(c, sp);
+  Z.spieler.forEach(function (s) { zeichnePanzer(c, s, s === sp && (Z.phase === "zielen" || Z.phase === "ki")); });
+  Z.geschosse.forEach(function (g) {
+    var s = g.spur, i;
+    if (s.length >= 4) { c.strokeStyle = "rgba(255,255,255,.4)"; c.lineWidth = Math.max(1, px(1.2)); c.beginPath(); c.moveTo(s[0], s[1]); for (i = 2; i < s.length; i += 2) c.lineTo(s[i], s[i + 1]); c.stroke(); }
+    if (g.y < -2) {                                                                       // über dem oberen Rand: Pfeil zeigt, wo es fliegt
+      var x = clamp(g.x, 6, W - 6), y = px(9), q = px(5);
+      c.fillStyle = "#fff"; c.beginPath(); c.moveTo(x, y - q); c.lineTo(x - q, y + q * 0.8); c.lineTo(x + q, y + q * 0.8); c.closePath(); c.fill(); return;
+    }
+    var r = g.w === "atom" ? Math.max(5, px(4)) : Math.max(3, px(2.6));
+    c.fillStyle = g.w === "atom" ? "#ffe14a" : g.w === "huepf" ? "#ff9a3c" : "#ffffff"; c.strokeStyle = "rgba(0,0,0,.65)"; c.lineWidth = Math.max(1, px(1));
+    c.beginPath(); c.arc(g.x, g.y, r, 0, 6.283); c.fill(); c.stroke();
+  });
+  Z.explosionen.forEach(function (e) {
+    var p = e.t / e.dauer; if (p >= 1) return;
+    var r = e.r * (p < 0.3 ? 0.3 + p / 0.3 * 0.7 : 1), a = 1 - Math.max(0, (p - 0.3) / 0.7);
+    var gr = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, r);
+    gr.addColorStop(0, "rgba(255,255,225," + a + ")"); gr.addColorStop(0.4, "rgba(255,190,60," + (a * 0.95) + ")");
+    gr.addColorStop(0.8, "rgba(230,70,20," + (a * 0.7) + ")"); gr.addColorStop(1, "rgba(120,20,10,0)");
+    c.fillStyle = gr; c.beginPath(); c.arc(e.x, e.y, r, 0, 6.283); c.fill();
+  });
+  Z.teile.forEach(function (p) { c.globalAlpha = clamp(1 - p.t / p.leben, 0, 1); c.fillStyle = p.farbe; var s = Math.max(p.gr, px(1.5)); c.fillRect(p.x - s / 2, p.y - s / 2, s, s); });
+  c.globalAlpha = 1;
+  c.font = "800 " + px(14) + "px system-ui, sans-serif"; c.textAlign = "center"; c.lineWidth = px(3); c.strokeStyle = "rgba(0,0,0,.75)";
+  Z.schrift.forEach(function (s) { c.globalAlpha = clamp(1.4 - s.t, 0, 1); var y = s.y - s.t * 30; c.strokeText(s.text, s.x, y); c.fillStyle = s.farbe; c.fillText(s.text, s.x, y); });
+  c.globalAlpha = 1;
+  if (Z.blitz > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "rgba(255,255,240," + (Z.blitz * 0.75) + ")"; c.fillRect(0, 0, cv.width, cv.height); }
+}
+
+// ---------- Anzeige: Kopfzeile, Steuerung, Banner ----------
+var kopfAlt = "";
+function zeigeKopf() {
+  var sp = aktiver(); if (!sp) return;
+  var t = sp.t, w = Z.wind, s = sp.i + "|" + Math.round(t.hp) + "|" + t.schild + "|" + w + "|" + Z.runde;
+  if (s === kopfAlt) return; kopfAlt = s;
+  $("kPunkt").style.background = sp.farbe; $("kName").textContent = sp.name;
+  $("kLeben").textContent = "❤ " + Math.max(0, Math.round(t.hp)) + (t.schild > 0 ? " 🛡 " + t.schild : "");
+  $("kWind").textContent = w === 0 ? "💨 0" : w < 0 ? "💨 ◀ " + (-w) : "💨 " + w + " ▶";
+  $("kRunde").textContent = "Runde " + Z.runde + "/" + Z.einst.runden;
+}
+// Hochformat: Tafel mit allen Spielern (Leben, Siege) über dem Spielfeld
+var tafelAlt = "";
+function zeigeTafel() {
+  var s = Z.spieler.map(function (sp) { return Math.max(0, Math.round(sp.t.hp)) + ":" + sp.t.lebt + ":" + sp.siege; }).join("|") + "|" + Z.dran + Z.phase;
+  if (s === tafelAlt) return; tafelAlt = s;
+  $("tafel").innerHTML = Z.spieler.map(function (sp) {
+    var dran = sp.i === Z.dran && (Z.phase === "zielen" || Z.phase === "ki");
+    return "<span class='" + (sp.t.lebt ? "" : "tot") + (dran ? " dran" : "") + "' style='--f:" + sp.farbe + "'><i style='background:" + sp.farbe + "'></i><b>" +
+      esc(sp.name) + "</b>❤ " + Math.max(0, Math.round(sp.t.hp)) + (sp.siege ? " · 🏆 " + sp.siege : "") + "</span>";
+  }).join("");
+}
+function winkelText(w) { w = Math.round(w); return w === 90 ? "90° senkrecht" : w < 90 ? w + "° nach rechts" : (180 - w) + "° nach links"; }
+function zeigeWerte() {
+  var sp = aktiver(); if (!sp) return;
+  var t = sp.t;
+  $("sWinkel").value = 180 - Math.round(t.winkel); $("vWinkel").textContent = winkelText(t.winkel);
+  $("sKraft").value = Math.round(t.kraft); $("vKraft").textContent = Math.round(t.kraft);
+}
+function zeigeSteuer() {
+  var sp = aktiver(); if (!sp) return;
+  var mensch = Z.phase === "zielen" && sp.art === "mensch", w = waffeVon(sp.waffe), tr = Math.round(sp.dinge.treibstoff);
+  $("steuer").classList.toggle("gesperrt", !mensch);
+  $("wIcon").textContent = w.icon; $("wName").textContent = w.name; $("wAnz").textContent = w.id === "granate" ? "∞" : "× " + sp.waffen[w.id];
+  $("bLinks").classList.toggle("weg", !tr); $("bRechts").classList.toggle("weg", !tr);
+  $("sInfo").textContent = Z.phase === "ki" ? sp.name + " zielt …" : mensch ? (tr ? "Treibstoff: " + tr : "Ins Bild tippen: Rohr zielt dorthin") : "";
+  zeigeWerte(); zeigeKopf();
+}
+var bannerReihe = [], bannerLaeuft = false, bannerNr = 0;
+function banner(text, farbe, dauer, sofort) {
+  if (sofort) bannerReihe = [];
+  bannerReihe.push([text, farbe, dauer || 1.3]);
+  if (bannerReihe.length > 3) bannerReihe.splice(0, bannerReihe.length - 3);
+  if (!bannerLaeuft || sofort) bannerNaechster();
+}
+function bannerNaechster() {
+  var b = bannerReihe.shift(), el = $("banner");
+  if (!b) { bannerLaeuft = false; return; }
+  var nr = ++bannerNr;
+  bannerLaeuft = true; el.textContent = b[0]; el.style.color = b[1]; el.classList.add("an");
+  setTimeout(function () { if (nr !== bannerNr) return; el.classList.remove("an"); setTimeout(function () { if (nr === bannerNr) bannerNaechster(); }, 230); }, b[2] * 1000);
+}
+
+// ---------- Überlagerungen ----------
+function ueber(html, scroll) {
+  var el = $("ueberInhalt"), alt = el.scrollTop;
+  el.innerHTML = html; $("ueber").classList.remove("weg");
+  el.scrollTop = scroll ? alt : 0;
+}
+function ueberZu() { $("ueber").classList.add("weg"); }
+function zeigeRundeEnde() {
+  var b = Z.bericht, s = b.sieger >= 0 ? Z.spieler[b.sieger] : null, letzte = b.runde >= Z.einst.runden;
+  var h = "<h2>" + (s ? "🏆 " + farbName(s) + " gewinnt Runde " + b.runde + "!" : "Runde " + b.runde + ": niemand übrig") + "</h2>";
+  if (b.zeitAus) h += "<p class='leise'>Die Zeit ist um" + (s ? ": " + esc(s.name) + " hat am meisten Leben übrig." : " – Gleichstand, keine Siegprämie.") + "</p>";
+  var zeilen = b.zeilen.slice().sort(function (x, y) { return (y.i === b.sieger) - (x.i === b.sieger) || y.verdienst - x.verdienst; });
+  h += "<div class='tabelle'><table class='stand'><tr><th>Spieler</th><th>Schaden</th><th>Abschüsse</th><th>Geld</th><th>Siege</th></tr>";
+  zeilen.forEach(function (z) { var sp = Z.spieler[z.i]; h += "<tr><td>" + farbName(sp) + "</td><td>" + z.schaden + "</td><td>" + z.abschuesse + "</td><td>+" + geld(z.verdienst) + "</td><td>" + sp.siege + "</td></tr>"; });
+  h += "</table></div><p class='leise klein'>Je Runde: " + geld(SOLD) + " Sold, " + GELD_SCHADEN + " € je Schadenspunkt, " + geld(GELD_ABSCHUSS) + " je Abschuss, " + geld(SIEGPRAEMIE) + " Siegprämie.</p>";
+  zeilen.forEach(function (z) { if (z.kauf) h += "<p class='klein'>" + farbName(Z.spieler[z.i]) + " kauft: " + (z.kauf.length ? esc(z.kauf.join(", ")) : "nichts") + "</p>"; });
+  var mensch = Z.spieler.some(function (sp) { return sp.art === "mensch"; });
+  h += "<button class='gross-knopf" + (letzte ? "" : " gruen") + "' data-aktion='weiter'>" + (letzte ? "Zum Endergebnis" : mensch ? "Weiter zum Laden" : "Nächste Runde") + "</button>";
+  h += "<button class='textlink' data-aktion='menue'>Zum Menü (Spiel bleibt gespeichert)</button>";
+  ueber(h);
+}
+function waffenWahl() {
+  var sp = aktiver(); if (Z.phase !== "zielen" || sp.art !== "mensch") return;
+  var h = "<h2>Waffe wählen</h2>";
+  WAFFEN.forEach(function (w) {
+    var n = w.id === "granate" ? Infinity : sp.waffen[w.id];
+    h += "<button class='wahl" + (sp.waffe === w.id ? " an" : "") + "' data-aktion='waffe' data-wert='" + w.id + "'" + (n > 0 ? "" : " disabled") + "><span class='wi'>" + w.icon +
+      "</span><span><b>" + w.name + "</b><small>" + w.text + "</small></span><span class='wn'>" + (n === Infinity ? "∞" : "× " + n) + "</span></button>";
+  });
+  h += "<p class='leise klein'>Mehr Waffen gibt es nach jeder Runde im Laden.</p><button class='knopf breit' data-aktion='zu'>Schließen</button>";
+  ueber(h);
+}
+function pause() {
+  if (Z.phase === "rundeEnde" || Z.phase === "laden" || Z.phase === "gesamt") return;
+  Z.pause = true; Z.fahren = 0;
+  var h = "<h2>Pause</h2><p class='leise'>Runde " + Z.runde + " von " + Z.einst.runden + "</p><ol class='rang'>";
+  Z.spieler.forEach(function (sp) { h += "<li><span class='wer'>" + farbName(sp) + "<small>" + sp.siege + (sp.siege === 1 ? " Sieg" : " Siege") + " · " + geld(sp.geld) + "</small></span></li>"; });
+  h += "</ol><button class='gross-knopf gruen' data-aktion='pauseWeiter'>Weiterspielen</button><button class='textlink' data-aktion='menue'>Zum Menü (der Zug beginnt dann von vorn)</button>";
+  ueber(h);
+}
+function aktion(a, wert) {
+  var sp;
+  if (a === "waffe") { sp = aktiver(); if (sp && (wert === "granate" || sp.waffen[wert] > 0)) sp.waffe = wert; ueberZu(); zeigeSteuer(); }
+  else if (a === "zu") ueberZu();
+  else if (a === "weiter") weiterNachRunde();
+  else if (a === "kauf") { sp = Z.spieler[Z.ladenReihe[Z.ladenPos]]; if (kaufen(sp, wert)) { ton("kauf"); speichern("laden"); } zeigeLaden(true); }
+  else if (a === "ladenFertig") { Z.ladenPos++; if (Z.ladenPos >= Z.ladenReihe.length) neueRunde(); else { speichern("laden"); zeigeLaden(); } }
+  else if (a === "nochmal") neuesSpiel(Z.einst);
+  else if (a === "menue") zeigeMenue();
+  else if (a === "pauseWeiter") { Z.pause = false; ueberZu(); }
+}
+
+// ---------- Spielstand ----------
+function speichern(phase) {
+  var s = { v: 1, phase: phase, einst: Z.einst, runde: Z.runde, dran: Z.dran, zug: Z.zug, wind: Z.wind, thema: Z.thema, sterne: Z.sterne,
+    boden: Array.prototype.map.call(Z.boden, function (v) { return Math.round(v * 10) / 10; }), bericht: Z.bericht, ladenReihe: Z.ladenReihe, ladenPos: Z.ladenPos,
+    spieler: Z.spieler.map(function (sp) {
+      var c = {}, t = sp.t; for (var k in sp) if (k !== "t") c[k] = sp[k];
+      c.t = { x: t.x, y: t.y, hp: t.hp, max: t.max, schild: t.schild, lebt: t.lebt, winkel: t.winkel, kraft: t.kraft };
+      return c;
+    }) };
+  try { localStorage.setItem(SPIEL_KEY, JSON.stringify(s)); } catch (e) {}
+}
+function ladeSpielstand() {
+  try { var s = JSON.parse(localStorage.getItem(SPIEL_KEY)); if (s && s.v === 1 && s.spieler && s.spieler.length >= 2 && s.boden && s.boden.length === W) return s; } catch (e) {}
+  return null;
+}
+function loescheSpielstand() { try { localStorage.removeItem(SPIEL_KEY); } catch (e) {} }
+function fortsetzen() {
+  var s = ladeSpielstand(); if (!s) { zeigeMenue(); return; }
+  try {
+    Z.einst = s.einst; Z.runde = s.runde; Z.dran = s.dran; Z.zug = s.zug; Z.wind = s.wind; Z.thema = s.thema % THEMEN.length; Z.sterne = s.sterne || [];
+    Z.boden = Float32Array.from(s.boden); Z.bericht = s.bericht; Z.ladenReihe = s.ladenReihe || []; Z.ladenPos = s.ladenPos || 0; Z.pause = false;
+    Z.spieler = s.spieler.map(function (c) { var t = c.t; t.stirbt = 0; t.faellt = false; t.vy = 0; t.fallStart = t.y; t.schirm = false; t.toeter = -1; return c; });
+    leereEffekte(); zeigeSpiel();
+    if (s.phase === "laden" && Z.ladenReihe.length) { Z.phase = "laden"; zeigeLaden(); }
+    else if (s.phase === "rundeEnde" && Z.bericht) { Z.phase = "rundeEnde"; zeigeRundeEnde(); }
+    else { ueberZu(); starteZug(); }
+  } catch (e) { loescheSpielstand(); zeigeMenue(); }
+}
+
+// ---------- Menü ----------
+var ARTEN = [["mensch", "Mensch"], ["leicht", "Computer leicht"], ["mittel", "Computer mittel"], ["schwer", "Computer schwer"]];
+var einst = (function () {
+  try { var e = JSON.parse(localStorage.getItem(EINST_KEY)); if (e && e.spieler && e.spieler.length >= 2 && e.spieler.length <= 4 && [3, 5, 7, 10].indexOf(e.runden) >= 0) return e; } catch (x) {}
+  return { runden: 5, spieler: [{ name: "Spieler 1", art: "mensch" }, { name: "Computer", art: "ki", stufe: "mittel" }] };
+})();
+function speichereEinst() { try { localStorage.setItem(EINST_KEY, JSON.stringify(einst)); } catch (e) {} }
+function zeigeMenueListe() {
+  $("spielerListe").innerHTML = einst.spieler.map(function (s, i) {
+    var wert = s.art === "mensch" ? "mensch" : (s.stufe || "mittel");
+    return "<div class='sz'><span class='punkt' style='background:" + FARBEN[i] + "'></span><input class='sname' data-i='" + i + "' maxlength='12' value='" + esc(s.name) +
+      "' aria-label='Name Spieler " + (i + 1) + "'><select class='sart' data-i='" + i + "' aria-label='Wer spielt Panzer " + (i + 1) + "'>" +
+      ARTEN.map(function (a) { return "<option value='" + a[0] + "'" + (wert === a[0] ? " selected" : "") + ">" + a[1] + "</option>"; }).join("") + "</select></div>";
+  }).join("");
+  $("bWeniger").disabled = einst.spieler.length <= 2; $("bMehr").disabled = einst.spieler.length >= 4;
+  $("rundenWahl").innerHTML = [3, 5, 7, 10].map(function (n) { return "<button class='chip" + (einst.runden === n ? " an" : "") + "' data-runden='" + n + "'>" + n + "</button>"; }).join("");
+}
+function zeigeMenue() {
+  Z.phase = "menue"; Z.pause = false; ueberZu();
+  $("spiel").classList.add("weg"); $("menue").classList.remove("weg"); document.body.classList.remove("imspiel");
+  zeigeMenueListe();
+  var s = ladeSpielstand();
+  $("fortsetzen").classList.toggle("weg", !s);
+  if (s) $("fortText").textContent = "Runde " + s.runde + " von " + s.einst.runden + " · " + s.spieler.map(function (p) { return p.name; }).join(", ");
+}
+function zeigeSpiel() {
+  $("menue").classList.add("weg"); $("spiel").classList.remove("weg"); document.body.classList.add("imspiel");
+  kopfAlt = tafelAlt = ""; zeigeTafel(); groesse();
+}
+
+// ---------- Ton ----------
+var AC = null, RAUSCH = null, tonAn = true;
+try { tonAn = localStorage.getItem(TON_KEY) !== "aus"; } catch (e) {}
+function weckeTon() {
+  if (!tonAn) return;
+  if (!AC) {
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; return; }
+    var n = AC.sampleRate; RAUSCH = AC.createBuffer(1, n, n);
+    var d = RAUSCH.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (AC.state === "suspended") AC.resume();
+}
+function ton(art, gr) {
+  if (!tonAn || !AC || AC.state !== "running") return;
+  var t0 = AC.currentTime, aus = AC.destination;
+  if (art === "knall" || art === "schuss") {
+    var schuss = art === "schuss", dauer = schuss ? 0.2 : Math.min(2.2, 0.4 + gr / 45);
+    var q = AC.createBufferSource(), f = AC.createBiquadFilter(), v = AC.createGain();
+    q.buffer = RAUSCH; q.loop = true; f.type = "lowpass";
+    f.frequency.setValueAtTime(schuss ? 2400 : 1400, t0); f.frequency.exponentialRampToValueAtTime(schuss ? 300 : 60, t0 + dauer);
+    v.gain.setValueAtTime(schuss ? 0.25 : Math.min(0.9, 0.3 + gr / 120), t0); v.gain.exponentialRampToValueAtTime(0.001, t0 + dauer);
+    q.connect(f); f.connect(v); v.connect(aus); q.start(t0, Math.random() * 0.5); q.stop(t0 + dauer + 0.05);
+    var o = AC.createOscillator(), og = AC.createGain();
+    o.frequency.setValueAtTime(schuss ? 160 : 90, t0); o.frequency.exponentialRampToValueAtTime(35, t0 + dauer * 0.8);
+    og.gain.setValueAtTime(schuss ? 0.35 : 0.6, t0); og.gain.exponentialRampToValueAtTime(0.001, t0 + dauer * 0.8);
+    o.connect(og); og.connect(aus); o.start(t0); o.stop(t0 + dauer);
+    return;
+  }
+  var noten = { hupf: [[520, 0.07]], kauf: [[988, 0.08], [1319, 0.16]], sieg: [[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.32]],
+    aus: [[392, 0.2], [330, 0.32]], fanfare: [[523, 0.15], [523, 0.1], [523, 0.1], [659, 0.16], [784, 0.16], [1047, 0.5]] }[art];
+  if (!noten) return;
+  var t = t0;
+  noten.forEach(function (n) {
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = art === "hupf" ? "sine" : "square"; o.frequency.value = n[0];
+    g.gain.setValueAtTime(art === "hupf" ? 0.2 : 0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + n[1]);
+    o.connect(g); g.connect(aus); o.start(t); o.stop(t + n[1] + 0.02); t += n[1] * 0.9;
+  });
+}
+function zittern(r) {
+  try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(Math.min(200, 20 + r * 1.5)); } catch (e) {}
+}
+function zeigeTonKnopf() { $("bTon").classList.toggle("aus", !tonAn); }
+
+// ---------- Bedienung ----------
+function mensch() { var sp = aktiver(); return Z.phase === "zielen" && !Z.pause && sp && sp.art === "mensch" && $("ueber").classList.contains("weg"); }
+function dreh(d) { if (!mensch()) return; var t = aktiver().t; t.winkel = clamp(Math.round(t.winkel + d), 0, 180); zeigeWerte(); }
+function kraft(d) { if (!mensch()) return; var t = aktiver().t; t.kraft = clamp(Math.round(t.kraft + d), 5, 100); zeigeWerte(); }
+function naechsteWaffe() {
+  if (!mensch()) return;
+  var sp = aktiver(), ids = WAFFEN.map(function (w) { return w.id; }), i = ids.indexOf(sp.waffe);
+  for (var k = 0; k < ids.length; k++) { i = (i + 1) % ids.length; if (ids[i] === "granate" || sp.waffen[ids[i]] > 0) break; }
+  sp.waffe = ids[i]; zeigeSteuer();
+}
+function halten(el, fn) {                                                               // Antippen: ein Schritt; Halten: wiederholt, nach einer Weile schneller
+  var warte = null, iv = null;
+  var stop = function () { clearTimeout(warte); clearInterval(iv); warte = iv = null; };
+  el.addEventListener("pointerdown", function (e) {
+    e.preventDefault(); stop(); fn(1);
+    warte = setTimeout(function () { var n = 0; iv = setInterval(function () { fn(++n > 12 ? 3 : 1); }, 70); }, 380);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { el.addEventListener(ev, stop); });
+}
+halten($("wLinks"), function (s) { dreh(s); });
+halten($("wRechts"), function (s) { dreh(-s); });
+halten($("kMinus"), function (s) { kraft(-s); });
+halten($("kPlus"), function (s) { kraft(s); });
+$("sWinkel").addEventListener("input", function () { if (mensch()) { aktiver().t.winkel = 180 - +this.value; zeigeWerte(); } else zeigeWerte(); });
+$("sKraft").addEventListener("input", function () { if (mensch()) { aktiver().t.kraft = +this.value; zeigeWerte(); } else zeigeWerte(); });
+$("bFeuer").addEventListener("click", function () { if (mensch()) feuern(); });
+$("bWaffe").addEventListener("click", waffenWahl);
+[["bLinks", -1], ["bRechts", 1]].forEach(function (p) {
+  var el = $(p[0]);
+  el.addEventListener("pointerdown", function (e) { e.preventDefault(); if (mensch()) Z.fahren = p[1]; });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { el.addEventListener(ev, function () { Z.fahren = 0; }); });
+});
+function zielePerTipp(e) {
+  if (!mensch()) return;
+  var r = cv.getBoundingClientRect(), t = aktiver().t, x = (e.clientX - r.left) / Z.skala, y = (e.clientY - r.top) / Z.skala;
+  var a = Math.atan2((t.y - ROHR_Y) - y, x - t.x) * 180 / Math.PI;
+  if (a < 0) a = a < -90 ? 180 : 0;
+  t.winkel = clamp(Math.round(a), 0, 180); zeigeWerte();
+}
+cv.addEventListener("pointerdown", function (e) { e.preventDefault(); zielePerTipp(e); });
+cv.addEventListener("pointermove", function (e) { if (e.buttons || e.pointerType === "touch") zielePerTipp(e); });
+$("bTon").addEventListener("click", function () {
+  tonAn = !tonAn; try { localStorage.setItem(TON_KEY, tonAn ? "an" : "aus"); } catch (e) {}
+  if (tonAn) weckeTon(); zeigeTonKnopf();
+});
+$("bPause").addEventListener("click", pause);
+$("ueber").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-aktion]");
+  if (b && !b.disabled) { weckeTon(); aktion(b.getAttribute("data-aktion"), b.getAttribute("data-wert")); }
+  else if (e.target.id === "ueber" && $("ueberInhalt").querySelector("[data-aktion='zu']")) ueberZu();      // Waffenwahl: Tippen daneben schließt
+});
+document.addEventListener("pointerdown", weckeTon, true);
+document.addEventListener("keydown", function (e) {
+  weckeTon();
+  if (!mensch()) return;
+  var s = e.shiftKey ? 5 : 1;
+  switch (e.key) {
+    case "ArrowLeft": dreh(s); break;
+    case "ArrowRight": dreh(-s); break;
+    case "ArrowUp": kraft(s); break;
+    case "ArrowDown": kraft(-s); break;
+    case " ": case "Enter": feuern(); break;
+    case "w": case "W": naechsteWaffe(); break;
+    case "a": case "A": Z.fahren = -1; break;
+    case "d": case "D": Z.fahren = 1; break;
+    default: return;
+  }
+  e.preventDefault();
+});
+document.addEventListener("keyup", function (e) { if (/^[aAdD]$/.test(e.key)) Z.fahren = 0; });
+window.addEventListener("resize", groesse);
+if (window.ResizeObserver) new ResizeObserver(function () { groesse(); }).observe($("buehne"));   // z. B. wenn die Spielertafel umbricht
+
+// Menü
+$("spielerListe").addEventListener("input", function (e) { if (e.target.classList.contains("sname")) { einst.spieler[+e.target.getAttribute("data-i")].name = e.target.value; speichereEinst(); } });
+$("spielerListe").addEventListener("change", function (e) {
+  if (!e.target.classList.contains("sart")) return;
+  var i = +e.target.getAttribute("data-i"), s = einst.spieler[i], v = e.target.value;
+  if (v === "mensch") { s.art = "mensch"; delete s.stufe; if (/^Computer( \d)?$/.test(s.name)) s.name = "Spieler " + (i + 1); }
+  else { s.art = "ki"; s.stufe = v; if (/^Spieler \d$/.test(s.name)) s.name = "Computer " + (i + 1); }
+  speichereEinst(); zeigeMenueListe();
+});
+$("bMehr").addEventListener("click", function () { if (einst.spieler.length < 4) { einst.spieler.push({ name: "Spieler " + (einst.spieler.length + 1), art: "mensch" }); speichereEinst(); zeigeMenueListe(); } });
+$("bWeniger").addEventListener("click", function () { if (einst.spieler.length > 2) { einst.spieler.pop(); speichereEinst(); zeigeMenueListe(); } });
+$("rundenWahl").addEventListener("click", function (e) { var b = e.target.closest("[data-runden]"); if (b) { einst.runden = +b.getAttribute("data-runden"); speichereEinst(); zeigeMenueListe(); } });
+$("bStart").addEventListener("click", function () {
+  einst.spieler.forEach(function (s, i) { s.name = String(s.name || "").trim().slice(0, 12) || "Spieler " + (i + 1); });
+  speichereEinst(); neuesSpiel(einst);
+});
+$("bFortsetzen").addEventListener("click", fortsetzen);
+
+// ---------- Hauptschleife ----------
+var letzte = 0;
+function rahmen(zeit) {
+  var dt = letzte ? Math.min(0.05, (zeit - letzte) / 1000) : 1 / 60; letzte = zeit;
+  if (Z.phase !== "menue") { if (!Z.halt) schritt(dt); zeigeKopf(); zeigeTafel(); if (Z.skala) zeichne(); }
+  requestAnimationFrame(rahmen);
+}
+zeigeTonKnopf(); zeigeMenue();
+requestAnimationFrame(rahmen);
+
+// Zugang für die Prüfung im Browser (tests/browser.mjs)
+window.PANZER = {
+  Z: Z,
+  neu: neuesSpiel,
+  feuer: feuern,
+  schritt: schritt,
+  plan: function (waffe) { return kiPlane(aktiver(), waffe); },
+  // spult die Spiellogik vor, bis die Phase erreicht ist; mit mensch=true zielt für Menschen der Computer (schwer)
+  bis: function (phase, sek, mensch) {
+    for (var t = 0; t < sek; t += 1 / 30) {
+      if (Z.phase === phase) return true;
+      if (mensch && Z.phase === "zielen") { var sp = aktiver(), st = sp.stufe; sp.stufe = "schwer"; var p = kiPlane(sp); sp.stufe = st; sp.t.winkel = p.winkel; sp.t.kraft = p.kraft; feuern(); }
+      schritt(1 / 30);
+    }
+    return Z.phase === phase;
+  }
+};
+})();
+</script>
+<script src="../../zurueck.js"></script>
+</body>
+</html>
