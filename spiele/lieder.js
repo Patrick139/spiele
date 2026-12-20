@@ -315,7 +315,9 @@ var LIEDER = {
       noten: "e' | [Am] a2 h/ a/ | [C] c'2 d'/ dis'/ | [D] e'2 c'/ h/ | [F] a2 e' | [Am] a'2 e' | [C] g'2 e'/ d'/ | [E] e'3~ | e'2 gis'/ a'/ | " +
              "[Am] a'2 a | [C] c'/ c'1.5 e' | [D] e'/ e'/ e' c'/ h/ | [F] a2 d' | [Am] e'2 e' | [E] e'2 c'/ h/ | [Am] a3~ | a2",
       text: ["There [Am]is a [C]house in [D]New Or[F]leans, they [Am]call the [C]Rising [E]Sun,", "and it’s [Am]been the [C]ruin of [D]many a poor [F]boy, and [Am]God, I [E]know I’m [Am]one."],
-      dazu: ["Altes Volkslied; weltbekannt wurde es 1964 als Rockstück der Animals. Deren Aufnahme ist geschützt, das Lied selbst nicht. Zum Begleiten passt das Zupfmuster aus dem nächsten Stück."] },
+      links: "r | ,,a/ ,e/ ,a/ c/ ,a/ ,e/ | ,c/ ,g/ c/ e/ c/ ,g/ | ,d/ ,a/ d/ fis/ d/ ,a/ | ,,f/ ,c/ ,f/ ,a/ ,f/ ,c/ | ,,a/ ,e/ ,a/ c/ ,a/ ,e/ | ,c/ ,g/ c/ e/ c/ ,g/ | ,,e/ ,,h/ ,e/ ,gis/ ,e/ ,,h/ | ,,e/ ,,h/ ,e/ ,gis/ ,e/ ,,h/ | ,,a/ ,e/ ,a/ c/ ,a/ ,e/ | ,c/ ,g/ c/ e/ c/ ,g/ | ,d/ ,a/ d/ fis/ d/ ,a/ | ,,f/ ,c/ ,f/ ,a/ ,f/ ,c/ | ,,a/ ,e/ ,a/ c/ ,a/ ,e/ | ,,e/ ,,h/ ,e/ ,gis/ ,e/ ,,h/ | ,,a/ ,e/ ,a/ c/ ,a/ ,e/ | ,,a+,e2",
+      dazu: ["Altes Volkslied; weltbekannt wurde es 1964 als Rockstück der Animals. Deren Aufnahme ist geschützt, das Lied selbst nicht. Zum Begleiten passt das Zupfmuster aus dem nächsten Stück.",
+             "Am Klavier mit beiden Händen: Die ausgeschriebene linke Hand zerlegt jeden Akkord in Achteln (Grundton, Quinte, Oktave, Terz darüber und zurück). Mit Pedal; nach dem Basston darf die Hand nach oben rutschen."] },
     { id: "house_zupf", titel: "House of the Rising Sun (Zupfmuster)", von: "Begleitung zum Volkslied, Übungsstück", art: "rock", stufe: 3, takt: "6/8", tonart: "Am", tempo: 100,
       noten: "[Am] ,a/ a/ c'/ e'/ c'/ a/ | [C] c/ g/ c'/ e'/ c'/ g/ | [D] d/ a/ d'/ fis'/ d'/ a/ | [F] f/ a/ c'/ f'/ c'/ a/ | [Am] ,a/ a/ c'/ e'/ c'/ a/ | [C] c/ g/ c'/ e'/ c'/ g/ | [E] ,e/ gis/ h/ e'/ h/ gis/ | [E] ,e/ gis/ h/ e'/ h/ gis/ | [Am] ,a/ a/ c'/ e'/ c'/ a/ | [C] c/ g/ c'/ e'/ c'/ g/ | [D] d/ a/ d'/ fis'/ d'/ a/ | [F] f/ a/ c'/ f'/ c'/ a/ | [Am] ,a/ a/ c'/ e'/ c'/ a/ | [E] ,e/ gis/ h/ e'/ h/ gis/ | [Am] ,a/ a/ c'/ e'/ c'/ a/ | [E] ,e/ gis/ h/ e'/ h/ gis/ | [Am] ,a3",
       dazu: ["Den Akkord greifen und liegen lassen, dann zupfen: Basston mit dem Daumen, danach G-, H-, e-, H- und G-Saite. Sechs Achtel je Takt, gezählt 1-2-3-4-5-6. Die Tabulatur zeigt in jedem Takt genau die Töne des Griffs (F als kleiner Griff)."] },
@@ -373,6 +375,255 @@ var LIEDER = {
       links: ",,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ ,,e/ ,e/ | ,,a/ ,a/ ,,a/ ,a/ ,,a r",
       dazu: ["Ein russisches Volkslied aus dem 19. Jahrhundert; weltbekannt wurde die Melodie 1989 als Musik des Spiels Tetris. Geschützt ist die Bearbeitung aus dem Spiel, die Melodie selbst ist frei.",
              "Die ausgeschriebene linke Hand springt in Achteln zwischen zwei Oktaven, wie der Bass im Spiel. Erst langsam; das Lied wird traditionell von Durchgang zu Durchgang schneller."] },
+    // ---------- Rock fuers Klavier, Runde Dezember 2026: eigene Stuecke im Stil (eigen: true) und gemeinfreie Lieder mit eigenem Rocksatz;
+    //            fast alle mit ausgeschriebener linker Hand, die leichteren zusaetzlich mit leichtem Satz (LEICHT am Dateiende) ----------
+    { id: "rock_einstieg", titel: "Erster Rock in a-Moll", von: "eigenes Stück", art: "rock", stufe: 2, takt: "4/4", tonart: "Am", tempo: 112, eigen: true,
+      noten: "[Am] a/ c'/ e'/ c'/ d' c' | [F] a/ c'/ f'/ c'/ a2 | [C] g/ c'/ e'/ c'/ d' c' | [G] h2 r/ g/ a/ h/ | " +
+             "[Am] a/ c'/ e'/ c'/ d' c' | [F] a/ c'/ f'/ c'/ a2 | [G] d'/ e'/ g'/ e'/ d' h | [Am] a2 r2 | " +
+             "[F] a'2 g'/ f'/ c' | [G] d'1.5 e'/ g'2 | [Am] e'1.5 d'/ c' a | a2 r/ e'/ g'/ a'/ | " +
+             "[F] a'2 g'/ f'/ c' | [G] d'1.5 e'/ g'/ f'/ e'/ d'/ | [Am] c'/ d'/ e'/ c'/ [G] h/ c'/ d'/ h/ | [Am] a4 | " +
+             "[Am] a/ c'/ e'/ c'/ d' c' | [F] a/ c'/ f'/ c'/ a2 | [C] g/ c'/ e'/ c'/ d' c' | [G] h2 r/ g/ a/ h/ | " +
+             "[Am] a/ c'/ e'/ c'/ d' c' | [F] a/ c'/ f'/ c'/ a2 | [G] d'/ e'/ g'/ e'/ d' h | [Am] a+c'+e'4",
+      links: ",,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ | ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | " +
+             ",,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | " +
+             ",,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | " +
+             ",,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,,a/ ,,a/ ,,a/ ,,a/ ,,g/ ,,g/ ,,g/ ,,g/ | ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | " +
+             ",,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ | ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | " +
+             ",,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,,a+,e4",
+      dazu: ["Der Einstieg in Rock am Klavier: Die linke Hand spielt nur den Grundton, aber in gleichmäßigen Achteln („Pump“). Sie bleibt dabei an einer Stelle: kleiner Finger auf F, Daumen auf dem tiefen C, dazwischen G und A.",
+             "Aufbau: Riff (Takt 1 bis 8), Refrain (Takt 9 bis 16), noch einmal das Riff. Erst die linke Hand allein, bis die Achtel von selbst laufen; zum Üben gibt es unter „Linke Hand“ den leichten Satz mit einem Ton je Takt.",
+             "Die Akkordfolge a-Moll – F – C – G ist frei und steckt in vielen Rocksongs; Riff und Melodie sind eigene."] },
+    { id: "punk_g", titel: "Punkrock in G", von: "eigenes Stück", art: "rock", stufe: 2, takt: "4/4", tonart: "G", tempo: 152, eigen: true,
+      noten: "[G] d'/ d'/ d'/ d'/ h d' | [C] e'/ e'/ e'/ e'/ g' e' | [D] fis'/ fis'/ fis'/ e'/ d' a | [G] h2 r2 | " +
+             "[G] d'/ d'/ d'/ d'/ h d' | [C] e'/ e'/ g'/ g'/ a' g' | [D] fis'/ fis'/ a'/ a'/ [C] g' e' | [G] d'2 r2 | " +
+             "[Em] g'2 g'/ fis'/ e' | [C] e'2 e'/ d'/ c' | [G] d'2 g'/ a'/ h' | [D] a'2 fis'2 | " +
+             "[Em] g'2 g'/ fis'/ e' | [C] e'2 g'/ a'/ g' | [D] fis'/ g'/ a'/ g'/ fis' d' | [G] g'2 r2 | " +
+             "[G] d'/ d'/ d'/ d'/ h d' | [C] e'/ e'/ e'/ e'/ g' e' | [D] fis'/ fis'/ fis'/ e'/ d' a | [G] h2 r2 | " +
+             "[G] d'/ d'/ d'/ d'/ h d' | [C] e'/ e'/ g'/ g'/ a' g' | [D] fis'/ fis'/ a'/ a'/ [C] g' e' | [G] d'2 r2 | " +
+             "[Em] g'2 g'/ fis'/ e' | [C] e'2 e'/ d'/ c' | [G] d'2 g'/ a'/ h' | [D] a'2 fis'2 | " +
+             "[Em] g'2 g'/ fis'/ e' | [C] e'2 g'/ a'/ g' | [D] fis'/ g'/ a'/ g'/ fis' d' | [G] h+d'+g'2 r2",
+      links: ",,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ | ,d/ ,d/ ,d/ ,d/ ,d/ ,d/ ,d/ ,d/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | " +
+             ",,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ | ,d/ ,d/ ,d/ ,d/ ,c/ ,c/ ,c/ ,c/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | " +
+             ",,e+,,h ,,e+,,h ,,e+,,h ,,e+,,h | ,c+,g ,c+,g ,c+,g ,c+,g | ,,g+,d ,,g+,d ,,g+,d ,,g+,d | ,d+,a ,d+,a ,d+,a ,d+,a | " +
+             ",,e+,,h ,,e+,,h ,,e+,,h ,,e+,,h | ,c+,g ,c+,g ,c+,g ,c+,g | ,d+,a ,d+,a ,d+,a ,d+,a | ,,g+,d ,,g+,d ,,g+,d ,,g+,d | " +
+             ",,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ | ,d/ ,d/ ,d/ ,d/ ,d/ ,d/ ,d/ ,d/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | " +
+             ",,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ | ,d/ ,d/ ,d/ ,d/ ,c/ ,c/ ,c/ ,c/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | " +
+             ",,e+,,h ,,e+,,h ,,e+,,h ,,e+,,h | ,c+,g ,c+,g ,c+,g ,c+,g | ,,g+,d ,,g+,d ,,g+,d ,,g+,d | ,d+,a ,d+,a ,d+,a ,d+,a | " +
+             ",,e+,,h ,,e+,,h ,,e+,,h ,,e+,,h | ,c+,g ,c+,g ,c+,g ,c+,g | ,d+,a ,d+,a ,d+,a ,d+,a | ,,g+,d2 r2",
+      dazu: ["Schnell, laut, drei Akkorde: In der Strophe hämmert die linke Hand den Grundton in Achteln, im Refrain greift sie Quinten (Grundton und Quinte zugleich, kleiner Finger und Daumen) auf jedem Schlag – am Klavier der Powerchord.",
+             "Aufbau: Strophe, Refrain, Strophe, Refrain. Erst langsam (etwa halbes Tempo), dann schneller. Akkordfolgen sind frei, die Melodie ist eine eigene."] },
+    { id: "garage_d", titel: "Garagenrock in D", von: "eigenes Stück", art: "rock", stufe: 3, takt: "4/4", tonart: "D", tempo: 132, nur: "klavier", eigen: true,
+      noten: "[D] a+d'+fis'1.5 a+d'+fis'/ r/ a+d'+fis'/ a+d'+fis' | [C] g+c'+e'1.5 g+c'+e'/ r/ g+c'+e'/ g+c'+e' | [G] g+h+d'1.5 g+h+d'/ r/ g+h+d'/ g+h+d' | [D] a+d'+fis'1.5 a+d'+fis'/ r/ [C] g+c'+e'/ [D] a+d'+fis' | " +
+             "[D] a+d'+fis'1.5 a+d'+fis'/ r/ a+d'+fis'/ a+d'+fis' | [C] g+c'+e'1.5 g+c'+e'/ r/ g+c'+e'/ g+c'+e' | [G] g+h+d'1.5 g+h+d'/ r/ g+h+d'/ g+h+d' | [D] a+d'+fis'1.5 a+d'+fis'/ r/ [C] g+c'+e'/ [D] a+d'+fis' | " +
+             "[D] d'/ d'/ fis'/ a'/ a' fis' | [C] g'/ g'/ e'/ c'/ e'2 | [G] d'/ d'/ h/ g/ h d' | [D] a2 r/ a/ h/ c'/ | " +
+             "[D] d'/ d'/ fis'/ a'/ h' a' | [C] c''/ h'/ a'/ g'/ e'2 | [G] d'/ e'/ g'/ a'/ h'/ a'/ g'/ e'/ | [A] e'/ cis'/ a/ cis'/ e'2 | " +
+             "[G] h'2 a'/ g'/ a' | [A] a'1.5 g'/ e'2 | [G] h'1.5 a'/ g' h' | [A] a'2 r/ e'/ fis'/ g'/ | " +
+             "[D] a+d'+fis'1.5 a+d'+fis'/ r/ a+d'+fis'/ a+d'+fis' | [C] g+c'+e'1.5 g+c'+e'/ r/ g+c'+e'/ g+c'+e' | [G] g+h+d'1.5 g+h+d'/ r/ g+h+d'/ g+h+d' | [D] a+d'+fis'/ r/ a+d'+fis'/ r/ a+d'+fis'2",
+      links: ",,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,c/ ,,d/ ,d/ | " +
+             ",,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,c/ ,,d/ ,d/ | " +
+             ",,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | " +
+             ",,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | " +
+             ",,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | " +
+             ",,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | ,,d+,d/ r/ ,,d+,d/ r/ ,,d+,d2",
+      dazu: ["Rechts Dreiklänge im Rhythmus „lang – kurz – Pause – kurz – lang“. Die Griffe D, C und G liegen so, dass die Hand kaum wandert: Von D nach C rutschen alle Finger einen Schritt nach unten, von C nach G bleiben G und der Daumen fast liegen.",
+             "Links springen Oktaven in Achteln (kleiner Finger unten, Daumen oben). Wer das noch nicht schafft, spielt zuerst nur den unteren Ton oder den leichten Satz.",
+             "Die Folge D – C – G – D (mit dem C aus der Mixolydischen Tonleiter) ist typisch für Garagen- und Bluesrock; Riff und Melodie sind eigene."] },
+    { id: "hymne_c", titel: "Stadionhymne in C", von: "eigenes Stück", art: "rock", stufe: 3, takt: "4/4", tonart: "C", tempo: 80, nur: "klavier", eigen: true,
+      noten: "[C] e'+g'+c''1.5 e'+g'+c''/ e'+g'+c''2 | [G] d'+g'+h'1.5 d'+g'+h'/ d'+g'+h'2 | [Am] e'+a'+c''1.5 e'+a'+c''/ e'+a'+c''2 | [F] f'+a'+c''1.5 f'+a'+c''/ f'+a'+c''2 | " +
+             "[C] e'1.5 d'/ c' g | [G] d'1.5 c'/ h g | [Am] c'1.5 h/ a e' | [F] d'2 c'2 | " +
+             "[C] e'1.5 d'/ c' g | [G] d'1.5 e'/ f' d' | [F] c'1.5 d'/ f' a' | [G] g'2 r2 | " +
+             "[F] f'+a'2 e'+g' c'+f' | [G] d'+g'2 d'+f' h+d' | [C] c'+e'2 e'+g' g'+c'' | [Am] c''2 h'/ a'/ e' | " +
+             "[F] f'+a'2 e'+g' c'+f' | [G] d'+g'2 d'+f' h+d' | [C] e'+g'2 d'+f'/ c'+e'/ [G] h+d' | [C] c'+e'+g'2 r2 | " +
+             "[F] c'+f'+a'2 c'+e'+g' a+c'+f' | [G] h+d'+g'2 h+d'+f' g+h+d' | [C] g+c'+e'2 c'+e'+g' e'+g'+c'' | [Am] e'+a'+c''2 h'/ a'/ e' | " +
+             "[F] c'+f'+a'2 c'+e'+g' a+c'+f' | [G] h+d'+g'2 h+d'+f' g+h+d' | [C] c'+e'+g'2 h+d'+f'/ g+c'+e'/ [G] g+h+d' | [C] e'+g'+c''4",
+      links: ",,c+,c4 | ,,g+,g4 | ,,a+,a4 | ,,f+,f4 | " +
+             ",,c ,,g ,c ,,g | ,,g ,d ,g ,d | ,,a ,e ,a ,e | ,,f ,c ,f ,c | " +
+             ",,c ,,g ,c ,,g | ,,g ,d ,g ,d | ,,f ,c ,f ,c | ,,g ,d ,g ,d | " +
+             ",,f/ ,f/ ,,f/ ,f/ ,,f/ ,f/ ,,f/ ,f/ | ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | " +
+             ",,f/ ,f/ ,,f/ ,f/ ,,f/ ,f/ ,,f/ ,f/ | ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,g/ ,g/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | " +
+             ",,f/ ,f/ ,,f/ ,f/ ,,f/ ,f/ ,,f/ ,f/ | ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | " +
+             ",,f/ ,f/ ,,f/ ,f/ ,,f/ ,f/ ,,f/ ,f/ | ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,g/ ,g/ | ,,c+,c4",
+      dazu: ["Eine Hymne zum Mitsingen in vier Teilen: Vorspiel mit Akkorden, ruhige Strophe (links Grundton – Quinte – Oktave – Quinte in Vierteln), Refrain mit Terzen in der rechten Hand, zweiter Refrain mit vollen Dreiklängen. Links treiben im Refrain Oktaven in Achteln.",
+             "Die Akkordfolge C – G – a-Moll – F ist frei und trägt unzählige Pop- und Rocksongs; Melodie und Satz sind eigene."] },
+    { id: "walzer_em", titel: "Gothic-Walzer in e-Moll", von: "eigenes Stück", art: "rock", stufe: 3, takt: "3/4", tonart: "Em", tempo: 116, eigen: true,
+      noten: "[Em] h'2 c''/ h'/ | [C] g'2 a'/ g'/ | [Am] e'2 fis'/ g'/ | [H7] fis'2 dis' | " +
+             "[Em] e'2 g'/ h'/ | [C] e''2 d''/ c''/ | [H7] h'1.5 a'/ fis' | [Em] e'3 | " +
+             "[Am] c''2 h'/ a'/ | [D] a'2 fis' | [G] h'2 a'/ g'/ | [C] e''2 c'' | " +
+             "[Am] c''2 h'/ a'/ | [H7] h'2 a' | [Em] g'1.5 fis'/ e' | [H7] dis'3 | " +
+             "[Em] h'2 c''/ h'/ | [C] g'2 a'/ g'/ | [Am] e'2 fis'/ g'/ | [H7] fis'2 dis' | " +
+             "[Em] e'2 g'/ h'/ | [C] e''2 d''/ c''/ | [H7] h'1.5 a'/ fis' | [Em] g'+h'+e''3",
+      links: ",,e ,g+,h ,g+,h | ,,c ,e+,g ,e+,g | ,,a ,c+,e ,c+,e | ,,h ,dis+,a ,dis+,a | " +
+             ",,e ,g+,h ,g+,h | ,,c ,e+,g ,e+,g | ,,h ,dis+,a ,dis+,a | ,,e ,g+,h ,g+,h | " +
+             ",,a ,c+,e ,c+,e | ,,d ,fis+,a ,fis+,a | ,,g ,g+,h ,g+,h | ,,c ,e+,g ,e+,g | " +
+             ",,a ,c+,e ,c+,e | ,,h ,dis+,a ,dis+,a | ,,e ,g+,h ,g+,h | ,,h ,dis+,a ,dis+,a | " +
+             ",,e ,g+,h ,g+,h | ,,c ,e+,g ,e+,g | ,,a ,c+,e ,c+,e | ,,h ,dis+,a ,dis+,a | " +
+             ",,e ,g+,h ,g+,h | ,,c ,e+,g ,e+,g | ,,h ,dis+,a ,dis+,a | ,,e+,,h3",
+      dazu: ["Düster und langsam schwingend: Links auf der Eins der tiefe Grundton, auf Zwei und Drei zwei Töne des Akkords eine Oktave höher („Um – pa – pa“). Mit dem rechten Pedal, in jedem Takt neu getreten, verschwimmt das zu einem dunklen Klang.",
+             "Das Dis (Takt 4 und 16) ist der Leitton der harmonischen Moll-Tonleiter und gibt dem Stück seinen unheimlichen Zug zum e. Aufbau: Teil A, Teil B, Teil A."] },
+    { id: "blues_am", titel: "Slow Blues in a-Moll", von: "eigenes Stück im Zwölf-Takt-Schema", art: "rock", stufe: 3, takt: "4/4", tonart: "Am", tempo: 66, nur: "klavier", eigen: true,
+      noten: "[Am] r/ e'/ g'/ a'/ c''1.5 a'/ | g'/ e'/ es'/ d'/ c'2 | r/ e'/ g'/ a'/ c''/ d''/ es''/ e''/ | a'3 r | " +
+             "[Dm] r/ d'/ f'/ a'/ c''1.5 a'/ | f'/ d'/ c'/ a/ d'2 | [Am] r/ e'/ g'/ a'/ c''1.5 a'/ | g'/ e'/ es'/ d'/ c'2 | " +
+             "[F] a'1.5 g'/ f'2 | [E7] gis'/ h'/ d''/ h'/ gis'2 | [Am] a'/ c''/ e''/ c''/ a'/ g'/ e'/ c'/ | [E7] h1.5 d'/ e'/ gis'/ h'/ d''/ | " +
+             "[Am] c'+es'/ c'+e'1.5 a'/ g'/ e'/ c'/ | c'+es'/ c'+e'1.5 r2 | e'+a'/ e'+a'/ r/ e'+a'/ r/ e'+g'/ e'+a' | e'+a'2 r/ a'/ g'/ f'/ | " +
+             "[Dm] d'+f'/ d'+f'/ r/ d'+f'/ r/ c'+f'/ d'+f' | f'+a'2 f'/ d'/ c'/ a/ | [Am] c'+es'/ c'+e'1.5 a'/ g'/ e'/ c'/ | e'+a'2 r2 | " +
+             "[F] f'+a'1.5 f'+a'/ f'+c''2 | [E7] e'+gis'1.5 e'+gis'/ d'+h'2 | [Am] a'/ e'/ c'/ a/ [E7] gis/ h/ d'/ e'/ | [Am] a+c'+e'+a'4",
+      links: ",,a ,e ,g ,e | ,,a ,e ,g ,e | ,,a ,e ,g ,e | ,,a ,e ,g ,e | " +
+             ",,d ,,a ,c ,,a | ,,d ,,a ,c ,,a | ,,a ,e ,g ,e | ,,a ,e ,g ,e | " +
+             ",,f ,c ,es ,c | ,,e ,,h ,d ,,h | ,,a ,e ,g ,e | ,,e ,,h ,d ,,h | " +
+             ",,a ,e ,g ,e | ,,a ,e ,g ,e | ,,a ,e ,g ,e | ,,a ,e ,g ,e | " +
+             ",,d ,,a ,c ,,a | ,,d ,,a ,c ,,a | ,,a ,e ,g ,e | ,,a ,e ,g ,e | " +
+             ",,f ,c ,es ,c | ,,e ,,h ,d ,,h | ,,a ,e ,,e ,d | ,,a+,e4",
+      dazu: ["Langsamer Blues in Moll: zweimal zwölf Takte (a-Moll viermal, d-Moll zweimal, a-Moll zweimal, dann F – E7 – a-Moll – E7). Die Achtel schaukelnd spielen (lang – kurz).",
+             "Links in jedem Takt dieselbe Handform: Grundton, Quinte, kleine Septime, Quinte. Rechts im ersten Durchgang einzelne Linien mit der „Blue Note“ Es, im zweiten Doppelgriffe: Das Es rutscht dabei ins E, wie ein gezogener Ton auf der Gitarre."] },
+    { id: "walking_c", titel: "Walking-Bass-Blues in C", von: "eigenes Stück im Zwölf-Takt-Schema", art: "rock", stufe: 3, takt: "4/4", tonart: "C", tempo: 108, nur: "klavier", eigen: true,
+      noten: "[C7] r/ c'/ es'/ e'/ g'2 | b'/ g'/ es'/ c'/ d'/ c'/ r | r/ c'/ es'/ e'/ g'2 | b'/ a'/ g'/ es'/ e' r | " +
+             "[F7] r/ f'/ as'/ a'/ c''2 | es''/ c''/ as'/ f'/ g'/ f'/ r | [C7] r/ c'/ es'/ e'/ g'2 | b'/ g'/ es'/ c'/ d'/ c'/ r | " +
+             "[G7] h/ d'/ f'/ g'/ h'2 | [F7] a'/ f'/ c'/ as/ a2 | [C7] c'/ es'/ e'/ g'/ a'/ g'/ e'/ c'/ | [G7] d'1.5 h/ g2 | " +
+             "[C7] e'+g'+b'/ e'+g'+b'/ r e'+g'+b'/ r/ e'+g'+b' | e'+g'+b'/ e'+g'+b'/ r e'+g'+b'/ r/ e'+g'+b' | e'+g'+b'/ e'+g'+b'/ r e'+g'+b'/ r/ e'+g'+b' | e'+g'+b'/ e'+g'+b'/ r c''/ b'/ g'/ es'/ | " +
+             "[F7] es'+a'+c''/ es'+a'+c''/ r es'+a'+c''/ r/ es'+a'+c'' | es'+a'+c''/ es'+a'+c''/ r es'+a'+c''/ r/ es'+a'+c'' | [C7] e'+g'+b'/ e'+g'+b'/ r e'+g'+b'/ r/ e'+g'+b' | e'+g'+b'/ e'+g'+b'/ r e'+g'+c''2 | " +
+             "[G7] d'+f'+h'/ d'+f'+h'/ r d'+f'+h'/ r/ d'+f'+h' | [F7] es'+a'+c''/ es'+a'+c''/ r es'+a'+c''/ r/ es'+a'+c'' | [C7] c'/ es'/ e'/ g'/ a'/ g'/ [G7] f'/ d'/ | [C7] e'+g'+c''2 r2",
+      links: ",c ,e ,g ,a | ,b ,a ,g ,e | ,c ,e ,g ,a | ,b ,a ,g ,e | " +
+             ",,f ,,a ,c ,d | ,es ,d ,c ,,a | ,c ,e ,g ,a | ,b ,a ,g ,e | " +
+             ",,g ,,h ,d ,e | ,,f ,,a ,c ,d | ,c ,e ,g ,a | ,f ,e ,d ,,h | " +
+             ",c ,e ,g ,a | ,b ,a ,g ,e | ,c ,e ,g ,a | ,b ,a ,g ,e | " +
+             ",,f ,,a ,c ,d | ,es ,d ,c ,,a | ,c ,e ,g ,a | ,b ,a ,g ,e | " +
+             ",,g ,,h ,d ,e | ,,f ,,a ,c ,d | ,c ,e ,g ,,g | ,c ,,g ,,c2",
+      dazu: ["Die linke Hand „geht“ in Vierteln: im ersten Takt eines Akkords hinauf (Grundton, Terz, Quinte, Sexte), im zweiten über die kleine Septime wieder hinunter. Die Handform bleibt auf C, F und G dieselbe. Erst die linke Hand allein, bis sie läuft.",
+             "Rechts im ersten Durchgang ein Thema mit „Blue Notes“ (Es auf C, As auf F), im zweiten kurze Septakkorde zwischen den Schlägen. Die Achtel schaukelnd spielen (lang – kurz)."] },
+    { id: "surf_am", titel: "Surfrock in a-Moll", von: "eigenes Stück", art: "rock", stufe: 3, takt: "4/4", tonart: "Am", tempo: 160, eigen: true,
+      noten: "[Am] a'/ a'/ a'/ a'/ e'/ e'/ a'/ a'/ | [G] g'/ g'/ g'/ g'/ d'/ d'/ g'/ g'/ | [F] f'/ f'/ f'/ f'/ c'/ c'/ f'/ f'/ | [E] e'/ e'/ gis'/ gis'/ h'/ h'/ gis'/ gis'/ | " +
+             "[Am] c''/ c''/ h'/ h'/ a'/ a'/ e'/ e'/ | [G] h'/ h'/ a'/ a'/ g'/ g'/ d'/ d'/ | [F] a'/ a'/ g'/ g'/ f'/ f'/ c'/ c'/ | [E] gis'/ a'/ h'/ c''/ d''/ c''/ h'/ gis'/ | " +
+             "[Dm] f'1.5 e'/ d'2 | [Am] e'1.5 d'/ c'2 | [E] h1.5 c'/ d'/ c'/ h/ gis/ | [Am] a2 r/ a/ c'/ e'/ | " +
+             "[Dm] f'1.5 e'/ d' f' | [Am] e'1.5 d'/ c' e' | [E] d'1.5 c'/ h gis | [E] e'/ f'/ gis'/ a'/ h'/ c''/ d''/ e''/ | " +
+             "[Am] a'/ a'/ a'/ a'/ e'/ e'/ a'/ a'/ | [G] g'/ g'/ g'/ g'/ d'/ d'/ g'/ g'/ | [F] f'/ f'/ f'/ f'/ c'/ c'/ f'/ f'/ | [E] e'/ e'/ gis'/ gis'/ h'/ h'/ gis'/ gis'/ | " +
+             "[Am] c''/ c''/ h'/ h'/ a'/ a'/ e'/ e'/ | [G] h'/ h'/ a'/ a'/ g'/ g'/ d'/ d'/ | [F] a'/ a'/ g'/ g'/ f'/ f'/ c'/ c'/ | [Am] a'/ a'/ a'/ a'/ e'+a'2",
+      links: ",,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ | ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ | " +
+             ",,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ | ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ | " +
+             ",,d+,d ,,d+,d ,,d+,d ,,d+,d | ,,a+,a ,,a+,a ,,a+,a ,,a+,a | ,,e+,e ,,e+,e ,,e+,e ,,e+,e | ,,a+,a ,,a+,a ,,a+,a ,,a+,a | " +
+             ",,d+,d ,,d+,d ,,d+,d ,,d+,d | ,,a+,a ,,a+,a ,,a+,a ,,a+,a | ,,e+,e ,,e+,e ,,e+,e ,,e+,e | ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ | " +
+             ",,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ | ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ ,,e/ | " +
+             ",,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ | ,,a/ ,,a/ ,,a/ ,,a/ ,,a+,a2",
+      dazu: ["Surfrock lebt von schnell wiederholten Tönen (auf der Gitarre im Wechselschlag gezupft) und der fallenden Akkordfolge a-Moll – G – F – E. Rechts jeden Ton zweimal kurz und locker aus dem Handgelenk, links gleichmäßige Achtel auf dem Grundton.",
+             "Im Mittelteil (Takt 9 bis 16) halbes Tempo im Gefühl: links Oktaven in Vierteln, rechts längere Töne. Der Lauf in Takt 16 nimmt die Töne der harmonischen Moll-Tonleiter von E aus. Auch auf der Gitarre spielbar."] },
+    { id: "saints_rock", titel: "When the Saints – Rock ’n’ Roll", von: "Spiritual aus den USA, eigener Satz", art: "rock", stufe: 3, takt: "4/4", tonart: "C", tempo: 152, nur: "klavier",
+      noten: "c' e' f' | [C] g'4~ | g' c' e' f' | g'4~ | " +
+             "g' c' e' f' | g'2 e'2 | c'2 e'2 | [G7] d'4~ | " +
+             "d' e' e' d' | [C] c'3 c' | e'2 g'2 | [F] g'2 f'2 | " +
+             "f'2 e' f' | [C] g'2 e'2 | c'2 [G7] d'2 | [C] c'4~ | " +
+             "c' c' e' f' | [C] g'2 r/ e'/ f'/ fis'/ | g' c' e' f' | g'2 r/ e'/ f'/ fis'/ | " +
+             "g' c' e' f' | e'+g'2 c'+e'2 | g+c'2 c'+e'2 | [G7] h+d'2 r/ h/ c'/ cis'/ | " +
+             "d' e' e' d' | [C] c'+e'3 c' | c'+e'2 e'+g'2 | [F] g'2 f'2 | " +
+             "f'2 e' f' | [C] e'+g'2 c'+e'2 | g+c'2 [G7] h+d'2 | [C] c'+e'+g'/ c'+e'+g'/ r/ c'+e'+g'/ r/ c'+e'+g'/ c'+e'+g' | " +
+             "c'+e'+g'+c''",
+      links: "r3 | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | " +
+             ",,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,e/ | " +
+             ",,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,e/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,f+,c/ ,,f+,c/ ,,f+,d/ ,,f+,d/ ,,f+,c/ ,,f+,c/ ,,f+,d/ ,,f+,d/ | " +
+             ",,f+,c/ ,,f+,c/ ,,f+,d/ ,,f+,d/ ,,f+,c/ ,,f+,c/ ,,f+,d/ ,,f+,d/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,e/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | " +
+             ",,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | " +
+             ",,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,e/ | " +
+             ",,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,e/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,f+,c/ ,,f+,c/ ,,f+,d/ ,,f+,d/ ,,f+,c/ ,,f+,c/ ,,f+,d/ ,,f+,d/ | " +
+             ",,f+,c/ ,,f+,c/ ,,f+,d/ ,,f+,d/ ,,f+,c/ ,,f+,c/ ,,f+,d/ ,,f+,d/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,e/ | ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ ,,c+,,g/ ,,c+,,g/ ,,c+,,a/ ,,c+,,a/ | " +
+             ",,c+,c",
+      dazu: ["Das alte Spiritual im Gewand des frühen Rock ’n’ Roll: Links Grundton und Quinte in Achteln, auf jedem zweiten Schlag rutscht der Daumen zur Sexte (C+G, C+G, C+A, C+A). Der kleine Finger bleibt liegen.",
+             "Erster Durchgang: die Melodie, wie man sie singt. Zweiter Durchgang: kleine Läufe in den langen Tönen und Terzen in der rechten Hand, zum Schluss gehämmerte Akkorde. Gerade und kräftig spielen."] },
+    { id: "sailor_rock", titel: "Drunken Sailor – Rockfassung", von: "Seemannslied, 19. Jh., eigener Satz", art: "rock", stufe: 3, takt: "4/4", tonart: "Dm", vz: 0, tempo: 132, nur: "klavier",
+      noten: "[Dm] d'+a'/ r/ d'+a'/ r/ d'+a'/ d'+a'/ r | [C] c'+g'/ r/ c'+g'/ r/ c'+g'/ c'+g'/ r | [Dm] a a/ a/ a a/ a/ | a d f a | " +
+             "[C] g g/ g/ g g/ g/ | g c e g | [Dm] a a/ a/ a a/ a/ | a h c' d' | " +
+             "[C] c' a g e | [Dm] d2 d2 | [Dm] a2 a2 | a d f a | " +
+             "[C] g2 g2 | g c e g | [Dm] a2 a2 | a h c' d' | " +
+             "[C] c' a g e | [Dm] d2 d2 | [Dm] a' a'/ a'/ a' a'/ a'/ | a' d' f' a' | " +
+             "[C] g' g'/ g'/ g' g'/ g'/ | g' c' e' g' | [Dm] a' a'/ a'/ a' a'/ a'/ | a' h' c'' d'' | " +
+             "[C] c'' a' g' e' | [Dm] d'2 d'2 | [Dm] d'+a'2 d'+a'2 | a' d' f' a' | " +
+             "[C] c'+g'2 c'+g'2 | g' c' e' g' | [Dm] d'+a'2 d'+a'2 | a' h' c'' d'' | " +
+             "[C] c'' a' g' e' | [Dm] d'+a'+d''2 r2",
+      links: ",,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ | ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ | ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ | ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ | " +
+             ",,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ | ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ | ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ | ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ | " +
+             ",,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ | ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ | ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ | ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ | " +
+             ",,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ | ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ | ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ | ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ | " +
+             ",,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ ,,c/ | ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ ,,d/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | " +
+             ",,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | " +
+             ",,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | " +
+             ",,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ ,,d/ ,d/ | " +
+             ",,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,d+,d2 r2",
+      dazu: ["Das Seemannslied als Rockstück: Nach zwei Takten Powerchords läuft die Melodie zuerst in ihrer Lage, links pumpen Achtel auf D und C. Im zweiten Durchgang liegt die Melodie eine Oktave höher, links springen Oktaven, und auf den langen Tönen greift die rechte Hand leere Quinten (D+A, C+G).",
+             "Das Lied steht in D-Dorisch: wie d-Moll, aber mit H statt B."] },
+    { id: "pianorock_c", titel: "Piano-Rock in C", von: "eigenes Stück", art: "rock", stufe: 4, takt: "4/4", tonart: "C", tempo: 126, nur: "klavier", eigen: true,
+      noten: "[C] e'+g'+c''/ e'+g'+c''/ e'+g'+c''/ e'+g'+c''/ e'+g'+c''/ e'+g'+c''/ f'+a'+c''/ e'+g'+c''/ | [F] f'+a'+c''/ f'+a'+c''/ f'+a'+c''/ f'+a'+c''/ f'+a'+c''/ f'+a'+c''/ f'+b'+d''/ f'+a'+c''/ | [C] e'+g'+c''/ e'+g'+c''/ e'+g'+c''/ e'+g'+c''/ e'+g'+c''/ e'+g'+c''/ f'+a'+c''/ e'+g'+c''/ | [G] d'+g'+h'/ d'+g'+h'/ d'+g'+h'/ d'+g'+h'/ d'+g'+h'/ d'+g'+h'/ e'+g'+c''/ d'+g'+h'/ | " +
+             "[Am] e'+a'+c''/ e'+a'+c''/ e'+a'+c''/ e'+a'+c''/ e'+a'+c''/ e'+a'+c''/ f'+a'+d''/ e'+a'+c''/ | [F] f'+a'+c''/ f'+a'+c''/ f'+a'+c''/ f'+a'+c''/ f'+a'+c''/ f'+a'+c''/ f'+b'+d''/ f'+a'+c''/ | [G] d'+g'+h'/ d'+g'+h'/ d'+g'+h'/ d'+g'+h'/ d'+f'+h'/ d'+f'+h'/ d'+f'+h'/ d'+f'+h'/ | [G] d'+g'+h'2 r/ g'/ a'/ h'/ | " +
+             "[F] c'+c''2 a'/ c''/ d''/ c''/ | [G] h+h'2 g'/ a'/ h'/ d''/ | [C] e'+e''2 d''/ c''/ g'/ e'/ | [Am] a+a'2 r/ a'/ h'/ c''/ | " +
+             "[F] c'+c''2 a'/ c''/ f''/ e''/ | [G] d'+d''2 h'/ d''/ g''/ f''/ | [C] e'+e''1.5 d''/ c''/ h'/ c''/ d''/ | [C] e'+g'+c''2 r2 | " +
+             "[F] f'+a'+c''/ f'+a'+c''/ f'+a'+c''/ f'+a'+c''/ f'+a'+c''/ f'+a'+c''/ f'+b'+d''/ f'+a'+c''/ | [C] e'+g'+c''4",
+      links: ",,c+,c ,,c+,c ,,d+,d ,,e+,e | ,,f+,f ,,f+,f ,,e+,e ,,d+,d | ,,c+,c ,,c+,c ,,e+,e ,,fis+,fis | ,,g+,g ,,g+,g ,,g+,g ,,gis+,gis | " +
+             ",,a+,a ,,a+,a ,,g+,g ,,g+,g | ,,f+,f ,,f+,f ,,f+,f ,,fis+,fis | ,,g+,g ,,g+,g ,,g+,g ,,g+,g | ,,g+,g2 r2 | " +
+             ",,f/ ,f/ ,,f/ ,f/ ,,f/ ,f/ ,,f/ ,f/ | ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | " +
+             ",,f/ ,f/ ,,f/ ,f/ ,,f/ ,f/ ,,f/ ,f/ | ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,c+,c2 r2 | " +
+             ",,f+,f ,,f+,f ,,f+,f ,,f+,f | ,,c+,c4",
+      dazu: ["Rock, bei dem das Klavier die Band anführt: In der Strophe hämmert die rechte Hand Dreiklänge in Achteln, auf der vorletzten Achtel kurz der Nachbarakkord (über C das F, über F das B). Locker aus dem Handgelenk, nicht aus dem Arm.",
+             "Links Oktaven in Vierteln, die zum nächsten Akkord hinlaufen (C – D – E – F, G – Gis – A). Im Refrain die Melodie rechts mit Oktaven auf den langen Tönen, links springende Oktaven in Achteln."] },
+    { id: "gothic_dm", titel: "Gothic-Riff in d-Moll", von: "eigenes Stück", art: "rock", stufe: 4, takt: "4/4", tonart: "Dm", tempo: 112, nur: "klavier", eigen: true,
+      noten: "[Dm] d+d'/ d+d'/ f+f'/ e+e'/ d+d'/ cis+cis'/ d+d'/ ,a+a/ | [B] ,b+b/ ,b+b/ d+d'/ c+c'/ ,b+b/ ,a+a/ ,b+b/ f+f'/ | [Gm] ,g+g/ ,g+g/ ,b+b/ ,a+a/ ,g+g/ ,fis+fis/ ,g+g/ d+d'/ | [A] ,a+a/ ,a+a/ cis+cis'/ e+e'/ a+a'/ g+g'/ f+f'/ e+e'/ | " +
+             "[Dm] d+d'/ d+d'/ f+f'/ e+e'/ d+d'/ cis+cis'/ d+d'/ ,a+a/ | [B] ,b+b/ ,b+b/ d+d'/ c+c'/ ,b+b/ ,a+a/ ,b+b/ f+f'/ | [Gm] ,g+g/ ,g+g/ ,b+b/ ,a+a/ ,g+g/ ,fis+fis/ ,g+g/ d+d'/ | [A] ,a+a/ ,a+a/ cis+cis'/ e+e'/ a+a'/ g+g'/ f+f'/ e+e'/ | " +
+             "[Dm] a'2 d''2 | [B] f''1.5 e''/ d''2 | [F] c''2 a' c'' | [C] e''2 g'2 | " +
+             "[Gm] b'2 a'/ g'/ d'' | [Dm] f''1.5 e''/ d'' a' | [A] cis''2 e''2 | a'2 r/ a/ cis'/ e'/ | " +
+             "[Dm] d+d'/ d+d'/ f+f'/ e+e'/ d+d'/ cis+cis'/ d+d'/ ,a+a/ | [B] ,b+b/ ,b+b/ d+d'/ c+c'/ ,b+b/ ,a+a/ ,b+b/ f+f'/ | [Gm] ,g+g/ ,g+g/ ,b+b/ ,a+a/ ,g+g/ ,fis+fis/ ,g+g/ d+d'/ | [A] ,a+a/ ,a+a/ cis+cis'/ e+e'/ a+a'/ g+g'/ f+f'/ e+e'/ | " +
+             "[Dm] d+d'/ d+d'/ f+f'/ e+e'/ d+d'/ cis+cis'/ d+d'/ ,a+a/ | [B] ,b+b/ ,b+b/ d+d'/ c+c'/ ,b+b/ ,a+a/ ,b+b/ f+f'/ | [Gm] ,g+g/ ,g+g/ ,b+b/ ,a+a/ ,g+g/ ,fis+fis/ ,g+g/ d+d'/ | [Dm] d+d'/ d+d'/ f+f'/ e+e'/ d+f+a+d'2",
+      links: ",,d+,d/ ,,d/ ,,d/ ,,d/ ,,d+,d/ ,,d/ ,,d/ ,,d/ | ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | " +
+             ",,d+,d/ ,,d/ ,,d/ ,,d/ ,,d+,d/ ,,d/ ,,d/ ,,d/ | ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | " +
+             ",,d+,d4 | ,,b+,b4 | ,,f+,f4 | ,,c+,c4 | " +
+             ",,g+,g4 | ,,d+,d4 | ,,a+,a4 | ,,a+,a2 r2 | " +
+             ",,d+,d/ ,,d/ ,,d/ ,,d/ ,,d+,d/ ,,d/ ,,d/ ,,d/ | ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | " +
+             ",,d+,d/ ,,d/ ,,d/ ,,d/ ,,d+,d/ ,,d/ ,,d/ ,,d/ | ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ ,,b/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | ,,d/ ,,d/ ,,d/ ,,d/ ,,d+,d2",
+      dazu: ["Ein dunkles Riff in harmonischem Moll (mit Cis statt C): Rechts jeder Ton als Oktave, Daumen und kleiner Finger, die Hand bleibt dabei locker. Links pumpen Achtel auf dem tiefen Grundton, auf der Eins und der Drei von d-Moll mit Oktave.",
+             "Aufbau: Riff zweimal, Mittelteil mit getragener Melodie über liegenden Oktaven (ab Takt 9), dann wieder das Riff. Erst langsam und mit Metronom; zum Üben das Riff zuerst nur mit einzelnen Tönen."] },
+    { id: "diesirae", titel: "Dies irae – Gothic-Rock", von: "eigenes Stück über den Anfang des gregorianischen „Dies irae“ (13. Jh.)", art: "rock", stufe: 4, takt: "4/4", tonart: "Dm", tempo: 96, nur: "klavier", dicht: 0.7, eigen: true,
+      noten: "[Dm] f'2 [A] e'2 | [Dm] f'2 [B] d'2 | [C] e'2 [F] c'2 | [Gm] d'2 [Dm] d'2 | " +
+             "[Dm] f'+f''2 [A] e'+e''2 | [Dm] f'+f''2 [B] d'+d''2 | [C] e'+e''2 [F] c'+c''2 | [Gm] d'+d''2 [Dm] d'+d''2 | " +
+             "[Dm] d''// a'// f'// a'// d''// a'// f'// a'// d''// a'// f'// a'// d''// a'// f'// a'// | [B] d''// b'// f'// b'// d''// b'// f'// b'// d''// b'// f'// b'// d''// b'// f'// b'// | [Gm] d''// b'// g'// b'// d''// b'// g'// b'// d''// b'// g'// b'// d''// b'// g'// b'// | [A] cis''// a'// e'// a'// cis''// a'// e'// a'// cis''// a'// e'// a'// cis''// a'// e'// a'// | " +
+             "[Dm] f''// d''// a'// d''// f''// d''// a'// d''// f''// d''// a'// d''// f''// d''// a'// d''// | [C] e''// c''// g'// c''// e''// c''// g'// c''// e''// c''// g'// c''// e''// c''// g'// c''// | [B] d''// b'// f'// b'// d''// b'// f'// b'// [A] cis''// a'// e'// a'// cis''// a'// e'// a'// | [A] e''// cis''// a'// cis''// e''// cis''// a'// cis''// a'2 | " +
+             "[Dm] a'+d''+f''2 [A] a'+cis''+e''2 | [Dm] a'+d''+f''2 [B] f'+b'+d''2 | [C] g'+c''+e''2 [F] f'+a'+c''2 | [Gm] g'+b'+d''2 [Dm] f'+a'+d''2 | " +
+             "[Dm] f'2 [A] e'2 | [Dm] f'2 [B] d'2 | [C] e'2 [F] c'2 | [Dm] d+a+d'4",
+      links: ",,d/ ,,d/ ,,d/ ,,d/ ,,a/ ,,a/ ,,a/ ,,a/ | ,,d/ ,,d/ ,,d/ ,,d/ ,,b/ ,,b/ ,,b/ ,,b/ | ,,c/ ,,c/ ,,c/ ,,c/ ,,f/ ,,f/ ,,f/ ,,f/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,d/ ,,d/ ,,d/ ,,d/ | " +
+             ",,d/ ,,d/ ,,d/ ,,d/ ,,a/ ,,a/ ,,a/ ,,a/ | ,,d/ ,,d/ ,,d/ ,,d/ ,,b/ ,,b/ ,,b/ ,,b/ | ,,c/ ,,c/ ,,c/ ,,c/ ,,f/ ,,f/ ,,f/ ,,f/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,d/ ,,d/ ,,d/ ,,d/ | " +
+             ",,d+,d2 ,,d+,d2 | ,,b+,b2 ,,b+,b2 | ,,g+,g2 ,,g+,g2 | ,,a+,a2 ,,a+,a2 | " +
+             ",,d+,d2 ,,d+,d2 | ,,c+,c2 ,,c+,c2 | ,,b+,b2 ,,a+,a2 | ,,a+,a4 | " +
+             ",,d/ ,,d/ ,,d/ ,,d/ ,,a/ ,,a/ ,,a/ ,,a/ | ,,d/ ,,d/ ,,d/ ,,d/ ,,b/ ,,b/ ,,b/ ,,b/ | ,,c/ ,,c/ ,,c/ ,,c/ ,,f/ ,,f/ ,,f/ ,,f/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,d/ ,,d/ ,,d/ ,,d/ | " +
+             ",,d+,d2 ,,a+,a2 | ,,d+,d2 ,,b+,b2 | ,,c+,c2 ,,f+,f2 | ,,d+,d4",
+      dazu: ["Die acht Töne F – E – F – D – E – C – D – D sind der Anfang des „Dies irae“, eines Gesangs aus dem Mittelalter über den Tag des Gerichts. Seitdem stehen sie in Musik und Film für Tod und Unheil. Der Satz darum herum ist ein eigenes Stück.",
+             "Aufbau: das Thema einstimmig, dann in Oktaven, ein Mittelteil mit gebrochenen Akkorden in Sechzehnteln wie auf der Orgel (links liegende Oktaven), dann das Thema mit vollen Akkorden und zum Schluss leise einstimmig. Links pumpen tiefe Achtel, je zwei Schläge auf einem Ton."] },
+    { id: "greensleeves_rock", titel: "Greensleeves – Rockballade", von: "Volkslied aus England, 16. Jh., eigener Satz", art: "rock", stufe: 3, takt: "3/4", tonart: "Am", tempo: 96, nur: "klavier",
+      noten: "a | [Am] c'2 d' | e'1.5 fis'/ e' | [G] d'2 h | " +
+             "g1.5 a/ h | [Am] c'2 a | a1.5 gis/ a | [E7] h2 gis | " +
+             "e2 a | [Am] c'2 d' | e'1.5 fis'/ e' | [G] d'2 h | " +
+             "g1.5 a/ h | [Am] c'1.5 h/ a | [E7] gis1.5 fis/ gis | [Am] a3~ | " +
+             "a3 | [C] g'3 | g'1.5 fis'/ e' | [G] d'2 h | " +
+             "g1.5 a/ h | [Am] c'2 a | a1.5 gis/ a | [E7] h2 gis | " +
+             "e3 | [C] g'3 | g'1.5 fis'/ e' | [G] d'2 h | " +
+             "g1.5 a/ h | [Am] c'1.5 h/ a | [E7] gis1.5 fis/ gis | [Am] a3~ | " +
+             "a2",
+      links: "r | ,,a/ ,e/ ,a/ ,e/ ,a/ ,e/ | ,,a/ ,e/ ,a/ ,e/ ,a/ ,e/ | ,,g/ ,d/ ,g/ ,d/ ,g/ ,d/ | " +
+             ",,g/ ,d/ ,g/ ,d/ ,g/ ,d/ | ,,a/ ,e/ ,a/ ,e/ ,a/ ,e/ | ,,a/ ,e/ ,a/ ,e/ ,a/ ,e/ | ,,e/ ,,h/ ,e/ ,,h/ ,d/ ,,h/ | " +
+             ",,e/ ,,h/ ,e/ ,,h/ ,d/ ,,h/ | ,,a/ ,e/ ,a/ ,e/ ,a/ ,e/ | ,,a/ ,e/ ,a/ ,e/ ,a/ ,e/ | ,,g/ ,d/ ,g/ ,d/ ,g/ ,d/ | " +
+             ",,g/ ,d/ ,g/ ,d/ ,g/ ,d/ | ,,a/ ,e/ ,a/ ,e/ ,a/ ,e/ | ,,e/ ,,h/ ,e/ ,,h/ ,d/ ,,h/ | ,,a/ ,e/ ,a/ ,e/ ,a/ ,e/ | " +
+             ",,a/ ,e/ ,a/ ,e/ ,a/ ,e/ | ,,c+,,g ,,c+,,g ,,c+,,g | ,,c+,,g ,,c+,,g ,,c+,,g | ,,g+,d ,,g+,d ,,g+,d | " +
+             ",,g+,d ,,g+,d ,,g+,d | ,,a+,e ,,a+,e ,,a+,e | ,,a+,e ,,a+,e ,,a+,e | ,,e+,,h ,,e+,,h ,,e+,,h | " +
+             ",,e+,,h ,,e+,,h ,,e+,,h | ,,c+,,g ,,c+,,g ,,c+,,g | ,,c+,,g ,,c+,,g ,,c+,,g | ,,g+,d ,,g+,d ,,g+,d | " +
+             ",,g+,d ,,g+,d ,,g+,d | ,,a+,e ,,a+,e ,,a+,e | ,,e+,,h ,,e+,,h ,,e+,,h | ,,a+,e ,,a+,e ,,a+,e | " +
+             ",,a+,e2",
+      dazu: ["Das alte Lied als dunkle Rockballade: In der Strophe zerlegt die linke Hand jeden Akkord in Achteln (Grundton, Quinte, Oktave), im Refrain „Greensleeves was all my joy“ schlägt sie Quinten auf jedem Schlag, wie eine verzerrte Gitarre.",
+             "Das Gis ist der Leitton von a-Moll; es macht die Melodie so wehmütig. Mit Pedal in der Strophe, ohne Pedal im Refrain."] },
+    { id: "kl_rockbass", titel: "Rock-Begleitung für die linke Hand", von: "Übung", art: "technik", stufe: 2, takt: "4/4", tonart: "Am", tempo: 100, nur: "klavier",
+      noten: "[Am] a+c'+e'4 | [F] a+c'+f'4 | [C] g+c'+e'4 | [G] g+h+d'4 | " +
+             "[Am] a+c'+e'4 | [F] a+c'+f'4 | [C] g+c'+e'4 | [G] g+h+d'4 | " +
+             "[Am] a+c'+e'4 | [F] a+c'+f'4 | [C] g+c'+e'4 | [G] g+h+d'4 | " +
+             "[Am] a+c'+e'4 | [F] a+c'+f'4 | [C] g+c'+e'4 | [G] g+h+d'4 | " +
+             "[Am] a+c'+e'4",
+      links: ",,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ ,,a/ | ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ ,,f/ | ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ ,c/ | ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ ,,g/ | " +
+             ",,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ ,,a/ ,a/ | ,,f/ ,f/ ,,f/ ,f/ ,,f/ ,f/ ,,f/ ,f/ | ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ ,,c/ ,c/ | ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ ,,g/ ,g/ | " +
+             ",,a+,e ,,a+,e ,,a+,e ,,a+,e | ,,f+,c ,,f+,c ,,f+,c ,,f+,c | ,c+,g ,c+,g ,c+,g ,c+,g | ,,g+,d ,,g+,d ,,g+,d ,,g+,d | " +
+             ",,a+,e/ ,,a+,e/ ,,a+,fis/ ,,a+,fis/ ,,a+,e/ ,,a+,e/ ,,a+,fis/ ,,a+,fis/ | ,,f+,c/ ,,f+,c/ ,,f+,d/ ,,f+,d/ ,,f+,c/ ,,f+,c/ ,,f+,d/ ,,f+,d/ | ,c+,g/ ,c+,g/ ,c+,a/ ,c+,a/ ,c+,g/ ,c+,g/ ,c+,a/ ,c+,a/ | ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,e/ ,,g+,d/ ,,g+,d/ ,,g+,e/ ,,g+,e/ | " +
+             ",,a+,e4",
+      dazu: ["Vier Begleitungen aus den Rockstücken der Sammlung, je vier Takte über a-Moll – F – C – G; rechts liegt nur der Akkord. Takt 1 bis 4: Pump (Achtel auf dem Grundton). Takt 5 bis 8: springende Oktaven. Takt 9 bis 12: Quinten auf jedem Schlag (Powerchord). Takt 13 bis 16: Rock ’n’ Roll (Quinte, dann Sexte).",
+             "Jede Begleitung zuerst langsam, bis sie ohne Hinsehen läuft; dann das Stück dazu nehmen, in dem sie vorkommt: Erster Rock, Punkrock, Garagenrock, When the Saints."] },
     // ---------- dritte Runde: weitere Lieder mit wenigen Akkorden, zwei klassische Themen ----------
     { id: "skip", titel: "Skip to My Lou", von: "Tanzlied aus den USA, 19. Jh.", art: "kinder", stufe: 1, takt: "4/4", tonart: "C", tempo: 112,
       noten: "[C] e e c c | e e g2 | [G7] d d ,h ,h | d d f2 | [C] e e c c | e e g2 | [G7] d e/ f/ e d | [C] c2 c2",
@@ -627,8 +878,25 @@ var LIEDER = {
     if (f.satz && !l.links && !l.leicht) return false;
     if (f.leicht && !l.leicht) return false;
     if (f.text && !l.text) return false;
-    if (f.suche) { var s = String(f.suche).toLowerCase().trim(); if (s && (l.titel + " " + (l.titel2 || "") + " " + l.von + " " + this.ARTEN[l.art]).toLowerCase().indexOf(s) < 0) return false; }
+    if (f.suche) {                                                              // jedes Wort muss vorkommen; Umlaute, Akzente und Satzzeichen zaehlen nicht
+      var w = this.einfach(f.suche).split(" ").filter(Boolean), heu = this.suchtext(l);
+      for (var i = 0; i < w.length; i++) if (heu.indexOf(w[i]) < 0) return false;
+    }
     return true;
+  },
+  // Text fuer die Suche vereinfachen: klein, ohne Akzente und Satzzeichen; aus ä wird ae (mit ohneUmlaut: a), aus ß ss
+  einfach: function (s, ohneUmlaut) {
+    s = String(s || "").toLowerCase().replace(/ß/g, "ss");
+    s = ohneUmlaut ? s.replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u") : s.replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue");
+    if (s.normalize) s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+    s = s.replace(/(^|[^a-z])([a-h](?:is|es|s)?)[\s-]+(moll|dur)(?![a-z])/g, "$1$2$3");      // „a-Moll“, „a moll“ und „amoll“ gleich behandeln
+    return s.replace(/[^0-9a-z\u0080-\uffff]+/g, " ").replace(/[’‘“”„«»–—…·]/g, " ").replace(/\s+/g, " ").trim();
+  },
+  // alles, wonach man ein Lied finden kann: Titel, Originaltitel, Herkunft, Genre, Tonart; „fuer elise“ und „fur elise“ finden beide „Für Elise“
+  suchtext: function (l) {
+    if (l._such) return l._such;
+    var roh = l.titel + " " + (l.titel2 || "") + " " + l.von + " " + this.ARTEN[l.art] + " " + this.TONART[l.tonart] + (l.eigen ? " eigenes stueck" : "");
+    return (l._such = " " + this.einfach(roh) + " " + this.einfach(roh, true) + " ");
   },
   filter: function (f) { var self = this; return this.liste.filter(function (l) { return self.passt(l, f); }); },
   finde: function (id) { for (var i = 0; i < this.liste.length; i++) if (this.liste[i].id === id) return this.liste[i]; return null; },
@@ -930,8 +1198,25 @@ var LEICHT = {
   largo: ",c+,g4 | ,,a+,e4 | ,,g+,d4 | ,,g+,d4 | ,c+,g4 | ,,a+,e4 | ,,g+,d4 | ,c+,g4 | ,,a+,e4 | ,,a+,e4 | ,,a+,e2 ,,g+,d2 | ,,a+,e4 | ,c+,g4 | ,,a+,e4 | ,,g+,d4 | ,c+,g4",
   zwei: ",,a+,e4 | ,e+,h4 | ,,a+,e4 | ,e+,h4 | ,,a+,e4 | ,e+,h4 | ,e+,h4 | ,,a+,e4",
   kl_quinten: ",c+,g4 | ,c+,g4 | ,f+c4 | ,c+,g4 | ,g+d4 | ,c+,g4",
-  kl_fuenf: ",c ,d ,e ,f | ,g ,f ,e ,d | ,c ,e ,g ,e | ,c4"
+  kl_fuenf: ",c ,d ,e ,f | ,g ,f ,e ,d | ,c ,e ,g ,e | ,c4",
+  // Rockstuecke (Dezember 2026): ein Grundton je Takt
+  rock_einstieg: ",,a4 | ,,f4 | ,c4 | ,,g4 | ,,a4 | ,,f4 | ,,g4 | ,,a4 | ,,f4 | ,,g4 | ,,a4 | ,,a4 | ,,f4 | ,,g4 | ,,a2 ,,g2 | ,,a4 | ,,a4 | ,,f4 | ,c4 | ,,g4 | ,,a4 | ,,f4 | ,,g4 | ,,a+,e4",
+  punk_g: ",,g4 | ,c4 | ,d4 | ,,g4 | ,,g4 | ,c4 | ,d2 ,c2 | ,,g4 | ,,e4 | ,c4 | ,,g4 | ,d4 | ,,e4 | ,c4 | ,d4 | ,,g4 | ,,g4 | ,c4 | ,d4 | ,,g4 | ,,g4 | ,c4 | ,d2 ,c2 | ,,g4 | ,,e4 | ,c4 | ,,g4 | ,d4 | ,,e4 | ,c4 | ,d4 | ,,g+,d2 r2",
+  garage_d: ",d4 | ,c4 | ,,g4 | ,d2 ,d/ ,c/ ,d | ,d4 | ,c4 | ,,g4 | ,d2 ,d/ ,c/ ,d | ,d4 | ,c4 | ,,g4 | ,d4 | ,d4 | ,c4 | ,,g4 | ,,a4 | ,,g4 | ,,a4 | ,,g4 | ,,a4 | ,d4 | ,c4 | ,,g4 | ,d+,a4",
+  walzer_em: ",,e3 | ,c3 | ,,a3 | ,,h3 | ,,e3 | ,c3 | ,,h3 | ,,e3 | ,,a3 | ,d3 | ,,g3 | ,c3 | ,,a3 | ,,h3 | ,,e3 | ,,h3 | ,,e3 | ,c3 | ,,a3 | ,,h3 | ,,e3 | ,c3 | ,,h3 | ,,e+,,h3",
+  surf_am: ",,a4 | ,,g4 | ,,f4 | ,,e4 | ,,a4 | ,,g4 | ,,f4 | ,,e4 | ,d4 | ,,a4 | ,,e4 | ,,a4 | ,d4 | ,,a4 | ,,e4 | ,,e4 | ,,a4 | ,,g4 | ,,f4 | ,,e4 | ,,a4 | ,,g4 | ,,f4 | ,,a2 ,,a+,e2"
 };
 Object.keys(LEICHT).forEach(function (id) { LIEDER.finde(id).leicht = LEICHT[id]; });
+
+// ---------- Neu dazugekommen ----------
+// Datum der Runde, in der ein Lied in die Sammlung kam; das Liederbuch zeigt danach „neu“ und ordnet nach „neueste zuerst“.
+// Nur die juengeren Runden stehen hier. Neue Lieder mit dem Datum ihres Pull Requests anhaengen.
+var SEIT = {
+  "2026-12-12": ["menuett_g", "musette", "schumann_melodie", "soldatenmarsch", "wilder_reiter", "candeur", "arabeske", "gymnopedie", "clementi"],
+  "2026-12-16": ["boogie_c", "rocknroll_g", "ballade_am", "riff_em", "korobeiniki"],
+  "2026-12-20": ["rock_einstieg", "punk_g", "garage_d", "hymne_c", "walzer_em", "blues_am", "walking_c", "surf_am", "saints_rock", "sailor_rock",
+                 "pianorock_c", "gothic_dm", "diesirae", "greensleeves_rock", "kl_rockbass"]
+};
+Object.keys(SEIT).forEach(function (d) { SEIT[d].forEach(function (id) { LIEDER.finde(id).seit = d; }); });
 
 LIEDER.liste.sort(function (a, b) { return a.stufe - b.stufe; });      // nach Stufen ordnen; innerhalb einer Stufe bleibt die Reihenfolge der Datei
