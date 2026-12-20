@@ -213,7 +213,8 @@ function tEinbauen(s, typ, zellen) {
     for (i = 0; i < voll.length; i++) s.feld.unshift(tLeereZeile());                    // ... leere oben nach
     var n = voll.length;
     s.kombo++;
-    var tetris = n === 4, b2bBonus = tetris && s.b2b ? 1 : 0;
+    var tetris = n === 4, b2bBonus = tetris && s.b2b ? 1 : 0, ruehrei = 0;
+    kopie.forEach(function (r) { r.forEach(function (v) { if (v === T_EI) ruehrei++; }); });   // geraeumte Eier: Ruehrei
     var leer = true;
     for (y = 0; y < s.feld.length && leer; y++) for (x = 0; x < T_B; x++) if (s.feld[y][x]) { leer = false; break; }
     var angriff = T_ANGRIFF[n] + T_KOMBO[Math.min(s.kombo, T_KOMBO.length - 1)] + b2bBonus + (leer ? T_PC_BONUS : 0);
@@ -221,7 +222,7 @@ function tEinbauen(s, typ, zellen) {
     s.punkte += [0, 100, 300, 500, 800][n] * s.level + (s.kombo > 0 ? 50 * s.kombo * s.level : 0);
     s.linien += n;
     s.level = Math.min(15, 1 + Math.floor(s.linien / 10));
-    s.ev.push({ art: "zeilen", reihen: voll, farben: kopie, n: n, kombo: s.kombo, b2b: b2bBonus > 0, leer: leer, angriff: angriff });
+    s.ev.push({ art: "zeilen", reihen: voll, farben: kopie, n: n, kombo: s.kombo, b2b: b2bBonus > 0, leer: leer, angriff: angriff, ruehrei: ruehrei });
     // Angriff verrechnet zuerst mit Eiern, die gerade ankommen wollten
     while (angriff > 0 && s.eingehend.length) {
       var e = s.eingehend[0], ab = Math.min(angriff, e.n);

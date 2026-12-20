@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { vermittlerStarten } from "./vermittler.mjs";
 
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ART = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".mp3": "audio/mpeg" };
@@ -632,6 +633,76 @@ for (const [breite, hoehe] of [[1280, 800], [390, 780]]) {
 }
 await browser.close();
 
+// ---------- Startseite und Tetris: zuletzt geöffnet, Zurück-Taste, Huhn, Rührei, zu zweit verbinden (Nummer, Link, ohne Internet) ----------
+// Zwei Seiten im selben Browser spielen zwei Handys. Die öffentlichen Vermittler ersetzt tests/vermittler.mjs (window.SPIELE_VERMITTLER).
+if (!NUR || /index|tetris/.test(NUR)) {
+  const vermittler = await vermittlerStarten();
+  const zwei = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required", "--disable-features=WebRtcHideLocalIpsWithMdns"] });
+  const fenster = await zwei.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, serviceWorkers: "block" });
+  await fenster.addInitScript(url => { window.SPIELE_VERMITTLER = [url]; }, vermittler.url);
+  const seite = async name => { const s = await fenster.newPage(); s.on("pageerror", e => fehler.push("Tetris " + name + ": Fehler im Skript: " + e.message));
+    s.on("console", m => { if ((m.type() === "error" || m.type() === "warning") && !/Service Worker registration blocked/.test(m.text())) fehler.push("Tetris " + name + ": Konsole: " + m.text()); }); return s; };
+  const imSpiel = s => s.waitForFunction(() => window.SPIELE.S.phase === "zahl" || window.SPIELE.S.phase === "lauf", null, { timeout: 20000 }).then(() => true, () => false);
+  try {
+    const A = await seite("Gastgeber"), G = await seite("Gast"), wo = "Tetris zu zweit";
+    // Startseite: Kacheln in drei Gruppen, "Zuletzt" merkt sich Tetris, Zurück-Taste führt aus Tetris zur Startseite
+    await A.goto(BASIS + "index.html?test"); await A.waitForTimeout(300);
+    pruefe(await A.evaluate(() => document.querySelectorAll("#menu .gruppe-k").length === 3 && document.querySelectorAll("#menu .kachel").length === 12 && document.getElementById("zuletzt").classList.contains("weg")), "Startseite: Gruppen oder Kacheln fehlen");
+    await A.click("#kTetris");
+    pruefe(await A.evaluate(() => location.hash === "#tetris" && !document.getElementById("tmenu").classList.contains("weg")), "Startseite: Tetris öffnet sich nicht");
+    await A.goBack(); await A.waitForTimeout(200);
+    pruefe(await A.evaluate(() => !document.getElementById("menu").classList.contains("weg") && /Tetris/.test(document.getElementById("zuletztListe").textContent)), "Startseite: Zurück-Taste oder „Zuletzt“ geht nicht");
+    // Allein mit Huhn: das Huhn legt Eier; geräumte Eier geben Rührei
+    await A.goto(BASIS + "index.html?test#tetris"); await A.waitForTimeout(300);
+    await A.click("#mHuhn"); await A.click("#bAllein");
+    const huhn = await A.evaluate(() => { const T = window.SPIELE; T.eingefroren = true; T.step(0.05, 40); T.S.huhn.t = 0.01; T.step(0.05, 2);
+      const r = { gelegt: T.S.huhn.gelegt, kommen: tEierAnzahl(T.S.s) };
+      const s = tNeu(5); s.feld[21] = s.feld[21].map((v, x) => x ? T_EI : 0); tEinbauen(s, "I", [[0, 18], [0, 19], [0, 20], [0, 21]]);
+      r.ruehrei = (s.ev.find(e => e.art === "zeilen") || {}).ruehrei; T.insMenue(); T.eingefroren = false; return r; });
+    pruefe(huhn.gelegt >= 1 && huhn.kommen >= 1 && huhn.ruehrei === 9, "Tetris mit Huhn: Huhn legt nicht oder kein Rührei: " + JSON.stringify(huhn));
+    // Mit Internet: Gastgeber lädt ein, Gast gibt die Nummer ein
+    await A.fill("#name", "Papa"); await A.click("#bHost");
+    await A.waitForFunction(() => /Warte/.test(document.getElementById("einladStatus").textContent), null, { timeout: 8000 }).catch(() => fehler.push(wo + ": Vermittlung meldet sich nicht"));
+    const nummer = await A.evaluate(() => document.getElementById("nummer").textContent);
+    await G.goto(BASIS + "index.html?test#tetris"); await G.waitForTimeout(300);
+    await G.fill("#name", "Kind"); await G.click("#bGast"); await G.fill("#nummerEin", nummer);
+    const verbunden = (await imSpiel(A)) && (await imSpiel(G));
+    pruefe(/^\d{4}$/.test(nummer) && verbunden, wo + ": Verbinden mit der Spielnummer geht nicht (Nummer " + nummer + ")");
+    if (verbunden) {
+      pruefe(await A.evaluate(() => window.SPIELE.S.gegnerName === "Kind" && !VERB.vermittlung) && await G.evaluate(() => window.SPIELE.S.gegnerName === "Papa" && !VERB.vermittlung), wo + ": Namen fehlen oder die Vermittlung bleibt offen");
+      await A.evaluate(() => window.SPIELE.grussSchicken(2));
+      await G.waitForFunction(() => /🐔\s*Papa/.test(document.getElementById("grussAnzeige").textContent), null, { timeout: 3000 }).catch(() => fehler.push(wo + ": Gruß kommt nicht an"));
+      await G.waitForFunction(() => window.SPIELE.S.phase === "lauf", null, { timeout: 5000 });
+      await A.evaluate(() => VERB.senden({ t: "e", n: 2, l: 3 }));
+      await G.waitForFunction(() => tEierAnzahl(window.SPIELE.S.s) === 2, null, { timeout: 3000 }).catch(() => fehler.push(wo + ": Eier kommen nicht an"));
+      await G.evaluate(() => { const s = window.SPIELE.S.s; s.feld[3][4] = 1; tSterben(s); });
+      await A.waitForFunction(() => window.SPIELE.S.ende && window.SPIELE.S.ende.art === "gewonnen", null, { timeout: 4000 }).catch(() => fehler.push(wo + ": Sieg kommt beim Gastgeber nicht an"));
+    }
+    // Mit Internet: Gast kommt über den Link im QR-Code (#t=Nummer)
+    await A.evaluate(() => window.SPIELE.insMenue()); await G.evaluate(() => window.SPIELE.insMenue());
+    await A.click("#bHost");
+    await A.waitForFunction(() => /Warte/.test(document.getElementById("einladStatus").textContent), null, { timeout: 8000 }).catch(() => {});
+    const L = await seite("Gast über Link");
+    await L.goto(BASIS + "index.html?test#t=" + await A.evaluate(() => document.getElementById("nummer").textContent));
+    pruefe((await imSpiel(A)) && (await imSpiel(L)), wo + ": Beitritt über den Link mit #t= geht nicht");
+    await L.close();
+    // Ohne Internet: zwei Codes, hier als Text eingefügt
+    await A.evaluate(() => window.SPIELE.insMenue()); await G.evaluate(() => window.SPIELE.insMenue());
+    await A.click("#bHost"); await A.click("#bOhneNetz");
+    await A.waitForFunction(() => /^T1\./.test(document.getElementById("zeigText").value), null, { timeout: 8000 });
+    await G.click("#bGast"); await G.click("#bOhneNetz2");
+    await G.fill("#einText", await A.evaluate(() => document.getElementById("zeigText").value)); await G.click("#bUebernehmen");
+    await G.waitForFunction(() => /^T1\./.test(document.getElementById("zeigText").value) && !document.getElementById("zeigen").classList.contains("weg"), null, { timeout: 8000 });
+    await A.click("#bWeiter"); await A.fill("#einText", await G.evaluate(() => document.getElementById("zeigText").value)); await A.click("#bUebernehmen");
+    pruefe((await imSpiel(A)) && (await imSpiel(G)), wo + ": Verbinden ohne Internet (zwei Codes) geht nicht");
+    // Falsche Nummer: klare Meldung statt endlosem Warten
+    await G.evaluate(() => window.SPIELE.insMenue()); await A.evaluate(() => window.SPIELE.insMenue());
+    await G.click("#bGast"); await G.fill("#nummerEin", "1000");
+    await G.waitForFunction(() => /Kein Spiel mit der Nummer 1000/.test(document.getElementById("mitStatus").textContent), null, { timeout: 30000 }).catch(() => fehler.push(wo + ": keine Meldung bei falscher Nummer"));
+  } catch (e) { fehler.push("Tetris zu zweit: abgebrochen: " + e.message.split("\n").slice(0, 3).join(" | ")); }
+  await zwei.close(); await vermittler.stopp();
+}
+
 // ---------- Stimmgerät mit künstlichem Mikrofon: der Browser spielt eine erzeugte Tondatei als Eingang ab ----------
 // Leise A-Saite mit Rauschen, erst 30 Cent zu tief, dann richtig; die Datei läuft in Schleife. Erwartet: erst „zu tief“, dann „stimmt“.
 if (!NUR || "spiele/gitarre/index.html".includes(NUR)) {
@@ -665,4 +736,4 @@ if (!NUR || "spiele/gitarre/index.html".includes(NUR)) {
 server.close();
 if (fehler.length) { console.error(fehler.length + " Fehler:\n- " + fehler.join("\n- ")); process.exit(1); }
 console.log(NUR ? "Alles in Ordnung (nur „" + NUR + "“): " + SEITEN.length + " Seiten in zwei Größen gestartet und angespielt."
-  : "Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Gitarre (mit Stimmgerät am künstlichen Mikrofon), Kinderecke, Notenrally, Liederbuch, Koreanisch und Linux angespielt.");
+  : "Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Tetris (allein mit Huhn, zu zweit mit Nummer, Link und ohne Internet), Gitarre (mit Stimmgerät am künstlichen Mikrofon), Kinderecke, Notenrally, Liederbuch, Koreanisch und Linux angespielt.");

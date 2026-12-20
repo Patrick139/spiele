@@ -12,9 +12,10 @@ var PALETTE = {                 // [hell, mittel, dunkel] je Form
 };
 var FARBE_GLUEH = { 1: "#12cfee", 2: "#ffc61a", 3: "#b03cf0", 4: "#34dc50", 5: "#f03442", 6: "#3c64f4", 7: "#ff8418" };
 
+function eierText(n) { return n === 1 ? "1 Ei" : n + " Eier"; }
 var FX = {
-  teile: [], texte: [], spuren: [], blitze: [], schuettel: 0, warnT: 0,
-  reset: function () { this.teile = []; this.texte = []; this.spuren = []; this.blitze = []; this.schuettel = 0; this.warnT = 0; },
+  teile: [], texte: [], spuren: [], blitze: [], eierFlug: [], schuettel: 0, warnT: 0, duell: false,
+  reset: function () { this.teile = []; this.texte = []; this.spuren = []; this.blitze = []; this.eierFlug = []; this.schuettel = 0; this.warnT = 0; },
   teil: function (x, y, farbe, n, v, groesse) {
     for (var i = 0; i < n && this.teile.length < 400; i++) {
       var w = Math.random() * 6.283, sp = (0.3 + Math.random()) * v;
@@ -41,13 +42,24 @@ var FX = {
       if (e.kombo >= 1) this.text("KOMBO ×" + (e.kombo + 1), L.bx + 5 * c, L.by + 10.2 * c, "#7dffb5", 26);
       if (e.b2b) this.text("RUNDUM-BONUS", L.bx + 5 * c, L.by + 6.4 * c, "#ff9aef", 22);
       if (e.leer) this.text("ALLES LEER!", L.bx + 5 * c, L.by + 12 * c, "#9ad8ff", 34);
+      if (e.ruehrei) {                                                                      // Eier mitgeraeumt
+        this.text(e.ruehrei >= 10 ? "RIESEN-RÜHREI!" : "RÜHREI!", L.bx + 5 * c, L.by + 4.6 * c, "#ffe45e", e.ruehrei >= 10 ? 34 : 28);
+        e.reihen.forEach(function (y) { for (var k = 0; k < 6; k++) FX.teil(L.bx + Math.random() * T_B * c, L.by + (y - T_VERDECKT + 0.5) * c, k % 2 ? "#fff6c8" : "#ffd23a", 1, c * 5, c * 0.32); });
+      }
+      if (e.huhnSchreck) this.text("Huhn erschrickt!", L.bx + 5 * c, L.by + 2.6 * c, "#fff3b0", 20);
       this.schuettel = Math.max(this.schuettel, 4 + e.n * 3);
     } else if (e.art === "angriff") {
-      this.text("+" + e.n + " Eier für den Freund", L.bx + 5 * c, L.by + 14 * c, "#ffe6a0", 22);
+      if (this.duell) this.text("+" + eierText(e.n) + " für den Freund", L.bx + 5 * c, L.by + 14 * c, "#ffe6a0", 22);
     } else if (e.art === "eier") {
       this.schuettel = Math.max(this.schuettel, 8 + e.n * 2);
       for (i = 0; i < e.n * 6; i++) this.teil(L.bx + Math.random() * T_B * c, L.by + (T_H - 0.5 - Math.random() * e.n) * c, "#fff0cf", 1, c * 4, c * 0.2);
-      this.text(e.n + " Eier gelegt!", L.bx + 5 * c, L.by + 15 * c, "#ffd2a0", 26);
+      this.text(eierText(e.n) + " gelegt!", L.bx + 5 * c, L.by + 15 * c, "#ffd2a0", 26);
+    } else if (e.art === "gack") {                                                          // das Huhn legt: ein Ei faellt zum Eier-Balken
+      var hp = ZEICH.huhnOrt(e.x);
+      this.eierFlug.push({ x0: hp.x, y0: hp.y - c * 0.4, x1: L.bx + c * 0.3, y1: L.by + T_H * c - c * 0.4, t: 0, dauer: 0.7 });
+      this.text("GACK!", hp.x, hp.y + c * 1.4, "#fff3b0", 22);
+    } else if (e.art === "los") {
+      this.text("LOS!", L.wurf ? L.bx + T_B * c + L.luecke / 2 : L.bx + 5 * c, L.by + 9 * c, "#7dffb5", 56);
     } else if (e.art === "warnung") {
       this.warnT = 0.8;
     } else if (e.art === "halten") {
@@ -60,6 +72,7 @@ var FX = {
     for (i = this.texte.length - 1; i >= 0; i--) { p = this.texte[i]; p.t += dt; if (p.t > 1.3) this.texte.splice(i, 1); }
     for (i = this.spuren.length - 1; i >= 0; i--) { this.spuren[i].t += dt; if (this.spuren[i].t > 0.25) this.spuren.splice(i, 1); }
     for (i = this.blitze.length - 1; i >= 0; i--) { this.blitze[i].t += dt; if (this.blitze[i].t > 0.4) this.blitze.splice(i, 1); }
+    for (i = this.eierFlug.length - 1; i >= 0; i--) { this.eierFlug[i].t += dt; if (this.eierFlug[i].t > this.eierFlug[i].dauer) this.eierFlug.splice(i, 1); }
     this.schuettel = Math.max(0, this.schuettel - dt * 40);
     if (this.warnT > 0) this.warnT -= dt;
   }
@@ -170,6 +183,34 @@ var ZEICH = {
     }
   },
 
+  // ---- Huhn (allein mit Huhn): laeuft oben auf dem Rand des Felds; im Querformat steht es links unter den Punkten ----
+  huhnOrt: function (x) {
+    var L = this.lay, c = L.c;
+    if (L.quer) return { x: Math.max(8, L.bx - 150) + 46, y: 140 };
+    return { x: L.bx + x * T_B * c, y: L.by - 2 };
+  },
+  huhn: function (ctx, h) {
+    var c = this.lay.c, p = this.huhnOrt(h.x), gr = Math.round(Math.min(48, Math.max(26, c * 1.35)));
+    var hops = h.gack > 0 ? Math.abs(Math.sin(h.gack * 16)) * gr * 0.35 : h.schreck > 0 ? Math.abs(Math.sin(h.schreck * 30)) * gr * 0.5 : Math.abs(Math.sin(this.zeit * 7)) * gr * 0.06;
+    var wackel = h.unruhig ? Math.sin(this.zeit * 38) * 0.16 : Math.sin(this.zeit * 7) * 0.04;
+    ctx.save(); ctx.translate(p.x, p.y - hops); ctx.rotate(wackel);
+    if (h.rechts && !this.lay.quer) ctx.scale(-1, 1);                                     // das Emoji schaut nach links
+    ctx.font = gr + "px 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillText("🐔", 0, 0);
+    ctx.restore();
+    if (h.unruhig || h.schreck > 0) {                                                       // gleich kommt ein Ei / Schreck
+      ctx.font = "900 " + Math.round(gr * 0.45) + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = h.schreck > 0 ? "#9ad8ff" : "#ffe45e";
+      ctx.fillText(h.schreck > 0 ? "!?" : "!", p.x + gr * 0.55, p.y - gr * 0.9 - hops);
+    }
+  },
+  eierFluege: function (ctx) {
+    var c = this.lay.c;
+    for (var i = 0; i < FX.eierFlug.length; i++) {
+      var f = FX.eierFlug[i], u = f.t / f.dauer, x = f.x0 + (f.x1 - f.x0) * u, y = f.y0 + (f.y1 - f.y0) * u * u - Math.sin(u * Math.PI) * c * 2;
+      this.ei(ctx, x - c * 0.35, y - c * 0.35, c * 0.7);
+    }
+  },
+
   // ---- Gegnerfeld klein ------------------------------------------------------------------------
   gegner: function (ctx, x, y, w, h, g) {
     this.panel(ctx, x, y, w, h, g.name || "Freund");
@@ -267,6 +308,7 @@ var ZEICH = {
     // Feld
     var bh = T_H * c;
     this.eigenesFeld(ctx, s);
+    if (k && k.huhn) { this.huhn(ctx, k.huhn); this.eierFluege(ctx); }
     for (i = 0; i < FX.teile.length; i++) {                                                 // Partikel
       var p = FX.teile[i], al = 1 - p.t / p.max;
       ctx.globalAlpha = Math.max(0, al); ctx.fillStyle = p.f; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r + p.t * 5); ctx.fillRect(-p.g / 2, -p.g / 2, p.g, p.g); ctx.restore();
