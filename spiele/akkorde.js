@@ -36,7 +36,11 @@ var AKKORDE = {
     "F♯m": { g: "244222", f: "134111", n: "fis-Moll (Barré)", b: [2, 0, 5] },
     "Hm":  { g: "x24432", f: "x13421", n: "h-Moll (Barré)", b: [2, 1, 5], leicht: { g: "xx4432", f: "xx3421", n: "h-Moll (kleiner Griff)" } },
     "H":   { g: "x24442", f: "x13331", n: "H-Dur (Barré)", b: [2, 1, 5] },
-    "Cm":  { g: "x35543", f: "x13421", n: "c-Moll (Barré)", b: [3, 1, 5] }
+    "Cm":  { g: "x35543", f: "x13421", n: "c-Moll (Barré)", b: [3, 1, 5] },
+    "Gm":  { g: "355333", f: "134111", n: "g-Moll (Barré)", b: [3, 0, 5] },
+    "B":   { g: "x13331", f: "x13331", n: "B-Dur (Barré)", b: [1, 1, 5] },
+    "C7":  { g: "x32310", f: "x32410", n: "C-Dur-Septakkord" },
+    "F7":  { g: "131211", f: "131211", n: "F-Dur-Septakkord (Barré)", b: [1, 0, 5] }
   },
   // Schlagmuster: z = Zaehlzeiten, s = Schlag je Zaehlzeit (↓ ab, ↑ auf, leer = Hand geht ohne Anschlag durch)
   muster: {
