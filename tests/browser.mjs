@@ -612,7 +612,7 @@ ANSPIELEN["spiele/snake/index.html"] = async (seite, wo) => {
   const kiSpielt = (ms, halt) => seite.evaluate(([ms, halt]) => { const S = window.SNAKE; S.Z.eingefroren = true; if (S.Z.phase === "bereit") S.loslegen(); S.Z.w.schlangen.forEach(s => { if (s.typ === "mensch") { s.typ = "ki"; s.stufe = "schwer"; } });
     for (let t = 0; t < ms; t += 640) { S.schritt(0.032, 20); if (["tafel", "schluss"].includes(S.Z.phase) && halt !== "durch") break; } return S.Z.phase; }, [ms, halt]);
   pruefe(await Z(() => window.SNAKE.Z.phase === "demo" && window.SNAKE.Z.w.schlangen.length === 2 && !document.getElementById("menue").classList.contains("weg")), wo + ": Snake, Menü mit spielenden Schlangen fehlt");
-  await seite.evaluate(() => localStorage.setItem("snake.hiscore", "432"));
+  await seite.evaluate(() => { localStorage.setItem("snake.hiscore", "432"); window.SNAKE.STAND.einst.voll = false; });      // im Vollbild lässt sich das Testfenster nicht drehen; Vollbild kommt ganz zum Schluss dran
   await seite.click("#bAbenteuer");
   pruefe(await Z(() => { const b = [...document.querySelectorAll("#kartenListe [data-level]")]; return b.length === 20 && b.filter(x => !x.disabled).length === 1 && document.querySelectorAll("#kartenListe .welt").length === 5; }), wo + ": Snake, Levelkarte stimmt nicht");
   await seite.click('[data-level="0"]'); await seite.waitForTimeout(200);
@@ -666,6 +666,8 @@ ANSPIELEN["spiele/snake/index.html"] = async (seite, wo) => {
   await seite.click("#bHaeute"); pruefe(await Z(() => document.querySelectorAll("#hautListe .haut").length === 12 && !document.querySelector('[data-haut="7"]').disabled && document.querySelector('[data-haut="11"]').disabled), wo + ": Snake, Häute stimmen nicht");
   await seite.click('[data-haut="7"]'); pruefe(await Z(() => window.SNAKE.STAND.haut === 7), wo + ": Snake, Haut lässt sich nicht wählen"); await seite.click("#haeute [data-zurueck]"); await seite.waitForTimeout(150);
   await seite.click("#bEinst"); await seite.click('#wRand [data-w="offen"]'); await seite.click("#einst [data-zurueck]"); await seite.waitForTimeout(150); pruefe(await Z(() => /ohne Mauer/.test(document.getElementById("enText").textContent)), wo + ": Snake, Option „Ohne Mauer“ wirkt nicht");
+  await Z(() => { window.SNAKE.STAND.einst.voll = true; }); await seite.click("#bEndlos");                                    // mit Vollbild (nur am Handy): Das Spiel beginnt auf jeden Fall
+  await seite.waitForFunction(() => window.SNAKE.Z.phase === "bereit" && window.SNAKE.Z.w.offen, null, { timeout: 4000 }).catch(() => fehler.push(wo + ": Snake startet nicht, wenn Vollbild eingeschaltet ist"));
 };
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
 for (const [breite, hoehe] of [[1280, 800], [390, 780]]) {
