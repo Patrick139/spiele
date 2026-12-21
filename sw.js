@@ -3,7 +3,7 @@
 // Eine geaenderte Datei ist damit beim uebernaechsten Oeffnen da, auch wenn VERSION einmal nicht erhoeht wurde.
 // VERSION trotzdem erhoehen, wenn Dateien dazukommen oder wegfallen: Dann werden alle Dateien der Liste neu vorab geladen
 // und die alte Ablage geloescht.
-var VERSION = "sammlung-v37";
+var VERSION = "sammlung-v38";
 var DATEIEN = ["icon-192.png", "icon-512.png", "icon.svg", "index.html", "manifest.json", "style.css", "zurueck.js",
   "./",
   "js/input.js", "js/qrcode.js", "js/render.js", "js/render_wurf.js", "js/sound.js", "js/spiel.js", "js/tetris.js", "js/verbindung.js",
@@ -22,7 +22,8 @@ var DATEIEN = ["icon-192.png", "icon-512.png", "icon.svg", "index.html", "manife
   "spiele/liederbuch/index.html",
   "spiele/panzer/index.html",
   "spiele/schiessbude/index.html",
-  "spiele/snake/index.html"];
+  "spiele/snake/index.html",
+  "spiele/snake/js/bild.js", "spiele/snake/js/kern.js", "spiele/snake/js/level.js", "spiele/snake/js/netz.js", "spiele/snake/js/spiel.js", "spiele/snake/js/ton.js"];
 self.addEventListener("install", function (e) { e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(DATEIEN); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== VERSION && k !== TON; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));

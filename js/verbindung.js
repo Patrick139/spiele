@@ -10,6 +10,7 @@
 var VERB = {
   pc: null, dc: null, rolle: null, offen: false, fehler: "",
   aufNachricht: null, aufStatus: null,            // aufStatus("offen" | "zu" | "fehler")
+  SPIEL: "tetris",                                // eigener Raum je Spiel (Snake setzt "snake"): dieselbe Nummer fuehrt nie ins falsche Spiel
   ICE_WARTEN: 3000,                               // ms, so lange wird auf Adressen des eigenen Geraets gewartet
 
   // ---- Codes: deflate + base64url, Kennung "T1." ---------------------------------------------------
@@ -221,9 +222,9 @@ var VERB = {
   // aber Mitleser auf den oeffentlichen Vermittlern fern, und fremde Nachrichten auf dem Thema werden einfach verworfen.
   raum: async function (nummer) {
     var enc = new TextEncoder(), hex = function (b) { return Array.from(b).map(function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join(""); };
-    var h = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode("spiele-tetris|raum|" + nummer)));
-    var k = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode("spiele-tetris|schluessel|" + nummer)));
-    return { thema: "spiele-p139/tetris/" + hex(h).slice(0, 24), schluessel: await crypto.subtle.importKey("raw", k.slice(0, 16), "AES-GCM", false, ["encrypt", "decrypt"]) };
+    var h = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode("spiele-" + this.SPIEL + "|raum|" + nummer)));
+    var k = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode("spiele-" + this.SPIEL + "|schluessel|" + nummer)));
+    return { thema: "spiele-p139/" + this.SPIEL + "/" + hex(h).slice(0, 24), schluessel: await crypto.subtle.importKey("raw", k.slice(0, 16), "AES-GCM", false, ["encrypt", "decrypt"]) };
   },
   // Startet die Vermittlung fuer eine Nummer. aufNachricht(obj, absender); aufStatus("bereit" | "fehler").
   vermitteln: async function (nummer, aufNachricht, aufStatus) {
