@@ -1,6 +1,6 @@
 // lernen.js — Kinderecke: Startseite, Wechsel der Bildschirme, Sprache, Fortschritt, Sterne, Belohnung mit Geschenken fuer Mampfi,
 // Mampfis Schrank, Einstellungen und Konfetti.
-// Kein Modul; globales Objekt LERNEN. Die Spiele (anlaut.js, spuren.js, rechnen.js, bauen.js, fuettern.js, zaehlen.js, uhr.js) rufen
+// Kein Modul; globales Objekt LERNEN. Die Spiele (anlaut.js, spuren.js, rechnen.js, bauen.js, fuettern.js, zaehlen.js, uhr.js) und die Bücher (../buecher/buch.js) rufen
 // LERNEN.zeige, .sag, .punkte und .belohnung.
 // Gespeichert wird nur auf diesem Geraet (localStorage): Sprache, Name des Kindes, Sterne, wie weit jedes Spiel schon ist und was Mampfi traegt.
 
@@ -36,7 +36,7 @@ var LERNEN = {
     for (var i = 0; i < n; i++) h += '<span class="' + (i < fertig ? "voll" : "") + '"></span>';
     for (var k = 0; k < p.length; k++) p[k].innerHTML = h;
   },
-  sterne: function () { return this.lies("sterne", { anlaut: 0, spuren: 0, rechnen: 0, bauen: 0, fuettern: 0, uhr: 0, zaehlen: 0 }); },
+  sterne: function () { return this.lies("sterne", { anlaut: 0, spuren: 0, rechnen: 0, bauen: 0, fuettern: 0, uhr: 0, zaehlen: 0, lesen: 0 }); },
   gesamt: function () { var st = this.sterne(), n = 0; for (var k in st) n += +st[k] || 0; return n; },
   einstellung: function () { return this.lies("einstellung", { sprache: "de", uhrstil: "standard", name: "" }); },
   name: function () { return String(this.einstellung().name || "").trim(); },
@@ -288,13 +288,13 @@ var LERNEN = {
         self.sagNur(t);
       } else MAMPFI.kitzeln(hm);
     };
-    MAMPFI.einsetzen(this.el("fuMini")); MAMPFI.einsetzen(this.el("zaMini"));
+    MAMPFI.einsetzen(this.el("fuMini")); MAMPFI.einsetzen(this.el("zaMini")); MAMPFI.einsetzen(this.el("buMini"));
     var heim = document.querySelectorAll(".heim");
     for (var h = 0; h < heim.length; h++) heim[h].onclick = function () { self.heim(); };
     var ohr = document.querySelectorAll(".hoeren");
     for (var o = 0; o < ohr.length; o++) ohr[o].onclick = function () { TOENE.tipp(); if (self.ansage) self.sag(self.ansage); };
     this.el("beHeim").onclick = function () { self.heim(); };
-    SPUREN.init();
+    SPUREN.init(); BUCH.init();
     this.zeige("hub"); this.hubAuffrischen();
   }
 };

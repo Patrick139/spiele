@@ -1,0 +1,128 @@
+// schwimmbad.js — Buch „Mampfi im Schwimmbad“. Aufbau eines Buchs: siehe buch.js.
+// Suchspaß: Schlafi schläft auf jedem Bild irgendwo im Hintergrund; das verrät erst die letzte Seite. Neue Bilder brauchen ihn deshalb auch.
+
+(function (F) {
+  "use strict";
+  var e = F.e, k = F.k, r = F.r, p = F.p, l = F.l, g = F.g, rand = F.rand, X = F.monster, M = function (o) { return X("mampfi", o); }, T = F.TINTE, A = F.ARTEN;
+
+  function nass(o) { var a = { kleid: F.badehose() }; for (var x in o) a[x] = o[x]; return M(a); }
+  function schlafi(x, y, s, w, mehr) { var a = { x: x, y: y, s: s, dreh: w === undefined ? -84 : w, schatten: false, armL: [44, 172], armLvorn: true, armR: [172, 168] }; for (var q in mehr) a[q] = mehr[q]; return g(X("schlafi", a), "", "schlafi"); }
+  function matratze(x, y, s, kl) { return g(F.matratze(x, y, s, true, kl), "", "schlafi"); }
+  function liegewiese(y) { return F.himmel() + F.sonne(354, 40, 20) + F.huegel(80, y + 36, 180, 60, "#c3e99f") + F.huegel(330, y + 40, 180, 66, "#b5e08f") + F.wiese(y, "#a9dc7c", 6); }
+  // Rutsche im Hintergrund: Turm links, Bahn nach rechts ins Wasser
+  function rutsche(x, y, s) { return g(l("M20 170 V26 M62 170 V26 M20 146 H62 M20 118 H62 M20 90 H62 M20 62 H62", "#8fa3b8", 6) + r(8, 14, 70, 12, 5, "#e5735f") + p("M70 20 C120 20 116 78 158 90 C200 102 196 150 236 156 L232 176 C178 172 182 122 146 110 C100 94 108 42 70 42 Z", "#ffcf3d") + l("M70 20 C120 20 116 78 158 90 C200 102 196 150 236 156", "#e0a91f", 5) + p("M4 14 L43 -16 L82 14 Z", "#6ab2f2"), "translate(" + x + " " + y + ") scale(" + s + ")"); }
+
+  BUECHER.push({
+    id: "schwimmbad", titel: ["Mampfi", "im Schwimmbad"], sagTitel: "Mampfi im Schwimmbad", farbe: "#8fdcf7", farbe2: "#2b86ad",
+    bild: function () {
+      return F.himmel() + F.sonne(56, 52, 24, true) + F.wolke(196, 40, 0.8) + F.huegel(90, 226, 190, 60, "#c3e99f") + F.wiese(188, "#a9dc7c", 6) + F.schirm(330, 196, 0.72) + schlafi(350, 200, 0.4, -86) + rutsche(150, 30, 0.96) + F.beckenrand(212) + F.wasser(214) + F.wellen([[30, 250], [320, 244], [350, 292], [40, 300, 34]]) +
+        g(X("huepfi", { x: 66, y: 300, s: 0.72, mund: "auf", armL: [20, 60], armR: [180, 60], schatten: false }), "", "a-huepf") + F.wasser(272, "#6fcbed", 0.88) +
+        g(F.reifen(214, 250, 88, 30, "hinten") + nass({ x: 214, y: 312, s: 1.02, augen: "froh", mund: "auf", armL: [10, 58], armR: [190, 58], schatten: false }) + F.reifen(214, 252, 88, 30, "vorn"), "", "a-schaukeln") + F.wasser(286, "#6fcbed", 0.9) + F.wellen([[24, 300], [150, 306, 34], [330, 302]]) + F.tropfen(118, 176, 0.8) + F.tropfen(312, 172, 0.9);
+    },
+    woerter: [
+      ["Mamp-fi", function () { return M({ x: 60, y: 112, s: 0.56 }); }],
+      ["Hüp-fi", function () { return X("huepfi", { x: 60, y: 113, s: 0.54 }); }],
+      ["Stamp-fi", function () { return X("stampfi", { x: 60, y: 112, s: 0.54 }); }],
+      ["Schla-fi", function () { return X("schlafi", { x: 60, y: 112, s: 0.56 }); }],
+      ["Rei-fen", function () { return g(F.reifen(60, 62, 42, 24), ""); }],
+      ["Krin-gel", function () { return F.kringel(60, 60, 2); }]
+    ],
+    seiten: [
+      { text: ["Es ist heiß, heiß, heiß!", "Mamp-fi isst ein Eis.", "Das Eis tropft.", "Mamp-fi tropft auch."], ton: "tropf",
+        bild: function () {
+          return F.grund("#ffe08a", "#fff3cf") + F.sonne(70, 66, 40, true) + F.huegel(120, 292, 220, 74, "#dfe08c") + F.huegel(340, 286, 180, 70, "#cfdc82") + F.baum(262, 212, 0.9) + F.baum(376, 212, 0.9) + l("M272 164 Q320 218 368 164", "#fff", 5) + p("M282 172 Q320 214 358 172 Q344 212 320 212 Q296 212 282 172 Z", "#ffb3b3") + schlafi(346, 186, 0.36, -88) + p("M282 174 Q320 222 358 174 Q346 216 320 216 Q294 216 282 174 Z", "#ff9a9a") +
+            p("M0 236 Q200 222 400 236 V320 H0 Z", "#d8d77f") + F.halme(34, 290, 1, "#b9b45e") + F.halme(370, 296, 1, "#b9b45e") +
+            g(M({ x: 178, y: 302, s: 1.12, augen: "halb", brauen: "sorge", mund: "zunge", armR: [186, 86], armL: [18, 152], handR: F.eis(190, 70, 1.05, 8) }), "", "a-schmelz") +
+            g(F.tropfen(96, 158, 0.9) + F.tropfen(258, 168, 0.8) + F.tropfen(110, 206, 0.7) + F.tropfen(250, 214, 0.9) + F.tropfen(286, 200, 0.8, "#ffb3d0") + F.tropfen(282, 238, 0.7, "#ffb3d0") + F.tropfen(134, 120, 0.7), "", "a-tropf") + e(286, 296, 22, 6, "#ffb3d0") + e(100, 300, 26, 6, "#8fdcf7");
+        } },
+      { text: ["Er packt sei-ne Ta-sche.", "Ei-ne Ho-se. Ein Tuch.", "Zehn Sem-meln. Ein Kä-se.", "Die Ta-sche ist voll!"], ton: "raschel",
+        bild: function () {
+          var semmeln = ""; [[0, 0], [1, 0], [2, 0], [3, 0], [0.5, 1], [1.5, 1], [2.5, 1], [1, 2], [2, 2], [1.5, 3]].forEach(function (q) { semmeln += F.semmel(42 + q[0] * 31, 312 - q[1] * 19, 0.66); });
+          return r(0, 0, 400, 320, 0, "#e6f3ff") + r(0, 236, 400, 84, 0, "#e9c897") + r(0, 230, 400, 9, 0, "#fff") + r(276, 66, 104, 172, 6, "#c58b52") + r(284, 76, 42, 152, 3, "#d9a566") + r(330, 76, 42, 152, 3, "#d9a566") + k(319, 152, 4, "#ffcf3d") + k(337, 152, 4, "#ffcf3d") + schlafi(362, 68, 0.36, -88) +
+            r(24, 40, 92, 82, 8, "#bfe8fb", rand("#fff", 8)) + F.sonne(70, 82, 13) + e(208, 298, 184, 16, "#f7b8c4") + e(208, 296, 162, 11, "#ffd3db") +
+            M({ x: 148, y: 246, s: 0.94, blick: [5, 5], mund: "zunge", armR: [186, 118], armL: [16, 140] }) +
+            g(F.tasche(262, 304, 1.16, "#4fa9d6", true) + p("M236 196 L246 150 L290 156 L284 210 Z", "#fff") + l("M243 164 L288 170 M240 180 L286 186", "#ff8f3d", 6) + p("M208 206 L212 168 Q230 176 248 170 L254 208 L236 214 L230 196 L224 214 Z", "#e5484d") + [[219, 180], [232, 186], [244, 182], [220, 196], [244, 198]].map(function (q) { return k(q[0], q[1], 3, "#ffc7c9"); }).join("") + e(262, 212, 47, 8, "#4a3a3a") + p("M215 212 Q262 224 309 212 V226 H215 Z", "#4fa9d6"), "", "a-wackel") +
+            semmeln + F.kaese(350, 308, 0.86);
+        } },
+      { text: ["Im Bad ist viel los.", "Hüp-fi ruft: „Komm rein!“", "Mamp-fi hält den Zeh rein.", "Er ruft: „Iiih! Kalt!“"], ton: "schreck",
+        bild: function () {
+          return liegewiese(148) + F.schirm(62, 172, 0.6, "#3fa9d6") + F.schirm(150, 164, 0.5) + rutsche(246, 4, 0.92) + F.beckenrand(182) + F.wasser(184) + F.wellen([[150, 206], [350, 214], [240, 296, 34], [330, 270]]) + matratze(196, 214, 0.4) +
+            F.frosch({ x: 26, y: 180, s: 0.52, froh: true }) +
+            g(X("huepfi", { x: 306, y: 330, s: 0.92, mund: "auf", augen: "froh", armL: [22, 64], armR: [180, 70], schatten: false }), "", "a-huepf") + F.wasser(282, "#6fcbed", 0.9) + F.wellen([[258, 300, 34], [338, 304, 30]]) +
+            p("M0 262 H176 Q190 262 190 276 V320 H0 Z", "#f7fbfd") + p("M0 290 H190 V320 H0 Z", "#cfe6f0") + l("M40 264 V290 M84 264 V290 M128 264 V290 M172 266 V290", "#dbe9f0", 3) +
+            g(nass({ x: 110, y: 276, s: 0.98, augen: "gross", brauen: "sorge", mund: "zaehne", dreh: -7, armL: [18, 66], armR: [182, 66], beine: "" }) + e(84, 270, 21, 11, A.mampfi.f.fuss) + l("M146 262 L196 280", A.mampfi.f.arm, 19) + g(e(0, 0, 21, 11, A.mampfi.f.fuss), "translate(206 284) rotate(24)"), "", "a-zitter") +
+            l("M192 300 q8 -6 16 0 M218 304 q8 -6 16 0", "#fff", 4) + l("M22 150 q-7 9 0 18 M196 138 q7 9 0 18", "#7fcdf0", 5);
+        } },
+      { text: ["Da kommt Stamp-fi.", "Er nimmt An-lauf.", "Eins, zwei, drei …", "PLATSCH!", "Jetzt sind al-le nass."], ton: "platsch",
+        bild: function () {
+          return liegewiese(150) + F.beckenrand(182) + F.wasser(184) + F.wellen([[20, 208], [330, 206]]) +
+            g(F.spritzer(204, 268, 2.1), "", "a-platsch") + matratze(330, 58, 0.56, "a-huepf") +
+            g(X("stampfi", { x: 204, y: 238, s: 0.96, augen: "froh", mund: "auf", armL: [0, 60], armR: [200, 60], beine: "", schatten: false }) + g(e(0, 0, 36, 18, A.stampfi.f.fuss) + e(-18, 4, 6, 5, "#a9d3f7") + e(0, 7, 6, 5, "#a9d3f7") + e(18, 4, 6, 5, "#a9d3f7"), "translate(156 238) rotate(-20)") + g(e(0, 0, 36, 18, A.stampfi.f.fuss) + e(-18, 4, 6, 5, "#a9d3f7") + e(0, 7, 6, 5, "#a9d3f7") + e(18, 4, 6, 5, "#a9d3f7"), "translate(252 238) rotate(20)"), "", "a-plumps") +
+            F.wasser(250, "#8fdcf7", 0.95) + F.wasser(272, "#6fcbed") + X("huepfi", { x: 350, y: 330, s: 0.7, augen: "kneif", mund: "zaehne", ohrL: [20, 40], ohrR: [190, 60], schatten: false }) + nass({ x: 58, y: 334, s: 0.84, augen: "kneif", mund: "zaehne", armL: [20, 70], armR: [180, 70], schatten: false }) + F.wasser(296, "#6fcbed", 0.92) + F.wellen([[140, 300, 34], [226, 308, 34]]) +
+            F.tropfen(88, 158, 1.1) + F.tropfen(40, 188, 0.9) + F.tropfen(318, 178, 1) + F.tropfen(376, 176, 0.9) + F.tropfen(26, 128, 0.8);
+        } },
+      { text: ["Mamp-fi hat ei-nen Rei-fen.", "Der Rei-fen ist rund.", "Er sieht aus wie", "ein Krin-gel. Mmmh!"], ton: "mmm",
+        bild: function () {
+          return liegewiese(168) + F.schirm(54, 214, 0.86) + schlafi(88, 206, 0.42, -86) + F.beckenrand(212) + F.wasser(214) + F.wellen([[24, 246], [330, 240], [350, 284], [40, 292]]) +
+            F.gedanke(318, 70, 124, 88, 246, 116, F.kringel(318, 70, 1.3)) +
+            g(F.reifen(196, 236, 106, 34, "hinten") + nass({ x: 196, y: 316, s: 1.22, blick: [4, 5], mund: "zunge", armL: [2, 92], armR: [198, 92], schatten: false }) + F.reifen(196, 240, 106, 34, "vorn"), "", "a-schaukeln") + F.wasser(284, "#6fcbed", 0.9) + F.wellen([[60, 304, 34], [170, 308, 40], [300, 302, 34]]);
+        } },
+      { text: ["Mamp-fi beißt rein.", "PFFFFFT!", "Der Rei-fen saust los.", "Mamp-fi saust mit!"], ton: "pfff",
+        bild: function () {
+          return liegewiese(150) + F.beckenrand(190) + F.wasser(192) + F.wellen([[340, 222], [30, 300, 34], [300, 300, 34]]) + matratze(66, 224, 0.46) +
+            g(nass({ x: 170, y: 316, s: 1.2, augen: "gross", brauen: "hoch", blick: [5, 3], mund: "gross", armL: [20, 60], schatten: false, armR: null }), "", "a-zitter") +
+            g(F.reifenVorn(252, 226, 1.12) + r(185, 203, 15.6, 13.6, 3, "#fff") + l("M232 304 L246 288", A.mampfi.f.arm, 30) + l("M318 182 L332 158 M336 218 L364 210 M332 258 L358 268", "#ff8f3d", 6), "", "a-zitter") + F.dampf(222, 172, 1.65, "a-steig") + F.dampf(262, 160, 1.15, "a-steig") +
+            F.wasser(286, "#6fcbed", 0.92) + F.wellen([[320, 304, 34], [90, 306, 34], [200, 300, 30]]);
+        } },
+      { text: ["Er saust ü-ber Hüp-fi.", "Er saust ü-ber Stamp-fi.", "Er lan-det o-ben", "auf der Rut-sche."], ton: "huii",
+        bild: function () {
+          return F.himmel() + F.wolke(60, 60, 0.8) + F.wolke(236, 128, 0.6) + F.huegel(80, 236, 190, 50, "#c3e99f") + F.wiese(206, "#a9dc7c", 6) +
+            l("M326 240 V150 M376 240 V150 M326 216 H376 M326 188 H376", "#8fa3b8", 8) + r(308, 138, 92, 14, 6, "#e5735f") + p("M322 140 C284 142 300 184 266 192 C236 200 242 220 206 230 L202 252 C250 250 246 216 280 208 C318 198 306 164 326 162 Z", "#ffcf3d") + l("M322 140 C284 142 300 184 266 192 C236 200 242 220 206 230", "#e0a91f", 6) +
+            r(16, 200, 62, 6, 3, "#c58b52") + l("M24 204 V246 M70 204 V246 M24 224 H70", "#c58b52", 6) + schlafi(76, 201, 0.36, -86) + F.beckenrand(244) + F.wasser(246) +
+            '<path d="M-6 176 C40 90 96 180 126 124 C150 78 92 48 104 86 C116 124 196 108 262 104" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="3 15" stroke-linecap="round"/>' +
+            g(g(F.reifen(0, 0, 56, 17, "hinten"), "translate(332 102) rotate(-12)") + nass({ x: 336, y: 146, s: 0.7, dreh: 10, augen: "gross", brauen: "hoch", mund: "auf", armL: [6, 60], armR: [194, 60], beine: "", schatten: false }) + g(F.reifen(0, 0, 56, 17, "vorn"), "translate(331 105) rotate(-12)"), "", "a-saus") +
+            X("huepfi", { x: 112, y: 336, s: 0.76, augen: "gross", blick: [4, -7], mund: "auf", ohrL: [40, 6], ohrR: [128, 0], schatten: false }) + X("stampfi", { x: 236, y: 344, s: 0.72, augen: "gross", blick: [4, -7], mund: "o", schatten: false }) + F.wasser(292, "#6fcbed", 0.9) + F.wellen([[24, 304], [140, 306, 30], [300, 280], [330, 306, 34]]);
+        } },
+      { text: ["HUIII! Mamp-fi rutscht.", "Er rutscht ganz schnell.", "Er ruft: „Hil-fe!", "Ich kann nicht", "schwim-men!“"], ton: "huii",
+        bild: function () {
+          return liegewiese(196) + F.schirm(336, 226, 0.7, "#7bd17b") + F.beckenrand(250) + F.wasser(252) + F.wellen([[250, 276], [340, 290, 34], [190, 306, 30]]) + schlafi(384, 238, 0.42, -86) +
+            p("M-20 40 C90 34 118 96 176 140 C226 178 262 206 318 212 L322 262 C240 258 190 222 138 180 C86 138 66 104 -20 102 Z", "#ffcf3d") + p("M-20 58 C84 54 110 112 168 154 C216 190 258 220 318 226 L318 240 C250 236 206 206 156 168 C100 126 78 76 -20 78 Z", "#8fdcf7") + l("M-20 40 C90 34 118 96 176 140 C226 178 262 206 318 212", "#e0a91f", 8) +
+            l("M46 118 V262 M120 178 V262", "#8fa3b8", 9) +
+            g(nass({ x: 142, y: 168, s: 0.84, dreh: 28, augen: "gross", brauen: "sorge", mund: "gross", armL: [4, 44], armR: [190, 40], beine: "sitz", schatten: false }), "", "a-rutsch") + l("M36 34 L4 20 M52 14 L26 -2 M20 62 L-8 54", "#fff", 7) + F.tropfen(222, 118, 0.9) + F.tropfen(250, 146, 0.8) + F.tropfen(92, 134, 0.7) +
+            p("M-20 88 C72 92 96 132 146 172 C196 212 246 246 322 250 L322 262 C240 258 190 222 138 180 C86 138 66 104 -20 102 Z", "#f5b92c");
+        } },
+      { text: ["PLATSCH!", "Mamp-fi ist im Was-ser.", "Er zap-pelt und ruft.", "Da lacht Hüp-fi:", "„Steh doch auf!“"], ton: "platsch",
+        bild: function () {
+          return liegewiese(120) + F.beckenrand(156) + F.wasser(158) + F.wellen([[30, 186], [220, 182], [350, 206]]) + schlafi(394, 148, 0.36, -86) +
+            g(F.spritzer(146, 258, 1.36), "", "a-platsch") + g(nass({ x: 146, y: 346, s: 1.12, augen: "gross", brauen: "sorge", mund: "gross", armL: [4, 60], armR: [196, 60], schatten: false }), "", "a-zappel") +
+            F.wasser(270, "#6fcbed", 0.95) + k(62, 276, 12, "#fff") + k(82, 271, 15, "#fff") + k(106, 278, 12, "#fff") + k(130, 281, 13, "#fff") + k(156, 281, 13, "#fff") + k(182, 278, 12, "#fff") + k(208, 271, 15, "#fff") + k(230, 277, 11, "#fff") +
+            g(X("huepfi", { x: 318, y: 330, s: 1.02, augen: "froh", mund: "auf", armL: [64, 150], armLvorn: true, armR: [178, 92], schatten: false }), "", "a-lach") + F.wasser(290, "#6fcbed", 0.86) + F.wellen([[40, 306, 34], [150, 308, 34], [270, 304, 30]]) + F.tropfen(40, 220, 0.9) + F.tropfen(250, 190, 1);
+        } },
+      { text: ["Mamp-fi steht auf.", "Das Was-ser geht", "nur bis zum Bauch.", "Jetzt lacht er auch."], ton: "kichern",
+        bild: function () {
+          return liegewiese(120) + F.beckenrand(156) + F.wasser(158) + F.wellen([[40, 186], [196, 180], [350, 190]]) + X("stampfi", { x: 66, y: 296, s: 0.72, augen: "froh", mund: "auf", schatten: false }) + X("huepfi", { x: 330, y: 294, s: 0.78, augen: "froh", mund: "auf", schatten: false }) +
+            g(nass({ x: 200, y: 326, s: 1.24, augen: "froh", mund: "auf", armL: [40, 152], armR: [160, 152], armLvorn: true, armRvorn: true, biegL: [-34, 0], biegR: [34, 0], schatten: false }), "", "a-lach") + F.wasser(272, "#6fcbed", 0.82) + F.wellen([[30, 292, 30], [120, 300, 34], [236, 296, 34]]) +
+            matratze(338, 296, 0.5) + g(e(0, 0, 13, 9, "#ffd95e") + k(9, -10, 8, "#ffd95e") + p("M16 -11 l9 3 l-9 3 Z", "#ff8f3d") + k(11, -12, 1.6, T), "translate(40 296)");
+        } },
+      { text: ["Hüp-fi zeigt es ihm:", "Ar-me vor! Ar-me auf!", "Bei-ne wie ein Frosch!", "Mamp-fi ruft:", "„Ich kann schwim-men!“"], ton: "stufe",
+        bild: function () {
+          return liegewiese(96) + F.schirm(40, 124, 0.5, "#7bd17b") + F.frosch({ x: 352, y: 126, s: 0.7, armL: [4, 34], armR: [96, 34] }) + F.beckenrand(130) + F.wasser(132) + F.wellen([[150, 156], [300, 160], [20, 236], [180, 190]]) + matratze(206, 164, 0.42) +
+            g(l("M58 222 L20 236 M138 222 L176 236", A.huepfi.f.arm, 17) + X("huepfi", { x: 98, y: 262, s: 0.84, augen: "froh", mund: "auf", armL: null, armR: null, ohrL: [40, 6], ohrR: [160, 6], schatten: false }), "", "a-schwimm") + F.wasser(232, "#6fcbed", 0.95, 274) + l("M22 246 Q98 262 174 246", "#fff", 5, 'opacity=".8"') +
+            g(l("M208 238 L160 262 M316 238 L364 262", A.mampfi.f.arm, 29) + M({ x: 262, y: 322, s: 1.12, augen: "stern", mund: "auf", armL: null, armR: null, schatten: false }), "", "a-schwimm") + F.wasser(270, "#6fcbed", 0.96) + l("M150 284 Q262 306 374 284 M190 300 Q262 314 334 300", "#fff", 5, 'opacity=".8"') + F.striche(262, 156, 46, 60, 5, 230, 310, "#ff8f3d", 5, "a-blitz") + F.tropfen(146, 240, 0.8) + F.tropfen(382, 240, 0.8);
+        } },
+      { text: ["Ba-den macht hung-rig!", "Al-le es-sen Pom-mes.", "Und wo war Schla-fi?", "Er war auf je-dem Bild.", "Hast du ihn ge-se-hen?"], ton: "mampf",
+        bild: function () {
+          return F.grund("#ffcfa6", "#fff0d8") + F.sonne(330, 96, 30, true) + F.huegel(90, 236, 200, 70, "#cfe39a") + F.huegel(330, 240, 180, 62, "#c3dc8f") + F.wiese(172, "#b7dc7e", 6) + F.schirm(44, 214, 0.9, "#3fa9d6") + p("M10 316 L58 214 H342 L390 316 Z", "#ff9a9a") + p("M26 316 L71 214 H98 L64 316 Z M126 316 L140 214 H168 L166 316 Z M232 316 L230 214 H258 L272 316 Z M334 316 L300 214 H328 L372 316 Z", "#fff", 'opacity=".55"') +
+            X("huepfi", { x: 314, y: 262, s: 0.76, augen: "froh", mund: "voll", armL: [30, 124], armR: [150, 140], armRvorn: true, beine: "sitz" }) + X("stampfi", { x: 88, y: 260, s: 0.72, augen: "froh", mund: "voll" }) +
+            g(nass({ x: 200, y: 270, s: 1.04, augen: "froh", mund: "gross", armL: [30, 128], armR: [170, 128], beine: "sitz" }), "", "a-lach") + F.pommes(130, 250, 0.84) + F.pommes(270, 250, 0.84) + F.pommes(352, 268, 0.62) + F.pommes(44, 270, 0.62) +
+            g(X("schlafi", { x: 270, y: 296, s: 0.74, dreh: -86, schatten: false, armL: [44, 172], armLvorn: true, armR: [172, 168], mund: "klein" }), "", "schlafi") + F.zzz(300, 304, 0.6, "a-steig");
+        } }
+    ],
+    raetsel: [
+      ["Wo beißt Mamp-fi rein?", "in den Rei-fen", "in ein Brot", "in den Kä-se", 6],
+      ["Wie tief ist das Was-ser?", "bis zum Bauch", "bis zur Na-se", "bis zum Mond", 10],
+      ["Wer schläft auf je-dem Bild?", "Schla-fi", "Hüp-fi", "der Frosch", 12]
+    ],
+    malen: "Mal Mamp-fi im Was-ser!"
+  });
+})(FIGUREN);
