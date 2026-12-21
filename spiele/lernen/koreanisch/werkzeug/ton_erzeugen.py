@@ -18,7 +18,7 @@ Stimme: Nummer 5 (männlich), Tempo 0,95. Andere Stimme: --stimme 0 bis 9, dann 
 
 Gegenprobe (empfohlen): Das Sprachmodell würfelt bei jedem Aufruf etwas anders und verschluckt dabei gelegentlich ein Wort.
 Mit --pruefen <Ordner eines koreanischen Spracherkennungsmodells> wird jede Aufnahme zurück in Text gewandelt; stimmt er nicht,
-wird neu gesprochen (bis zu 6 Versuche) und die beste Aufnahme behalten. Was danach noch abweicht, steht in werkzeug/ton_pruefung.txt
+wird neu gesprochen (bis zu 6 Versuche; mit --versuche 24 danach auch langsamer und feiner gerechnet) und die beste Aufnahme behalten. Was danach noch abweicht, steht in werkzeug/ton_pruefung.txt
 (oft nur gleich klingende Schreibweisen wie 예요/에요 oder Zahlen als Ziffern). Modell dafür:
   https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-korean-2024-06-24.tar.bz2
 """
@@ -51,12 +51,40 @@ def schneide(x, rate):
     return np.concatenate([pause, x.astype(np.float32), pause])
 
 
+SINO = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"]
+KOR = {1: "한", 2: "두", 3: "세", 4: "네", 5: "다섯", 6: "여섯", 7: "일곱", 8: "여덟", 9: "아홉", 10: "열", 11: "열한", 12: "열두", 20: "스무"}
+
+
+def zahlwort(n):
+    """Ziffern als Wort (Reihe 일, 이, 삼), ohne Leerzeichen."""
+    if n == 0:
+        return "영"
+    if n >= 10000:
+        return ("" if n // 10000 == 1 else zahlwort(n // 10000)) + "만" + (zahlwort(n % 10000) if n % 10000 else "")
+    t = ""
+    for wert, wort in ((1000, "천"), (100, "백"), (10, "십")):
+        z = n // wert % 10
+        if z:
+            t += ("" if z == 1 else SINO[z]) + wort
+    return t + SINO[n % 10]
+
+
+def lesarten(t):
+    """Die Spracherkennung schreibt Zahlen oft als Ziffern (3시, 15분). Liefert den Text mit beiden Lesarten der Zahlen."""
+    t = re.sub(r"(?<=\d),(?=\d{3})", "", t).replace("%", "퍼센트")
+    return {re.sub(r"\d+", lambda m: zahlwort(int(m.group())), t), re.sub(r"\d+", lambda m: KOR.get(int(m.group()), zahlwort(int(m.group()))), t)}
+
+
 def glatt(t):
     """Für den Vergleich: ohne Leer- und Satzzeichen; 예요 und 에요 klingen gleich."""
     return re.sub(r"[\s.,!?]", "", t).replace("예요", "에요")
 
 
-def abstand(a, b):
+def abstand(soll, erkannt):
+    return min(unterschied(soll, x) for x in lesarten(erkannt))
+
+
+def unterschied(a, b):
     """Zahl der Zeichen, die sich zwischen Solltext und erkanntem Text unterscheiden (Levenshtein)."""
     a, b = glatt(a), glatt(b)
     d = list(range(len(b) + 1))
@@ -114,14 +142,17 @@ def main():
                 bericht[t[0]] = z.rstrip("\n")
     neu = 0
     for d in dinge:
-        marke = hashlib.sha1(("%s|%d|%.2f" % (d["ko"], a.stimme, a.tempo)).encode("utf8")).hexdigest()[:12]
+        stimme = d.get("stimme", a.stimme)          # das Gegenüber in den Gesprächen hat eine eigene Stimme (KO.STIMMEN in js/kern.js)
+        marke = hashlib.sha1(("%s|%d|%.2f" % (d["ko"], stimme, a.tempo)).encode("utf8")).hexdigest()[:12]
         ziel = os.path.join(TON, d["id"] + ".mp3")
         if stand.get(d["id"]) == marke and os.path.exists(ziel):
             continue
         g = sherpa_onnx.GenerationConfig()
-        g.sid, g.speed, g.num_steps, g.extra = a.stimme, a.tempo, 8, {"lang": "ko"}
+        g.sid, g.speed, g.num_steps, g.extra = stimme, a.tempo, 8, {"lang": "ko"}
         beste = None
         for versuch in range(a.versuche if rec else 1):
+            if versuch >= 6:                         # hartnäckige Fälle: abwechselnd langsamer und mit feinerer Berechnung
+                g.speed, g.num_steps = a.tempo * (0.88, 0.94, 1.0)[versuch % 3], 16
             aus = tts.generate(d["ko"], g)
             roh = np.array(aus.samples, dtype=np.float32)
             if not rec:

@@ -702,7 +702,7 @@ KO.block({
       s: [
         ["더 일찍 시작할걸 그랬어요.", "Hätte ich doch früher angefangen."],
         ["우산을 가져올걸 그랬어요.", "Hätte ich doch einen Schirm mitgenommen."],
-        ["그냥 집에 있을걸.", "Wäre ich doch zu Hause geblieben.", "vertraute Form"],
+        ["그냥 집에 있을걸.", "Wäre ich doch zu Hause geblieben.", "!vertraute Form"],
         ["그때 말하지 말걸 그랬어요.", "Hätte ich es damals doch nicht gesagt."],
         ["미리 예약했어야 했는데 깜빡했어요.", "Ich hätte vorher reservieren sollen, habe es aber verschwitzt."],
         ["더 일찍 잤어야 했는데.", "Ich hätte früher schlafen gehen sollen."],
