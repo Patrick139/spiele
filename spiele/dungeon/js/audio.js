@@ -199,7 +199,7 @@ function audioStumm() {
   if (AUDIO.an && AUDIO.aktiv) AUDIO.aktiv.naechster = Math.max(AUDIO.aktiv.naechster, AUDIO.g.ctx.currentTime + 0.1);
   audioPegel();
 }
-["keydown", "mousedown"].forEach(function (ev) {
+["keydown", "mousedown", "pointerup", "touchend"].forEach(function (ev) {
   window.addEventListener(ev, function (e) {
     audioInit();
     if (ev === "keydown" && (e.key === "m" || e.key === "M") && !e.repeat) audioStumm();

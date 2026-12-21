@@ -111,22 +111,3 @@ function orbZeichnen(ctx, sx, sy) {
   glut(ctx, sx, sy, 20, "255,220,150", 0.5);
   kr(ctx, sx, sy, 4.4, "#fff2c0"); kr(ctx, sx, sy, 2.4, "#ffffff");
 }
-
-// Lebensbalken oben in der Mitte (nur waehrend des Kampfes).
-function zeichneBossBalken(ctx, breite, z) {
-  var g = bossVon(z), zb = false;
-  if (!g) { g = waechterVon(z); zb = true; }
-  if (!g || g.tot || (zb ? g.zustand === "idle" : !g.aktiv)) return;
-  var w = 460, x = (breite - w) / 2, y = 22;
-  ctx.save();
-  ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(x - 3, y - 3, w + 6, 18);
-  ctx.fillStyle = "#3a0a0e"; ctx.fillRect(x, y, w, 12);
-  ctx.fillStyle = zb ? "#7a5aa8" : g.stufe === 3 ? "#c0392b" : (g.stufe === 2 ? "#a5573a" : "#c9b27a");
-  ctx.fillRect(x, y, w * Math.max(0, g.leben / g.lebenMax), 12);
-  ctx.fillStyle = "rgba(0,0,0,0.55)";                                           // Stufenmarken bei 2/3 und 1/3
-  if (!zb && !g.flucht) { ctx.fillRect(x + w * 2 / 3 - 1, y, 2, 12); ctx.fillRect(x + w / 3 - 1, y, 2, 12); }
-  ctx.strokeStyle = "#7a6a44"; ctx.strokeRect(x - 2.5, y - 2.5, w + 5, 17);
-  ctx.textAlign = "center"; ctx.fillStyle = "#e8e0c0"; ctx.font = "15px Georgia, serif";
-  ctx.fillText(zb ? WAECHTER_NAME : bossName(g), breite / 2, y + 32);
-  ctx.restore();
-}

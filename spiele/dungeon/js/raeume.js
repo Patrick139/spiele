@@ -184,27 +184,3 @@ function raumTreppeGitter(ctx, sx, sy) {
 }
 
 // ---- HUD: Schluesselanzeige oben links, Pfeil zur Treppe --------------------------------
-function raumHud(ctx, b, h, z) {
-  var e = z.ebene;
-  if (z.phase !== "dungeon" || !e || !e.schloss) return;
-  var offen = e.treppeOffen, x = 16, y = 82;
-  ctx.save();
-  ctx.strokeStyle = offen ? "#e8c860" : "#6a6454"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + 4, y, 4, 0, TAU); ctx.stroke();
-  lin(ctx, x + 8, y, x + 20, y, offen ? "#e8c860" : "#6a6454", 2); lin(ctx, x + 16, y, x + 16, y + 4, offen ? "#e8c860" : "#6a6454", 2);
-  ctx.fillStyle = offen ? "#e8d9a4" : "#8a8368"; ctx.font = "12px Georgia, serif";
-  ctx.fillText(offen ? "Treppe offen" : "Treppe verschlossen — Schlüssel suchen", x + 26, y + 4);
-  ctx.restore();
-  if (!offen || DREI_D || e.kammer) return;
-  var cam = kamera(b, h, z.spieler), tx = ((e.treppe.x + 0.5) * KACHEL - cam.x) * ZOOM, ty = ((e.treppe.y + 0.5) * KACHEL - cam.y) * ZOOM;
-  var m = 46;
-  if (tx > m && tx < b - m && ty > m && ty < h - 110) return;       // Treppe im Bild: kein Pfeil
-  var cx = b / 2, cy = h / 2 - 20, dx = tx - cx, dy = ty - cy, k = Math.min((b / 2 - m) / Math.abs(dx || 1e-6), (h / 2 - 120) / Math.abs(dy || 1e-6));
-  var px = cx + dx * k, py = cy + dy * k, w = Math.atan2(dy, dx), puls = 1 + Math.sin(ANIM * 5) * 0.12;
-  ctx.save(); ctx.translate(px, py); ctx.rotate(w); ctx.scale(puls, puls);
-  glut(ctx, 0, 0, 40, "255,210,110", 0.35);
-  poly(ctx, [14, 0, -8, -10, -3, 0, -8, 10], "#ffe08a"); ctx.strokeStyle = "#7a5a1a"; ctx.strokeRect(-0.5, -0.5, 0, 0);
-  ctx.restore();
-  ctx.fillStyle = "#e8d9a4"; ctx.font = "11px Georgia, serif"; ctx.textAlign = "center";
-  ctx.fillText("Treppe", px - Math.cos(w) * 24, py - Math.sin(w) * 24 + 4); ctx.textAlign = "left";
-}
-

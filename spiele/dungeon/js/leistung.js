@@ -18,14 +18,11 @@ function leistungWerte() {
   var sm = L.schritte.reduce(function (a, b) { return a + b; }, 0) / n;
   return { fps: 1000 / mittel, mittel: mittel, p99: s[Math.min(n - 1, Math.floor(n * 0.99))], max: s[n - 1], zeichnen: zm, schritte: sm };
 }
-function zeichneLeistung(ctx, b) {
-  var w = leistungWerte();
-  if (!w) return;
-  var zeilen = ["FPS " + w.fps.toFixed(0) + "   Bild " + w.mittel.toFixed(1) + " ms  (1 % schlechtester " + w.p99.toFixed(1) + ", max " + w.max.toFixed(0) + ")",
-                "Zeichnen " + w.zeichnen.toFixed(1) + " ms   Schritte/Bild " + w.schritte.toFixed(2) + "   Puffer x" + (canvas.width / LOG_BREITE).toFixed(2) + (QUAL.aus ? " (fest)" : " (auto)")];
-  ctx.save(); ctx.font = "12px monospace"; ctx.textAlign = "right";
-  ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(b - 372, 6, 366, 40);
-  ctx.fillStyle = w.p99 > 25 ? "#ff9a7a" : "#9ae89a";
-  for (var i = 0; i < zeilen.length; i++) ctx.fillText(zeilen[i], b - 12, 22 + i * 16);
-  ctx.restore();
+function zeichneLeistung() {                          // kleine Zeile oben (nur mit F eingeschaltet)
+  var L = LEISTUNG, w = L.an ? leistungWerte() : null;
+  if (!L.an) { if (L.feld) { L.feld.remove(); L.feld = null; } return; }
+  if (!L.feld) { L.feld = document.createElement("div"); L.feld.style.cssText = "position:fixed;left:50%;top:0;transform:translateX(-50%);padding:3px 10px;font:12px monospace;background:rgba(0,0,0,.7);color:#9ae89a;pointer-events:none;z-index:9"; document.body.appendChild(L.feld); }
+  if (!w || (L.zaehler = (L.zaehler || 0) + 1) % 12) return;
+  var c = document.getElementById(KLASSISCH ? "spiel" : "welt");
+  L.feld.textContent = w.fps.toFixed(0) + " Bilder/s  ·  Bild " + w.mittel.toFixed(1) + " ms (1 % schlechtester " + w.p99.toFixed(0) + ")  ·  Rechnen " + w.zeichnen.toFixed(1) + " ms  ·  " + c.width + " x " + c.height + "  ·  " + (KLASSISCH ? "2D" : "Stufe " + G3.stufe + ", " + G3.zaehler + " Aufrufe");
 }

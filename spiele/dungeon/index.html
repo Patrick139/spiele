@@ -2,58 +2,74 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="../../icon.svg" type="image/svg+xml">
 <title>Der Zehnte</title>
-<style>
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: #0b0b10;
-    color: #cfcfd8;
-    font-family: Georgia, "Times New Roman", serif;
-  }
-  #rahmen {
-    max-width: 1100px;
-    margin: 12px auto;
-    padding: 0 8px;
-  }
-  h1 {
-    font-size: 20px;
-    font-weight: normal;
-    letter-spacing: 2px;
-    color: #9a8f6f;
-  }
-  #spiel {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-width: 1100px;
-    background: #000;
-    border: 1px solid #2a2a33;
-  }
-  #anleitung {
-    font-size: 13px;
-    color: #77777f;
-    margin-top: 6px;
-  }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#08070a">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="zehnte.css">
 </head>
-<body>
-<div id="rahmen">
-  <h1>DER ZEHNTE</h1>
-  <canvas id="spiel" width="960" height="640"></canvas>
-  <div id="anleitung">
-    WASD bewegen &middot; Maus zielen &middot; Linksklick Kombo (3 Schlaege) &middot;
-    Rechtsklick Wurfaxt / Zauber (Mausrad wechselt) &middot; Leertaste Ausweichschritt &middot; Q Heiltrank trinken &middot;
-    E ansprechen / lesen / Treppe &middot; P / Esc Pause-Menü (u. a. Spiel beenden) &middot; K Fertigkeiten &middot; I Ausrüstung &middot; M Musik an/aus &middot; F Bildrate anzeigen &middot; R zurueck ins Dorf &middot;
-    V 2D/3D-Ansicht (im Dungeon: First-Person)
+<body data-modus="maus">
+<canvas id="welt" aria-hidden="true"></canvas>
+<!-- Klassische 2D-Ansicht; in der 3D-Ansicht leer, nimmt aber die Maus entgegen -->
+<canvas id="spiel" width="960" height="640" aria-label="Spielfeld"></canvas>
+<div id="zahlen" aria-hidden="true"></div>
+
+<!-- Fingersteuerung: links Stock, rechts Knoepfe (steuerung.js) -->
+<div id="touch" class="weg">
+  <div id="blickfeld"></div>
+  <div id="stockfeld"><div id="stock"><div id="knauf"></div></div></div>
+  <div id="knoepfe">
+    <button id="kAngriff" data-k="angriff" type="button" aria-label="Angriff"><span class="icon"></span></button>
+    <button id="kSkill" data-k="skill" type="button" aria-label="Fähigkeit"><span class="icon"></span></button>
+    <button id="kWeg" data-k=" " type="button" aria-label="Ausweichen"><span class="icon"></span></button>
+    <button id="kWechsel" data-k="wechsel" type="button" class="weg" aria-label="Fähigkeit wechseln"><span class="icon"></span></button>
+    <button id="kTrank" data-k="q" type="button" class="weg" aria-label="Heiltrank trinken"><span class="icon"></span></button>
   </div>
 </div>
 
-<!-- Klassische Skripte, keine Module: laeuft per Doppelklick ohne Server.
-     Reihenfolge ist wichtig: karte -> spieler -> kampf -> gegner -> geschichte -> held ->
-     sprites -> figuren -> grafik -> hud -> gebaeude -> dorf -> dorfgrafik -> boss -> bossgrafik -> zauber -> fortschritt -> audio -> musik -> klang -> szenen ->
-     bildschirme -> spiel -->
+<!-- Anzeigen (oberflaeche.js) -->
+<div id="anzeige" class="weg">
+  <div id="kopf">
+    <b id="ort"></b><small id="ortKlein"></small>
+    <div id="erfahrung" class="balken"></div>
+    <span id="auftrag" class="weg"></span>
+    <button id="punkteHinweis" class="weg" type="button"></button>
+  </div>
+  <div id="rechtsoben">
+    <canvas id="karte" width="168" height="168" aria-hidden="true"></canvas>
+    <div id="menueknoepfe">
+      <button id="kBeutel" type="button" aria-label="Ausrüstung"><span class="icon"></span><i>I</i></button>
+      <button id="kBuch" type="button" aria-label="Fertigkeiten"><span class="icon"></span><i>K</i></button>
+      <button id="kPause" type="button" aria-label="Pause"><span class="icon"></span><i>Esc</i></button>
+    </div>
+  </div>
+  <div id="boss" class="weg"><b id="bossName"></b><div></div></div>
+  <div id="banner"></div>
+  <div id="gestalt" class="weg"><span id="gestaltText"></span></div>
+  <div id="hinweis" class="weg"></div>
+  <div id="kugelL" class="kugel"><div id="leben"></div><span id="lebenZahl"></span></div>
+  <div id="kugelR" class="kugel"><div id="mana"></div><span id="manaZahl"></span></div>
+  <div id="leiste">
+    <div id="auswahl"></div>
+    <span id="skillName"></span>
+    <div id="plaetze">
+      <div id="sKombo" class="platzchen"><span class="icon"></span><i class="tk" data-t="angriff"></i></div>
+      <div id="sSkill" class="platzchen"><span class="icon"></span><i class="tk" data-t="rmb"></i></div>
+      <div id="sWeg" class="platzchen"><span class="icon"></span><i class="tk" data-t="weg"></i></div>
+      <div id="sTrank" class="platzchen"><span class="icon"></span><i class="tk" data-t="q"></i></div>
+    </div>
+  </div>
+  <div id="ausdauer" class="balken"></div>
+  <div id="gespeichert" class="weg">Gespeichert</div>
+</div>
+<div id="schirm"></div>
+<div id="meldung" role="status"></div>
+<div id="drehen" class="weg"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="8" width="20" height="36" rx="4"/><path d="M12 40c2 10 12 16 24 14m0 0l-6-5m6 5l-5 6"/></svg><p>Dreh das Handy ins Querformat.</p><button id="kQuer" class="knopf" type="button">Bild drehen</button></div>
+<noscript>Dieses Spiel braucht JavaScript.</noscript>
+
+<!-- Klassische Skripte, keine Module: laeuft per Doppelklick ohne Server. Die Reihenfolge ist wichtig:
+     Spiellogik -> 2D-Zeichnung -> 3D-Darstellung (gl_*) -> Steuerung -> Oberflaeche -> spiel.js (Hauptschleife) -->
 <script src="js/karte.js"></script>
 <script src="js/items.js"></script>
 <script src="js/klassen.js"></script>
@@ -69,15 +85,14 @@
 <script src="js/gegner.js"></script>
 <script src="js/gegner2.js"></script>
 <script src="js/wege.js"></script>
+<script src="js/dinge.js"></script>
 <script src="js/geschichte.js"></script>
 <script src="js/held.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/gegnerbilder.js"></script>
 <script src="js/figuren.js"></script>
 <script src="js/grafik.js"></script>
-<script src="js/dreid.js"></script>
 <script src="js/itemgrafik.js"></script>
-<script src="js/hud.js"></script>
 <script src="js/gebaeude.js"></script>
 <script src="js/dorf.js"></script>
 <script src="js/dorfgrafik.js"></script>
@@ -92,7 +107,14 @@
 <script src="js/klang.js"></script>
 <script src="js/szenen.js"></script>
 <script src="js/bildschirme.js"></script>
+<script src="js/gl_kern.js"></script>
+<script src="js/gl_texturen.js"></script>
+<script src="js/gl_karte.js"></script>
+<script src="js/gl_figuren.js"></script>
+<script src="js/gl_effekte.js"></script>
+<script src="js/gl_welt.js"></script>
+<script src="js/steuerung.js"></script>
+<script src="js/oberflaeche.js"></script>
 <script src="js/spiel.js"></script>
-<script src="../../zurueck.js"></script>
 </body>
 </html>

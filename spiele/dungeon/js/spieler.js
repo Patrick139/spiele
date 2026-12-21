@@ -58,11 +58,26 @@ function bewegeSpieler(sp, ebene, dx, dy) {
   }
 }
 
+// ---- Ich-Perspektive (Taste V): dieselbe Welt, Kamera im Kopf des Helden (gl_welt.js) ----
+var DREI_D = false;
+var D3_SCHWENK = 2.6;            // Drehgeschwindigkeit in rad/s (Pfeiltasten, rechter Stock)
+function dreiDUmschalten() {
+  if (KLASSISCH) { UI.meldung("Die Ich-Perspektive gibt es nur in der 3D-Grafik"); return; }
+  DREI_D = !DREI_D;
+  if (STEU.modus === "maus") STEU.zeigerFangen(DREI_D);
+}
+// Eingabe in Weltrichtungen drehen: vor laeuft in Blickrichtung, rechts seitwaerts.
+function dreiDBewegung(sp, vx, vy) {
+  var c = Math.cos(sp.blick), s = Math.sin(sp.blick), vor = -vy;
+  return [vor * c - vx * s, vor * s + vx * c];
+}
+
 // Eingabegeraet: gedrückte Tasten werden gesammelt, spiel.js holt sie ab.
 var TASTEN = {};
 window.addEventListener("keydown", function (e) {
   var t = e.key.toLowerCase();       // Leertaste = " " (Ausweichschritt, Weiter)
-  if ("wasdepqrkcvf 123456789".indexOf(t) >= 0 && t.length === 1 ||
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if ("wasdepqrkicxvf 123456789".indexOf(t) >= 0 && t.length === 1 ||
       t === "enter" || t === "arrowleft" || t === "arrowright" || t === "arrowup" || t === "arrowdown" || t === "escape") {
     TASTEN[t] = true;
     e.preventDefault();
@@ -78,16 +93,11 @@ window.addEventListener("keyup", function (e) {
 function spielerSchritt(sp, ebene, dt) {
   var vx = 0, vy = 0;
   var tempo = (sp.tempo || SPIELER_TEMPO) * (sp.formTempo || 1);   // formTempo: Baerengestalt (baer.js)
-  if (TASTEN["w"]) { vy -= tempo; sp.richtung = 1; }
-  if (TASTEN["s"]) { vy += tempo; sp.richtung = 3; }
-  if (TASTEN["a"]) { vx -= tempo; sp.richtung = 0; }
-  if (TASTEN["d"]) { vx += tempo; sp.richtung = 2; }
+  var eing = STEU.bewegung();                // Tastatur, Finger oder Controller (steuerung.js); Diagonale schon ausgeglichen
+  vx = eing.x * tempo; vy = eing.y * tempo;
   sp.geht = (vx !== 0 || vy !== 0);          // fuer die Laufanimation
   if (sp.geht) sp.gehT += dt;
-  // Diagonal nicht schneller als geradeaus — VOR der Drehung (3D): sonst
-  // fuehrt ein Rundungs-eps in cos/sin (z.B. cos(PI/2) = 6e-17) zur falschen Abbremsung.
-  if (vx !== 0 && vy !== 0) { vx *= 0.7071; vy *= 0.7071; }
-  if (DREI_D) { var mv = dreiDBewegung(sp, vx, vy); vx = mv[0]; vy = mv[1]; }   // Kamera-relativ (dreid.js)
+  if (DREI_D) { var mv = dreiDBewegung(sp, vx, vy); vx = mv[0]; vy = mv[1]; }   // Kamera-relativ (Ich-Perspektive)
   bewegeSpieler(sp, ebene, vx * dt, vy * dt);
 
   // Auf welcher Kachel steht der Spieler, und ist es die Treppe?
