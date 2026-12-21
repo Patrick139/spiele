@@ -564,44 +564,109 @@ const ANSPIELEN = {
   }
 };
 
-// Panzer: drei Computer spielen zwei Runden ganz durch (Rundenende, Endergebnis); dann Mensch gegen Computer:
-// Zielen über die Knöpfe, Schuss, Laden mit Kauf, Schild in der nächsten Runde, Waffenwahl, Fortsetzen nach dem Neuladen
+// Panzer: drei Computer spielen zwei Runden ganz durch (Rundenende, Endergebnis); Mensch gegen Computer: Zielen über die Knöpfe, Schuss, Laden mit
+// Kauf, Schild in der nächsten Runde, Waffenwahl, Fortsetzen nach dem Neuladen. Dann auf ebenem Boden einzeln: Windstärke aus dem Menü, Wind in jedem
+// Zug anders, Fahren mit begrenztem Sprit, Halt am Ufer, Rückstoß, Kiste, Untergang mit Abschuss, steigendes Wasser, Spielstand der ersten Fassung
 ANSPIELEN["spiele/panzer/index.html"] = async (seite, wo) => {
-  await seite.evaluate(() => window.PANZER.neu({ runden: 2, spieler: [{ name: "A", art: "ki", stufe: "schwer" }, { name: "B", art: "ki", stufe: "leicht" }, { name: "C", art: "ki", stufe: "mittel" }] }));
+  const P = f => seite.evaluate(f), sagt = (ok, text) => pruefe(ok, wo + ": Panzer, " + text);
+  await P(() => window.PANZER.neu({ runden: 2, wind: "stark", spieler: [{ name: "A", art: "ki", stufe: "schwer" }, { name: "B", art: "ki", stufe: "leicht" }, { name: "C", art: "ki", stufe: "mittel" }] }));
   for (const runde of [1, 2]) {
-    pruefe(await seite.evaluate(() => window.PANZER.bis("rundeEnde", 900)), wo + ": Panzer, Runde " + runde + " der Computer endet nicht");
-    pruefe(await seite.evaluate(r => { const Z = window.PANZER.Z, b = Z.bericht; return b && b.runde === r && b.zeilen.length === 3 && Z.spieler.every(sp => sp.verdient > 0) &&
-      (b.sieger < 0 || b.zeilen[b.sieger].verdienst >= 2500); }, runde), wo + ": Panzer, Abrechnung der Runde " + runde + " stimmt nicht");
+    sagt(await P(() => window.PANZER.bis("rundeEnde", 900)), "Runde " + runde + " der Computer endet nicht");
+    sagt(await seite.evaluate(r => { const Z = window.PANZER.Z, b = Z.bericht; return b && b.runde === r && b.zeilen.length === 3 && Z.spieler.every(sp => sp.verdient > 0) &&
+      (b.sieger < 0 || b.zeilen[b.sieger].verdienst >= 2500); }, runde), "Abrechnung der Runde " + runde + " stimmt nicht");
     await seite.click("#ueber [data-aktion='weiter']");
   }
-  pruefe(await seite.evaluate(() => window.PANZER.Z.phase === "gesamt" && /Gesamtsieger|Gleichstand/.test(document.getElementById("ueberInhalt").textContent) && !localStorage.getItem("panzer_spiel")),
-    wo + ": Panzer, Endergebnis fehlt oder Spielstand bleibt liegen");
-  await seite.evaluate(() => window.PANZER.neu({ runden: 3, spieler: [{ name: "Mensch", art: "mensch" }, { name: "Rechner", art: "ki", stufe: "leicht" }] }));
+  sagt(await P(() => window.PANZER.Z.phase === "gesamt" && /Gesamtsieger|Gleichstand/.test(document.getElementById("ueberInhalt").textContent) && !localStorage.getItem("panzer_spiel")), "Endergebnis fehlt oder Spielstand bleibt liegen");
+  await P(() => window.PANZER.neu({ runden: 3, spieler: [{ name: "Mensch", art: "mensch" }, { name: "Rechner", art: "ki", stufe: "leicht" }] }));
   await seite.waitForTimeout(200);
-  pruefe(await seite.evaluate(() => window.PANZER.Z.phase === "zielen" && window.PANZER.Z.dran === 0), wo + ": Panzer, der Mensch beginnt nicht");
-  const vorher = await seite.evaluate(() => window.PANZER.Z.spieler[0].t.kraft);
+  sagt(await P(() => window.PANZER.Z.phase === "zielen" && window.PANZER.Z.dran === 0), "der Mensch beginnt nicht");
+  const vorher = await P(() => window.PANZER.Z.spieler[0].t.kraft);
   for (let i = 0; i < 3; i++) await seite.click("#kPlus");
   await seite.click("#wLinks");
-  pruefe(await seite.evaluate(v => window.PANZER.Z.spieler[0].t.kraft === v + 3, vorher), wo + ": Panzer, Knopf „mehr Kraft“ wirkt nicht");
+  sagt(await seite.evaluate(v => window.PANZER.Z.spieler[0].t.kraft === v + 3, vorher), "Knopf „mehr Kraft“ wirkt nicht");
   await seite.click("#bFeuer");
-  pruefe(await seite.evaluate(() => window.PANZER.Z.phase === "flug" && window.PANZER.Z.geschosse.length === 1), wo + ": Panzer, FEUER schießt nicht");
-  pruefe(await seite.evaluate(() => { window.PANZER.Z.spieler[0].geld = 5000; return window.PANZER.bis("rundeEnde", 900, true); }), wo + ": Panzer, Runde Mensch gegen Computer endet nicht");
+  sagt(await P(() => window.PANZER.Z.phase === "flug" && window.PANZER.Z.geschosse.length === 1), "FEUER schießt nicht");
+  sagt(await P(() => { window.PANZER.Z.spieler[0].geld = 5000; return window.PANZER.bis("rundeEnde", 900, true); }), "Runde Mensch gegen Computer endet nicht");
   await seite.click("#ueber [data-aktion='weiter']");
-  pruefe(await seite.evaluate(() => window.PANZER.Z.phase === "laden" && document.querySelectorAll("#ueber .kauf").length === 9), wo + ": Panzer, Laden fehlt");
-  const geld = await seite.evaluate(() => window.PANZER.Z.spieler[0].geld);
+  sagt(await P(() => window.PANZER.Z.phase === "laden" && document.querySelectorAll("#ueber .kauf").length === 10), "Laden fehlt");
+  const vorKauf = await P(() => { const sp = window.PANZER.Z.spieler[0]; return { geld: sp.geld, gross: sp.waffen.gross }; });
   await seite.click("#ueber [data-wert='schild']"); await seite.click("#ueber [data-wert='gross']");
-  pruefe(await seite.evaluate(g => { const sp = window.PANZER.Z.spieler[0]; return sp.geld === g - 2200 && sp.dinge.schild === 1 && sp.waffen.gross === 3; }, geld), wo + ": Panzer, Kaufen im Laden stimmt nicht");
+  sagt(await seite.evaluate(v => { const sp = window.PANZER.Z.spieler[0]; return sp.geld === v.geld - 2200 && sp.dinge.schild === 1 && sp.waffen.gross === v.gross + 3; }, vorKauf), "Kaufen im Laden stimmt nicht");
   await seite.click("#ueber [data-aktion='ladenFertig']");
-  pruefe(await seite.evaluate(() => { const Z = window.PANZER.Z; return Z.runde === 2 && Z.spieler[0].t.schild === 50 && Z.spieler[0].dinge.schild === 0; }), wo + ": Panzer, Schild wird in der neuen Runde nicht eingesetzt");
-  pruefe(await seite.evaluate(() => window.PANZER.bis("zielen", 120)), wo + ": Panzer, Mensch kommt in Runde 2 nicht dran");
+  sagt(await P(() => { const Z = window.PANZER.Z; return Z.runde === 2 && Z.spieler[0].t.schild === 50 && Z.spieler[0].dinge.schild === 0; }), "Schild wird in der neuen Runde nicht eingesetzt");
+  sagt(await P(() => window.PANZER.bis("zielen", 120)), "Mensch kommt in Runde 2 nicht dran");
   await seite.click("#bWaffe"); await seite.click("#ueber [data-wert='gross']");
-  pruefe(await seite.evaluate(() => window.PANZER.Z.spieler[0].waffe === "gross" && document.getElementById("ueber").classList.contains("weg")), wo + ": Panzer, Waffenwahl wirkt nicht");
-  const stand = await seite.evaluate(() => { const Z = window.PANZER.Z; return { schild: Z.spieler[0].t.schild, hp: Z.spieler.map(sp => sp.t.hp), boden: Array.from(Z.boden) }; });
+  sagt(await P(() => window.PANZER.Z.spieler[0].waffe === "gross" && document.getElementById("ueber").classList.contains("weg")), "Waffenwahl wirkt nicht");
+  // Spielstand vom Beginn des Zugs: nach dem Neuladen steht alles wieder so da, Punkt für Punkt
+  const bild = () => { const Z = window.PANZER.Z; let h = 7; for (let i = 0; i < Z.erde.length; i++) h = (h * 31 + Z.erde[i]) | 0;
+    return JSON.stringify([h, Z.runde, Z.zug, Z.wind, Z.wasser, Z.kisten.map(k => k.art), Z.spieler.map(sp => [sp.t.x, Math.round(sp.t.y), sp.t.hp, sp.t.schild, sp.waffen.gross])]); };
+  const stand = await P(bild);
   await seite.reload(); await seite.waitForTimeout(300);
   await seite.click("#bFortsetzen"); await seite.waitForTimeout(200);
-  pruefe(await seite.evaluate(st => { const Z = window.PANZER.Z; return Z.runde === 2 && Z.phase === "zielen" && Z.spieler[0].waffen.gross === 3 && Z.spieler[0].t.schild === st.schild &&
-    Z.spieler.every((sp, i) => sp.t.hp === st.hp[i]) && st.boden.every((v, x) => Math.abs(Z.boden[x] - v) < 0.06); }, stand), wo + ": Panzer, Fortsetzen nach dem Neuladen stimmt nicht");
-  await seite.evaluate(() => localStorage.clear());
+  sagt(await P(() => window.PANZER.Z.phase === "zielen") && (await P(bild)) === stand, "Fortsetzen nach dem Neuladen stimmt nicht");
+
+  // Wind: Wahl im Menü bleibt gemerkt; jede Stärke hält ihre Grenze ein und weicht genug vom letzten eigenen Zug ab
+  await P(() => window.PANZER.menue()); await seite.click("#windWahl [data-wind='leicht']");
+  sagt(await P(() => JSON.parse(localStorage.getItem("panzer_einst")).wind === "leicht" && document.querySelector("#windWahl .an").textContent === "Leicht" && document.getElementById("windInfo").textContent.length > 20), "Windstärke im Menü wird nicht gemerkt");
+  for (const wind of ["aus", "leicht", "mittel", "stark"]) sagt(await seite.evaluate(wind => {
+    const P = window.PANZER, w = P.WINDE[wind]; P.neu({ runden: 3, wind, spieler: [{ name: "A", art: "mensch" }, { name: "B", art: "mensch" }] });
+    let alt = P.wind(null), gut = Math.abs(P.Z.wind) <= w.max, links = 0, rechts = 0;
+    for (let i = 0; i < 400; i++) { const neu = P.wind(alt); if (Math.abs(neu) > w.max || Math.abs(neu - alt) < w.anders) gut = false; if (neu < 0) links++; if (neu > 0) rechts++; alt = neu; }
+    return gut && (w.max ? links > 60 && rechts > 60 : !links && !rechts); }, wind), "Wind „" + wind + "“ hält seine Grenzen nicht ein");
+  sagt(await P(() => { const P = window.PANZER, Z = P.Z; P.neu({ runden: 3, wind: "stark", spieler: [{ name: "A", art: "mensch" }, { name: "B", art: "mensch" }] }); return P.bis("zielen", 5) && Z.spieler[Z.dran].windAlt === Z.wind; }), "Wind des Zugs wird nicht gemerkt");
+  await seite.waitForTimeout(100);
+  sagt(await P(() => { const w = window.PANZER.Z.wind; return document.getElementById("kWindT").textContent === "Wind " + (w ? w < 0 ? "◀ " + -w : w + " ▶" : "0") && document.getElementById("kWindB").style.width === Math.abs(w) * 5 + "%"; }), "Windanzeige stimmt nicht");
+
+  // Ab hier ebener Boden (Höhe 400, Meer an beiden Seiten), A links bei 240, B rechts bei 720, A ist am Zug
+  const eben = () => P(() => {
+    const P = window.PANZER, Z = P.Z; P.neu({ runden: 3, wind: "mittel", spieler: [{ name: "A", art: "mensch" }, { name: "B", art: "mensch" }] });
+    for (let y = 0; y < 600; y++) for (let x = 0; x < 960; x++) Z.erde[y * 960 + x] = y >= 400 && x >= 60 && x < 900 ? 1 : 0;
+    P.farbe(); Z.kisten = []; Z.spieler.forEach((sp, i) => { sp.t.x = i ? 720 : 240; sp.t.y = sp.t.zy = 400; }); return P.bis("zielen", 5) && Z.dran === 0; });
+  const vor = (n, f) => seite.evaluate(({ n, f }) => { const P = window.PANZER; for (let i = 0; i < n; i++) { if (f) P.Z.fahren = f; P.schritt(1 / 60); } P.Z.fahren = 0; const t = P.Z.spieler[0].t; return { x: t.x, y: t.y, sprit: t.sprit, lebt: t.lebt }; }, { n, f });
+  sagt(await eben(), "Prüfboden: A ist nicht am Zug");
+  sagt(await P(() => { const P = window.PANZER, x = w => { const g = P.schuss(60, 64, "granate", w); return g && g.x; }; P.Z.spieler[1].t.x = 870;
+    return x(3) - x(0) > 55 && x(0) - x(-3) > 55 && Math.abs(x(6) - x(0)) < 200 && P.schuss(60, 64, "kugel", 0).x === x(0); }), "Wind trägt die Granate nicht spürbar ab");
+  sagt(await P(() => { const P = window.PANZER, Z = P.Z, sp = Z.spieler[0]; sp.waffen.kugel = 1; sp.waffe = "kugel"; Z.wind = 6; const w = P.geschoss(sp, 60, 60, "kugel").wind; sp.waffe = "granate"; return w === 0 && P.geschoss(sp, 60, 60, "granate").wind === 6; }), "der Wind trägt auch die Bowlingkugel ab");
+  // Fahren: Knopf halten fährt, loslassen hält an; der Sprit begrenzt die Strecke
+  const r = await seite.locator("#bRechts").boundingBox();
+  await seite.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await seite.mouse.down(); await seite.waitForTimeout(500); await seite.mouse.up(); await seite.waitForTimeout(60);
+  const x1 = await P(() => { const Z = window.PANZER.Z; return { x: Z.spieler[0].t.x, f: Z.fahren, balken: parseInt(document.getElementById("sSpritB").style.width, 10) }; });
+  sagt(x1.x > 245 && x1.f === 0 && x1.balken < 100, "Fahren mit gehaltenem Knopf geht nicht: " + JSON.stringify(x1));
+  const leer = await vor(400, 1); await vor(60, 1);
+  sagt(leer.sprit === 0 && leer.x >= 338 && leer.x <= 341 && (await vor(1, 0)).x === leer.x, "Sprit begrenzt die Strecke nicht: " + JSON.stringify(leer));
+  // Ufer: der eigene Panzer bremst, statt ins Wasser zu fahren
+  await eben(); await P(() => { const t = window.PANZER.Z.spieler[0].t; t.x = 100; t.sprit = 500; });
+  const ufer = await vor(300, -1);
+  sagt(ufer.lebt && ufer.x > 50 && ufer.x < 75, "Panzer hält am Ufer nicht an: " + JSON.stringify(ufer));
+  await eben(); await P(() => { const Z = window.PANZER.Z, t = Z.spieler[0].t; for (let x = 60; x < 130; x++) for (let y = 400; y < 400 + (130 - x) * 6 && y < 600; y++) Z.erde[y * 960 + x] = 0; t.x = 160; t.sprit = 500; });
+  const klippe = await vor(300, -1);
+  sagt(klippe.lebt && klippe.x > 115 && klippe.x < 145 && klippe.y < 420, "Panzer stürzt über ein steiles Ufer ins Wasser: " + JSON.stringify(klippe));
+  // Stufe hinauf und Wand
+  await eben(); await P(() => { const P = window.PANZER, Z = P.Z; for (let y = 380; y < 400; y++) for (let x = 270; x < 330; x++) Z.erde[y * 960 + x] = 1; for (let y = 300; y < 400; y++) for (let x = 360; x < 380; x++) Z.erde[y * 960 + x] = 1; Z.spieler[0].t.sprit = 500; });
+  const stufe = await vor(65, 1), wand = await vor(400, 1);
+  sagt(stufe.y < 385 && wand.x > 335 && wand.x < 350 && wand.y === 400, "Stufe oder Wand beim Fahren stimmt nicht: " + JSON.stringify([stufe, wand]));
+  // Rückstoß: eine Explosion links vom Panzer schiebt ihn nach rechts und kostet Leben
+  await eben();
+  const schub = await P(() => { const P = window.PANZER, t = P.Z.spieler[1].t, x = t.x; P.knall(x - 24, 396, 24, 40, 0, "granate", 1); for (let i = 0; i < 240; i++) P.schritt(1 / 60); return { weg: t.x - x, hp: t.hp, luft: t.luft }; });
+  sagt(schub.weg > 15 && schub.weg < 120 && schub.hp < 75 && schub.hp > 40 && !schub.luft, "Rückstoß stimmt nicht: " + JSON.stringify(schub));
+  // Kiste: hinfahren und einsammeln
+  await eben(); await P(() => window.PANZER.Z.kisten.push({ x: 300, y: 400, vy: 0, luft: false, schirm: false, art: "geld" }));
+  await vor(70, 1);
+  sagt(await P(() => window.PANZER.Z.kisten.length === 0 && window.PANZER.Z.spieler[0].geld >= 500), "Kiste wird nicht eingesammelt");
+  // Treffer am Ufer: B fällt ins Wasser, das zählt als Abschuss von A und beendet die Runde
+  await eben();
+  const nass = await P(() => { const P = window.PANZER, Z = P.Z, a = Z.spieler[0].t, b = Z.spieler[1].t; b.x = 870; a.winkel = 90; a.kraft = 5; P.feuer(); Z.geschosse = []; P.knall(b.x - 30, 392, 38, 10, 0, "gross", 1);
+    const ok = P.bis("rundeEnde", 20); return { ok, weg: b.weg, abschuesse: Z.spieler[0].rK, sieger: Z.bericht && Z.bericht.sieger }; });
+  sagt(nass.ok && nass.weg && nass.abschuesse === 1 && nass.sieger === 0, "Sturz ins Wasser stimmt nicht: " + JSON.stringify(nass));
+  // Lange Runde: Das Wasser steigt
+  await eben(); sagt(await P(() => { const P = window.PANZER, Z = P.Z, w = Z.wasser; Z.zug = 40; Z.spieler[0].t.winkel = 120; Z.spieler[0].t.kraft = 100; P.feuer(); P.schritt(1 / 30); return P.bis("zielen", 40) && Z.wasser < w && Z.dran === 1; }), "das Wasser steigt nicht");
+  // Spielstand der ersten Fassung (Höhenlinie, Treibstoff) lässt sich fortsetzen
+  await P(() => { const sp = (i, x) => ({ i, name: "Alt " + i, farbe: "#ff5252", art: "mensch", stufe: "mittel", geld: 700, siege: 1, verdient: 900, waffen: { gross: 2, huepf: 0, splitter: 0, atom: 0 }, dinge: { panzerung: 0, schild: 0, fallschirm: 1, treibstoff: 100, zielfernrohr: 0 },
+    waffe: "gross", rS: 0, rK: 0, kiZiel: -1, kiFolge: 0, t: { x, y: 350, hp: 80, max: 100, schild: 0, lebt: true, winkel: 60, kraft: 50 } });
+    localStorage.setItem("panzer_spiel", JSON.stringify({ v: 1, phase: "zug", einst: { runden: 5, spieler: [{ name: "Alt 0", art: "mensch" }, { name: "Alt 1", art: "mensch" }] }, runde: 2, dran: 0, zug: 3, wind: 2, thema: 1, sterne: [], boden: Array(960).fill(350), bericht: null, ladenReihe: [], ladenPos: 0, spieler: [sp(0, 200), sp(1, 700)] })); });
+  await seite.reload(); await seite.waitForTimeout(300); await seite.click("#bFortsetzen"); await seite.waitForTimeout(200);
+  sagt(await P(() => { const Z = window.PANZER.Z, a = Z.spieler[0]; return Z.phase === "zielen" && Z.runde === 2 && Math.round(a.t.y) === 350 && a.t.hp === 80 && a.waffen.gross === 2 && a.waffen.kugel === 0 && a.dinge.tank === 1 && a.t.sprit === 150 && Z.einst.wind === "mittel"; }), "alter Spielstand lässt sich nicht fortsetzen");
+  await P(() => localStorage.clear());
 };
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
