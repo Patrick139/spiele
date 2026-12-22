@@ -118,9 +118,11 @@
   addEventListener("blur", () => { if (!X.touch()) pauseAn(); });
 
   // ---------- Grafikgüte: läuft es zu langsam, wird die Auflösung verringert, dann die Güte ----------
-  const STUFEN = [[2, 1], [2, 0.82], [1, 0.8], [1, 0.66], [0, 0.66], [0, 0.52], [0, 0.42]]; let messN = 0, messT = 0, gueteN = 0, ruheT = 2;
-  function gueteSetzen() { if (einst.guete === "auto") { gueteN = einst.stufe === null ? 0 : A.klemme(einst.stufe, 0, STUFEN.length - 1); [G.guete, G.aufloesung] = STUFEN[gueteN]; } else { G.guete = +einst.guete; G.aufloesung = [0.6, 0.8, 1][G.guete]; } E.menge([0.55, 0.8, 1][G.guete]); G.masse(); }
-  function messen(dt) { if (einst.guete !== "auto" || G.art !== "3d") return; if (ruheT > 0) { ruheT -= dt; messN = messT = 0; return; } messN++; messT += dt; if (messT < 1.1) return; const mittel = messT / messN; messN = messT = 0; if (mittel > 1 / 46 && gueteN < STUFEN.length - 1) { gueteN += mittel > 1 / 26 && gueteN < STUFEN.length - 2 ? 2 : 1; einst.stufe = gueteN; einstSichern(); [G.guete, G.aufloesung] = STUFEN[gueteN]; E.menge([0.55, 0.8, 1][G.guete]); G.masse(); ruheT = 1.2; } }
+  const STUFEN = [[2, 1], [2, 0.82], [1, 0.8], [1, 0.66], [0, 0.66], [0, 0.52], [0, 0.42]]; let messN = 0, messT = 0, langsam = 0, gueteN = 0, ruheT = 2;
+  function gueteSetzen() { if (einst.guete === "auto") { gueteN = einst.stufe === null ? 0 : A.klemme(einst.stufe - 1, 0, STUFEN.length - 1);      // jeder Start probiert es eine Stufe besser
+    [G.guete, G.aufloesung] = STUFEN[gueteN]; } else { G.guete = +einst.guete; G.aufloesung = [0.6, 0.8, 1][G.guete]; } E.menge([0.55, 0.8, 1][G.guete]); G.masse(); }
+  function messen(dt) { if (einst.guete !== "auto" || G.art !== "3d") return; if (ruheT > 0) { ruheT -= dt; messN = messT = langsam = 0; return; } messN++; messT += Math.min(dt, 0.5); if (dt > 1 / 46) langsam++; if (messT < 1.1 || messN < 3) return; const mittel = messT / messN, zaeh = langsam > messN / 2; messN = messT = langsam = 0;      // ein einzelner Aussetzer zählt nicht
+    if (zaeh && mittel > 1 / 46 && gueteN < STUFEN.length - 1) { gueteN += mittel > 1 / 26 && gueteN < STUFEN.length - 2 ? 2 : 1; einst.stufe = gueteN; einstSichern(); [G.guete, G.aufloesung] = STUFEN[gueteN]; E.menge([0.55, 0.8, 1][G.guete]); G.masse(); ruheT = 1.2; } }
 
   // ---------- Hauptschleife ----------
   const NICHTS = { fx: 0, fy: 0, zielAn: false, zx: 0, zy: 0, feuer: false, auto: false, hilfe: 0, dreh: 0, schub: false, klassisch: false, sprung: false, nova: false };
@@ -143,7 +145,7 @@
   function bild(jetzt) {
     requestAnimationFrame(bild); if (!laeuft || document.hidden) return; if (letzt && jetzt - letzt < 10.5 && X.touch() && einst.guete !== "2") return;      // Handys mit 120 Hz: 60 Bilder reichen und schonen den Akku
     const roh = letzt ? (jetzt - letzt) / 1000 : 1 / 60; letzt = jetzt; const dt = Math.min(roh, 0.05); G.masse();
-    if (pause) { X.menuePad({ pause: pauseTaste }); if (standbild++ % 6 === 0) zeichnen(0); return; } if (roh < 0.5) messen(roh);
+    if (pause) { X.menuePad({ pause: pauseTaste }); if (standbild++ % 6 === 0) zeichnen(0); return; } if (roh < 4) messen(roh);
     let e = NICHTS; if (X.aktiv && V.s) e = X.lesen(V.s, { pause: pauseTaste }); else X.menuePad({ pause: pauseTaste }); if (pause) return; takt(dt, e); zeichnen(dt); if (["flug", "ausklang", "tot"].includes(zustand)) O.hud(V, dt, null); else if (zustand === "wurmloch") O.hud(V, dt, S.wurmloch); M.lage(spannung());
   }
   // Wie viel gerade los ist (0..1): steuert die Musik
