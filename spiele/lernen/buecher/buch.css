@@ -1,9 +1,13 @@
 /* buch.css — Mampfis Bücher: Kachel, Regal, Buchseiten (Bildschirm und Druck), Bewegungen der Bilder, Druckbogen.
    Eine Buchseite (.bs) misst alles an ihrem Rahmen (.blatt): --u und --v sind 1 % seiner Breite und Höhe, --m 1 % der kürzeren Seite. Deshalb sieht sie
    im Regal, am Handy und auf A6 im Druck gleich aus. Im Druck sind die drei Maße feste Millimeter, denn Firefox setzt den Text mit cqw/cqh im Druck falsch.
-   Schrift: Andika von SIL (freie Schrift für Leseanfänger, OFL, siehe LIZENZ.md); ohne Ligaturen, damit „fi“ in Mampfi zwei Buchstaben bleibt. */
+   Schrift: Andika von SIL (freie Schrift für Leseanfänger, OFL, siehe LIZENZ.md); ohne Ligaturen, damit „fi“ in Mampfi zwei Buchstaben bleibt.
+   Koreanisch: Gowun Dodum für den Text, Jua für Titel und Lautwörter (beide OFL). Die Dateien enthalten nur die Zeichen, die in den Büchern vorkommen;
+   nach neuen koreanischen Texten neu erzeugen (werkzeug/schrift_ko.py), sonst springt für das fehlende Zeichen die Schrift des Geräts ein. */
 @font-face { font-family: Andika; font-weight: 400; font-display: swap; src: url(andika.woff2) format("woff2"); }
 @font-face { font-family: Andika; font-weight: 700; font-display: swap; src: url(andika-fett.woff2) format("woff2"); }
+@font-face { font-family: "Gowun Dodum"; font-display: swap; src: url(gowundodum-buecher.woff2) format("woff2"); }
+@font-face { font-family: Jua; font-display: swap; src: url(jua-buecher.woff2) format("woff2"); unicode-range: U+20-7E, U+1100-11FF, U+3131-318E, U+AC00-D7A3; }   /* Anführungszeichen kommen aus Gowun Dodum */
 
 /* ---- Breite Kachel auf der Startseite der Lernecke ---- */
 .karte.breit { grid-column: 1 / -1; flex-direction: row; gap: 16px; min-height: 0 !important; padding: 12px 18px; --f: #ffb3a7; --d: #e07a68; }
@@ -15,6 +19,7 @@
 
 /* ---- Regal ---- */
 #regal .regal-kopf { display: flex; align-items: center; gap: 14px; margin-top: 26px; }
+@media (max-width: 480px) { #regal .sprachen { gap: 6px; } #regal .spr[data-buchspr] { padding: 9px 11px; font-size: 15px; } }
 #rgMampfi { width: 84px; } #regal h2 { font-size: clamp(25px, 7vw, 36px); }
 .rg-buecher { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; width: 100%; max-width: 440px; }
 @media (min-width: 700px) and (orientation: portrait) { .rg-buecher { max-width: 640px; gap: 28px 34px; } .rg-info { font-size: 19px; } }
@@ -31,6 +36,14 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 #buch { overflow: hidden; gap: 10px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 .bu-fort { flex: 1; height: 12px; border-radius: 6px; background: var(--rand); overflow: hidden; } .bu-fort i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--gelb-d); transition: width .3s; }
 .rund.an { background: var(--gelb); box-shadow: 0 4px 0 var(--gelb-d); }
+/* Flaggen: dieselbe Seite in der anderen Sprache */
+.bu-spr { display: flex; flex: none; gap: 2px; padding: 3px; border-radius: 27px; background: var(--karte); box-shadow: 0 4px 0 var(--rand); }
+.bu-spr button { width: 44px; height: 46px; border: 0; border-radius: 23px; background: none; padding: 0; font-size: 25px; line-height: 1; opacity: .5; transition: opacity .15s; } .bu-spr button.an { background: var(--gelb); opacity: 1; }
+@media (max-width: 600px) and (orientation: portrait) {                                /* Handy hoch: Fortschritt als dünne Linie unter den Knöpfen */
+  #buch .leiste { flex-wrap: wrap; justify-content: space-between; gap: 9px 6px; } .bu-fort { order: 9; flex: 0 0 100%; height: 7px; }
+  #buch .rund { width: 50px; height: 50px; } #buch #buSilben { width: auto; padding: 0 11px; font-size: 18px; } .bu-spr button { width: 38px; height: 44px; } }
+@media (max-width: 370px) and (orientation: portrait) { #buch .rund { width: 46px; height: 46px; font-size: 23px; } #buch #buSilben { padding: 0 9px; font-size: 16px; } .bu-spr button { width: 34px; height: 40px; font-size: 22px; } }
+.frisch .bs-text, .frisch .bt-schild, .frisch .bw p, .frisch .br-gross, .frisch .br-knoepfe { animation: textRein .3s ease-out; } @keyframes textRein { from { opacity: 0; } }
 #buSilben { width: auto; padding: 0 14px; border-radius: 27px; font: 700 19px/1 Andika, sans-serif; } #buSilben i { font-style: normal; color: #1b5fb8; } #buSilben i + i { color: #c62f26; }
 #buBuehne { position: relative; flex: 1; width: 100%; max-width: 1180px; min-height: 0; touch-action: pan-y; perspective: 1800px; }
 .bu-nav { width: 100%; max-width: 760px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -38,14 +51,15 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 .bu-nav #buRaetsel { border: 3px solid var(--rand); background: var(--karte); border-radius: 999px; padding: 10px 16px; font-weight: 800; font-size: 16px; }
 #buLupe { position: absolute; z-index: 9; transform: translateX(-50%); display: flex; gap: .16em; padding: .1em .42em .42em; background: #fff; border: 3px solid var(--tinte); border-radius: 18px; box-shadow: 0 5px 0 rgba(0, 0, 0, .10);
   font: 700 clamp(34px, 9.5vmin, 58px)/1.35 Andika, sans-serif; font-variant-ligatures: none; white-space: nowrap; pointer-events: none; animation: lupeRein .16s; }
-#buLupe span { position: relative; } #buLupe span::after { content: ""; position: absolute; left: 7%; right: 7%; bottom: -.17em; height: .24em; border: .075em solid #ff8f3d; border-top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+#buLupe.ko { font-family: "Gowun Dodum", Andika, sans-serif; } #buLupe span { position: relative; } #buLupe span::after { content: ""; position: absolute; left: 7%; right: 7%; bottom: -.17em; height: .24em; border: .075em solid #ff8f3d; border-top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
 @keyframes lupeRein { from { transform: translateX(-50%) scale(.7); opacity: 0; } }
 
 .blatt { position: relative; width: 100%; height: 100%; container-type: size; --u: 1cqw; --v: 1cqh; --m: 1cqmin; }
 .bs { position: absolute; inset: 0; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); font-family: Andika, ui-rounded, system-ui, sans-serif; font-variant-ligatures: none; color: #2b2233; background: #fffdf7; --rb: calc(4.2 * var(--u)); padding: var(--rb); text-align: left;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 #buBlatt > .bs { border-radius: 24px; box-shadow: 0 1px 0 #efe2c8, 4px 5px 0 #fff7e4, 4px 6px 0 #e2d2b0, 0 14px 26px rgba(120, 80, 20, .16); }
-.bs .bild { position: relative; overflow: hidden; border-radius: calc(4 * var(--u)); } .bs .bild svg { display: block; width: 100%; height: 100%; font-family: Andika, sans-serif; }
+.bs.ko { font-family: "Gowun Dodum", Andika, system-ui, sans-serif; word-break: keep-all; } .ko .w.laut, .ko .bt, .ko h3, .ko .bt-fuss { font-family: Jua, "Gowun Dodum", Andika, sans-serif; font-weight: 400; } .ko .w.laut { line-height: 1; }       /* sonst macht Jua die Zeile höher */
+.bs .bild { position: relative; overflow: hidden; border-radius: calc(4 * var(--u)); } .bs .bild svg { display: block; width: 100%; height: 100%; font-family: Andika, sans-serif; } .ko .bild svg { font-family: Jua, Andika, sans-serif; } .ko .bild svg text { font-weight: 400; }
 #buBlatt .bild { cursor: pointer; }
 .bs-nr { justify-self: center; font-size: calc(3.6 * var(--u)); line-height: 1; font-weight: 700; color: #8a7a63; }
 .bs h3 { margin: 0; font-size: calc(7 * var(--u)); line-height: 1.25; }
@@ -58,10 +72,11 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 .bs-szene { grid-template-rows: auto minmax(0, 1fr) auto; }
 .bs-szene .bild { justify-self: center; width: min(100%, 68 * var(--v)); aspect-ratio: 5 / 4; }
 .bs-szene { --fs: min(7.4 * var(--u), (95 * var(--v) - min(74 * var(--u), 55 * var(--v))) / 8.1); }
+.bs-szene.en { --fs: min(7.1 * var(--u), (95 * var(--v) - min(74 * var(--u), 55 * var(--v))) / 8.1); } .bs-szene.ko { --fs: min(7.2 * var(--u), (95 * var(--v) - min(74 * var(--u), 55 * var(--v))) / 8.1); }
 .bs-text { align-self: center; padding: 0 calc(1.2 * var(--u)); font-size: var(--fs); line-height: 1.5; } .bs-text p { margin: 0; }
 @container (min-aspect-ratio: 6/5) {                                                     /* breit (Tablet quer, PC): Bild links, Text rechts, wie ein offenes Buch */
   .bs { --rb: 2.2cqw; }
-  .bs-szene { grid-template-columns: 50cqw minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 3.4cqw; --fs: min(3.3cqw, 10.4cqh); }
+  .bs-szene { grid-template-columns: 50cqw minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 3.4cqw; --fs: min(3.3cqw, 10.4cqh); } .bs-szene.en { --fs: min(3.15cqw, 10.4cqh); } .bs-szene.ko { --fs: min(3.2cqw, 10.2cqh); }
   .bs-szene .bild { grid-row: 1 / 3; align-self: center; justify-self: stretch; width: auto; max-height: 100%; border-radius: 2cqw; }
   .bs-szene .bs-nr, .bs-woerter .bs-nr { font-size: 1.9cqw; justify-self: end; }
   .bs-szene::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50cqw + 2.5cqw); width: 2.8cqw; background: linear-gradient(90deg, transparent, rgba(120, 90, 40, .13) 48%, rgba(120, 90, 40, .05) 54%, transparent); pointer-events: none; }
@@ -87,7 +102,9 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 .br-punkte { display: flex; gap: 10px; } .br-punkte span { width: 16px; height: 16px; border-radius: 50%; background: var(--rand); } .br-punkte .voll { background: var(--gelb-d); }
 .br-gross { margin: 0; text-align: center; font-size: clamp(26px, 7.4cqmin, 46px); line-height: 1.35; }
 .br-knoepfe { display: grid; gap: 14px; width: min(100%, 560px); } .br-wahl { display: flex; gap: 10px; align-items: stretch; }
+.ko .br-gross { font-size: clamp(25px, 7cqmin, 43px); }
 .br-tipp { flex: 1; min-height: 66px; padding: 6px 16px; border: 3px solid var(--rand); border-radius: 22px; background: #fff; box-shadow: 0 5px 0 var(--rand); font: 400 clamp(24px, 6.6cqmin, 38px)/1.25 Andika, sans-serif; font-variant-ligatures: none; }
+.ko .br-tipp { font-family: "Gowun Dodum", Andika, sans-serif; } .ko .br-nach { font-family: Jua, Andika, sans-serif; font-weight: 400; font-size: 21px; }
 .br-ohr { width: 56px; border: 0; background: none; font-size: 24px; opacity: .75; }
 .br-tipp:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--rand); } .br-wahl.richtig .br-tipp { background: #dff7cf; border-color: var(--gut-d); box-shadow: 0 5px 0 var(--gut-d); animation: huepf .5s; } .br-wahl.falsch .br-tipp { opacity: .4; animation: wackel .4s; }
 .br-hilfe { min-height: 54px; } .br-nach { border: 3px solid var(--gelb-d); background: var(--gelb); border-radius: 999px; padding: 10px 18px; font: 700 19px/1.2 Andika, sans-serif; color: inherit; }
@@ -100,7 +117,7 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 .bild.tippen::after { content: "👆"; position: absolute; right: 3%; bottom: 4%; font-size: 34px; line-height: 1; animation: tippHand 1.2s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3)); }
 @keyframes tippHand { 50% { transform: translateY(-9px) scale(1.12); } }
 @media (orientation: landscape) and (max-height: 520px) {                                /* Handy quer: Pfeile neben das Buch */
-  #buch { padding: 6px 74px; gap: 5px; } #buch .rund { width: 42px; height: 42px; font-size: 20px; } #buch #buSilben { width: auto; padding: 0 10px; font-size: 15px; } #buBlatt > .bs { border-radius: 14px; }
+  #buch { padding: 6px 74px; gap: 5px; } #buch .rund { width: 42px; height: 42px; font-size: 20px; } #buch #buSilben { width: auto; padding: 0 10px; font-size: 15px; } #buch .bu-spr { padding: 2px; } #buch .bu-spr button { width: 40px; height: 36px; font-size: 21px; } #buBlatt > .bs { border-radius: 14px; }
   .bu-nav { position: absolute; left: 0; right: 0; bottom: 10px; max-width: none; padding: 0 6px; pointer-events: none; } .bu-nav > * { pointer-events: auto; } .bu-nav .pfeil { width: 60px; }
   .bs-raetsel h3, .br-punkte { display: none; } .br-knoepfe { gap: 7px; } .br-tipp { min-height: 46px; } .br-hilfe { min-height: 0; }
 }
@@ -149,7 +166,7 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 .a4 { position: relative; width: 210mm; height: 296.8mm; display: grid; grid-template: repeat(2, 148.4mm) / repeat(2, 105mm); overflow: hidden; break-after: page; break-inside: avoid; background: #fff; }
 .druck .a4:last-child { break-after: auto; }
 .druck .blatt { width: 105mm; height: 148.4mm; container-type: normal; --u: 1.05mm; --v: 1.484mm; --m: 1.05mm; } .druck .bs { --rb: 7.5mm; background: #fff; padding-bottom: 6mm; } .druck .bs-titel { inset: 6mm; padding: 5mm; border-radius: 6mm; background: var(--f); } .druck .bt { font-size: calc(8.9 * var(--u)); }
-.druck .bs-szene { --fs: 20pt; } .druck .bs-szene .bild { border-radius: 4mm; } .druck .bs-nr { font-size: 9.5pt; } .druck .w.laut { color: #c8401a; }
+.druck .bs-szene { --fs: 20pt; } .druck .bs-szene.ko { --fs: 19.5pt; } .druck .ko .bt { font-size: calc(10.5 * var(--u)); } .druck .ko .br-frage p { font-family: Jua, "Gowun Dodum", sans-serif; font-weight: 400; } .druck .bs-szene .bild { border-radius: 4mm; } .druck .bs-nr { font-size: 9.5pt; } .druck .w.laut { color: #c8401a; }
 .schnitt { position: absolute; } .schnitt.quer { left: 0; right: 0; top: 50%; border-top: .25mm dashed #b9b2a6; } .schnitt.laengs { top: 0; bottom: 0; left: 50%; border-left: .25mm dashed #b9b2a6; } .heft .schnitt.laengs { border-left: .2mm dotted #d5cfc4; }
 .bs-raetsel .br-alle { display: flex; flex-direction: column; justify-content: space-around; width: 100%; } .druck .bs-raetsel { grid-template-rows: auto minmax(0, 1fr) auto; } .br-frage p { margin: 0 0 1mm; font-size: 16pt; line-height: 1.3; font-weight: 700; }
 .br-antwort { display: flex; align-items: center; gap: 3mm; font-size: 16pt; line-height: 1.5; padding-left: 2mm; } .br-kasten { width: 4.6mm; height: 4.6mm; border: .5mm solid #2b2233; border-radius: 1mm; flex: none; }
