@@ -12,6 +12,8 @@
 //      Silben vollständig und überall gleich getrennt, Bilder sauberes SVG, Druckbogen des Hefts in der richtigen Reihenfolge
 //   7. Linux: Kennungen eindeutig, Beispiele und Erklärungen im Quiz eindeutig, jede Mission des Übungsterminals geht mit ihren
 //      Musterlösungen Schritt für Schritt auf
+//   8. Snake: jedes Level und jede Arena auf allen Feldgrößen (alles erreichbar, freie Bahn am Start, genug Platz für Obst), Computer-Schlangen
+//      spielen Level, Duelle und Endlosspiel zu Ende; Regeln (Rand, Kopf an Kopf, Extras, Löcher, später Schwenk), Stand für zwei Handys
 // Mit --sw wird die Liste in sw.js neu geschrieben und VERSION um eins erhöht (nach dem Anlegen oder Löschen von Dateien).
 import fs from "node:fs";
 import path from "node:path";
@@ -358,6 +360,65 @@ seiten.forEach(s => {
   if (S.vervollstaendigen("cd Dok").zeile !== "cd Dokumente/" || S.vervollstaendigen("cd Do").liste.length !== 2 || S.vervollstaendigen("sudo syst").zeile !== "sudo systemctl ") melde(wo, "Übungsterminal: Tab ergänzt nicht richtig");
   if (S.prompt() !== "[lerner@fedora ~]$ ") melde(wo, "Übungsterminal: Eingabezeile sieht anders aus als bei Fedora");
   console.log("Linux: " + L.befehle.length + " Befehle (je Stufe " + [1, 2, 3].map(s => L.befehle.filter(c => c.s === s).length).join(", ") + "), " + L.begriffe.length + " Begriffe, " + L.missionen.length + " Missionen mit ihren Musterlösungen durchgespielt");
+}
+
+// ---------- 8. Snake ----------
+{
+  const wo = "Snake", c = vm.createContext({ Math, console });
+  ["level.js", "kern.js"].forEach(d => vm.runInContext(lies("spiele/snake/js/" + d), c));
+  const K = c.KERN, L = c.LEVEL, soll = (ok, was) => { if (!ok) melde(wo, was); };
+  const mensch = { name: "A", typ: "mensch", haut: 0 }, ki = (stufe, n) => ({ name: "K" + (n || ""), typ: "ki", stufe, haut: 1 });
+  const groessen = [[1, 1], [3, 4], [2, 3], [10, 16], [9, 16], [9, 17], [9, 18], [9, 20], [1, 3]].map(([a, b]) => K.groesse(a, b, 400));
+  groessen.push(K.groesse(9, 12, 330), K.groesse(9, 18, 432));
+  groessen.forEach(g => soll(g.W >= 12 && g.W <= 22 && g.H >= g.W && g.H <= 40, "Feldgröße außerhalb des Rahmens: " + g.W + "x" + g.H));
+  soll(L.liste.length === 20 && L.welten.length === 5, "Es sind nicht 20 Level in fünf Welten");
+  // Aufbau: von überall kommt man überall hin; vor dem Start ist frei; Löcher führen nie in eine Mauer
+  const pruefeFeld = (w, name) => {
+    const e = K.erreichbar(w); let frei = 0, er = 0, gut = 0;
+    for (let i = 0; i < e.length; i++) if (w.feld[i] !== K.STEIN && w.feld[i] !== K.PORTAL) { frei++; er += e[i]; gut += w.gut[i]; }
+    soll(er === frei, name + ": " + (frei - er) + " Felder sind nicht erreichbar"); soll(gut > frei * 0.5, name + ": zu wenig Platz für Obst (" + gut + " von " + frei + ")");
+    let i = w.start; for (let n = 0; n < 5; n++) { soll(i >= 0 && w.feld[i] === K.LEER, name + ": Bahn vor dem Start ist nicht frei"); if (i >= 0) i = K.weiter(w, i, 3); }
+    w.portale.forEach(p => p.forEach((q, n) => { for (let r = 0; r < 4; r++) { const vor = q - K.DX[r] - K.DY[r] * w.W, z = K.weiter(w, vor, r); soll(z === p[1 - n] + K.DX[r] + K.DY[r] * w.W && w.feld[z] === K.LEER, name + ": Loch führt nicht sauber hindurch"); } }));
+  };
+  groessen.forEach(g => {
+    L.liste.forEach((l, n) => pruefeFeld(K.neu({ art: "abenteuer", level: n, W: g.W, H: g.H, saat: n, spieler: [mensch].concat(l.rivale ? [ki(l.rivale)] : []) }), "Level " + (n + 1) + " (" + l.name + ") auf " + g.W + "x" + g.H));
+    L.arenen.forEach((a, n) => pruefeFeld(K.neu({ art: "duell", arena: n, W: g.W, H: g.H, saat: n, spieler: [mensch, ki("mittel")] }), "Arena " + n + " auf " + g.W + "x" + g.H));
+  });
+  const lauf = (w, ms, dabei) => { for (let t = 0; t < ms && !w.ende; t += 16) { K.tick(w, 16); if (dabei) dabei(w); w.ev.length = 0; } return w; };
+  // Jedes Level ist zu schaffen: eine Computer-Schlange spielt es, bis das Loch aufgeht, und findet hinein
+  L.liste.forEach((l, n) => {
+    let ok = false;
+    for (let v = 0; v < 6 && !ok; v++) {
+      const w = K.neu({ art: "abenteuer", level: n, W: 15, H: 27, saat: n * 50 + v, spieler: [ki("schwer")].concat(l.rivale ? [ki("leicht", 2)] : []) });
+      lauf(w, 240000, w => { if (w.tor >= 0 && !w.gelegt) { w.gelegt = 1; if (w.schlangen[1]) w.schlangen[1].lebt = false; w.dinge = [{ id: 9999, x: w.tor % w.W, y: Math.floor(w.tor / w.W), art: "apfel", ttl: 0, voll: 0 }]; } });
+      ok = !!w.ende && w.ende.art === "geschafft";
+    }
+    soll(ok, "Level " + (n + 1) + " (" + l.name + ") ist in sechs Versuchen nicht zu schaffen");
+  });
+  const siege = { leicht: 0, schwer: 0 };
+  for (let k = 0; k < 24; k++) {
+    const w = lauf(K.neu({ art: "duell", regel: k % 2 ? "letzte" : "jagd", arena: k % 5, W: 15, H: 27, saat: k, dauer: 60000, spieler: [ki("leicht"), ki("schwer")] }), 260000);
+    soll(w.ende && w.ende.art === "runde", "Duell " + k + " geht nicht zu Ende"); if (w.ende && w.ende.sieger >= 0) siege[w.ende.sieger ? "schwer" : "leicht"]++;
+  }
+  soll(siege.schwer > siege.leicht, "Die schwere Computer-Schlange ist nicht besser als die leichte: " + JSON.stringify(siege));
+  const arten = {}; let welten = 0;
+  for (let k = 0; k < 10; k++) { const w = K.neu({ art: "endlos", W: 15, H: 27, saat: k, offen: k % 2 === 1, spieler: [ki("schwer")] }); lauf(w, 400000, w => w.ev.forEach(e => { arten[e.art] = 1; if (e.ding) arten[e.ding] = 1; if (e.art === "welt") welten++; })); soll(w.schlangen[0].gefressen > (w.ende ? 10 : 100), "Endlosspiel " + k + " endet zu früh oder gar nicht"); }
+  ["fress", "extra", "huhnDa", "ei", "huhn", "welt", "steinDa", "feuer", "geist", "magnet", "zeit", "drache", "schere", "herz", "gold"].forEach(a => soll(arten[a], "Endlosspiel: „" + a + "“ kommt nie vor"));
+  // Regeln im Einzelnen
+  const leer = (o, k, r) => { const w = K.neu(Object.assign({ art: "endlos", W: 15, H: 27, saat: 1, spieler: [Object.assign({}, mensch)] }, o)), s = w.schlangen[0]; w.dinge = []; w.obstSoll = 0; w.bisHuhn = 99; s.k = k; s.r = r; s.wachsen = 0; s.akk = 0; return [w, s]; };
+  { const [w, s] = leer({}, [{ x: 14, y: 5, r: 0 }, { x: 13, y: 5, r: 0 }], 0); K.tick(w, s.takt + 40); soll(s.lebt, "Kopf wartet nicht vor der Mauer"); K.lenken(w, 0, 3); K.tick(w, 16); soll(s.lebt && s.k[0].y === 4, "späte Lenkung vor der Mauer zählt nicht"); }
+  { const [w, s] = leer({}, [{ x: 14, y: 5, r: 0 }, { x: 13, y: 5, r: 0 }], 0); for (let i = 0; i < 40; i++) K.tick(w, 16); soll(!s.lebt && w.ende && w.ende.grund === "rand", "Mauer ist nicht tödlich"); }
+  { const [w, s] = leer({ offen: true }, [{ x: 14, y: 5, r: 0 }, { x: 13, y: 5, r: 0 }], 0); K.tick(w, s.takt + 1); soll(s.lebt && s.k[0].x === 0, "ohne Mauer geht es nicht auf der anderen Seite weiter"); }
+  { const [w, s] = leer({}, [{ x: 7, y: 9, r: 0 }, { x: 6, y: 9, r: 0 }], 0); soll(!K.lenken(w, 0, 2) && K.lenken(w, 0, 3) && K.lenken(w, 0, 2) && !K.lenken(w, 0, 0), "Kehrtwende auf der Stelle wird nicht verhindert"); }
+  { const [w, s] = leer({}, [{ x: 7, y: 9, r: 0 }, { x: 6, y: 9, r: 0 }], 0); s.herz = 1; s.k[0].x = 14; s.k[1].x = 13; for (let i = 0; i < 30; i++) K.tick(w, 16); soll(s.lebt && !s.herz && s.eff.geist > 0, "Herz fängt den Unfall nicht ab"); }
+  { const [w, s] = leer({}, [{ x: 7, y: 9, r: 0 }, { x: 6, y: 9, r: 0 }], 0); s.eff.magnet = 5000; K.legen(w, 5 * 15 + 9, "apfel"); let n = 0; while (!s.gefressen && n++ < 100) K.tick(w, 16); soll(s.gefressen === 1, "Magnet zieht das Obst nicht heran"); }
+  { const [w, s] = leer({}, [{ x: 3, y: 9, r: 0 }, { x: 2, y: 9, r: 0 }], 0); w.feld[9 * 15 + 9] = K.STEIN; s.eff.drache = 5000; s.feuerT = 10; for (let i = 0; i < 40; i++) K.tick(w, 16); soll(w.feld[9 * 15 + 9] === K.LEER, "Drachenfeuer sprengt den Stein nicht"); }
+  { const w = K.neu({ art: "duell", regel: "letzte", W: 15, H: 27, saat: 1, spieler: [Object.assign({}, mensch), Object.assign({}, mensch)] }), [a, b] = w.schlangen; a.k = [{ x: 5, y: 9, r: 0 }]; b.k = [{ x: 7, y: 9, r: 2 }]; a.r = 0; b.r = 2; w.dinge = []; for (let i = 0; i < 60 && !w.ende; i++) K.tick(w, 16); soll(w.ende && w.ende.sieger === -1, "Kopf an Kopf ist kein Unentschieden: " + JSON.stringify(w.ende)); }
+  // Zwei Handys: Der Stand des Gastgebers kommt beim Gast vollständig an
+  { const sp = [ki("schwer"), ki("mittel")], a = K.neu({ art: "duell", regel: "letzte", arena: 2, W: 15, H: 27, saat: 4, spieler: sp }), b = K.neu({ art: "duell", regel: "letzte", arena: 2, W: 15, H: 27, saat: 9, spieler: sp.map(s => Object.assign({}, s, { typ: "fern" })) }); let gleich = true, groesster = 0;
+    lauf(a, 90000, a => { const t = JSON.stringify(K.packen(a)); groesster = Math.max(groesster, t.length); K.auspacken(b, JSON.parse(t)); if (a.schlangen.some((s, i) => s.lebt !== b.schlangen[i].lebt || JSON.stringify(s.k) !== JSON.stringify(b.schlangen[i].k)) || a.dinge.length !== b.dinge.length || a.feld.join() !== b.feld.join()) gleich = false; });
+    soll(gleich && b.ende, "Stand für das zweite Handy stimmt nicht mit dem des Gastgebers überein"); soll(groesster < 9000, "Stand für das zweite Handy ist zu groß: " + groesster + " Zeichen"); }
+  console.log("Snake: 20 Level und " + L.arenen.length + " Arenen auf " + groessen.length + " Feldgrößen geprüft, Duelle leicht gegen schwer " + siege.leicht + " zu " + siege.schwer + ", " + welten + " Weltwechsel im Endlosspiel");
 }
 
 if (fehler.length) { console.error("\n" + fehler.length + " Fehler:\n- " + fehler.join("\n- ")); process.exit(1); }

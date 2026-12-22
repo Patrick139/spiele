@@ -24,7 +24,8 @@ var DATEIEN = ["icon-192.png", "icon-512.png", "icon.svg", "index.html", "manife
   "spiele/liederbuch/index.html",
   "spiele/panzer/index.html",
   "spiele/schiessbude/index.html",
-  "spiele/snake/index.html"];
+  "spiele/snake/index.html",
+  "spiele/snake/js/bild.js", "spiele/snake/js/kern.js", "spiele/snake/js/level.js", "spiele/snake/js/netz.js", "spiele/snake/js/spiel.js", "spiele/snake/js/ton.js"];
 self.addEventListener("install", function (e) { e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(DATEIEN); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== VERSION && k !== TON; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
