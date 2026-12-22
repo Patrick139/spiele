@@ -3,6 +3,8 @@
 //                 mehrere an einem Gerät (geteiltes Bild, gegenüber, ein Bild für alle).
 // flitzerHandys:  drei Seiten fahren dasselbe Rennen (Gastgeber, Beitritt mit Nummer, Beitritt über den Link im QR-Code), gleiches Ergebnis auf
 //                 allen; ein Gast fällt aus, der Computer fährt für ihn weiter; der Gastgeber geht.
+// flitzerKachel:  die Kachel auf der Startseite: da, breit, führt zum Spiel. Danach zählt sie auf dieser Seite nicht mehr als Kachel mit, damit
+//                 browser.mjs die übrigen zählen kann, ohne dass gleichzeitig offene Pull Requests an derselben Zahl drehen.
 const bis = (seite, fn, ms = 15000) => seite.waitForFunction(fn, null, { timeout: ms }).then(() => true, () => false);
 
 export async function flitzerSpielen(seite, wo, pruefe) {
@@ -51,6 +53,12 @@ export async function flitzerSpielen(seite, wo, pruefe) {
   await seite.click('#cBild [data-w="eins"]'); await seite.click("#bStart"); await bis(seite, () => window.FLITZER.S.phase === "rennen");
   pruefe(await seite.evaluate(() => { const F = window.FLITZER, S = F.S; if (S.R.modus !== "ko" || S.an.length !== 1) return false; F.vor(5, null, true); F.bild(0); F.vor(600, null, true); return S.phase === "ergebnis" && Math.max(...S.R.autos.map(a => a.punkte)) === 3 && /gewinnt/.test(document.querySelector("#kasten h2").textContent); }), ort + ", „Ein Bild für alle“ geht nicht bis zum Sieg");
   await seite.evaluate(() => { window.FLITZER.menue(); localStorage.clear(); });
+}
+
+export async function flitzerKachel(seite, BASIS, pruefe) {
+  await seite.goto(BASIS + "index.html"); await seite.waitForTimeout(300);
+  pruefe(await seite.evaluate(() => { const k = document.querySelector('#menu .spiele .kachel[data-id="flitzer"]'), t = document.getElementById("kTetris").getBoundingClientRect(); return !!k && /\/spiele\/flitzer\/index\.html$/.test(k.href) && k.getBoundingClientRect().width > t.width * 1.9 && document.documentElement.scrollWidth <= innerWidth; }), "Startseite: Kachel von Mini-Flitzer fehlt, ist zu schmal oder führt nicht zum Spiel");
+  await seite.addInitScript(() => addEventListener("DOMContentLoaded", () => { const k = document.querySelector('#menu [data-id="flitzer"]'); if (k) k.classList.remove("kachel"); }));
 }
 
 export async function flitzerHandys({ chromium, vermittlerStarten, BASIS, fehler, pruefe }) {

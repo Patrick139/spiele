@@ -12,10 +12,10 @@
 //      Musterlösungen Schritt für Schritt auf
 // Mit --sw wird die Liste in sw.js neu geschrieben und VERSION um eins erhöht (nach dem Anlegen oder Löschen von Dateien).
 import fs from "node:fs";
+import { flitzerRegeln } from "./flitzer_regeln.mjs";                          // Mini-Flitzer: Strecken, Rennen der Computer, Extras
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
-import { flitzerRegeln } from "./flitzer_regeln.mjs";                          // Mini-Flitzer: Strecken, Rennen der Computer, Extras
 
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lies = p => fs.readFileSync(path.join(WURZEL, p), "utf8");
@@ -81,9 +81,6 @@ seiten.forEach(s => {
   }
 }
 
-// ---------- Mini-Flitzer (eigene Datei) ----------
-console.log(flitzerRegeln(lies, melde));
-
 // ---------- 4. Lieder ----------
 {
   const k = { window: {} }; vm.createContext(k);
@@ -141,6 +138,9 @@ console.log(flitzerRegeln(lies, melde));
   console.log("Lieder: " + L.liste.length + " (je Stufe " + jeStufe.slice(1).join(", ") + "), davon " + L.liste.filter(l => l.leicht).length + " mit leichter linker Hand, " + L.filter({ fuer: "gitarre" }).length + " für Gitarre, " +
     L.filter({ fuer: "klavier" }).length + " für Klavier; " + Object.keys(A.liste).length + " Gitarrengriffe");
 }
+
+// ---------- Mini-Flitzer (steht in flitzer_regeln.mjs) ----------
+console.log(flitzerRegeln(lies, melde));
 
 // ---------- 5. Koreanisch ----------
 {
