@@ -10,8 +10,6 @@
 //      bleiben in ihrem Zahlenraum und haben genau eine richtige Antwort, Sätze in Deutsch und Englisch vollständig, Mampfis Geschenke
 //   7. Linux: Kennungen eindeutig, Beispiele und Erklärungen im Quiz eindeutig, jede Mission des Übungsterminals geht mit ihren
 //      Musterlösungen Schritt für Schritt auf
-//   8. Asteroids: Kennungen und Preise von Modulen und Werft, Modulwahl (immer eine Waffe und etwas anderes), Sektoren vollständig,
-//      jede Überschrift lässt sich mit der Strichschrift schreiben, jedes Zeichen der Musikmuster ist bekannt
 // Mit --sw wird die Liste in sw.js neu geschrieben und VERSION um eins erhöht (nach dem Anlegen oder Löschen von Dateien).
 import fs from "node:fs";
 import path from "node:path";
@@ -36,6 +34,10 @@ function alleDateien(ordner = "") {
   return aus;
 }
 const dateien = alleDateien();
+
+// ---------- Asteroids (steht in asteroids.mjs): Module, Werft, Sektoren, Überschriften, Musikmuster ----------
+import { asteroidsDaten } from "./asteroids.mjs";
+asteroidsDaten({ lies, melde, dateien });
 
 // ---------- 1. Syntax ----------
 function syntax(code, name) { try { new vm.Script(code, { filename: name }); } catch (e) { melde(name, "Syntaxfehler: " + e.message); } }
@@ -299,33 +301,6 @@ seiten.forEach(s => {
   if (S.vervollstaendigen("cd Dok").zeile !== "cd Dokumente/" || S.vervollstaendigen("cd Do").liste.length !== 2 || S.vervollstaendigen("sudo syst").zeile !== "sudo systemctl ") melde(wo, "Übungsterminal: Tab ergänzt nicht richtig");
   if (S.prompt() !== "[lerner@fedora ~]$ ") melde(wo, "Übungsterminal: Eingabezeile sieht anders aus als bei Fedora");
   console.log("Linux: " + L.befehle.length + " Befehle (je Stufe " + [1, 2, 3].map(s => L.befehle.filter(c => c.s === s).length).join(", ") + "), " + L.begriffe.length + " Begriffe, " + L.missionen.length + " Missionen mit ihren Musterlösungen durchgespielt");
-}
-
-// ---------- 8. Asteroids ----------
-{
-  const wo = "Asteroids", ord = "spiele/asteroids/js/", k = {}; k.window = k; vm.createContext(k);
-  ["mathe.js", "schrift.js", "module.js", "sektoren.js"].forEach(d => vm.runInContext(lies(ord + d), k, { filename: d }));
-  const A = k.AST, U = A.Ausbau, S = A.Sektoren, quellen = dateien.filter(d => d.startsWith(ord)).map(lies).join("\n");
-  // Seite und Ordner passen zusammen: jede Datei in js/ wird geladen
-  const seite = lies("spiele/asteroids/index.html"); dateien.filter(d => d.startsWith(ord)).forEach(d => { if (!seite.includes('src="js/' + d.slice(ord.length) + '"')) melde(wo, d + " wird von der Seite nicht geladen"); });
-  const einmalig = (liste, was) => { const da = new Set(); liste.forEach(x => { if (!x.id || da.has(x.id)) melde(wo, was + " doppelt oder ohne Kennung: " + x.id); da.add(x.id); if (!x.name) melde(wo, was + " " + x.id + " ohne Namen"); }); };
-  einmalig(U.MODULE, "Modul"); einmalig(U.WERFT, "Ausbau"); einmalig(U.SCHIFFE, "Schiff"); einmalig(U.LACKE, "Lack");
-  U.MODULE.forEach(m => { for (let n = 1; n <= m.max; n++) if (!/\S/.test(m.text(n)) || /undefined|NaN/.test(m.text(n))) melde(wo, "Modul " + m.id + ", Stufe " + n + ": Text fehlt"); if (m.id !== "paket" && U.symbol(m.id) === U.symbol("gibtesnicht")) melde(wo, "Modul " + m.id + " hat kein Zeichen"); });
-  U.WERFT.forEach(p => { if (p.preis.length !== p.max || p.preis.some((x, i) => i && x <= p.preis[i - 1])) melde(wo, "Ausbau " + p.id + ": zu jeder Stufe gehört ein Preis, und sie müssen steigen"); for (let n = 1; n <= p.max; n++) if (/undefined|NaN/.test(p.text(n))) melde(wo, "Ausbau " + p.id + ": Text fehlt"); });
-  if (U.SCHIFFE[0].preis !== 0) melde(wo, "Das erste Schiff muss frei sein");
-  const voll = l => Object.fromEntries(l.map(x => [x.id, x.max])), zahlen = w => Object.entries(w).filter(e => typeof e[1] === "number" && !(e[1] >= 0)).map(e => e[0]);
-  U.SCHIFFE.forEach((s, i) => { const leer = U.werte(i, {}, {}, 1), alles = U.werte(i, voll(U.WERFT), voll(U.MODULE), 1), z = zahlen(leer).concat(zahlen(alles)); if (z.length) melde(wo, s.name + ": keine gültige Zahl für " + z.join(", ")); if (!(alles.schaden > leer.schaden && alles.takt > leer.takt && alles.tempo > leer.tempo && alles.rumpfMax > leer.rumpfMax && alles.schildMax > leer.schildMax && alles.sprungZeit < leer.sprungZeit)) melde(wo, s.name + ": voller Ausbau macht das Schiff nicht besser"); });
-  for (let i = 0; i < 4000; i++) { const m = {}; U.MODULE.forEach(x => { if (i % 4 && Math.random() < 0.5) m[x.id] = Math.floor(Math.random() * (x.max + 1)); }); const n = 3 + i % 2, w = U.ziehen(m, n, i % 3 === 0).map(x => x.id); if (w.length !== n || new Set(w).size !== n || !w.some(x => U.WAFFEN.has(x)) || w.every(x => U.WAFFEN.has(x)) || w.some(x => (m[x] || 0) >= U.nachId[x].max)) { melde(wo, "Modulwahl zieht falsche Karten: " + w.join(", ") + " bei " + JSON.stringify(m)); break; } }
-  if (U.ziehen(voll(U.MODULE), 3).length) melde(wo, "Modulwahl bietet etwas an, obwohl alles eingebaut ist");
-  const GEGNER = ["untertasse", "drohne", "jaeger", "mine", "lanze", "traeger"];
-  if (S.SEKTOREN.length !== 5) melde(wo, "Es müssen fünf Sektoren sein");
-  S.SEKTOREN.forEach((s, i) => { const o = "Sektor " + (i + 1); if (!s.name || !s.kurz || !s.funk || (i < 4 && !s.danach) || !S.ZWISCHEN[s.zwischen] || !S.BOSSE[s.boss] || !s.himmel) melde(wo, o + ": Angabe fehlt"); if (s.wellen.length !== 3) melde(wo, o + ": braucht drei Wellen"); s.wellen.forEach((w, n) => { if (!(w.masse > 0 && w.dichte > 0) || w.gegner.some(g => !GEGNER.includes(g[0]) || !(g[1] >= 0 && g[1] < 1) || !(g[2] > 0))) melde(wo, o + ", Welle " + (n + 1) + " stimmt nicht"); }); if (s.arten.some(a => !(a[0] >= 0 && a[0] <= 7 && a[1] > 0))) melde(wo, o + ": Gesteinssorte unbekannt"); });
-  // Überschriften und Texte im Spielfeld stehen in der Strichschrift; was sie nicht kennt, fehlte einfach
-  const texte = S.SEKTOREN.map(s => s.name).concat(Object.values(S.ZWISCHEN).map(z => z.name), Object.values(S.BOSSE), S.STATION, [...quellen.matchAll(/(?:\bsvg|\bE\.text|\bansage)\("([^"]+)"/g)].map(x => x[1])); texte.forEach(t => { if (!A.Schrift.kann(t)) melde(wo, "Die Strichschrift kann „" + t + "“ nicht schreiben"); });
-  // Musikmuster: 16 Stellen (oder ein Teiler davon), nur bekannte Zeichen
-  let muster = 0; for (const m of lies(ord + "musik.js").matchAll(/\b(?:bass|kick|snare|hat|klirr|riff|tom): \[([^\]]+)\]/g)) for (const x of m[1].matchAll(/"([^"]*)"/g)) { muster++; if (16 % x[1].length || /[^.0-9a-f]/.test(x[1])) melde(wo, "Musikmuster „" + x[1] + "“ ist nicht 16 Stellen lang oder enthält ein unbekanntes Zeichen"); }
-  if (!muster) melde(wo, "keine Musikmuster gefunden");
-  console.log("Asteroids: " + U.MODULE.length + " Module, " + U.WERFT.length + " Ausbauten, " + U.SCHIFFE.length + " Schiffe, " + S.SEKTOREN.length + " Sektoren, " + texte.length + " Überschriften, " + muster + " Musikmuster");
 }
 
 if (fehler.length) { console.error("\n" + fehler.length + " Fehler:\n- " + fehler.join("\n- ")); process.exit(1); }
