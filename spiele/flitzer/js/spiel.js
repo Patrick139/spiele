@@ -375,9 +375,9 @@ function netzName() { var n = meinName(); return n === "Du" ? FAHRZEUGE.hol(E.au
 function netzWahl(text) { raumPhase(); verlaufRein(); ueber("<h2>Eigene Handys</h2><p class='leise'>Jeder fährt am eigenen Handy, alle im selben WLAN oder Hotspot.</p>" + nameFeld() + "<button class='gross' data-a='nAuf'>Raum öffnen</button><button class='gross blau' data-a='nRein'>Mitfahren</button><p class='status'>" + esc(text || "") + "</p><button class='link' data-a='menue'>Zurück</button>"); }
 function schlafen(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
 function raumOeffnen() {
-  nameSpeichern(); var nummer = VERB.nummerNeu(); S.netz = { ich: 0, leute: [{ id: "host", n: netzName(), f: E.autos[0] }], bereit: {}, sendT: 0, nummer: nummer, status: "Verbinde mit der Vermittlung …" }; raumZeigen();
+  nameSpeichern(); var nummer = VERB.nummerNeu(); S.netz = { ich: 0, leute: [{ id: "host", n: netzName(), f: E.autos[0] }], bereit: {}, sendT: 0, nummer: nummer, status: "Fragt dein Handy nach der Kamera, bitte erlauben: Nur so finden sich die Handys im WLAN. Aufgenommen wird nichts." }; raumZeigen();
   NETZ.aufNachricht = netzNachricht; NETZ.aufStatus = netzStatus;
-  Promise.race([S.test ? Promise.resolve() : VERB.kameraFreischalten(), schlafen(7000)]).then(function () { if (S.netz && S.netz.nummer === nummer) return NETZ.eroeffnen(nummer); }).catch(function (e) { if (S.netz) { S.netz.status = "Das ging nicht: " + e.message; raumZeigen(); } });
+  Promise.race([S.test ? Promise.resolve() : VERB.kameraFreischalten(), schlafen(7000)]).then(function () { if (!S.netz || S.netz.nummer !== nummer) return; S.netz.status = "Verbinde mit der Vermittlung …"; leuteZeigen(); return NETZ.eroeffnen(nummer); }).catch(function (e) { if (S.netz) { S.netz.status = "Das ging nicht: " + e.message; raumZeigen(); } });
 }
 function raumZeigen() {
   var Q = S.netz; if (!Q) return; raumPhase(); if (NETZ.rolle === "gast") { raumGast(); return; }

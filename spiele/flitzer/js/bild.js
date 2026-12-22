@@ -94,8 +94,8 @@ function autoMalen(c, R, a, px, V) {
   if (a.schild > 0) { c.save(); c.translate(a.x, a.y); var p = 1 + Math.sin(R.t * 6) * 0.03, r = 34 * p * (a.schild < 1.5 && Math.floor(R.t * 9) % 2 ? 0.92 : 1), g = c.createRadialGradient(-10, -12, 4, 0, 0, r); g.addColorStop(0, "rgba(255,255,255,.5)"); g.addColorStop(0.6, "rgba(170,225,255,.12)"); g.addColorStop(0.9, "rgba(255,170,230,.3)"); g.addColorStop(1, "rgba(150,220,255,.75)"); kreis(c, 0, 0, r, g, "rgba(255,255,255,.8)", 1.6); D.ell(c, -13, -16, 8, 4.5, -0.7, "rgba(255,255,255,.85)"); c.restore(); }
   c.globalAlpha = 1;
 }
-function nameMalen(c, a, V, text, farbe) {                                               // Name über dem Auto, immer aufrecht für den, der die Ansicht hat
-  var u = 1 / V.zoom; c.save(); c.translate(a.x, a.y); if (V.dreh) c.rotate(PI); c.scale(u, u); var y = -30 * V.zoom - 9 - a.z * 0.3; c.font = "800 12px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 3.5; c.lineJoin = "round"; c.strokeStyle = "rgba(10,5,25,.8)"; c.strokeText(text, 0, y); c.fillStyle = farbe || "#fff"; c.fillText(text, 0, y); c.restore();
+function nameMalen(c, a, V, text, farbe) {                                               // Name über dem Auto; die Ansicht ist schon gedreht, der Name steht damit richtig für den, dem sie gehört
+  var u = 1 / V.zoom; c.save(); c.translate(a.x, a.y); c.scale(u, u); var y = -30 * V.zoom - 9 - a.z * 0.3; c.font = "800 12px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 3.5; c.lineJoin = "round"; c.strokeStyle = "rgba(10,5,25,.8)"; c.strokeText(text, 0, y); c.fillStyle = farbe || "#fff"; c.fillText(text, 0, y); c.restore();
 }
 
 // ---------- Bewegtes im Zimmer ----------
