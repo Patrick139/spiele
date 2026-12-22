@@ -7,6 +7,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { anspielenSegeln } from "./segeln.mjs";
 import { chromium } from "playwright";
 import { vermittlerStarten } from "./vermittler.mjs";
 
@@ -514,6 +515,7 @@ const ANSPIELEN = {
     pruefe(await seite.evaluate(() => Object.keys(window.KO.stand.karten).length) === vorher && vorher > 0, wo + ": Koreanisch, Kopie stellt den Lernstand nicht wieder her");
     for (const ziel of ["ueben", "lektionen", "grammatik", "karten", "mehr", "heute"]) await seite.click('nav [data-ziel="' + ziel + '"]');
   },
+  "spiele/lernen/segeln/index.html": (seite, wo) => anspielenSegeln(seite, wo, { pruefe, fehler, BASIS }),
   "spiele/lernen/linux/index.html": async (seite, wo) => {
     // jede Ansicht öffnen, Befehlsliste in allen Stufen, Suche
     for (const ziel of ["befehle", "ueben", "terminal", "mitreden", "start"]) await seite.click('nav [data-ziel="' + ziel + '"]');
@@ -562,88 +564,6 @@ const ANSPIELEN = {
     await seite.click('#v-mission [data-akt="mEnde"]'); await seite.click('nav [data-ziel="start"]');
     pruefe(await seite.evaluate(() => window.LX.punkte() >= 30 && document.getElementById("rangName").textContent === window.LX.rang(window.LX.punkte()).n && document.querySelectorAll("#v-start .fz").length === 5), wo + ": Linux, Startseite zeigt Rang oder Fortschritt nicht");
   }
-};
-
-// Segeln: jeder Knoten mit allen Bildern, Vormachen, Drehen, „Drüber oder drunter?“ und Stoppuhr; Vorrang mit Spiel; Windrose und Manöver;
-// Bootsteile; jede Art der Fragerunde mit einem Fehler, der am Ende wiederkommt; Zurück-Taste und Lernstand
-ANSPIELEN["spiele/lernen/segeln/index.html"] = async (seite, wo) => {
-  const w = wo + ": Segeln, ", geh = async z => { await seite.evaluate(z => { location.hash = z; }, z); await seite.waitForTimeout(40); };
-  // Ist auf der Zeichenfläche ein Seil zu sehen (blaues und oranges Stück)?
-  const seil = wahl => seite.evaluate(wahl => Array.from(document.querySelectorAll(wahl)).map(c => { const h = document.createElement("canvas"); h.width = 120; h.height = 80; const x = h.getContext("2d", { willReadFrequently: true }); x.drawImage(c, 0, 0, 120, 80); const d = x.getImageData(0, 0, 120, 80).data; let b = 0, o = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; if (d[i + 2] > d[i] + 50) b++; if (d[i] > d[i + 2] + 110) o++; } return b > 25 && o > 10; }), wahl);
-  const rollen = async () => { const h = await seite.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < h; y += 500) { await seite.evaluate(y => window.scrollTo(0, y), y); await seite.waitForTimeout(35); } await seite.evaluate(() => window.scrollTo(0, 0)); };
-  for (const [z, v] of [["knoten", "knoten"], ["vorrang", "vorrang"], ["manoever", "manoever"], ["ueben", "ueben"], ["", "start"]]) { await seite.click('nav [data-geh="' + z + '"]'); await seite.waitForTimeout(40); pruefe(await seite.evaluate(v => !document.getElementById("v-" + v).hidden && document.querySelector("nav .an") !== null, v), w + "Ansicht " + v + " öffnet nicht"); }
-  // mit Bewegung: ein Knoten wird vorgemacht, gedreht und von hinten gezeigt; Pfeiltasten blättern
-  await geh("knoten/acht"); await seite.click("#kSpiel"); await seite.waitForTimeout(500);
-  pruefe(await seite.evaluate(() => window.SE.knoten().spielt && window.SE.knoten().p > 0 && window.SE.knoten().p < 1), w + "Vormachen läuft nicht an");
-  await seite.click("#kSpiel"); await seite.press("body", "ArrowRight"); await seite.waitForFunction(() => window.SE.knoten().p === 1, null, { timeout: 5000 }).catch(() => fehler.push(w + "Pfeiltaste geht nicht zum nächsten Schritt"));
-  const k0 = await seite.locator("#kGross").boundingBox(); await seite.mouse.move(k0.x + 100, k0.y + 60); await seite.mouse.down(); await seite.mouse.move(k0.x + 180, k0.y + 62, { steps: 5 }); await seite.mouse.up();
-  pruefe(await seite.evaluate(() => Math.abs(window.SE.knoten().dreh - .88) < .1 && document.getElementById("kHinten").textContent === "von vorne"), w + "Ziehen dreht den Knoten nicht");
-  await seite.click("#kHinten"); await seite.waitForFunction(() => window.SE.knoten().dreh === 0, null, { timeout: 4000 }).catch(() => fehler.push(w + "„von vorne“ dreht nicht zurück"));
-  // ab hier ohne Bewegung (Einstellung des Geräts), dann geht alles sofort
-  await seite.emulateMedia({ reducedMotion: "reduce" }); await seite.goto(BASIS + "spiele/lernen/segeln/index.html"); await seite.waitForTimeout(200);
-  await seite.click('nav [data-geh="knoten"]'); await rollen(); const liste = await seil("#v-knoten canvas"); pruefe(liste.length === 9 && liste.every(Boolean), w + "Knotenliste: Bild fehlt (" + liste.join() + ")");
-  const knoten = await seite.evaluate(() => window.SE.D.knoten.map(k => ({ id: k.id, n: k.schritte.length, fragen: k.wege.length })));
-  for (const k of knoten) {
-    await seite.click('#v-knoten [data-geh="knoten/' + k.id + '"]'); await rollen(); await seite.waitForTimeout(60);
-    const bilder = await seil("#v-knot .schritte canvas"); pruefe(bilder.length === k.n && bilder.every(Boolean) && (await seil("#kGross"))[0], w + k.id + ": Bild fehlt oder ist leer (" + bilder.join() + ")");
-    await seite.click("#kSpiel"); await seite.waitForFunction(n => !window.SE.knoten().spielt && window.SE.knoten().p === n, k.n, { timeout: 5000 }).catch(() => fehler.push(w + k.id + ": Vormachen kommt nicht ans Ende"));
-    for (let i = k.n; i > 1; i--) await seite.click('[data-akt="kZurueck"]'); pruefe(await seite.evaluate(() => window.SE.knoten().p === 1 && document.getElementById("kNr").textContent === "1"), w + k.id + ": Zurückblättern geht nicht");
-    // Drüber oder drunter: beim ersten Knoten zuerst mit einem Fehler (zählt nicht), dann fehlerfrei
-    for (const patzer of k.id === "acht" ? [true, false] : [false]) {
-      await geh("knoten/" + k.id); await geh("knoten/" + k.id + "/weg");
-      for (let i = 0; i < k.fragen; i++) {
-        await seite.waitForFunction(i => window.SE.weg().phase === "frage" && window.SE.weg().nr === i, i, { timeout: 5000 });
-        const o = await seite.evaluate(() => { const W = window.SE.weg(); return window.SE.wegSoll(W.k, W.liste[W.nr]); }), falsch = patzer && i === 1;
-        await seite.click(o !== falsch ? "#wO" : "#wU"); if (falsch) await seite.click('[data-akt="wWeiter"]');
-      }
-      await seite.waitForFunction(() => window.SE.weg().phase === "fertig", null, { timeout: 5000 }).catch(() => fehler.push(w + k.id + ": „Drüber oder drunter?“ endet nicht"));
-      pruefe(await seite.evaluate(([id, patzer]) => !!window.SE.stand().weg[id] === !patzer && window.SE.weg().fehler === (patzer ? 1 : 0), [k.id, patzer]), w + k.id + ": „Drüber oder drunter?“ wird falsch gewertet");
-    }
-    await geh("knoten");
-  }
-  // Mit echter Leine: „Nein“ zählt nicht, „Ja“ zählt, beim zehnten Mal ist der Knoten in der Hand
-  await geh("knoten/palstek/hand");
-  for (let i = 0; i < 11; i++) { await seite.click('[data-akt="hStart"]'); await seite.click('[data-akt="hStopp"]'); if (!i) pruefe((await seil("#hBild"))[0], w + "Vergleichsbild nach der Stoppuhr fehlt"); await seite.click(i ? '[data-akt="hJa"]' : '[data-akt="hNein"]'); }
-  pruefe(await seite.evaluate(() => { const h = window.SE.stand().hand.palstek; return h.n === 10 && h.z > 0 && window.SE.BEREICHE.hand()[0] === 1; }), w + "Zählen mit echter Leine stimmt nicht");
-  // Vorrang: Übersicht, Ausweichen zeigen, Spiel mit Serie; ein Fehler setzt die Serie zurück
-  await geh("vorrang"); await seite.evaluate(() => document.querySelectorAll("#v-vorrang details").forEach(d => { d.open = true; }));
-  pruefe(await seite.evaluate(() => document.querySelectorAll("#v-vorrang .regeln svg").length === 10), w + "Vorrangregeln unvollständig"); await seite.click('[data-akt="vZeig"][data-id="luv"]'); await seite.waitForTimeout(60);
-  await geh("vorrang/spiel");
-  for (let i = 0; i < 14; i++) {
-    const soll = await seite.evaluate(() => window.SE.spiel().s.weicht === "ich" ? "weichen" : "halten"), falsch = i === 9; await seite.click('#v-spiel [data-w="' + (falsch ? (soll === "weichen" ? "halten" : "weichen") : soll) + '"]');
-    pruefe(await seite.evaluate(falsch => !document.getElementById("sUrteil").hidden && !!document.querySelector("#sUrteil " + (falsch ? ".schlecht" : ".gut")), falsch), w + "Vorrangspiel wertet falsch"); await seite.click("#sWeiter");
-  }
-  pruefe(await seite.evaluate(() => { const P = window.SE.spiel(); return P.serie === 4 && P.richtig === 13 && window.SE.stand().serie === 9; }), w + "Serie im Vorrangspiel stimmt nicht");
-  // Windrose mit Regler und durch Ziehen, jedes Manöver abspielen
-  await geh("manoever"); await seite.evaluate(() => document.querySelectorAll("#v-manoever details").forEach(d => { d.open = true; }));
-  for (const [grad, name] of [[0, "Im Wind"], [48, "Am Wind"], [270, "Halber Wind"], [140, "Raumer Wind"], [180, "Vor dem Wind"]]) { await seite.evaluate(g => { const r = document.getElementById("roseRegler"); r.value = g; r.dispatchEvent(new Event("input", { bubbles: true })); }, grad); pruefe(await seite.evaluate(n => document.querySelector("#roseText h3").textContent === n, name), w + "Windrose: " + grad + " Grad heißt nicht " + name); }
-  const ro = await seite.locator("#rose svg").boundingBox(), mitte = [ro.x + ro.width / 2, ro.y + ro.height * 178 / 340]; await seite.mouse.move(mitte[0], mitte[1] + 60); await seite.mouse.down(); await seite.mouse.move(mitte[0] + 80, mitte[1], { steps: 6 }); await seite.mouse.up();
-  pruefe(await seite.evaluate(() => document.querySelector("#roseText h3").textContent === "Halber Wind" && Math.abs(document.getElementById("roseRegler").value - 90) < 4), w + "Windrose lässt sich nicht drehen");
-  for (const id of ["wende", "halse", "qwende", "boje", "mob"]) await seite.click('[data-akt="mSpiel"][data-id="' + id + '"]');
-  // Boot: jeder Teil leuchtet und wird erklärt
-  await geh("boot"); const teile = await seite.evaluate(() => window.SE.D.teile.map(t => t.id)); for (const t of teile) { await seite.click('#bWahl [data-id="' + t + '"]'); pruefe(await seite.evaluate(t => { const T = window.SE.D.teile.find(x => x.id === t); return document.getElementById("bSatz").textContent.startsWith(T.n) && /e37a20/.test(document.getElementById("bBild").innerHTML); }, t), w + "Bootsteil " + t + " leuchtet nicht"); }
-  // Fragerunden: jede Art, die dritte Frage absichtlich falsch
-  const typen = {};
-  for (const art of ["mix", "kn", "vr", "ma", "te", "be", "wi"]) {
-    await geh("ueben"); await seite.click('#v-ueben [data-art="' + art + '"]'); await seite.click('#v-ueben [data-akt="runde"]'); let n = 0;
-    for (; n < 30; n++) {
-      const f = await seite.evaluate(() => { const R = window.SE.runde(), q = !R.ende && R.fragen[R.nr]; return q ? { typ: q.typ, richtig: q.wahl ? q.wahl.indexOf(q.richtig) : q.richtig, wahl: q.wahl ? q.wahl.length : 0, verschieden: q.wahl ? new Set(q.wahl.map(x => x.id || x)).size : 0 } : null; }); if (!f) break;
-      const falsch = n === 2; typen[f.typ] = 1;
-      if (f.typ === "vor") await seite.click('#v-runde [data-w="' + ((f.richtig === "weichen") !== falsch ? "weichen" : "halten") + '"]');
-      else if (f.typ === "folge") { if (falsch) await seite.click('#v-runde [data-j="1"]'); for (let j = 0; j < f.wahl; j++) await seite.click('#v-runde [data-j="' + j + '"]'); }
-      else { pruefe(f.wahl === (f.typ === "falsch" ? 2 : 4) && f.verschieden === f.wahl && f.richtig >= 0, w + "Antworten unbrauchbar bei " + f.typ); if (f.typ === "name") pruefe((await seil("#fBild"))[0], w + "Bild in der Frage fehlt"); await seite.click('#v-runde [data-i="' + (falsch ? (f.richtig + 1) % f.wahl : f.richtig) + '"]'); }
-      pruefe(await seite.evaluate(falsch => { const u = document.getElementById("rUrteil"); return !u.hidden && !!u.querySelector(falsch ? ".schlecht" : ".gut") && !/undefined/.test(u.textContent); }, falsch), w + "Runde " + art + ": Frage " + (n + 1) + " (" + f.typ + ") falsch gewertet");
-      const zuBreit = await seite.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); pruefe(zuBreit <= 0, w + "Frage " + f.typ + " ist " + zuBreit + " px zu breit"); await seite.click("#rWeiter");
-    }
-    pruefe(n === 11 && await seite.evaluate(() => { const R = window.SE.runde(); return R.ende && R.richtig === 9 && R.erste === 10; }), w + "Runde " + art + " endet nicht nach zehn Fragen und einer Wiederholung (" + n + ")");
-  }
-  // jede Fragenart muss sich auch einzeln zeigen lassen (in den Runden kommt zufällig nicht immer jede dran)
-  for (const typ of ["name", "zweck", "falsch", "vor", "kurs", "folge", "teil", "tippe", "sinn", "wort", "wis"]) { await seite.evaluate(t => window.SE.probe(t), typ); await seite.waitForTimeout(40); pruefe(await seite.evaluate(t => window.SE.runde().fragen[0].typ === t && document.querySelectorAll("#v-runde .flaeche button").length >= 2 && document.getElementById("rWeiter").hidden, typ), w + "Frage " + typ + " wird nicht gezeigt"); if (typ === "falsch") { const b = await seil("#v-runde .bilder canvas"); pruefe(b.length === 2 && b.every(Boolean), w + "Bilder „richtig oder falsch gelegt“ fehlen"); } }
-  // Zurück-Taste führt vom Knoten zur Liste; Lernstand ist gespeichert und zählt am Start
-  await geh("knoten"); await seite.click('#v-knoten [data-geh="knoten/klampe"]'); await seite.goBack(); await seite.waitForTimeout(80); pruefe(await seite.evaluate(() => !document.getElementById("v-knoten").hidden), w + "Zurück-Taste führt nicht zur Knotenliste");
-  await seite.reload(); await geh("");
-  pruefe(await seite.evaluate(() => { const S = window.SE.stand(), P = window.SE.punkte(); return Object.keys(S.weg).length === 9 && Object.keys(S.k).length > 30 && P >= 12 && document.getElementById("rangName").textContent === window.SE.rang(P).n && document.querySelectorAll("#v-start .fz").length === 8; }), w + "Lernstand oder Rang stimmt nach dem Neuladen nicht");
-  await seite.evaluate(() => localStorage.removeItem("segeln_v1"));
 };
 
 // Panzer: drei Computer spielen zwei Runden ganz durch (Rundenende, Endergebnis); dann Mensch gegen Computer:
@@ -818,4 +738,4 @@ if (!NUR || "spiele/gitarre/index.html".includes(NUR)) {
 server.close();
 if (fehler.length) { console.error(fehler.length + " Fehler:\n- " + fehler.join("\n- ")); process.exit(1); }
 console.log(NUR ? "Alles in Ordnung (nur „" + NUR + "“): " + SEITEN.length + " Seiten in zwei Größen gestartet und angespielt."
-  : "Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Tetris (allein mit Huhn, zu zweit mit Nummer, Link und ohne Internet), Gitarre (mit Stimmgerät am künstlichen Mikrofon), Kinderecke, Notenrally, Liederbuch, Koreanisch, Linux und Segeln angespielt.");
+  : "Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Tetris (allein mit Huhn, zu zweit mit Nummer, Link und ohne Internet), Gitarre (mit Stimmgerät am künstlichen Mikrofon), Kinderecke, Notenrally, Liederbuch, Koreanisch und Linux angespielt.");
