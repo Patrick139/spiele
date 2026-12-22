@@ -44,7 +44,7 @@ KO.block({
         ["잠시만요", "Einen Moment bitte."]
       ],
       s: [
-        ["잘 부탁드립니다.", "Auf gute Zusammenarbeit.", "wörtlich: Ich bitte um Ihr Wohlwollen."],
+        ["잘 부탁드립니다.", "Auf gute Zusammenarbeit.", "Ich bitte um Ihr Wohlwollen."],
         ["회의를 시작하겠습니다.", "Wir beginnen mit der Besprechung."],
         ["제가 하겠습니다.", "Das übernehme ich."],
         ["확인해 보겠습니다.", "Ich sehe nach."],
@@ -55,7 +55,7 @@ KO.block({
         ["어느 부서에서 근무하십니까?", "In welcher Abteilung arbeiten Sie?"],
         ["팀장님, 지금 시간 괜찮으십니까?", "Herr Teamleiter, haben Sie gerade Zeit?"],
         ["부장님께 보고했습니다.", "Ich habe es dem Abteilungsleiter gemeldet."],
-        ["먼저 퇴근하겠습니다.", "Ich gehe dann schon.", "wörtlich: Ich mache als Erster Feierabend."],
+        ["먼저 퇴근하겠습니다.", "Ich gehe dann schon.", "Ich mache als Erster Feierabend."],
         ["오늘도 수고 많으셨습니다.", "Danke für Ihre Arbeit heute."],
         ["내일 뵙겠습니다.", "Bis morgen."],
         ["오늘 저녁에 회식이 있습니다.", "Heute Abend ist Firmenessen."],
@@ -284,7 +284,7 @@ KO.block({
         ["푹", "gründlich, richtig (ausruhen, schlafen)"]
       ],
       s: [
-        ["어디가 불편하세요?", "Was fehlt Ihnen?", "wörtlich: Wo ist es Ihnen unangenehm?"],
+        ["어디가 불편하세요?", "Was fehlt Ihnen?", "Wo ist es Ihnen unangenehm?"],
         ["언제부터 아프셨어요?", "Seit wann haben Sie Beschwerden?"],
         ["아픈 지 삼 일 됐어요.", "Ich habe seit drei Tagen Schmerzen."],
         ["기침한 지 일주일 됐어요.", "Ich huste seit einer Woche."],
@@ -531,17 +531,17 @@ KO.block({
         ["새해에도 건강하시고 행복하세요.", "Bleiben Sie auch im neuen Jahr gesund und glücklich."],
         ["올해도 건강하세요.", "Bleiben Sie auch heuer gesund."],
         ["오래오래 건강하세요.", "Bleiben Sie noch lange, lange gesund."],
-        ["생신 축하드립니다.", "Alles Gute zum Geburtstag.", "zu Älteren"],
+        ["생신 축하드립니다.", "Alles Gute zum Geburtstag.", "!zu Älteren"],
         ["결혼 축하드려요.", "Herzlichen Glückwunsch zur Hochzeit."],
         ["식사하셨어요?", "Haben Sie schon gegessen?"],
-        ["안녕히 주무셨어요?", "Haben Sie gut geschlafen?", "ehrend, zu Älteren"],
+        ["안녕히 주무셨어요?", "Haben Sie gut geschlafen?", "!ehrend, zu Älteren"],
         ["언제 오셨어요?", "Wann sind Sie gekommen?"],
         ["내일 몇 시에 오실 거예요?", "Um wie viel Uhr kommen Sie morgen?"],
         ["할머니께서 세뱃돈을 주셨어요.", "Die Großmutter hat Neujahrsgeld gegeben."],
         ["아버님께서는 술을 안 드세요.", "Der Vater trinkt keinen Alkohol."],
-        ["연세가 어떻게 되세요?", "Wie alt sind Sie?", "ehrend"],
-        ["성함이 어떻게 되세요?", "Wie ist Ihr Name?", "ehrend"],
-        ["댁이 어디세요?", "Wo wohnen Sie?", "ehrend"],
+        ["연세가 어떻게 되세요?", "Wie alt sind Sie?", "!ehrend"],
+        ["성함이 어떻게 되세요?", "Wie ist Ihr Name?", "!ehrend"],
+        ["댁이 어디세요?", "Wo wohnen Sie?", "!ehrend"],
         ["말씀 많이 들었습니다.", "Ich habe schon viel von Ihnen gehört."],
         ["설날에는 떡국을 먹어요.", "Zu Neujahr isst man Reiskuchensuppe."],
         ["추석에 친척들이 다 모여요.", "Zu Chuseok kommen alle Verwandten zusammen."],
@@ -550,7 +550,7 @@ KO.block({
         ["음식을 많이 차리셨네요.", "Sie haben ja viel aufgetischt."],
         ["덕분에 잘 지냅니다.", "Dank Ihnen geht es mir gut."],
         ["조카가 벌써 이렇게 컸어요?", "Ist die Nichte schon so groß geworden?"],
-        ["행복하게 사세요.", "Werden Sie glücklich miteinander.", "Wunsch zur Hochzeit"],
+        ["행복하게 사세요.", "Werden Sie glücklich miteinander.", "!Wunsch zur Hochzeit"],
         ["건강하시기를 바랍니다.", "Ich wünsche Ihnen Gesundheit."]
       ] },
 
@@ -711,7 +711,7 @@ KO.block({
       ],
       s: [
         ["오늘 일요일이잖아요.", "Heute ist doch Sonntag."],
-        ["내가 어제 말했잖아.", "Das habe ich dir doch gestern gesagt.", "vertraute Form"],
+        ["내가 어제 말했잖아.", "Das habe ich dir doch gestern gesagt.", "!vertraute Form"],
         ["아직 시간 있잖아요.", "Wir haben doch noch Zeit."],
         ["그 사람 한국말 잘하잖아요.", "Er spricht doch gut Koreanisch."],
         ["문자 보냈는데 못 봤어요?", "Ich habe eine Nachricht geschickt – hast du sie nicht gesehen?"],

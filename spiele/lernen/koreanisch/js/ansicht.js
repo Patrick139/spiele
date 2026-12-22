@@ -1,6 +1,7 @@
 // ansicht.js — Oberfläche: Heute, Lerneinheit, Lektionen, Grammatik, Karten, Mehr. Kein Modul; globales Objekt UI.
-// Die Themenübungen (Üben, Thema, Übung) stehen in ueben.js und hängen sich an UI an.
+// Weitere Ansichten hängen sich an UI an: regel.js (Grammatik), ueben.js (Themenübungen), spiele.js (Gespräch, Paare, Blitzrunde, Werkstatt).
 // Bedienung über data-akt="name" an Knöpfen; ein Klick ruft UI.akt.name(element) auf.
+// Jede Ansicht hat eine Adresse (#regel/a1-03n2). Damit führt die Zurück-Taste des Handys zur vorigen Ansicht, und Listen stehen wieder dort, wo man war.
 var UI = {
   einheit: null, jetzt: null, lektion: "", kartenReiter: "eigene", suche: "",
 
@@ -8,26 +9,95 @@ var UI = {
   esc: function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); },
   tage: function (n) { return n <= 1 ? "morgen" : n < 30 ? "in " + n + " Tagen" : n < 335 ? "in " + Math.round(n / 30) + " Monaten" : "in 1 Jahr"; },
 
+  ANSICHTEN: ["heute", "einheit", "ueben", "thema", "uebung", "paare", "blitz", "gespraech", "werk", "lektionen", "lektion", "abhaken", "grammatik", "regel", "karten", "mehr"],
+  // Übungen im Vollbild: ohne Kopf und Fußleiste; im Verlauf werden sie beim Verlassen ersetzt, damit „Zurück“ nicht in eine beendete Übung führt
+  VOLLBILD: { einheit: 1, uebung: 1, paare: 1, blitz: 1, gespraech: 1 },
+  HAUPT: { lektion: "lektionen", abhaken: "lektionen", einheit: "heute", regel: "grammatik", thema: "ueben", uebung: "ueben", paare: "ueben", blitz: "ueben", gespraech: "ueben", werk: "ueben" },
+  ansicht: "", adr: "", rollen: {},
+
   start: function () {
-    KO.lade(); KO.baueGrammatik();
+    KO.lade(); KO.baueGrammatik(); KO.verbindeToene();
     var self = this;
     document.addEventListener("click", function (ev) {
       var e = ev.target.closest ? ev.target.closest("[data-akt]") : null;
       if (e && self.akt[e.getAttribute("data-akt")]) self.akt[e.getAttribute("data-akt")].call(self, e, ev);
     });
     document.addEventListener("keydown", function (ev) { self.taste(ev); });
+    window.addEventListener("popstate", function (ev) { self.zurueckZu(ev.state && ev.state.adr || self.ausHash()); });
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     if ("speechSynthesis" in window) { try { speechSynthesis.getVoices(); } catch (e) {} }
     // Offline-Ablage auch dann einrichten, wenn die Seite direkt (über ein Lesezeichen) geöffnet wird und nicht über die Spielesammlung
     if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("../../../sw.js").catch(function () {});
-    this.zeig("heute");
+    this.zeig(this.stelleEin(this.ausHash()));
   },
-  zeig: function (name) {
-    ["heute", "einheit", "ueben", "thema", "uebung", "lektionen", "lektion", "abhaken", "grammatik", "regel", "karten", "mehr"].forEach(function (v) { UI.el("v-" + v).hidden = v !== name; });
-    var haupt = { lektion: "lektionen", abhaken: "lektionen", einheit: "heute", regel: "grammatik", thema: "ueben", uebung: "ueben" }[name] || name;
-    Array.prototype.forEach.call(document.querySelectorAll("nav button"), function (b) { b.classList.toggle("an", b.getAttribute("data-ziel") === haupt); });
-    document.body.classList.toggle("lernt", name === "einheit" || name === "uebung");
+  // ---------- Adressen und Verlauf ----------
+  ausHash: function () { try { return decodeURIComponent(location.hash.slice(1)) || "heute"; } catch (e) { return "heute"; } },
+  adresse: function (name) {
+    if (name === "lektion") return "lektion/" + this.lektion;
+    if (name === "abhaken") return "abhaken/" + (this.abhakModus === "lektionen" ? "alle" : this.lektion);
+    if (name === "regel") return "regel/" + this.regelId;
+    if (name === "thema") return "thema/" + this.themaId;
+    if (name === "werk") return "werk/" + this.werkId;
+    return name;
+  },
+  // Adresse → Ansicht samt Auswahl; was es nicht (mehr) gibt, führt zur passenden Liste
+  stelleEin: function (adr) {
+    var i = adr.indexOf("/"), name = i < 0 ? adr : adr.slice(0, i), x = i < 0 ? "" : adr.slice(i + 1);
+    if (this.ANSICHTEN.indexOf(name) < 0) return "heute";
+    if (name === "lektion") { if (!KO.lektionen[x]) return "lektionen"; this.lektion = x; }
+    if (name === "abhaken") { this.abhakModus = x === "alle" ? "lektionen" : "woerter"; if (x !== "alle") { if (!KO.lektionen[x]) return "lektionen"; this.lektion = x; } }
+    if (name === "regel") { if (!KO.regel[x]) return "grammatik"; this.regelId = x; }
+    if (name === "thema") { if (!UE.thema(x)) return "ueben"; this.themaId = x; }
+    if (name === "werk") { if (!UE.WERK[x]) return "ueben"; this.werkId = x; }
+    if (this.VOLLBILD[name]) return name === "einheit" || !this.themaId ? "heute" : "thema";
+    return name;
+  },
+  // Zurück-Taste
+  zurueckZu: function (adr) {
+    var war = this.adr;
+    this.brichAb();
+    var name = this.stelleEin(adr);
+    if (this.adresse(name) === war) { history.back(); return; }              // zweimal dieselbe Ansicht hintereinander (nach einer Übung): eine weiter zurück
+    this.zeig(name, { verlauf: true, stelle: true });
+  },
+  brichAb: function () { this.einheit = null; this.jetzt = null; this.ueb = null; this.P = null; this.Z = null; this.gs = null; KO.ton.halt(); },
+  // opt.verlauf: Aufruf kommt aus dem Verlauf (nichts eintragen); opt.stelle: an die zuletzt gelesene Stelle rollen
+  zeig: function (name, opt) {
+    opt = opt || {};
+    var alt = this.ansicht, altAdr = this.adr;
+    if (alt && !this.VOLLBILD[alt]) this.rollen[altAdr] = window.pageYOffset;
+    this.ansicht = name; this.adr = this.adresse(name);
+    this.ANSICHTEN.forEach(function (v) { UI.el("v-" + v).hidden = v !== name; });
+    var haupt = this.HAUPT[name] || name;
+    Array.prototype.forEach.call(document.querySelectorAll("nav button"), function (b) {
+      var an = b.getAttribute("data-ziel") === haupt; b.classList.toggle("an", an);
+      if (an) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    document.body.classList.toggle("lernt", !!this.VOLLBILD[name]);
     if (this["male_" + name]) this["male_" + name]();
-    window.scrollTo(0, 0);
+    if (!opt.verlauf) {
+      var ersetzen = !alt || this.VOLLBILD[alt] || this.adr === altAdr;
+      try { history[ersetzen ? "replaceState" : "pushState"]({ adr: this.adr }, "", "#" + this.adr); } catch (e) { /* als Datei geöffnet: ohne Verlauf */ }
+    }
+    window.scrollTo(0, opt.stelle ? this.rollen[this.adr] || 0 : 0);
+  },
+  // Text für Vorleseprogramme (richtig, falsch)
+  ansage: function (t) { this.el("ansage").textContent = t; },
+  // Hilfe unter einem Satz: wörtliche Übersetzung oder, mit ! am Anfang, ein Hinweis
+  woertlich: function (d) { return (d.wl ? '<div class="wl">' + (d.wl.charAt(0) === "!" ? this.esc(d.wl.slice(1)) : "wörtlich: " + this.esc(d.wl)) + '</div>' : "") + (d.notiz ? '<div class="wl">' + this.esc(d.notiz) + '</div>' : ""); },
+  // Rückmeldung nach einer Antwort, auf Koreanisch mit Übersetzung
+  LOB: [["맞아요!", "Stimmt!"], ["잘했어요!", "Gut gemacht!"], ["좋아요!", "Gut!"], ["정확해요!", "Genau!"], ["대단해요!", "Beachtlich!"]],
+  TROST: [["아쉬워요", "Schade"], ["괜찮아요", "Macht nichts"], ["아직이에요", "Noch nicht"]],
+  urteil: function (ok, zusatz) {
+    var l = ok ? this.LOB : this.TROST, x = l[Math.floor(Math.random() * l.length)];
+    this.ansage(ok ? "Richtig" : "Falsch");
+    return '<div class="urteil ' + (ok ? "gut" : "schlecht") + '"><span class="zeichen" aria-hidden="true">' + (ok ? "✓" : "✗") + '</span><b lang="ko">' + x[0] + '</b><span>' + x[1] + (zusatz ? " " + zusatz : "") + '</span></div>';
+  },
+  // Kopfzeile einer Übung: schließen, Fortschritt, wie viel noch kommt, Stern
+  ueKopf: function (akt, fertig, gesamt, d, mehr) {
+    var m = d && KO.stand.gemerkt[d.id];
+    return '<div class="ekopf"><button class="zu" data-akt="' + akt + '" aria-label="Beenden">✕</button><div class="fort" role="progressbar" aria-valuemin="0" aria-valuemax="' + gesamt + '" aria-valuenow="' + fertig + '"><i style="width:' + Math.round(100 * fertig / Math.max(1, gesamt)) + '%"></i></div>' +
+      '<span class="rest">noch ' + (gesamt - fertig) + '</span>' + (mehr || "") + (d ? '<button class="stern' + (m ? " an" : "") + '" data-akt="merken" data-id="' + d.id + '" aria-label="Merken">' + (m ? "★" : "☆") + '</button>' : "") + '</div>';
   },
 
   // ================= Heute =================
@@ -41,28 +111,26 @@ var UI = {
         '<button class="neben" data-akt="kopieLaden">Kopie wiederherstellen</button></div>';
     }
     if (z.faellig + z.neuRest > 0) {
-      h += '<div class="karte"><div class="zahlen"><div><b>' + z.faellig + '</b><span>Wiederholungen fällig</span></div><div><b>' + z.neuRest + '</b><span>neue Karten</span></div></div>' +
+      h += '<div class="karte"><h2>Lernkarten</h2><div class="zahlen"><div><b>' + z.faellig + '</b><span>Wiederholungen fällig</span></div><div><b>' + z.neuRest + '</b><span>neue Karten</span></div></div>' +
         '<button class="haupt" data-akt="einheit">Lerneinheit starten</button>' +
         (lek ? '<p class="klein">Neue Karten aus: ' + e(lek.titel) + '</p>' : "") + '</div>';
     } else {
-      h += '<div class="karte"><p><b>Für heute erledigt.</b> ' + (v[1] ? "Morgen sind " + v[1] + " Wiederholungen fällig." : "Morgen ist nichts fällig.") + '</p>' +
+      h += '<div class="karte"><h2>Lernkarten</h2><p><b>Für heute erledigt.</b> ' + (v[1] ? "Morgen sind " + v[1] + " Wiederholungen fällig." : "Morgen ist nichts fällig.") + '</p>' +
         (naechste ? '<button class="neben" data-akt="mehrNeue">5 weitere neue Karten lernen</button>' : '<p class="klein">Alle vorhandenen Karten sind gelernt.</p>') + '</div>';
     }
-    var letzte = null;
-    Object.keys(KO.stand.ueb).forEach(function (id) { if (KO.lektionen[id] && (!letzte || KO.stand.ueb[id].t > KO.stand.ueb[letzte].t)) letzte = id; });
-    h += '<div class="karte"><h2>Gezielt üben</h2><p class="klein">Ein Thema wählen und nur das üben: Wörter, Hören, Lückensätze, Satzbau, Grammatik. Unabhängig von den Lernkarten.</p>' +
-      (letzte ? '<button class="neben" data-akt="thema" data-id="' + letzte + '">Zuletzt: ' + e(KO.lektionen[letzte].titel) + '</button>' : "") +
-      '<button class="neben" data-akt="nav" data-ziel="ueben">Thema wählen</button></div>';
-    var gr = KO.grammatikVorschlag();
-    if (gr) h += '<div class="karte"><h2>Grammatik wiederholen</h2><button class="regelknopf" data-akt="regel" data-id="' + gr.id + '"><b>' + e(gr.titel) + '</b>' + (gr.kurzBsp ? '<span class="bsp" lang="ko">' + e(gr.kurzBsp) + '</span>' : "") +
-      '<span class="weiter">Erklärung und Beispiele ›</span></button><button class="link" data-akt="nav" data-ziel="grammatik">Alle ' + KO.regeln.length + ' Grammatikseiten</button></div>';
     if (!z.woerter && !z.saetze) {
       h += '<div class="karte hinweis"><b>Du kannst schon etwas Koreanisch?</b><p>Unter „Lektionen“ hakst du mit „Einstufung“ ganze Lektionen ab, die du schon kannst, oder in einer Lektion einzelne Wörter. Abgehaktes wird später nur kurz nachgeprüft.</p>' +
         '<button class="neben" data-akt="nav" data-ziel="lektionen">Zu den Lektionen</button></div>';
     }
+    if (z.woerter) h += this.karteRunde();
+    var dran = this.lektionDran(lek);
+    if (dran) h += this.karteLektion(dran);
+    var gr = KO.grammatikVorschlag();
+    if (gr) h += '<div class="karte"><h2>Eine Regel zum Auffrischen</h2><button class="regelknopf" data-akt="regel" data-id="' + gr.id + '">' + this.regelKopf(gr, "b") + (gr.kurzBsp ? '<span class="bsp" lang="ko">' + e(gr.kurzBsp) + '</span>' : "") +
+      '<span class="weiter">Bauplan, Beispiele, kurze Prüfung ›</span></button></div>';
     h += '<div class="karte"><h2>Stand</h2><div class="zahlen drei"><div><b>' + z.woerter + '</b><span>Wörter gelernt</span></div><div><b>' + z.saetze + '</b><span>Sätze gelernt</span></div><div><b>' + z.fest + '</b><span>davon gefestigt</span></div></div>' +
-      '<p class="klein">Heute: ' + z.wdhHeute + ' Wiederholungen, ' + z.neuHeute + ' neue Karten. Gefestigt heißt: Abstand von drei Wochen oder mehr.</p></div>';
-    h += '<div class="karte"><h2>Fällig in den nächsten Tagen</h2><div class="balken">';
+      '<p class="klein">Heute: ' + z.wdhHeute + ' Wiederholungen, ' + z.neuHeute + ' neue Karten. Gefestigt heißt: Abstand von drei Wochen oder mehr.</p>';
+    h += '<h3>Fällig in den nächsten Tagen</h3><div class="balken">';
     var namen = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], d0 = new Date(KO.jetzt() - 4 * 3600000);
     v.forEach(function (n, i) {
       var d = new Date(d0.getTime() + i * 86400000);
@@ -95,24 +163,23 @@ var UI = {
     if (!d) { this.naechste(); return; }
     if (rest === ":s") e.modus = (e.art === "wdh") ? KO.satzArt(d, n) : "lesen";
     else if (rest === ":r") e.modus = (e.art === "wdh" && n % 3 === 2 && !d.eigen) ? "hoeren" : "lesen";
-    else e.modus = "schreiben";
+    else e.modus = e.art !== "nochmal" && n < 4 && !d.eigen && UE.legbar(d) ? "silben" : "schreiben";      // Deutsch → Koreanisch: anfangs aus Silben legen, später frei aus dem Kopf
     this.maleKarte();
   },
   kopf: function (d, etikett) {
-    var E = this.einheit, gesamt = E.fertig + E.schlange.length + 1, m = KO.stand.gemerkt[d.id];
-    return '<div class="ekopf"><button class="link" data-akt="abbruch">Beenden</button><div class="fort"><i style="width:' + Math.round(100 * E.fertig / gesamt) + '%"></i></div>' +
-      '<button class="stern' + (m ? " an" : "") + '" data-akt="merken" data-id="' + d.id + '" aria-label="Merken">' + (m ? "★" : "☆") + '</button></div>' +
+    var E = this.einheit;
+    return this.ueKopf("abbruch", E.fertig, E.fertig + E.schlange.length + 1, d, E.vorher ? '<button class="zu" data-akt="rueckgaengig" aria-label="Letzte Bewertung zurücknehmen" title="Letzte Bewertung zurücknehmen">↶</button>' : "") +
       '<div class="etikett">' + this.esc(etikett) + '</div>';
   },
   tonKnoepfe: function (d) {
-    return '<div class="ton"><button data-akt="ton" data-id="' + d.id + '">▶ Anhören</button><button data-akt="ton" data-langsam="1" data-id="' + d.id + '">langsam</button></div>';
+    return '<div class="ton"><button data-akt="ton" data-id="' + d.id + '"><span aria-hidden="true">▶</span> Anhören</button><button data-akt="ton" data-langsam="1" data-id="' + d.id + '">langsam</button></div>';
   },
   maleNeu: function (d) {
     var e = this.esc, h = this.kopf(d, d.typ === "s" ? "Neuer Satz" : d.eigen ? "Neue eigene Karte" : "Neues Wort");
     h += '<div class="flaeche"><div class="ko' + (d.typ === "s" ? " satz" : "") + '">' + e(d.ko) + '</div>' +
       (d.zusatz ? '<div class="zusatz">' + e(d.zusatz) + '</div>' : "") +
       (d.form ? '<div class="form">höflich: <span lang="ko">' + e(d.form) + '</span></div>' : "") +
-      '<div class="de">' + e(d.de) + '</div>' + (d.wl ? '<div class="wl">wörtlich: ' + e(d.wl) + '</div>' : "") + (d.notiz ? '<div class="wl">' + e(d.notiz) + '</div>' : "") +
+      '<div class="de">' + e(d.de) + '</div>' + this.woertlich(d) +
       this.tonKnoepfe(d) + '</div><div class="knoepfe"><button class="haupt" data-akt="weiterNeu">Weiter</button></div>';
     this.el("v-einheit").innerHTML = h;
     if (KO.stand.einst.auto) KO.ton.spiele(d);
@@ -122,13 +189,14 @@ var UI = {
     if (e.modus === "hoeren") return "Hören";
     if (e.modus === "luecke") return "Lücke füllen";
     if (e.modus === "bau") return "Satz bauen";
+    if (e.modus === "silben") return "Aus Silben legen";
     if (e.modus === "schreiben") return "Deutsch → Koreanisch";
     return d.typ === "s" ? "Satz verstehen" : "Koreanisch → Deutsch";
   },
   maleKarte: function () {
     var e = this.jetzt, d = KO.dingVon(e.karte), x = this.esc, h = this.kopf(d, this.etikett(e, d)), offen = e.offen;
     var antwort = '<div class="ko' + (d.typ === "s" ? " satz" : "") + '">' + x(d.ko) + '</div>' + (d.form ? '<div class="form">höflich: <span lang="ko">' + x(d.form) + '</span></div>' : "");
-    var deutsch = '<div class="de">' + x(d.de) + '</div>' + (d.wl ? '<div class="wl">wörtlich: ' + x(d.wl) + '</div>' : "") + (d.notiz ? '<div class="wl">' + x(d.notiz) + '</div>' : "");
+    var deutsch = '<div class="de">' + x(d.de) + '</div>' + this.woertlich(d);
     h += '<div class="flaeche">';
     if (e.modus === "lesen") {
       h += antwort.replace('</div>', '</div>' + (d.zusatz ? '<div class="zusatz">' + x(d.zusatz) + '</div>' : "")) + (offen ? '<hr>' + deutsch : "") + this.tonKnoepfe(d);
@@ -144,7 +212,11 @@ var UI = {
         return (e.geloest ? '<b class="' + (e.richtig ? "gut" : "schlecht") + '">' + x(L.richtig) + '</b>' : '<span class="leer"></span>') + x(rest);
       }).join(" ") + '</div>';
       if (!e.geloest) h += '<div class="wahl">' + L.wahl.map(function (w) { return '<button lang="ko" data-akt="wahl" data-w="' + x(w) + '">' + x(w) + '</button>'; }).join("") + '</div>';
-      else h += (d.wl ? '<div class="wl">wörtlich: ' + x(d.wl) + '</div>' : "") + this.tonKnoepfe(d);
+      else h += this.woertlich(d) + this.tonKnoepfe(d);
+    } else if (e.modus === "silben") {
+      var S = e.silben || (e.silben = UE.legen(d.ko)); if (!e.gelegt) e.gelegt = [];
+      h += '<div class="de gross">' + x(d.de) + '</div>' + (d.zusatz ? '<div class="zusatz">' + x(d.zusatz) + '</div>' : "") + this.legeFeld(S, e.gelegt, e.geloest, e.richtig, "lege", "legeWeg") +
+        (e.geloest ? (e.richtig ? "" : '<div class="klein">Richtig:</div><div class="ko">' + x(d.ko) + '</div>') + (d.form ? '<div class="form">höflich: <span lang="ko">' + x(d.form) + '</span></div>' : "") + this.tonKnoepfe(d) : "");
     } else if (e.modus === "bau") {
       var B = e.bau || (e.bau = KO.bau(d)); if (!e.gelegt) e.gelegt = [];
       h += '<div class="de">' + x(d.de) + '</div>';
@@ -153,10 +225,10 @@ var UI = {
           '<div class="reihe">' + B.steine.map(function (s, nr) { return '<button lang="ko" data-akt="stein" data-nr="' + nr + '"' + (e.gelegt.indexOf(nr) >= 0 ? ' disabled' : "") + '>' + x(s) + '</button>'; }).join("") + '</div>';
       } else {
         h += '<div class="ko satz ' + (e.richtig ? "gut" : "schlecht") + '">' + x(e.gelegt.map(function (nr) { return B.steine[nr]; }).join(" ")) + '</div>' +
-          (e.richtig ? "" : '<div class="klein">Richtig:</div><div class="ko satz">' + x(d.ko) + '</div>') + (d.wl ? '<div class="wl">wörtlich: ' + x(d.wl) + '</div>' : "") + this.tonKnoepfe(d);
+          (e.richtig ? "" : '<div class="klein">Richtig:</div><div class="ko satz">' + x(d.ko) + '</div>') + this.woertlich(d) + this.tonKnoepfe(d);
       }
     }
-    h += '</div><div class="knoepfe">';
+    h += '</div><div class="fusszone' + (/^(luecke|bau|silben)$/.test(e.modus) ? "" : " flach") + '">' + (e.geloest ? this.urteil(e.richtig) : "") + '<div class="knoepfe">';
     var selbst = e.modus === "lesen" || e.modus === "hoeren" || e.modus === "schreiben";
     if (selbst && !offen) h += '<button class="haupt" data-akt="auf">Aufdecken</button>';
     else if (selbst) {
@@ -170,14 +242,15 @@ var UI = {
       if (e.modus === "bau" && !e.richtig) h += '<button data-akt="dochRichtig">Meine Reihenfolge<small>stimmt auch</small></button>';
       h += '<button class="haupt" data-akt="weiterAuto">Weiter</button>';
     }
-    h += '</div>';
+    h += '</div></div>';
     this.el("v-einheit").innerHTML = h;
-    var zeigtKo = (e.modus === "lesen" && !offen) || (e.modus === "hoeren" && !offen) || (e.modus === "schreiben" && offen) || ((e.modus === "luecke" || e.modus === "bau") && e.geloest);
+    var zeigtKo = (e.modus === "lesen" && !offen) || (e.modus === "hoeren" && !offen) || (e.modus === "schreiben" && offen) || ((e.modus === "luecke" || e.modus === "bau" || e.modus === "silben") && e.geloest);
     if (zeigtKo && KO.stand.einst.auto || (e.modus === "hoeren" && !offen)) KO.ton.spiele(d);
   },
   // Bewertung verarbeiten: g 1 nicht gewusst, 3 gewusst, 4 leicht
   note: function (g) {
     var e = this.jetzt, E = this.einheit;
+    this.merkeStand();
     if (e.art === "wdh") {
       KO.werte(e.karte, g); E.wdh++;
       if (g === 1) { E.falsch++; this.wieder({ art: "nochmal", karte: e.karte }); } else E.fertig++;
@@ -189,11 +262,25 @@ var UI = {
     }
     this.naechste();
   },
+  // Vor jeder Bewertung den Stand der Karte und der Warteschlange aufheben; ↶ nimmt die letzte Bewertung zurück (vertippt)
+  merkeStand: function () {
+    var e = this.jetzt, E = this.einheit, k = KO.stand.karten[e.karte], t = KO.tag();
+    E.vorher = { karte: e.karte, stand: k ? JSON.stringify(k) : "", neu: t.neu, wdh: t.wdh, schlange: E.schlange.slice(), jetzt: { art: e.art, karte: e.karte, fehl: e.fehl }, z: [E.fertig, E.wdh, E.neu, E.falsch] };
+  },
+  nimmZurueck: function () {
+    var E = this.einheit, v = E && E.vorher; if (!v) return;
+    var t = KO.tag();
+    if (v.stand) KO.stand.karten[v.karte] = JSON.parse(v.stand); else delete KO.stand.karten[v.karte];
+    t.neu = v.neu; t.wdh = v.wdh; KO.speichere();
+    E.fertig = v.z[0]; E.wdh = v.z[1]; E.neu = v.z[2]; E.falsch = v.z[3]; E.vorher = null;
+    E.schlange = [v.jetzt].concat(v.schlange);
+    this.naechste();
+  },
   ende: function () {
     var E = this.einheit, z = KO.zahlen(), h = '<h1>Einheit fertig</h1><div class="karte"><div class="zahlen drei"><div><b>' + E.wdh + '</b><span>wiederholt</span></div><div><b>' + E.neu + '</b><span>neu gelernt</span></div><div><b>' + E.falsch + '</b><span>nicht gewusst</span></div></div>';
     if (z.faellig + z.neuRest > 0) h += '<p>Noch offen: ' + z.faellig + ' Wiederholungen, ' + z.neuRest + ' neue Karten.</p><button class="haupt" data-akt="einheit">Noch eine Einheit</button>';
     else h += '<p>Für heute ist alles erledigt.</p>' + (KO.naechsteNeue(1).length ? '<button class="neben" data-akt="mehrNeue">5 weitere neue Karten lernen</button>' : "");
-    h += '<button class="neben" data-akt="nav" data-ziel="heute">Zur Übersicht</button></div>';
+    h += '<button class="neben" data-akt="uebRunde">Zum Abschluss: kurze Runde mit zehn Aufgaben</button><button class="neben" data-akt="nav" data-ziel="heute">Zur Übersicht</button></div>';
     this.einheit = null; this.jetzt = null;
     this.el("v-einheit").innerHTML = h;
   },
@@ -205,22 +292,25 @@ var UI = {
       if (haupt) haupt.click(); else { var g = this.el("v-einheit").querySelector('.knoepfe [data-g="3"]'); if (g) g.click(); }
     } else if (k === "1" || k === "2" || k === "3") {
       var b = this.el("v-einheit").querySelector('.knoepfe [data-g="' + { 1: 1, 2: 3, 3: 4 }[k] + '"]'); if (b) b.click();
+    } else if (k === "z" || k === "Z") { if (!ev.ctrlKey && !ev.metaKey) this.nimmZurueck();
     } else if (k === "a" || k === "A") { KO.ton.spiele(KO.ding(this.jetzt.ding || this.jetzt.karte.split(":")[0])); }
   },
 
   // ================= Lektionen =================
   male_lektionen: function () {
-    var e = this.esc, h = '<h1>Lektionen</h1><button class="neben" data-akt="einstufung">Einstufung: ganze Lektionen abhaken</button>', pin = KO.stand.einst.pin;
+    var e = this.esc, self = this, pin = KO.stand.einst.pin, h = '<h1>Lektionen</h1><p class="klein">Fünf Stempel je Lektion: ' + UE.STEMPEL.map(function (s) { return s[2]; }).join(", ") + '. Man bekommt sie beim Üben mit 80 % auf Anhieb.</p>';
     KO.bloecke.forEach(function (b) {
-      h += '<h2>' + e(b.titel) + '</h2><div class="liste">';
-      b.lektionen.forEach(function (l, i) {
-        var s = KO.lektionStand(l.id);
-        h += '<button class="zeile lek" data-akt="lektion" data-id="' + l.id + '"><span class="nr">' + l.nr + '</span><span class="mitte"><b>' + e(l.titel) + '</b>' + (pin === l.id ? '<em>als Nächstes</em>' : "") +
-          '<span class="fort"><i style="width:' + Math.round(100 * s.gelernt / s.gesamt) + '%"></i></span></span><span class="rechts">' + s.gelernt + ' / ' + s.gesamt + '</span></button>';
+      var g = 0, a = 0;
+      b.lektionen.forEach(function (l) { var s = KO.lektionStand(l.id); g += s.gesamt; a += s.gelernt; });
+      h += '<h2>' + e(b.titel) + ' <span class="anteil">' + Math.round(100 * a / g) + ' %</span></h2><div class="liste">';
+      b.lektionen.forEach(function (l) {
+        var s = KO.lektionStand(l.id), fertig = s.gelernt >= s.gesamt;
+        h += '<button class="zeile lek" data-akt="lektion" data-id="' + l.id + '"><span class="nr' + (fertig ? " fertig" : "") + '">' + (fertig ? "✓" : l.nr) + '</span><span class="mitte"><b>' + (fertig ? l.nr + " · " : "") + e(l.titel) + '</b>' + (pin === l.id ? '<em>als Nächstes</em>' : "") +
+          '<span class="fort"><i style="width:' + Math.round(100 * s.gelernt / s.gesamt) + '%"></i></span></span><span class="rechts">' + self.stempelPunkte(l.id) + '<span>' + s.gelernt + ' / ' + s.gesamt + '</span></span></button>';
       });
       h += '</div>';
     });
-    h += '<p class="klein">B1 Teil 2 folgt als weiterer Block.</p>';
+    h += '<h2>Schon Vorkenntnisse?</h2><button class="neben" data-akt="einstufung">Einstufung: ganze Lektionen abhaken</button><p class="klein">B1 Teil 2 folgt als weiterer Block.</p>';
     this.el("v-lektionen").innerHTML = h;
   },
   dingZeile: function (d) {
@@ -230,11 +320,11 @@ var UI = {
   },
   male_lektion: function () {
     var l = KO.lektionen[this.lektion], e = this.esc, self = this, s = KO.lektionStand(l.id), pin = KO.stand.einst.pin === l.id;
-    var h = '<button class="link" data-akt="nav" data-ziel="lektionen">‹ Lektionen</button><h1>' + e(l.titel) + '</h1><p class="klein">' + s.gelernt + ' von ' + s.gesamt + ' gelernt</p>' +
-      '<button class="haupt" data-akt="thema" data-id="' + l.id + '">Dieses Thema üben</button>' +
+    var h = '<button class="link" data-akt="nav" data-stelle="1" data-ziel="lektionen">‹ Lektionen</button><div class="etikett">Lektion ' + l.nr + '</div><h1 class="regeltitel">' + e(l.titel) + '</h1><p class="klein">' + s.gelernt + ' von ' + s.gesamt + ' gelernt</p>' + this.stempelReihe(l.id) +
+      '<div class="knopfzeile"><button class="haupt" data-akt="thema" data-id="' + l.id + '">Dieses Thema üben</button>' + (KO.gespraech[l.id] ? '<button class="neben" data-akt="gespraech" data-id="' + l.id + '">Gespräch: ' + e(KO.gespraech[l.id].titel) + '</button>' : "") + '</div>' +
       '<div class="knopfzeile"><button class="neben" data-akt="pin">' + (pin ? "Nicht mehr als Nächstes" : "Als Nächstes lernen") + '</button>' + (s.gelernt < s.gesamt ? '<button class="neben" data-akt="abhaken">Bekanntes abhaken</button>' : "") + '</div>';
     if (l.notiz && l.notiz.length) h += '<h2>Grammatik</h2>' + l.notiz.map(function (n, i) {
-      return '<button class="karte regelknopf" data-akt="regel" data-id="' + l.id + 'n' + (i + 1) + '"><b>' + e(n[0]) + '</b><span>' + e(n[1]) + '</span>' + (n[2] ? '<span class="bsp" lang="ko">' + e(n[2]) + '</span>' : "") + '<span class="weiter">Mehr Beispiele ›</span></button>';
+      return '<button class="karte regelknopf" data-akt="regel" data-id="' + l.id + 'n' + (i + 1) + '">' + self.regelKopf(KO.regel[l.id + "n" + (i + 1)], "b") + '<span>' + e(n[1]) + '</span>' + (n[2] ? '<span class="bsp" lang="ko">' + e(n[2]) + '</span>' : "") + '<span class="weiter">Bauplan und Beispiele ›</span></button>';
     }).join("");
     h += '<h2>Wörter</h2><div class="liste">' + l.dinge.filter(function (d) { return d.typ === "w"; }).map(function (d) { return self.dingZeile(d); }).join("") + '</div>';
     h += '<h2>Sätze</h2><div class="liste">' + l.dinge.filter(function (d) { return d.typ === "s"; }).map(function (d) { return self.dingZeile(d); }).join("") + '</div>';
@@ -253,7 +343,7 @@ var UI = {
 
   // Einstufung: ganze Lektionen als bekannt abhaken (für alle, die nicht bei null anfangen)
   maleEinstufung: function () {
-    var e = this.esc, h = '<button class="link" data-akt="nav" data-ziel="lektionen">‹ Lektionen</button><h1>Einstufung</h1>' +
+    var e = this.esc, h = '<button class="link" data-akt="nav" data-stelle="1" data-ziel="lektionen">‹ Lektionen</button><h1>Einstufung</h1>' +
       '<p>Hake die Lektionen an, deren Wörter und Sätze du schon sicher kannst. Alles darin gilt dann als gelernt und wird in ein bis drei Wochen einmal nachgeprüft. Neue Karten kommen danach aus der ersten Lektion, die du nicht angehakt hast.</p>' +
       '<p class="klein">Bei einer Lektion unsicher? Dann nicht anhaken, sondern die Lektion öffnen und dort mit „Bekanntes abhaken“ nur einzelne Wörter wählen.</p>';
     KO.bloecke.forEach(function (b) {
@@ -267,66 +357,9 @@ var UI = {
     this.el("v-abhaken").innerHTML = h;
   },
 
-  // ================= Grammatik =================
-  markiere: function (roh) { return this.esc(roh).replace(/\[([^\]]*)\]/g, '<b class="m">$1</b>'); },
-  lektionsNr: function (lekId) { return KO.lektionen[lekId].nr; },
-  regelZeile: function (r) {
-    var e = this.esc;
-    return '<button class="zeile regelz" data-akt="regel" data-id="' + r.id + '"><span class="mitte"><b>' + e(r.titel) + '</b><span class="d"' + (r.art === "regel" ? ' lang="ko"' : "") + '>' + e(r.art === "regel" ? r.kurzBsp : r.kurz) + '</span></span>' +
-      '<span class="punkt' + (KO.stand.gram[r.id] ? " an" : "") + '" title="' + (KO.stand.gram[r.id] ? "angesehen" : "noch nicht angesehen") + '"></span><span class="pfeil">›</span></button>';
-  },
-  grammatikListe: function () {
-    var q = (this.gSuche || "").trim().toLowerCase(), self = this, e = this.esc, h = "";
-    var passt = function (r) {
-      if (!q) return true;
-      return (r.titel + " " + r.kurz + " " + (r.kurzBsp || "") + " " + (r.mehr || "") + " " + r.bsp.map(function (b) { return b.ko + " " + b.de; }).join(" ")).toLowerCase().indexOf(q) >= 0;
-    };
-    var grund = KO.regeln.filter(function (r) { return r.art === "grund" && passt(r); });
-    if (grund.length) h += '<h2>Grundlagen</h2><div class="liste">' + grund.map(function (r) { return self.regelZeile(r); }).join("") + '</div>';
-    KO.bloecke.forEach(function (b) {
-      b.lektionen.forEach(function (l) {
-        var rr = KO.regeln.filter(function (r) { return r.lek === l.id && passt(r); });
-        if (rr.length) h += '<h2>' + self.lektionsNr(l.id) + ' · ' + e(l.titel) + '</h2><div class="liste">' + rr.map(function (r) { return self.regelZeile(r); }).join("") + '</div>';
-      });
-    });
-    return h || '<p class="klein">Nichts gefunden.</p>';
-  },
-  male_grammatik: function () {
-    var e = this.esc, self = this;
-    this.el("v-grammatik").innerHTML = '<h1>Grammatik</h1><p class="klein">Jede Regel hat eine eigene Seite mit Erklärung und Beispielen zum Anhören. Der grüne Punkt zeigt, was du schon angesehen hast.</p>' +
-      '<input id="gSuch" type="search" placeholder="Suchen, z. B. 은, müssen, Vergangenheit" value="' + e(this.gSuche || "") + '" autocomplete="off"><div id="gListe">' + this.grammatikListe() + '</div>';
-    var s = this.el("gSuch");
-    s.oninput = function () { self.gSuche = s.value; self.el("gListe").innerHTML = self.grammatikListe(); };
-  },
-  male_regel: function () {
-    var r = KO.regel[this.regelId], e = this.esc, self = this;
-    if (!r) { this.zeig("grammatik"); return; }
-    KO.stand.gram[r.id] = KO.heute(); KO.speichere();
-    var nr = KO.regeln.indexOf(r), vor = KO.regeln[nr - 1], nach = KO.regeln[nr + 1], lek = r.lek ? KO.lektionen[r.lek] : null;
-    var h = '<button class="link" data-akt="nav" data-ziel="grammatik">‹ Grammatik</button><div class="etikett">' + (lek ? 'Lektion ' + this.lektionsNr(r.lek) + ' · ' + e(lek.titel) : 'Grundlagen') + '</div><h1 class="regeltitel">' + e(r.titel) + '</h1>';
-    h += '<div class="karte"><p>' + e(r.kurz) + '</p>' + (r.kurzBsp ? '<p class="bsp" lang="ko">' + e(r.kurzBsp) + '</p>' : "") + '</div>';
-    if (r.mehr) h += '<h2>Genauer</h2><p>' + e(r.mehr) + '</p>';
-    (r.text || []).forEach(function (t) { h += '<p>' + e(t) + '</p>'; });
-    if (r.tabelle) h += '<div class="tabwrap"><table class="gt">' + r.tabelle.map(function (z, i) {
-      return '<tr>' + z.map(function (c) { return (i === 0 ? '<th>' : '<td>') + e(c) + (i === 0 ? '</th>' : '</td>'); }).join("") + '</tr>';
-    }).join("") + '</table></div>';
-    (r.danach || []).forEach(function (t) { h += '<p>' + e(t) + '</p>'; });
-    if (r.kv) h += '<button class="karte hinweis regelknopf" data-akt="regel" data-id="g-kv"><b>Konsonant oder Vokal?</b><span>' + (r.kv === "stamm" ? 'Sieh dir die letzte Silbe des Stamms an (Grundform ohne 다). Steht unten noch ein Zeichen, endet der Stamm auf Konsonant (먹, 읽, 있). Steht dort nichts, endet er auf Vokal (가, 오, 하).' : 'Sieh dir die letzte Silbe davor an. Steht unten noch ein Zeichen, endet das Wort auf Konsonant (책, 물, 빵). Steht dort nichts, endet es auf Vokal (사과, 친구, 저).') + '</span><span class="weiter">Ganze Erklärung ›</span></button>';
-    if (r.verweis && KO.regel[r.verweis]) h += '<button class="karte hinweis regelknopf" data-akt="regel" data-id="' + r.verweis + '"><b>' + e(KO.regel[r.verweis].titel) + '</b><span>' + e(KO.regel[r.verweis].kurz) + '</span><span class="weiter">Zur Übersicht ›</span></button>';
-    if (r.bsp.length) h += '<h2>Beispiele</h2><div class="liste">' + r.bsp.map(function (b) {
-      return '<div class="zeile ding"><button class="spiel" data-akt="ton" data-id="' + b.id + '" aria-label="Anhören">▶</button><span class="mitte"><span class="k" lang="ko">' + self.markiere(b.roh) + '</span><span class="d">' + e(b.de) + '</span>' +
-        (b.hin ? '<span class="h">' + e(b.hin) + '</span>' : "") + '</span><button class="lang" data-akt="ton" data-langsam="1" data-id="' + b.id + '">langsam</button></div>';
-    }).join("") + '</div>';
-    if (r.bsp.some(function (b) { return /\[[^\]]+\]/.test(b.roh); })) h += '<button class="haupt" data-akt="regelUeben" data-id="' + r.id + '">Diese Regel üben</button>';
-    if (r.siehe && r.siehe.length) h += '<h2>Dazu gehören</h2><div class="liste">' + r.siehe.map(function (id) { return KO.regel[id] ? self.regelZeile(KO.regel[id]) : ""; }).join("") + '</div>';
-    if (lek) h += '<button class="neben" data-akt="lektion" data-id="' + lek.id + '">Zur Lektion ' + this.lektionsNr(lek.id) + ': ' + e(lek.titel) + '</button>';
-    h += '<div class="blaettern">' + (vor ? '<button class="neben" data-akt="regel" data-id="' + vor.id + '">‹ ' + e(vor.titel) + '</button>' : "") + (nach ? '<button class="neben" data-akt="regel" data-id="' + nach.id + '">' + e(nach.titel) + ' ›</button>' : "") + '</div>';
-    this.el("v-regel").innerHTML = h;
-  },
-
   // ================= Karten =================
   male_karten: function () {
-    var e = this.esc, self = this, r = this.kartenReiter, h = '<h1>Karten</h1><div class="reiter">' +
+    var e = this.esc, self = this, r = this.kartenReiter, h = '<h1>' + (r === "suche" ? "Suche" : "Karten") + '</h1><div class="reiter">' +
       [["eigene", "Eigene"], ["gemerkt", "Gemerkt"], ["suche", "Suche"]].map(function (x) { return '<button data-akt="reiter" data-r="' + x[0] + '"' + (r === x[0] ? ' class="an"' : "") + '>' + x[1] + '</button>'; }).join("") + '</div>';
     if (r === "eigene") {
       h += '<div class="karte"><h2>Neue eigene Karte</h2><label>Koreanisch<input id="eKo" lang="ko" autocomplete="off" placeholder="예: 수고하셨습니다"></label><label>Deutsch<input id="eDe" autocomplete="off" placeholder="z. B.: Gut gemacht, danke für die Mühe"></label>' +
@@ -339,7 +372,7 @@ var UI = {
       var ids = Object.keys(KO.stand.gemerkt).filter(function (id) { return KO.ding(id); });
       h += ids.length ? '<div class="liste">' + ids.map(function (id) { return self.dingZeile(KO.ding(id)); }).join("") + '</div>' : '<p class="klein">Mit dem Stern ☆ merkst du dir Wörter und Sätze. Sie stehen dann hier.</p>';
     } else {
-      h += '<input id="such" type="search" placeholder="Koreanisch oder Deutsch" value="' + e(this.suche) + '" autocomplete="off"><div id="treffer">' + this.treffer() + '</div>';
+      h += '<input id="such" type="search" placeholder="Koreanisch oder Deutsch, auch Grammatik" value="' + e(this.suche) + '" autocomplete="off"><div id="treffer">' + this.treffer() + '</div>';
     }
     this.el("v-karten").innerHTML = h;
     var s = this.el("such");
@@ -349,7 +382,10 @@ var UI = {
     var q = this.suche.trim().toLowerCase(), self = this;
     if (q.length < 1) return '<p class="klein">Suchbegriff eingeben.</p>';
     var t = Object.keys(KO.dinge).map(function (id) { return KO.dinge[id]; }).filter(function (d) { return d.ko.indexOf(q) >= 0 || d.de.toLowerCase().indexOf(q) >= 0 || (d.form && d.form.indexOf(q) >= 0); }).slice(0, 60);
-    return t.length ? '<div class="liste">' + t.map(function (d) { return self.dingZeile(d); }).join("") + '</div>' : '<p class="klein">Nichts gefunden.</p>';
+    var g = KO.regeln.filter(function (r) { return (r.titel + " " + r.kurz + " " + (r.kurzBsp || "")).toLowerCase().indexOf(q) >= 0; }).slice(0, 12);
+    var h = t.length ? '<h2>Wörter und Sätze' + (t.length === 60 ? " (die ersten 60)" : "") + '</h2><div class="liste">' + t.map(function (d) { return self.dingZeile(d); }).join("") + '</div>' : "";
+    if (g.length) h = (t.length > 8 ? "" : h) + '<h2>Grammatik</h2><div class="liste">' + g.map(function (r) { return self.regelZeile(r); }).join("") + '</div>' + (t.length > 8 ? h : "");
+    return h || '<p class="klein">Nichts gefunden.</p>';
   },
 
   // ================= Mehr =================
@@ -360,7 +396,8 @@ var UI = {
       '<label>Neue Karten pro Tag<select id="sNeu">' + [0, 5, 10, 15, 20, 30].map(function (n) { return '<option' + (E.neu === n ? " selected" : "") + '>' + n + '</option>'; }).join("") + '</select></label>' +
       '<label class="haken"><input type="checkbox" id="sAuto"' + (E.auto ? " checked" : "") + '> Ton automatisch abspielen</label>' +
       '<label class="haken"><input type="checkbox" id="sDeko"' + (E.deko ? " checked" : "") + '> Auch Deutsch → Koreanisch abfragen</label>' +
-      '<p class="klein">Tasten am PC: Leertaste aufdecken und „Gewusst“, 1 nicht gewusst, 2 gewusst, 3 leicht, A anhören.</p></details>';
+      '<label class="haken"><input type="checkbox" id="sWeiter"' + (E.weiter ? " checked" : "") + '> In Übungen nach einer richtigen Antwort von selbst weitergehen</label>' +
+      '<p class="klein">Tasten am PC: Leertaste aufdecken und „Gewusst“, 1 nicht gewusst, 2 gewusst, 3 leicht, A anhören, Z Bewertung zurücknehmen. In den Übungen 1 bis 4 für die Antworten.</p></details>';
     h += '<details class="karte"><summary>Sichern und Laden</summary><p>Der Lernstand liegt nur in diesem Browser auf diesem Gerät. Mit einer Sicherungsdatei überträgst du ihn auf ein anderes Gerät oder hebst ihn auf.</p>' +
       '<div class="knopfzeile"><button class="neben" data-akt="sichern">Sicherungsdatei speichern</button><label class="neben dateiwahl">Sicherungsdatei laden<input type="file" id="ladeDatei" accept=".json,.txt,application/json,text/plain"></label></div>' +
       (this.teilbar() ? '<button class="neben" data-akt="teilen">Sicherungsdatei teilen (an dich selbst schicken)</button>' : "") + '<p class="klein" id="sichMeldung">' +
@@ -371,7 +408,7 @@ var UI = {
     if (navigator.storage && navigator.storage.persist) h += '<p id="schutzText" class="klein">Browser dürfen Daten selten besuchter Seiten von selbst löschen. Mit dem Knopf bittest du den Browser, das hier nicht zu tun.</p>' +
       '<button class="neben" data-akt="schuetzen" id="schutzKnopf">Lernstand vor dem Löschen durch den Browser schützen</button>';
     h += '</details>';
-    h += '<details class="karte"><summary>Ton für unterwegs</summary><p>Lädt alle Tondateien aufs Gerät, damit sie auch ohne Internet abgespielt werden (' + (Object.keys(KO.dinge).length + Object.keys(KO.gbsp).length) + ' kleine Dateien).</p><button class="neben" data-akt="tonLaden">Alle Tondateien laden</button><p class="klein" id="tonMeldung"></p></details>';
+    h += '<details class="karte"><summary>Ton für unterwegs</summary><p>Lädt alle Tondateien aufs Gerät, damit sie auch ohne Internet abgespielt werden (' + KO.tonListe().length + ' kleine Dateien).</p><button class="neben" data-akt="tonLaden">Alle Tondateien laden</button><p class="klein" id="tonMeldung"></p></details>';
     h += '<details class="karte"><summary>Durchsicht für Muttersprachler</summary><p>Hier kann jemand, der Koreanisch als Muttersprache spricht, Fehler im Text oder im Ton markieren. Der Bericht lässt sich kopieren und weitergeben.</p>' +
       '<label>Lektion<select id="pLek">' + KO.lektionsFolge().sort().map(function (id) { return '<option value="' + id + '"' + (UI.pruefLek === id ? " selected" : "") + '>' + e(KO.lektionen[id].titel) + '</option>'; }).join("") + '</select></label><div id="pListe"></div>' +
       '<button class="neben" data-akt="bericht">Bericht anzeigen</button><textarea id="pBericht" readonly hidden rows="8"></textarea></details>';
@@ -383,6 +420,7 @@ var UI = {
     this.el("sNeu").onchange = function () { E.neu = parseInt(this.value, 10) || 0; KO.speichere(); };
     this.el("sAuto").onchange = function () { E.auto = this.checked; KO.speichere(); };
     this.el("sDeko").onchange = function () { E.deko = this.checked; KO.speichere(); };
+    this.el("sWeiter").onchange = function () { E.weiter = this.checked; KO.speichere(); };
     this.el("pLek").onchange = function () { self.pruefLek = this.value; self.malePruef(); };
     this.el("ladeDatei").onchange = function () { self.ladeDatei(this.files[0]); this.value = ""; };
     if (!this.pruefLek) this.pruefLek = this.el("pLek").value;
@@ -398,6 +436,7 @@ var UI = {
     var l = KO.lektionen[this.pruefLek], e = this.esc, P = KO.stand.pruef, box = this.el("pListe");
     var zeilen = l.dinge.slice();                      // Wörter und Sätze der Lektion, danach die Beispiele ihrer Grammatikregeln
     KO.regeln.forEach(function (r) { if (r.lek === l.id) zeilen = zeilen.concat(r.bsp); });
+    if (KO.gespraech[l.id]) zeilen = zeilen.concat(KO.gespraech[l.id].z);
     box.innerHTML = zeilen.map(function (d) {
       var p = P[d.id] || {};
       return '<div class="pruef" data-id="' + d.id + '"><div class="zeile ding"><button class="spiel" data-akt="ton" data-id="' + d.id + '" aria-label="Anhören">▶</button><span class="mitte"><span class="k" lang="ko">' + e(d.ko) + '</span><span class="d">' + e(d.de) + '</span></span></div>' +
@@ -439,10 +478,13 @@ var UI = {
 
   // ================= Aktionen =================
   akt: {
-    nav: function (e) { if (this.einheit && e.getAttribute("data-ziel") !== "heute") { this.einheit = null; this.jetzt = null; } this.ueb = null; this.zeig(e.getAttribute("data-ziel")); },
+    // data-stelle: Rückweg innerhalb der Seite („‹ Grammatik“) – die Liste steht dann wieder dort, wo man war
+    nav: function (e) { this.brichAb(); this.zeig(e.getAttribute("data-ziel"), { stelle: !!e.getAttribute("data-stelle") }); },
+    suche: function () { this.brichAb(); this.kartenReiter = "suche"; this.zeig("karten"); var s = this.el("such"); if (s) s.focus(); },
     einheit: function () { this.starteEinheit(0); },
     mehrNeue: function () { this.starteEinheit(5); },
-    abbruch: function () { this.einheit = null; this.jetzt = null; this.zeig("heute"); },
+    abbruch: function () { this.brichAb(); this.zeig("heute"); },
+    rueckgaengig: function () { this.nimmZurueck(); },
     ton: function (e) { KO.ton.spiele(KO.ding(e.getAttribute("data-id")), !!e.getAttribute("data-langsam")); },
     merken: function (e) {
       var id = e.getAttribute("data-id"), g = KO.stand.gemerkt;
@@ -460,6 +502,12 @@ var UI = {
       this.maleKarte();
     },
     zurueck: function (e) { var j = this.jetzt, nr = parseInt(e.getAttribute("data-nr"), 10); j.gelegt = j.gelegt.filter(function (x) { return x !== nr; }); this.maleKarte(); },
+    lege: function (e) {
+      var j = this.jetzt; j.gelegt.push(parseInt(e.getAttribute("data-nr"), 10));
+      if (j.gelegt.length === j.silben.richtig.length) { j.geloest = true; j.richtig = UE.gelegtRichtig(j.silben, j.gelegt); }
+      this.maleKarte();
+    },
+    legeWeg: function (e) { var j = this.jetzt, nr = parseInt(e.getAttribute("data-nr"), 10); j.gelegt = j.gelegt.filter(function (x) { return x !== nr; }); this.maleKarte(); },
     weiterAuto: function () { this.note(this.jetzt.richtig ? 3 : 1); },
     dochRichtig: function () { this.jetzt.richtig = true; this.note(3); },
     lektion: function (e) { this.lektion = e.getAttribute("data-id"); this.zeig("lektion"); },

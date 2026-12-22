@@ -2,7 +2,7 @@
 //
 // Aufbau je Lektion:
 //   w: Wörter  [Koreanisch, Deutsch, höfliche Gegenwartsform (bei Verben/Eigenschaftswörtern), Zusatz zur Unterscheidung gleich klingender Wörter]
-//   s: Sätze   [Koreanisch, Deutsch, wörtliche Hilfe (optional)]
+//   s: Sätze   [Koreanisch, Deutsch, wörtliche Hilfe (optional); beginnt sie mit !, ist es ein Hinweis („!ehrend“)]
 //   notiz: Grammatik [Überschrift, Erklärung, Beispiel]
 //
 // WICHTIG: Die Kennung jeder Karte ergibt sich aus Lektion und Platz in der Liste (z. B. a1-03w5, a1-03s2).

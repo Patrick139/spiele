@@ -545,39 +545,107 @@ const ANSPIELEN = {
     pruefe(await seite.evaluate(() => window.KO.tag().neu > 0), wo + ": Koreanisch, Lerneinheit zählt keine neuen Karten");
     await seite.evaluate(() => { if (window.UI.einheit) window.UI.akt.abbruch.call(window.UI); });
     const karten = await seite.evaluate(() => JSON.stringify(window.KO.stand.karten));
-    // Themenübungen: drei Themen, jede Übungsart, per Klick; jede vierte Antwort falsch
-    for (const thema of ["a1-03", "b1-05", "grund"]) {
+    // letzte Bewertung zurücknehmen: Stand der Karte und Zähler wie vorher
+    const zurueck = await seite.evaluate(() => {
+      const KO = window.KO, UI = window.UI; UI.starteEinheit(5);
+      for (let i = 0; i < 40 && UI.jetzt; i++) {
+        const b = document.querySelector('#v-einheit [data-g="3"]');
+        if (b) { const vor = JSON.stringify([KO.stand.karten, KO.tag().neu, UI.einheit.fertig]), karte = UI.jetzt.karte; b.click(); if (!UI.einheit) return "Einheit zu kurz"; const da = !!KO.stand.karten[karte]; document.querySelector("#v-einheit [data-akt=rueckgaengig]").click();
+          const gut = da && JSON.stringify([KO.stand.karten, KO.tag().neu, UI.einheit.fertig]) === vor && UI.jetzt.karte === karte; UI.akt.abbruch.call(UI); return gut ? "gut" : "Stand nicht wiederhergestellt"; }
+        const w = document.querySelector("#v-einheit .knoepfe .haupt") || document.querySelector("#v-einheit .wahl button") || document.querySelector("#v-einheit [data-akt=stein]:not([disabled])"); if (!w) return "kein Knopf"; w.click();
+      }
+      return "keine Bewertung erreicht";
+    });
+    pruefe(zurueck === "gut", wo + ": Koreanisch, Bewertung zurücknehmen: " + zurueck);
+    const kartenDavor = await seite.evaluate(() => JSON.stringify(window.KO.stand.karten));
+    // Themenübungen: Lektionen, Regel, Zahlen, Verbformen, Wortbausteine, Lehnwörter und kurze Runde; jede Übungsart, per Klick; jede vierte Antwort falsch
+    const spiele = () => seite.evaluate(async () => {
+      const UI = window.UI, UE = window.UE, KO = window.KO, warte = ms => new Promise(r => setTimeout(r, ms));
+      const box = () => document.getElementById("v-" + UI.ansicht);
+      const lege = (a, falsch, akt) => {
+        const ziel = falsch ? a.S.richtig.slice().reverse() : a.S.richtig, benutzt = {};
+        if (falsch && ziel.join("") === a.S.richtig.join("")) ziel[0] = a.S.steine.find(s => s !== ziel[0]) || ziel[0];
+        for (const z of ziel) { let nr = a.S.steine.findIndex((s, i) => s === z && !benutzt[i]); if (nr < 0) nr = a.S.steine.findIndex((s, i) => !benutzt[i]); benutzt[nr] = 1; box().querySelector("[data-akt=" + akt + '][data-nr="' + nr + '"]').click(); }
+      };
+      if (UI.ansicht === "paare") {
+        for (let n = 0; n < 60 && UI.P; n++) {
+          const P = UI.P, d = P.links.find(x => !P.weg[x.id]); if (!d) { await warte(120); continue; }
+          if (n === 1) { const f = P.rechts.findIndex(x => x.id !== d.id && !P.weg[x.id]); if (f >= 0) { UI.paarWahl("l", P.links.indexOf(d)); UI.paarWahl("r", f); await warte(450); } }
+          box().querySelector('[data-s="l"][data-i="' + P.links.indexOf(d) + '"]').click(); box().querySelector('[data-s="r"][data-i="' + P.rechts.indexOf(d) + '"]').click();
+          if (n % 5 === 4) await warte(480);
+        }
+        await warte(500); return UI.P ? "Paare: kein Ende" : "ende";
+      }
+      if (UI.ansicht === "blitz") {
+        UI.BLITZ_ZEIT = 1; box().querySelector("[data-akt=blitzLos]").click();
+        for (let n = 0; n < 4 && UI.Z && UI.Z.jetzt; n++) { box().querySelector('[data-akt=blitz][data-j="' + (UI.Z.jetzt.stimmt ? 1 : 0) + '"]').click(); await warte(190); }
+        const gut = UI.Z ? UI.Z.richtig : -1; await warte(1300); return UI.Z ? "Blitz: kein Ende" : gut === 4 ? "ende" : "Blitz: " + gut + " von 4 gezählt";
+      }
+      if (UI.ansicht === "gespraech") {
+        KO.ton.spiele = (d, l, f) => { if (f) setTimeout(f, 1); };
+        for (let n = 0; n < 60 && UI.gs; n++) {
+          const g = UI.gs; if (!g.wahl) { await warte(120); continue; }
+          if (n % 2 === 0 && !g.falsch) { const f = g.wahl.findIndex(w => !w.ok); box().querySelectorAll(".aw")[f].click(); if (!box().querySelector(".grund")) return "Gespräch: keine Begründung"; }
+          box().querySelectorAll(".aw")[g.wahl.findIndex(w => w.ok)].click(); await warte(60);
+        }
+        if (UI.gs) return "Gespräch: kein Ende"; if (!box().querySelector(".neust, .karte")) return "Gespräch: Auswertung fehlt";
+        box().querySelector("[data-akt=gsRolle]").click();
+        for (let n = 0; n < 60 && UI.gs; n++) { const h = box().querySelector(".antworten .haupt"); if (h) h.click(); else await warte(120); }
+        return UI.gs ? "Rolle: kein Ende" : "ende";
+      }
+      for (let n = 1; n < 400; n++) {
+        const U = UI.ueb; if (!U || !U.jetzt) return "ende";
+        const a = U.jetzt, falsch = n % 4 === 0 && !a.wdh, b = box();
+        if (a.art === "karte") { b.querySelector("[data-akt=uebAuf]").click(); b.querySelector('[data-ok="' + (falsch ? 0 : 1) + '"]').click(); continue; }
+        if (a.art === "bau") {
+          const ziel = falsch ? a.B.richtig.slice().reverse() : a.B.richtig, benutzt = {};
+          ziel.forEach(w => { const nr = a.B.steine.findIndex((s, i) => s === w && !benutzt[i]); benutzt[nr] = 1; box().querySelector('[data-akt=uebStein][data-nr="' + nr + '"]').click(); });
+        } else if (a.S) { if (new Set(a.S.steine).size < 2 || a.S.richtig.some(z => !a.S.steine.includes(z))) return "Silben unbrauchbar: " + JSON.stringify(a.S); lege(a, falsch, "uebLege"); }
+        else if (a.art === "zahlTipp") { (falsch ? "7" : a.d.ziffern).split("").forEach(z => box().querySelector('[data-z="' + z + '"]').click()); box().querySelector("[data-akt=uebTippFertig]").click(); }
+        else {
+          if (a.wahl.length !== 4 || new Set(a.wahl).size !== 4 || !a.wahl.includes(a.richtig)) return "Antworten unbrauchbar: " + JSON.stringify(a.wahl);
+          b.querySelectorAll(".wahl button")[falsch ? a.wahl.findIndex(w => w !== a.richtig) : a.wahl.indexOf(a.richtig)].click();
+        }
+        if (!UI.ueb.jetzt.geloest) return "Aufgabe nicht gelöst: " + a.art;
+        if (UI.ueb.jetzt.ok === falsch && a.art !== "bau") return "falsch gewertet: " + a.art + " " + a.d.ko;
+        if (!box().querySelector(".urteil")) return "Rückmeldung fehlt: " + a.art;
+        box().querySelector("[data-akt=uebWeiter]").click();
+      }
+      return "kein Ende";
+    });
+    for (const thema of ["a1-03", "b1-05", "grund", "r:a2-01n1", "z:geld1", "z:anteil", "f:A1", "f:notiz", "b:5", "b:B1", "l:de"]) {
       await seite.evaluate(t => window.UI.akt.thema.call(window.UI, { getAttribute: () => t }), thema);
       const arten = await seite.evaluate(() => [...document.querySelectorAll("#v-thema [data-akt=uebStart]")].map(b => b.dataset.art));
       pruefe(arten.length > 0, wo + ": Koreanisch, Thema " + thema + " bietet keine Übung");
+      if (thema === "a1-03") pruefe(["gespraech", "silben", "diktat", "paare", "blitz", "misch", "bau", "gram"].every(a => arten.includes(a)), wo + ": Koreanisch, Lektion bietet nicht alle Übungen: " + arten);
       for (const art of arten) {
         await seite.evaluate(t => window.UI.akt.thema.call(window.UI, { getAttribute: () => t }), thema);
         await seite.click('#v-thema [data-art="' + art + '"]');
-        const r = await seite.evaluate(() => {
-          const UI = window.UI, box = document.getElementById("v-uebung");
-          for (let n = 1; n < 300; n++) {
-            const U = UI.ueb; if (!U || !U.jetzt) return "ende";
-            const a = U.jetzt, falsch = n % 4 === 0 && !a.wdh;
-            if (a.art === "karte") { box.querySelector("[data-akt=uebAuf]").click(); box.querySelector('[data-ok="' + (falsch ? 0 : 1) + '"]').click(); continue; }
-            if (a.art === "bau") {
-              const ziel = falsch ? a.B.richtig.slice().reverse() : a.B.richtig, benutzt = {};
-              ziel.forEach(w => { const nr = a.B.steine.findIndex((s, i) => s === w && !benutzt[i]); benutzt[nr] = 1; box.querySelector('[data-akt=uebStein][data-nr="' + nr + '"]').click(); });
-            } else {
-              if (a.wahl.length !== 4 || new Set(a.wahl).size !== 4 || !a.wahl.includes(a.richtig)) return "Antworten unbrauchbar: " + JSON.stringify(a.wahl);
-              box.querySelectorAll(".wahl button")[falsch ? a.wahl.findIndex(w => w !== a.richtig) : a.wahl.indexOf(a.richtig)].click();
-            }
-            if (!UI.ueb.jetzt.geloest) return "Aufgabe nicht gelöst: " + a.art;
-            box.querySelector("[data-akt=uebWeiter]").click();
-          }
-          return "kein Ende";
-        });
+        const r = await spiele();
         pruefe(r === "ende", wo + ": Koreanisch, " + thema + " / " + art + ": " + r);
-        pruefe(await seite.evaluate(() => !!document.querySelector("#v-uebung .zahlen")), wo + ": Koreanisch, " + thema + " / " + art + ": Auswertung fehlt");
       }
     }
-    pruefe(karten === await seite.evaluate(() => JSON.stringify(window.KO.stand.karten)), wo + ": Koreanisch, Themenübungen haben die Lernkarten verändert");
+    for (let i = 0; i < 4; i++) { await seite.evaluate(() => window.UI.akt.uebRunde.call(window.UI)); const n = await seite.evaluate(() => window.UI.ueb.gesamt), r = await spiele(); pruefe(r === "ende" && n === 10, wo + ": Koreanisch, kurze Runde (" + n + " Aufgaben): " + r); }
+    // alle 60 Gespräche lassen sich zeigen; Stempel nach fehlerfreiem Durchgang
+    const stempel = await seite.evaluate(() => { const UI = window.UI, KO = window.KO, T = window.UE.thema("a1-05"); delete KO.stand.stempel["a1-05"]; const neu = UI.stempelPruefen(T, { wort: { g: 9, r: 8 }, hoer: { g: 4, r: 4 }, satz: { g: 8, r: 5 } }).map(s => s[0]).join(); return neu + "|" + Object.keys(KO.stand.stempel["a1-05"] || {}).join(); });
+    pruefe(stempel === "wort|wort", wo + ": Koreanisch, Stempel falsch vergeben: " + stempel);
+    pruefe(kartenDavor === await seite.evaluate(() => JSON.stringify(window.KO.stand.karten)), wo + ": Koreanisch, Themenübungen haben die Lernkarten verändert");
+    // jede Grammatikseite zeichnen: Bauplan, Kurzprüfung, Baukasten; Adresse und Zurück-Taste
+    const seiten = await seite.evaluate(() => { const UI = window.UI, aus = []; window.KO.regeln.forEach(r => { UI.regelId = r.id; UI.male_regel(); const v = document.getElementById("v-regel"); if (r.art === "regel" && !v.querySelector(".bauplan .bz")) aus.push(r.id + " ohne Bauplan"); if (/undefined|NaN|\[object/.test(v.textContent)) aus.push(r.id + " fehlerhafter Text"); if (window.FO.SEITEN[r.id] && !v.querySelector(".kasten .ke b")) aus.push(r.id + " Baukasten leer"); }); return aus; });
+    pruefe(!seiten.length, wo + ": Koreanisch, Grammatikseiten: " + seiten.slice(0, 5).join("; "));
+    await seite.evaluate(() => { const UI = window.UI; UI.brichAb(); UI.zeig("heute"); UI.zeig("grammatik"); });
+    await seite.click("#gListe details summary"); await seite.click("#gListe details[open] .regelz");
+    pruefe(await seite.evaluate(() => window.UI.ansicht === "regel" && /^#regel\//.test(location.hash)), wo + ": Koreanisch, Regelseite hat keine Adresse");
+    await seite.click("#v-regel [data-akt=gtWahl]"); pruefe(await seite.evaluate(() => !!document.querySelector("#kurztest .urteil")), wo + ": Koreanisch, Kurzprüfung ohne Rückmeldung");
+    if (await seite.$("#v-regel [data-akt=regelUeben]")) { await seite.click("#v-regel [data-akt=regelUeben]"); await seite.goBack(); await seite.waitForFunction(() => window.UI.ansicht !== "uebung", null, { timeout: 5000 }).catch(() => fehler.push(wo + ": Koreanisch, Zurück-Taste beendet die Übung nicht")); }
+    for (let i = 0; i < 4 && await seite.evaluate(() => window.UI.ansicht !== "grammatik"); i++) { await seite.goBack(); await seite.waitForTimeout(80); }
+    pruefe(await seite.evaluate(() => window.UI.ansicht === "grammatik" && !!document.querySelector("#gListe details[open]")), wo + ": Koreanisch, Zurück-Taste führt nicht zur Grammatikliste oder die Gruppe ist wieder zu");
+    for (const s of ["A1", "A2", "B1", ""]) { await seite.click('#v-grammatik [data-akt=gStufe][data-w="' + s + '"]'); pruefe(await seite.evaluate(() => document.querySelectorAll("#gListe details").length > 5), wo + ": Koreanisch, Grammatik Stufe " + s + " leer"); }
+    await seite.click('#v-grammatik [data-akt=gOrdnung][data-w="lektion"]'); pruefe(await seite.evaluate(() => document.querySelectorAll("#gListe details").length === 61), wo + ": Koreanisch, Grammatik nach Lektion unvollständig"); await seite.click('#v-grammatik [data-akt=gOrdnung][data-w="zweck"]');
+    for (const w of ["gespraeche", "zahlen", "formen", "bausteine", "lehn"]) { await seite.evaluate(x => window.UI.akt.werk.call(window.UI, { getAttribute: n => n === "data-id" ? x : null }), w); pruefe(await seite.evaluate(() => document.querySelectorAll("#v-werk .zeile, #v-werk .steinwand button").length >= 3 && document.documentElement.scrollWidth <= innerWidth), wo + ": Koreanisch, Werkstatt " + w + " leer oder zu breit"); }
+    await seite.click('nav [data-akt="suche"]'); await seite.fill("#such", "weil"); pruefe(await seite.evaluate(() => document.querySelectorAll("#treffer .regelz").length > 0 && document.querySelectorAll("#treffer .ding").length > 0), wo + ": Koreanisch, Suche findet nicht beides, Sätze und Grammatik");
+    await seite.fill("#such", ""); await seite.click('#v-karten [data-r="eigene"]');
     // Sicherungsdatei teilen (das Teilen-Menü wird nachgestellt) und wieder einlesen
-    await seite.click('#v-uebung [data-ziel="ueben"]');                  // die Auswertung hat keine Fußleiste; über ihren Knopf zurück
     await seite.evaluate(() => { navigator.canShare = () => true; navigator.share = d => { window.geteilt = d.files[0]; return Promise.resolve(); }; });
     await seite.click('nav [data-ziel="mehr"]');
     await seite.evaluate(() => document.querySelectorAll("#v-mehr details").forEach(d => { d.open = true; }));
@@ -590,7 +658,7 @@ const ANSPIELEN = {
     await seite.evaluate(() => document.querySelectorAll("#v-mehr details").forEach(d => { d.open = true; }));
     await seite.click("#rKnopf"); await seite.click("#rKnopf");
     pruefe(await seite.evaluate(() => Object.keys(window.KO.stand.karten).length) === 0, wo + ": Koreanisch, Zurücksetzen löscht nicht");
-    await seite.click('#v-heute [data-akt="kopieLaden"]');
+    await seite.click('#v-heute [data-akt="kopieLaden"]');                // die Kopie enthält auch Stempel und Bestwerte
     pruefe(await seite.evaluate(() => Object.keys(window.KO.stand.karten).length) === vorher && vorher > 0, wo + ": Koreanisch, Kopie stellt den Lernstand nicht wieder her");
     for (const ziel of ["ueben", "lektionen", "grammatik", "karten", "mehr", "heute"]) await seite.click('nav [data-ziel="' + ziel + '"]');
   },
