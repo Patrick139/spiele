@@ -6,7 +6,7 @@
 // Der Dungeon wuerfelt sich bei jedem Abstieg neu und ein Tod fuehrt ins Dorf; Laden beginnt daher im Dorf.
 //
 // Automatisch gespeichert wird bei: Ankunft im Dorf, jedem Abstieg, Zauberbuch, Schluessel, Gesehenem,
-// Konfrontation. Auf dem Titelbild: C = Weiterspielen, Enter = Neues Spiel (mit Rueckfrage).
+// Konfrontation. Auf dem Titelbild: Knopf oder C = Weiterspielen, 1-3 = Stand dieses Helden (oberflaeche.js).
 // Pro Held ein eigener Platz: Schluessel SPEICHER_STAND + "_" + Heldennummer (seit 18.10.).
 // Ein aelterer Einzelstand (Schluessel SPEICHER_STAND) wird beim ersten Lesen in den Platz seines Helden verschoben.
 // Kein Modul; globale Funktionen. Setzt spiel.js (zustand), held.js (HELD) voraus.
@@ -94,22 +94,4 @@ function spielLaden(h) {
 
 function spielstandLoeschen(h) {
   try { if (h === undefined) { for (var i = 0; i < HELDEN.length; i++) localStorage.removeItem(platzSchluessel(i)); localStorage.removeItem(SPEICHER_STAND); } else localStorage.removeItem(platzSchluessel(h)); } catch (e) {}
-}
-
-// Titelbild: C = zuletzt gespielten Held weiterspielen, 1-3 = Platz dieses Helden, Enter = Neues Spiel (Heldenwahl).
-// Die Rueckfrage "ueberschreiben?" kommt erst in der Heldenwahl, wenn dieser Held schon einen Stand hat. true: Heldenwahl.
-function titelSchritt(z, fl, weiter) {
-  if (fl.c && spielstandInfo()) { spielLaden(); return false; }
-  for (var i = 0; i < HELDEN.length; i++) if (fl[String(i + 1)] && spielstandInfo(i)) { spielLaden(i); return false; }
-  z.neuBestaetigt = false;
-  return !!weiter;
-}
-
-// Kleine Einblendung "Gespeichert" (hud.js ruft sie).
-function zeichneGespeichert(ctx, b, z) {
-  var dt = performance.now() - (z.gespeichertAm || -1e9);
-  if (dt > 2200) return;
-  ctx.save(); ctx.globalAlpha = Math.min(1, (2200 - dt) / 600) * 0.85; ctx.textAlign = "right";
-  ctx.fillStyle = "#b9a8ff"; ctx.font = "italic 14px Georgia, serif"; ctx.fillText("Gespeichert", b - 24, 32);
-  ctx.restore();
 }

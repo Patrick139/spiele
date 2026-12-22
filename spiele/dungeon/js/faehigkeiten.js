@@ -18,12 +18,8 @@ var SPRUNG_PLUS = 30, SPRUNG_MIN = 70, SPRUNG_DAUER = 0.42, SPRUNG_HOEHE = 34;
 var SPRUNG_LANDUNG = 70;          // px Radius der Landung
 // -----------------------------------------------------------------------
 
-// Zielpunkt der Maus in Weltpixeln (2D); in 3D: ein Stueck vor dem Helden.
-function zielPunkt(sp) {
-  if (DREI_D) return { x: sp.x + Math.cos(sp.blick) * 140, y: sp.y + Math.sin(sp.blick) * 140 };
-  var cam = kamera(BILD_B, BILD_H, sp);
-  return { x: MAUS.x / ZOOM + cam.x, y: MAUS.y / ZOOM + cam.y };
-}
+// Zielpunkt in Weltpixeln: Mauszeiger, sonst anvisierter Gegner oder ein Stueck voraus (steuerung.js)
+function zielPunkt(sp) { return STEU.zielpunkt(sp); }
 
 function skillAusfuehren(sp, z, id) {
   var r = sp.skills.stufen[id] || 1, i, g, w = sp.blick, fy = sp.y - 12;

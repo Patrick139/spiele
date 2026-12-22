@@ -179,20 +179,3 @@ function zauberBuchZeichnen(ctx, f, camX, camY) {
   ctx.strokeStyle = "#5a8aff"; ctx.beginPath(); ctx.arc(x - 5.5, y - 12.5 + hb, 2.6, 0, TAU); ctx.stroke();   // Nova-Zeichen
   ctx.beginPath(); ctx.arc(x - 5.5, y - 12.5 + hb, 1, 0, TAU); ctx.stroke();
 }
-
-// Slot der Leiste, wenn Nova gewaehlt ist (ersetzt den Wurf-Slot). Mana-Anzeige: rechte Kugel (hud.js).
-function novaSlot(ctx, sp) {
-  var keinMana = sp.mana < NOVA_KOSTEN;
-  return { taste: "RMB", name: "Nova",
-    cd: sp.novaCd > 0 ? sp.novaCd / NOVA_ABKLING : 0,      // echte Abklingzeit; kein Mana wird unten markiert
-    keinMana: keinMana,
-    kosten: NOVA_KOSTEN + " Mana",
-    hinweis: keinMana ? "Zu wenig Mana (" + NOVA_KOSTEN + ")" : null,
-    icon: function (x, y) {
-      ctx.strokeStyle = keinMana ? "#5a5a7a" : "#9ec4ff"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
-      var farbe = keinMana ? "#5a5a7a" : "#9ec4ff";
-      for (var i = 0; i < 8; i++) lin(ctx, x + Math.cos(i * 0.785) * 12, y + Math.sin(i * 0.785) * 12, x + Math.cos(i * 0.785) * 16, y + Math.sin(i * 0.785) * 16, farbe, 1.4);
-    } };
-}

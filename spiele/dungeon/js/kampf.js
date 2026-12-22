@@ -4,8 +4,7 @@
 // nutzt kamera() und SPRITES aus grafik.js (zur Laufzeit, Reihenfolge egal).
 
 // ---- Mausaufnahme --------------------------------------------------------
-var MAUS = { x: 480, y: 320, links: false, rechts: false,
-             linksVorher: false, rechtsVorher: false };
+var MAUS = { x: 480, y: 320, u: 0.5, v: 0.5, knopf: false, links: false };   // knopf = Maustaste, links = Angriff gehalten (jedes Geraet)
 var CANVAS = document.getElementById("spiel");
 // Logische Bildgroesse: CANVAS.width ist der Pufferwert (mal devicePixelRatio) und taugt
 // weder fuer Maus noch Kamera — auf HiDPI-Schirmen waren Zielen und Menueklicks verdoppelt.
@@ -13,36 +12,27 @@ var BILD_B = 960, BILD_H = 640;
 
 function setzeMausPosition(e) {
   var r = CANVAS.getBoundingClientRect();
-  MAUS.x = (e.clientX - r.left) * (BILD_B / r.width);
-  MAUS.y = (e.clientY - r.top) * (BILD_H / r.height);
+  MAUS.u = (e.clientX - r.left) / r.width; MAUS.v = (e.clientY - r.top) / r.height;   // 0..1 fuer die 3D-Ansicht (steuerung.js mausWelt)
+  MAUS.x = MAUS.u * BILD_B; MAUS.y = MAUS.v * BILD_H;
 }
-CANVAS.addEventListener("mousemove", setzeMausPosition);
+window.addEventListener("mousemove", setzeMausPosition);
 CANVAS.addEventListener("mousedown", function (e) {
-  setzeMausPosition(e);
-  if (e.button === 0) MAUS.links = true;
-  if (e.button === 2) MAUS.rechts = true;
-  MAUS.klickZeit = null;               // eigener Klick loescht Test-Klickreste
+  if (STEU.touchZeit) return;          // der Browser schickt nach einem Fingertipp noch Mausereignisse
+  setzeMausPosition(e); STEU.setze("maus");
+  if (DREI_D && !document.pointerLockElement) { STEU.zeigerFangen(true); return; }     // Ich-Perspektive: erster Klick faengt den Zeiger
+  if (e.button === 0) MAUS.knopf = true;
+  if (e.button === 2) PULS.rmb = true;
 });
-window.addEventListener("mouseup", function (e) {
-  if (e.button === 0) MAUS.links = false;
-  if (e.button === 2) MAUS.rechts = false;
-});
+window.addEventListener("mouseup", function (e) { if (e.button === 0) MAUS.knopf = false; });
 CANVAS.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
-// Klicksignal fuer Tests: Taste kurz druecken, nach 60 ms automatisch loslassen.
-// Der Timer gilt nur innerhalb derselben Partie (SPIEL.neu() verwirft ihn).
-function mausklickTest(knopf) {
-  var f = knopf === 2 ? "rechts" : "links";
-  MAUS[f] = true;
-  clearTimeout(MAUS.klickZeit);
-  MAUS.klickZeit = setTimeout(function () { MAUS[f] = false; }, 60);
-}
 
 // ---- Konstanten zum Nachjustieren ---------------------------------------
 var KOMBO_REICHWEITE = 58;    // Schlagreichweite in Pixeln (ab Spielermitte)
 var KOMBO_BOGEN = 1.1;        // halber Oeffnungswinkel des Trefferbogens (rad)
 var KOMBO_SCHLAGDAUER = 0.12; // Schwung so lange sichtbar
 var KOMBO_PAUSE = 0.2;        // Abstand zwischen den Schlaegen
+var KOMBO_ENDE = 0.22;        // zusaetzliche Pause nach dem dritten Schlag
 var AXT_TEMPO = 430;          // Wurfaxt in Pixel pro Sekunde
 var AXT_FLUG = 0.6;           // Hinflug, dann Rueckkehr zum Werfer
 var AXT_ABKLING = 1.5;        // Wurfabklingzeit
@@ -171,18 +161,9 @@ function pfeileSchritt(z, sp, ebene, dt) {
 
 // Ein Simulationsschritt des Kampfes.
 function kampfSchritt(sp, ebene, z, dt) {
-  // Zielen: in 2D zur Maus; in 3D ist die Maus eine Schwenkgeschwindigkeit
-  // (Maus rechts/links der Bildmitte dreht), Pfeiltasten drehen ebenfalls.
-  if (DREI_D) {
-    var mitte = BILD_B / 2, dm = MAUS.x - mitte;
-    if (Math.abs(dm) > BILD_B * 0.06) sp.blick += (dm / mitte) * D3_SCHWENK * dt;
-    if (TASTEN["arrowleft"]) sp.blick -= D3_SCHWENK * dt;
-    if (TASTEN["arrowright"]) sp.blick += D3_SCHWENK * dt;
-  } else {
-    var cam = kamera(BILD_B, BILD_H, sp);
-    var mx = MAUS.x / ZOOM + cam.x, my = MAUS.y / ZOOM + cam.y;   // Bild -> Welt
-    sp.blick = Math.atan2(my - sp.y, mx - sp.x);
-  }
+  // Zielen: Maus, rechter Stock, gezogener Knopf oder Zielhilfe (steuerung.js)
+  if (PULS.rmb && STEU.schussZiel !== undefined && STEU.schussZiel !== null) sp.blick = STEU.schussZiel;     // Faehigkeit von Hand gezielt (Finger)
+  else STEU.zielen(sp, z, dt);
   var adx = Math.cos(sp.blick), ady = Math.sin(sp.blick);
   sp.richtung = (Math.abs(adx) > Math.abs(ady)) ? (adx > 0 ? 2 : 1) : (ady > 0 ? 0 : 3);
 
@@ -193,16 +174,18 @@ function kampfSchritt(sp, ebene, z, dt) {
   if (sp.unverw > 0) sp.unverw -= dt;
 
   // Kombo: Klick startet, gedrueckt halten haengt die naechsten Schlaege an.
-  if (!MAUS.links) sp.kombo = 0;
+  // Nach dem dritten Schlag kurze Pause, dann beginnt die Folge von vorn.
+  MAUS.links = MAUS.knopf || STEU.angriff;
+  if (!MAUS.links || (sp.kombo >= 3 && sp.komboT <= 0)) sp.kombo = 0;
   if (MAUS.links && sp.komboT <= 0 && sp.kombo < 3) {
     sp.kombo++;
-    sp.komboT = KOMBO_PAUSE;
+    sp.komboT = KOMBO_PAUSE + (sp.kombo === 3 ? KOMBO_ENDE : 0);
     sp.schlagAktiv = KOMBO_SCHLAGDAUER;
     schlageZu(sp, z, sp.kombo);
   }
 
   // Wurfaxt oder gewaehlte Faehigkeit per Rechtsklick (klassen.js leitet um)
-  if (MAUS.rechts && !MAUS.rechtsVorher && !skillRechtsklick(sp, z) && sp.axtT <= 0 && !z.axt) {
+  if (PULS.rmb && !skillRechtsklick(sp, z) && sp.axtT <= 0 && !z.axt) {
     z.axt = { x: sp.x, y: sp.y, vx: adx * AXT_TEMPO, vy: ady * AXT_TEMPO,
               t: 0, getroffen: {} };
     sp.axtT = sp.axtAb || AXT_ABKLING;
@@ -212,13 +195,9 @@ function kampfSchritt(sp, ebene, z, dt) {
   axtSchritt(z, sp, ebene, dt);
 
   // Ausweichschritt (Leertaste) in Bewegungsrichtung, sonst Blickrichtung
-  if (TASTEN[" "] && sp.dodgeCd <= 0 && sp.dodgeT <= 0 && !sp.sprung && sp.ausdauer >= DODGE_KRAFT) {
-    var vx = 0, vy = 0;
-    if (TASTEN["w"]) vy -= 1;
-    if (TASTEN["s"]) vy += 1;
-    if (TASTEN["a"]) vx -= 1;
-    if (TASTEN["d"]) vx += 1;
-    if (DREI_D) { var dv = dreiDBewegung(sp, vx, vy); vx = dv[0]; vy = dv[1]; }   // Kamera-relativ (dreid.js)
+  if ((TASTEN[" "] || FL[" "]) && sp.dodgeCd <= 0 && sp.dodgeT <= 0 && !sp.sprung && sp.ausdauer >= DODGE_KRAFT) {
+    var eing = STEU.bewegung(), vx = eing.x, vy = eing.y;
+    if (DREI_D) { var dv = dreiDBewegung(sp, vx, vy); vx = dv[0]; vy = dv[1]; }   // Kamera-relativ (Ich-Perspektive)
     if (vx === 0 && vy === 0) { vx = adx; vy = ady; }
     var d = Math.sqrt(vx * vx + vy * vy);
     sp.dodgeVx = vx / d * DODGE_TEMPO;
@@ -249,8 +228,7 @@ function kampfSchritt(sp, ebene, z, dt) {
     if (p.t <= 0) z.popups.splice(i, 1);
   }
 
-  MAUS.linksVorher = MAUS.links;
-  MAUS.rechtsVorher = MAUS.rechts;
+  PULS.rmb = false; STEU.schussZiel = null;
 }
 
 // Kampf-Dynamik zeichnen: Schwungbogen, Axt, Pfeile, Traenke, Schadenszahlen.

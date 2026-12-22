@@ -7,52 +7,41 @@ var SCHRITT_MS = SCHRITT_BASIS_MS;   // Dauer des laufenden Schritts; rahmen() p
 var SCHRITT = 1 / 60;         // derselbe Schritt in Sekunden
 
 var canvas = document.getElementById("spiel");
-// Canvas-High-DPI: Physischer Puffer wird mit devicePixelRatio hochskaliert (scharfe
-// Vektorformen auf Retina), das Spiel bleibt in logischen 960x640 Koordinaten.
-var LOG_BREITE = 960, LOG_HOEHE = 640;
-// Aufloesung des Puffers: bis zu devicePixelRatio (hoechstens 2), aber QUAL_STUFEN[QUAL.i] begrenzt sie. Die Kosten wachsen mit
-// der Pixelzahl (Puffer 2x = 4-mal so viel wie 1x); qualitaetSchritt senkt die Stufe automatisch, wenn das Bild zu langsam kommt.
-var QUAL_STUFEN = [2, 1.5, 1.25, 1, 0.85, 0.7];
-var QUAL = { i: 0, summe: 0, zeit: 0, n: 0, zSumme: 0, letzte: 0, vorher: 0, geprueft: false, decke: 0, aus: false, hochT: 0 };
-function qualWirksam(i) { return Math.min(window.devicePixelRatio || 1, 2, QUAL_STUFEN[i]); }
-function canvasSchaerfstellen() {
-  var dpr = qualWirksam(QUAL.i), w = Math.round(LOG_BREITE * dpr), hh = Math.round(LOG_HOEHE * dpr);
-  if (canvas.width !== w) {
-    canvas.width = w;
-    canvas.height = hh;
-    ctx.setTransform(w / LOG_BREITE, 0, 0, hh / LOG_HOEHE, 0, 0);
-    return true;
-  }
-  return false;
-}
-// Automatische Aufloesung: misst alle ~0,7 s die Bilddauer. Zu langsam (unter ~47 Bilder/s): eine Stufe runter (bei ganz langsam zwei).
-// Bringt der Schritt keine 15 % Gewinn, liegt es nicht an der Pixelzahl -> zurueck und nicht mehr anfassen.
-// Hochschalten nur, wenn die gemessene Zeichenzeit hochgerechnet unter 9 ms bleibt; faellt es danach wieder, bleibt die Decke.
-function qualitaetSchritt(vergangen, zeichenMs) {
-  if (QUAL.aus || zustand.eingefroren || vergangen > 250 || document.hidden) return;
-  QUAL.summe += vergangen; QUAL.zSumme += zeichenMs; QUAL.n++; QUAL.zeit += vergangen;
-  if (QUAL.zeit < 700 || QUAL.n < 20) return;
-  var avg = QUAL.summe / QUAL.n, avgZ = QUAL.zSumme / QUAL.n, jetzt = performance.now();
-  QUAL.summe = QUAL.zSumme = QUAL.n = QUAL.zeit = 0;
-  if (QUAL.geprueft === false && QUAL.vorher > 0 && jetzt - QUAL.letzte < 4000) {          // Wirkung des letzten Schritts pruefen
-    QUAL.geprueft = true;
-    if (avg > QUAL.vorher * 0.85) { QUAL.i = Math.max(0, QUAL.i - QUAL.schritte); QUAL.aus = true; QUAL.vorher = 0; return; }
-  }
-  var cur = qualWirksam(QUAL.i);
-  if (avg > 21 && QUAL.i < QUAL_STUFEN.length - 1 && jetzt - QUAL.letzte > 900) {
-    var i = QUAL.i + 1;
-    while (i < QUAL_STUFEN.length - 1 && qualWirksam(i) >= cur) i++;                        // naechste Stufe, die wirklich kleiner ist
-    if (avg > 45 && i < QUAL_STUFEN.length - 1) { var j = i + 1; while (j < QUAL_STUFEN.length - 1 && qualWirksam(j) >= qualWirksam(i)) j++; i = j; }
-    if (qualWirksam(i) >= cur) return;
-    if (jetzt - QUAL.hochT < 10000) QUAL.decke = i;                                         // gerade erst hoch und wieder zu langsam
-    QUAL.schritte = i - QUAL.i; QUAL.vorher = avg; QUAL.geprueft = false; QUAL.i = i; QUAL.letzte = jetzt;
-  } else if (avg < 19 && QUAL.i > QUAL.decke && jetzt - QUAL.letzte > 8000) {
-    var k = QUAL.i - 1;
-    while (k > QUAL.decke && qualWirksam(k) <= cur) k--;
-    if (qualWirksam(k) > cur && avgZ * Math.pow(qualWirksam(k) / cur, 2) < 9) { QUAL.i = k; QUAL.letzte = jetzt; QUAL.hochT = jetzt; QUAL.vorher = 0; }
-  }
-}
 var ctx = canvas.getContext("2d");
+// Zwei Darstellungen: 3D (gl_welt.js, Leinwand #welt, fuellt das Fenster) und die klassische 2D-Ansicht (grafik.js,
+// Leinwand #spiel, logisch 960x640). KLASSISCH gilt ohne WebGL2 oder wenn es in der Pause so gewaehlt ist.
+var KLASSISCH = true;
+var LOG_BREITE = 960, LOG_HOEHE = 640;
+
+// ---- Grafikstufe ---------------------------------------------------------------------------------------------
+// stufe 2 = Kantenglaettung, Leuchten, Schatten; 1 = ohne Kantenglaettung; 0 = ohne Schatten und Leuchten.
+// "Automatisch" beginnt hoch und geht schrittweise herunter, wenn die Bilder zu langsam kommen.
+var GRAFIK = { hoch: [2, 1], mittel: [1, 0.8], sparsam: [0, 0.6] };
+var AUTO = [[2, 1], [2, 0.82], [1, 0.8], [1, 0.66], [0, 0.6], [0, 0.48]];
+var QUAL = { i: 0, zeit: 0, n: 0, ruhe: 0, oben: 0 };
+function grafikAnwenden() {
+  KLASSISCH = !G3.ok || EINST.grafik === "klassisch";
+  if (KLASSISCH) DREI_D = false;
+  document.body.classList.toggle("klassisch", KLASSISCH);
+  QUAL.zeit = QUAL.n = 0;
+  if (EINST.grafik === "auto") QUAL.i = Math.max(QUAL.i, QUAL.oben);
+  UI.neuBauen();
+}
+function grafikStufe() { return GRAFIK[EINST.grafik] || AUTO[QUAL.i]; }
+function qualitaetSchritt(vergangen) {
+  if (EINST.grafik !== "auto" || KLASSISCH || zustand.eingefroren || vergangen > 200 || document.hidden) return;
+  if (QUAL.ruhe > 0) { QUAL.ruhe -= vergangen; return; }                      // nach Ortswechsel und Stufenwechsel kurz warten
+  QUAL.zeit += vergangen; QUAL.n++;
+  if (QUAL.zeit < 900) return;
+  var mittel = QUAL.zeit / QUAL.n; QUAL.zeit = QUAL.n = 0;
+  if (mittel > 21.5 && QUAL.i < AUTO.length - 1) { QUAL.i += mittel > 40 && QUAL.i < AUTO.length - 2 ? 2 : 1; QUAL.ruhe = 700; }
+}
+// Bildpunkte der 3D-Leinwand: hoechstens doppelte Aufloesung, am Handy hoechstens ~2,2 Millionen Punkte
+function weltGroesse() {
+  var b = window.innerWidth, h = window.innerHeight, p = Math.min(window.devicePixelRatio || 1, 2), max = STEU.touchGeraet() ? 2.2e6 : 9e6, k = p * grafikStufe()[1];
+  if (b * h * k * k > max) k = Math.sqrt(max / (b * h));
+  return [b * k, h * k];
+}
 
 var zustand = {
   phase: "titel",   // titel | held | text | dorf | dungeon
@@ -81,6 +70,7 @@ var zustand = {
   nova: null,       // laufende Nova-Welle (zauber.js)
   gefahren: [],     // angekuendigte Angriffe des Bosses (boss.js)
   kerzen: [],       // die neun Kerzen der Kammer
+  dinge: [],        // Faesser, Kisten, Kruege (dinge.js)
   wahlen: [],       // Antworten in den Gespraechen mit Ambros (drohen/fragen/schweigen)
   ambrosGesprochen: false,
   beweise: {},             // in Ambros' Raeumen Gesehenes (kammer.js)
@@ -101,16 +91,14 @@ var zustand = {
 };
 
 // ---- Tastenflanken: true nur im Schritt, in dem die Taste gedrueckt wurde ----
-var FL = {}, TVORHER = {}, KLICK_VORHER = false;
+var FL = {}, TVORHER = {};
 var FLANKEN_TASTEN = ["e", "p", "r", "q", "k", "c", "i", "x", "a", "d", "v", "f", " ", "1", "2", "3", "4", "5", "6", "7", "8", "9", "w", "s", "enter", "arrowleft", "arrowright", "arrowup", "arrowdown", "escape"];
 function flankenAktualisieren() {
   for (var i = 0; i < FLANKEN_TASTEN.length; i++) {
     var t = FLANKEN_TASTEN[i], jetzt = !!TASTEN[t];
-    FL[t] = jetzt && !TVORHER[t];
-    TVORHER[t] = jetzt;
+    FL[t] = (jetzt && !TVORHER[t]) || !!PULS[t];         // PULS: einmal gedrueckt von Finger, Controller, Oberflaeche
+    TVORHER[t] = jetzt; PULS[t] = false;
   }
-  FL.klick = MAUS.links && !KLICK_VORHER;
-  KLICK_VORHER = MAUS.links;
 }
 
 // Gegner, Wurfaxt, Pfeile, Traenke und Effekte fuer eine neue Ebene leeren.
@@ -128,6 +116,7 @@ function kampfZuruecksetzenEbene(ebeneNr) {
   zustand.schuettelMs = 0;
   zustand.gemach = null;
   zustand.funde = erzeugeFunde(zustand.ebene, ebeneNr);
+  zustand.dinge = dingeErzeugen(zustand.ebene);
   if (ebeneNr === 1 && !zustand.zauber.nova) {           // Archivwaechter, bis das Buch geborgen ist
     var wt = erzeugeWaechter(zustand.ebene);
     if (wt) zustand.gegner.push(wt);
@@ -169,7 +158,8 @@ function erzeugeFunde(ebene, ebeneNr) {
 
 // ---- Uebergaenge ------------------------------------------------------------
 function insTitel() {
-  zustand.phase = "titel"; zustand.dialog = null; zustand.hinweis = "";
+  zustand.phase = "titel"; zustand.dialog = null; zustand.hinweis = ""; DREI_D = false;
+  zustand.pause = zustand.skillOffen = zustand.invOffen = zustand.tot = false;
 }
 
 function insDorf() {
@@ -179,7 +169,7 @@ function insDorf() {
   zustand.phase = "dorf"; zustand.ebene = DORF; zustand.ebenenNr = 1;
   zustand.spieler = neuerSpieler(DORF.start);
   zustand.gegner = []; zustand.funde = []; zustand.axt = null; zustand.pfeile = [];
-  zustand.traenke = []; zustand.beute = []; zustand.popups = []; zustand.fx = []; zustand.gefahren = []; zustand.kerzen = [];
+  zustand.traenke = []; zustand.beute = []; zustand.popups = []; zustand.fx = []; zustand.gefahren = []; zustand.kerzen = []; zustand.dinge = [];
   zustand.pause = false; zustand.ziel = false; zustand.tot = false;
   zustand.dialog = null; zustand.hinweis = ""; zustand.blutMs = 0;
   zustand.banner = { titel: "HOLLENFURT", sub: "Eine Woche nach dem Martinstag", t: 4.2, dauer: 4.2 };
@@ -222,7 +212,7 @@ function betreteKammer() {
   z.nebel = neuerNebel();
   for (var y = 0; y < RASTER; y++) for (var x = 0; x < RASTER; x++) if (z.ebene.feld[y][x] === 1) z.nebel[y][x] = true;
   z.gegner = [erzeugeBoss(25.5 * KACHEL, 22.5 * KACHEL)];
-  z.funde = []; z.axt = null; z.pfeile = []; z.traenke = []; z.beute = []; z.popups = []; z.fx = []; z.gefahren = [];
+  z.funde = []; z.axt = null; z.pfeile = []; z.traenke = []; z.beute = []; z.popups = []; z.fx = []; z.gefahren = []; z.dinge = [];
   z.kerzen = [];
   for (var i = 0; i < 9; i++) {
     var a = i / 9 * 6.2832 + 1.5708;
@@ -256,9 +246,8 @@ function treppeBenutzen() {
 // ---- Ein Simulationsschritt (fixe Zeitspanne SCHRITT Sekunden) ---------------
 function dungeonSchritt() {
   var z = zustand, sp = z.spieler;
-  if (FL.r && (z.tot || !z.pause)) { insDorf(); return; }
-  if (z.tot && FL.enter) { insDorf(); return; }
-  if (z.pause || z.ziel || z.tot) return;
+  if (FL.r) { insDorf(); return; }
+  if (z.ziel) return;
 
   // Fundstueck in Reichweite?
   var fund = null, fundAbstand = 40 * 40;                 // der naechste in Reichweite gewinnt
@@ -288,18 +277,18 @@ function dungeonSchritt() {
       return;
     }
     if (sp.aufTreppe && treppeGesperrt(z.ebene)) { popup(z, sp.x, sp.y - 40, "Verschlossen", "#c88a8a"); sfx("hurt"); return; }
-    if (sp.aufTreppe) treppeBenutzen();
+    if (sp.aufTreppe) { treppeBenutzen(); return; }
+    trinkFall(sp, z);                                    // sonst: Trank in der Naehe
   }
   if (FL.q) trinkFall(sp, z);
-  if (FL.v && !z.dialog) dreiDUmschalten();            // 2D <-> 3D (dreid.js)
-  if (!z.skillOffen) {                                 // im Fertigkeitenfenster gehoeren 1-9 dem Kauf
-    for (var nr = 1; nr <= 9; nr++) if (FL[String(nr)]) skillWaehlePerTaste(z, nr);   // Ziffer = Platz in skillRoster (Wurf, Nova, Klassenfaehigkeiten)
-  }
+  if (FL.v && !z.dialog) dreiDUmschalten();            // von oben <-> Ich-Perspektive
+  for (var nr = 1; nr <= 9; nr++) if (FL[String(nr)]) skillWaehlePerTaste(z, nr);     // Ziffer = Platz in skillRoster (Wurf, Nova, Klassenfaehigkeiten)
 
   spielerSchritt(sp, z.ebene, SCHRITT);
   kampfSchritt(sp, z.ebene, z, SCHRITT);
   novaSchritt(z, sp, z.ebene, SCHRITT);
   gegnerSchritt(z, z.ebene, SCHRITT);
+  dingeSchritt(z, sp);                                   // Faesser und Kruege (dinge.js)
   beuteSchritt(z, sp);                                   // Gegenstaende aufheben (itemgrafik.js)
   nebelAktualisieren(z.nebel, sp);
   bossWeltSchritt(z, SCHRITT);
@@ -316,80 +305,44 @@ function schritt() {
   if (z.schuettelMs > 0) z.schuettelMs -= SCHRITT_MS;
   if (z.blutMs > 0) z.blutMs -= SCHRITT_MS;
   flankenAktualisieren();
-  var weiter = FL.e || FL.enter || FL[" "] || FL.klick;
+  if (z.phase !== "dungeon") PULS.rmb = false;
   if (FL.f) LEISTUNG.an = !LEISTUNG.an;                      // F: Bildraten-Anzeige (leistung.js)
-
-  if (z.skillOffen) { skillSchritt(z, FL, MAUS.x, MAUS.y, FL.klick); return; }       // Fenster offen: Welt steht
-  if (z.invOffen) { invSchritt(z, FL, MAUS.x, MAUS.y, FL.klick); return; }
-  if (FL.i && !z.dialog && (z.phase === "dorf" || (z.phase === "dungeon" && !z.tot && !z.ziel && !z.pause))) { z.invOffen = true; return; }
-  if (FL.k && !z.dialog && (z.phase === "dorf" || (z.phase === "dungeon" && !z.tot && !z.ziel && !z.pause))) { z.skillOffen = true; return; }
-
-  if (z.phase === "ende") { if (FL.enter) insTitel(); return; }                            // nach "Spiel beenden"
-  if ((FL.p || FL.escape) && !z.dialog && (z.phase === "dorf" || (z.phase === "dungeon" && !z.tot && !z.ziel))) {
-    z.pause = !z.pause; z.pauseWahl = 0; return;                                           // P oder Esc: Pausemenue (pause.js)
-  }
-  if (z.pause && (z.phase === "dorf" || z.phase === "dungeon")) { pauseSchritt(z, FL, MAUS.x, MAUS.y, FL.klick); return; }
-  if (z.phase === "titel" && FL.q && !z.dialog) { spielBeenden(z); return; }              // Titelbild: Q beendet
-
-  if (z.dialog) { dialogSchritt(z.dialog, SCHRITT, weiter); return; }   // Erzaehltext haelt die Welt an
-  if (z.phase === "titel") { if (titelSchritt(z, FL, weiter)) neueHeldenwahl(); }
-  else if (z.phase === "held") {
-    var vorher = HELD_AUSWAHL;
-    if (FL.c && spielstandLesen(HELD_AUSWAHL)) { spielLaden(HELD_AUSWAHL); return; }      // C: Spielstand dieses Helden fortsetzen
-    if (FL.escape) { if (z.neuBestaetigt) z.neuBestaetigt = false; else insTitel(); return; }
-    var gewaehlt = heldAuswahlSchritt(FL, MAUS.x, MAUS.y, FL.klick);
-    if (HELD_AUSWAHL !== vorher) z.neuBestaetigt = false;                                 // anderer Held: Rueckfrage verfaellt
-    if (gewaehlt) {
-      if (spielstandLesen(HELD) && !z.neuBestaetigt) { z.neuBestaetigt = true; return; }  // Platz belegt: erst nachfragen
-      z.neuBestaetigt = false;
-      z.phase = "text";
-      dialogStart(prologSeiten(HELD), "prolog", insDorf);
-    }
-  }
-  else if (z.phase === "dorf") { if (dorfSchritt(z, SCHRITT, FL)) neuesSpiel(); }
+  if (UI.schritt(z)) return;                                 // Menue oder Gespraech offen: die Welt steht (oberflaeche.js)
+  if (z.phase === "dorf") { if (dorfSchritt(z, SCHRITT, FL)) neuesSpiel(); }
   else if (z.phase === "dungeon") dungeonSchritt();
 }
 
-function zeichnen() {
-  var b = LOG_BREITE, h = LOG_HOEHE, z = zustand, d = z.dialog;
+// Klassische 2D-Ansicht: nur die Welt; Anzeigen und Menues liegen als HTML darueber.
+function zeichnenKlassisch() {
+  var b = LOG_BREITE, h = LOG_HOEHE, z = zustand, d = z.dialog, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== b * dpr) { canvas.width = b * dpr; canvas.height = h * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ANIM = performance.now() / 1000;
-  if (z.phase === "ende") zeichneEnde(ctx, b, h);
-  else if (z.phase === "titel") zeichneTitel(ctx, b, h);
-  else if (z.phase === "held") zeichneHeldenwahl(ctx, b, h);
-  else if (d && d.kulisse) zeichneKulisse(ctx, b, h, d);
-  else if (z.phase === "dorf" || z.phase === "dungeon") {
+  if (z.phase === "text" && d && d.kulisse === "kammer") zeichneKammer(ctx, b, h, d.i >= 2 ? 1 : 0);
+  else if (z.phase === "dorf") zeichneDorf(ctx, b, h, z);
+  else if (z.phase === "dungeon") {
     var cam = kamera(b, h, z.spieler);
-    if (z.phase === "dorf") { zeichneDorf(ctx, b, h, z); DREI_D = false; }   // Dorf ist immer 2D (Fix: Steuerung nach Tod)
-    else if (z.phase === "dungeon" && DREI_D) zeichne3D(ctx, b, h, z.ebene, z.spieler, z.nebel, z);
-    else {
-      zeichne(ctx, b, h, z.ebene, z.spieler, z.nebel, z);
-      ctx.save(); ctx.scale(ZOOM, ZOOM);
-      zeichneKampf(ctx, cam.x, cam.y, z);
-      ctx.restore();
+    zeichne(ctx, b, h, z.ebene, z.spieler, z.nebel, z);
+    ctx.save(); ctx.scale(ZOOM, ZOOM); zeichneKampf(ctx, cam.x, cam.y, z); ctx.restore();
+    if (z.blutMs > 0) { ctx.fillStyle = "rgba(160,10,10," + Math.min(0.3, z.blutMs / 320 * 0.3) + ")"; ctx.fillRect(0, 0, b, h); }
+  } else {
+    zeichneNachtbild(ctx, b, h, z.phase === "held" ? 0.6 : 0);
+    if (z.phase === "held") for (var i = 0; i < 3; i++) {
+      ctx.save(); ctx.globalAlpha = i === HELD_AUSWAHL ? 1 : 0.5; ctx.translate(b / 2 + (i - 1) * 250, 380); ctx.scale(5, 5);
+      heldZeichnen(ctx, 0, 0, { blick: Math.PI / 2 - 0.3, geht: false, gehT: 0, schlagAktiv: 0, kombo: 0, dodgeT: 0 }, HELDEN[i]); ctx.restore();
     }
-    zeichneVignette(ctx, b, h, z);
-    if (z.phase === "dungeon" && DREI_D) zeichne3DWaffe(ctx, b, h, z);   // Waffe NACH der Vignette: nicht mehr abgedunkelt
-    zeichneKugeln(ctx, b, h, z.spieler);
-    if (z.phase === "dungeon") { zeichneAusdauer(ctx, b, h, z.spieler); zeichneLeiste(ctx, b, h, z.spieler); }
-    zeichneHud(ctx, b, h, z);
-    zeichneGespeichert(ctx, b, z);
-    raumHud(ctx, b, h, z);                                // Schluesselanzeige, Pfeil zur Treppe (raeume.js)
-    if (z.phase === "dungeon") zeichneBossBalken(ctx, b, z);
-    if (d) {
-      var wa = d.seiten[d.i].wahl, bh = wa ? 140 + wa.length * 28 : 150;
-      zeichneTextBlock(ctx, d, 130, 522 - bh, 700, bh, false);
-    }
-    if (z.skillOffen) zeichneSkills(ctx, b, h, z);
-    if (z.invOffen) zeichneInventar(ctx, b, h, z);
-    if (z.tot) zeichneTod(ctx, b, h, z);
   }
-  zeichneBlende(ctx, b, h, z);
+  if (z.blendeT > 0 && (z.phase === "dorf" || z.phase === "dungeon")) { ctx.fillStyle = "rgba(0,0,0," + Math.min(1, z.blendeT / 0.7) + ")"; ctx.fillRect(0, 0, b, h); }
+}
+function zeichnen(dt) {
+  if (!KLASSISCH) { var g = weltGroesse(); G3.stufe = grafikStufe()[0]; G3.naehe = window.innerHeight < 520 ? 0.86 : 1; if (!G3.bild(zustand, dt, g[0], g[1])) grafikAnwenden(); }
+  if (KLASSISCH) zeichnenKlassisch();
+  UI.bild(zustand, dt);
 }
 
-// Hauptschleife: Akkumulator + fester Zeitschritt, Rendering pro Frame.
+// Hauptschleife: feste Teilschritte, ein Bild je Durchlauf.
 var letzterZeitpunkt = 0;
-var akkumulator = 0;
-var BILD_MIN_MS = 12;          // hoechstens ~80 Bilder/s: auf 144/165-Hz-Monitoren nicht doppelt so oft zeichnen wie noetig
+var BILD_MIN_MS = STEU.touchGeraet() ? 12 : 6.5;   // Handy hoechstens ~60-80 Bilder/s (Akku), PC bis ~144
 function rahmen(zeitpunkt) {
   if (!letzterZeitpunkt) letzterZeitpunkt = zeitpunkt;
   if (zeitpunkt - letzterZeitpunkt < BILD_MIN_MS && !zustand.eingefroren) { requestAnimationFrame(rahmen); return; }
@@ -402,6 +355,7 @@ function rahmen(zeitpunkt) {
   // Schritte folgen der ECHTEN Bilddauer: bei 60 Hz ein Schritt je Bild, bei 144 Hz ein kurzer Schritt je Bild,
   // bei Einbruechen mehrere. Mit festem 60-Hz-Takt wechselten auf 75/120/144/165-Hz-Schirmen Bilder mit 0 und 1 Schritt
   // (die Figur ruckelte, obwohl die Bildrate stimmte). Tests schalten per SPIEL.step mit dem festen Takt.
+  STEU.takt(zustand, vergangen / 1000);              // Controller lesen (steuerung.js)
   var schritte = 0;
   if (!zustand.eingefroren) {
     var dtMs = Math.min(vergangen, 100);
@@ -410,12 +364,11 @@ function rahmen(zeitpunkt) {
     for (var si = 0; si < schritte; si++) schritt();
     SCHRITT_MS = SCHRITT_BASIS_MS; SCHRITT = SCHRITT_BASIS_MS / 1000;
   }
-  canvasSchaerfstellen();                     // HiDPI-Puffer aktuell halten (auch nach Displaywechsel)
   var zt0 = performance.now();
-  zeichnen();
-  if (LEISTUNG.an) zeichneLeistung(ctx, LOG_BREITE);
-  leistungMessen(vergangen, performance.now() - zt0, schritte);
-  qualitaetSchritt(vergangen, performance.now() - zt0);
+  zeichnen(vergangen / 1000);
+  leistungMessen(vergangen, performance.now() - zt0, schritte); zeichneLeistung();
+  qualitaetSchritt(vergangen);
+  STEU.fuehlen(zustand);                             // Vibration bei Treffern
   if (window.klangUpdate) klangUpdate(zustand);   // Musik und Effekte (klang.js)
   requestAnimationFrame(rahmen);
 }
@@ -426,12 +379,9 @@ window.SPIEL = {
   step: function (n) { for (var i = 0; i < (n || 1); i++) schritt(); },
   tasten: function (t) { return TASTEN[t]; },
   setTaste: function (t, an) { if (an) TASTEN[t] = true; else delete TASTEN[t]; },
-  setMaus: function (x, y) { MAUS.x = x; MAUS.y = y; },
-  mausklick: function (knopf) {          // kurzes Klicksignal: down + up
-    var f = knopf === 2 ? "rechts" : "links";
-    MAUS[f] = true;
-    setTimeout(function () { MAUS[f] = false; }, 60);
-  },
+  setMaus: function (x, y) { MAUS.x = x; MAUS.y = y; MAUS.u = x / BILD_B; MAUS.v = y / BILD_H; },
+  angriff: function (an) { STEU.angriff = !!an; },     // Angriff halten oder loslassen
+  puls: function (t) { STEU.druecke(t); },             // eine Taste genau einmal druecken ("e", "rmb" = Faehigkeit ...)
   gegnerAnzahl: function () { return zustand.gegner.length; },
   neu: function () { neuesSpiel(); },    // direkt in den Dungeon, Ebene 1
   dorf: function () { insDorf(); },
@@ -441,10 +391,13 @@ window.SPIEL = {
   fortschrittLoeschen: function () { zustand.fortschritt = [fortschrittNeu(), fortschrittNeu(), fortschrittNeu()]; fortschrittSpeichern(); },
   nova: function () { zustand.zauber.nova = true; zustand.zauber.gewaehlt = "nova"; if (zustand.spieler && zustand.spieler.skills) zustand.spieler.skills.gewaehlt = "nova"; },   // Tests: Zauber freischalten
   treppe: function () { treppeBenutzen(); },
-  d3: function () { dreiDUmschalten(); },          // 2D <-> 3D fuer Tests
+  d3: function () { dreiDUmschalten(); },          // von oben <-> Ich-Perspektive
   ist3D: function () { return !!DREI_D; }
 };
 
+document.addEventListener("pointerlockchange", function () { if (!document.pointerLockElement && DREI_D && !UI.offen()) UI.pauseAuf(); });   // Esc gibt den Zeiger frei: gleich Pause
+STEU.start(); UI.start();
+G3.weltStart(); grafikAnwenden();
 neuesSpiel();          // Objekte anlegen (Tests und Titelbild brauchen einen Spieler)
 insTitel();
 requestAnimationFrame(rahmen);

@@ -92,13 +92,3 @@ function baerZeichnen(ctx, sx, sy, sp, deckung) {
   ell(ctx, -15, -15 - bob, 2.6, 2.2, dunkel);              // Stummelschwanz
   ctx.restore();
 }
-
-// Anzeige der Restzeit (hud.js ruft ueber der Ausdauerleiste).
-function baerHud(ctx, breite, hoehe, sp) {
-  if (!baerAktiv(sp)) return;
-  var rest = sp.skills.dauer.baerenschlag, gesamt = BAER_DAUER + baerRang(sp), x = breite / 2 - 85, y = hoehe - 150;
-  rc(ctx, x, y, 170, 5, "#14110c"); rc(ctx, x, y, 170 * Math.max(0, Math.min(1, rest / gesamt)), 5, "#a8783a");
-  ctx.fillStyle = "#d8b27a"; ctx.font = "11px Georgia, serif"; ctx.textAlign = "center";
-  ctx.fillText("Bärengestalt  " + Math.ceil(rest) + " s  ·  +" + baerSchaden(sp) + " Schaden  ·  -" + baerVerteidigung(sp) + " Schaden pro Treffer", breite / 2, y - 3);
-  ctx.textAlign = "left";
-}
