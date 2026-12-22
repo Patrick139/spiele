@@ -23,6 +23,8 @@ var DATEIEN = ["icon-192.png", "icon-512.png", "icon.svg", "index.html", "manife
   "spiele/lernen/noten/index.html",
   "spiele/lernen/segeln/app.js", "spiele/lernen/segeln/daten.js", "spiele/lernen/segeln/formen.js", "spiele/lernen/segeln/index.html", "spiele/lernen/segeln/manoever.js", "spiele/lernen/segeln/seil.js", "spiele/lernen/segeln/szene.js", "spiele/lernen/segeln/vorrang.js",
   "spiele/liederbuch/index.html",
+  "spiele/flitzer/index.html",
+  "spiele/flitzer/js/bild.js", "spiele/flitzer/js/dinge.js", "spiele/flitzer/js/fahrzeuge.js", "spiele/flitzer/js/ki.js", "spiele/flitzer/js/kulisse.js", "spiele/flitzer/js/netz.js", "spiele/flitzer/js/physik.js", "spiele/flitzer/js/spiel.js", "spiele/flitzer/js/strecken.js", "spiele/flitzer/js/ton.js",
   "spiele/panzer/index.html",
   "spiele/schiessbude/index.html",
   "spiele/snake/index.html",

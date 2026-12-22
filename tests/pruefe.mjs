@@ -17,6 +17,7 @@
 //      spielen Level, Duelle und Endlosspiel zu Ende; Regeln (Rand, Kopf an Kopf, Extras, Löcher, später Schwenk), Stand für zwei Handys
 // Mit --sw wird die Liste in sw.js neu geschrieben und VERSION um eins erhöht (nach dem Anlegen oder Löschen von Dateien).
 import fs from "node:fs";
+import { flitzerRegeln } from "./flitzer_regeln.mjs";                          // Mini-Flitzer: Strecken, Rennen der Computer, Extras
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
@@ -150,6 +151,9 @@ pruefeSegeln(lies, melde);
   console.log("Lieder: " + L.liste.length + " (je Stufe " + jeStufe.slice(1).join(", ") + "), davon " + L.liste.filter(l => l.leicht).length + " mit leichter linker Hand, " + L.filter({ fuer: "gitarre" }).length + " für Gitarre, " +
     L.filter({ fuer: "klavier" }).length + " für Klavier; " + Object.keys(A.liste).length + " Gitarrengriffe");
 }
+
+// ---------- Mini-Flitzer (steht in flitzer_regeln.mjs) ----------
+console.log(flitzerRegeln(lies, melde));
 
 // ---------- 5. Koreanisch ----------
 {

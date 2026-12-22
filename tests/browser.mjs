@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { anspielenSegeln } from "./segeln.mjs";
 import { chromium } from "playwright";
+import { flitzerSpielen, flitzerHandys, flitzerKachel } from "./flitzer.mjs";
 import { vermittlerStarten } from "./vermittler.mjs";
 
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -716,6 +717,9 @@ const ANSPIELEN = {
     pruefe(await seite.evaluate(() => window.LX.punkte() >= 30 && document.getElementById("rangName").textContent === window.LX.rang(window.LX.punkte()).n && document.querySelectorAll("#v-start .fz").length === 5), wo + ": Linux, Startseite zeigt Rang oder Fortschritt nicht");
   }
 };
+// Mini-Flitzer steht in flitzer.mjs
+if ("spiele/flitzer/index.html".includes(NUR)) SEITEN.push("spiele/flitzer/index.html");
+ANSPIELEN["spiele/flitzer/index.html"] = (seite, wo) => flitzerSpielen(seite, wo, pruefe);
 
 // Panzer: drei Computer spielen zwei Runden ganz durch (Rundenende, Endergebnis); Mensch gegen Computer: Zielen über die Knöpfe, Schuss, Laden mit
 // Kauf, Schild in der nächsten Runde, Waffenwahl, Fortsetzen nach dem Neuladen. Dann auf ebenem Boden einzeln: Windstärke aus dem Menü, Wind in jedem
@@ -916,6 +920,8 @@ for (const [breite, hoehe] of [[1280, 800], [390, 780]]) {
 }
 await browser.close();
 
+if ("spiele/flitzer/index.html".includes(NUR)) await flitzerHandys({ chromium, vermittlerStarten, BASIS, fehler, pruefe });       // drei Handys fahren dasselbe Rennen
+
 // ---------- Startseite und Tetris: zuletzt geöffnet, Zurück-Taste, Huhn, Rührei, zu zweit verbinden (Nummer, Link, ohne Internet) ----------
 // Zwei Seiten im selben Browser spielen zwei Handys. Die öffentlichen Vermittler ersetzt tests/vermittler.mjs (window.SPIELE_VERMITTLER).
 if (!NUR || /index|tetris/.test(NUR)) {
@@ -928,6 +934,7 @@ if (!NUR || /index|tetris/.test(NUR)) {
   const imSpiel = s => s.waitForFunction(() => window.SPIELE.S.phase === "zahl" || window.SPIELE.S.phase === "lauf", null, { timeout: 20000 }).then(() => true, () => false);
   try {
     const A = await seite("Gastgeber"), G = await seite("Gast"), wo = "Tetris zu zweit";
+    await flitzerKachel(A, BASIS, pruefe);                                     // prüft die Kachel von Mini-Flitzer; unten zählen nur die übrigen
     // Startseite: Kacheln in drei Gruppen, "Zuletzt" merkt sich Tetris, Zurück-Taste führt aus Tetris zur Startseite
     await A.goto(BASIS + "index.html?test"); await A.waitForTimeout(300);
     pruefe(await A.evaluate(() => document.querySelectorAll("#menu .gruppe-k").length === 3 && document.querySelectorAll("#menu .kachel").length === 13 && document.getElementById("zuletzt").classList.contains("weg")), "Startseite: Gruppen oder Kacheln fehlen");
