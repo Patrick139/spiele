@@ -35,6 +35,10 @@ function alleDateien(ordner = "") {
 }
 const dateien = alleDateien();
 
+// ---------- Asteroids (steht in asteroids.mjs): Module, Werft, Sektoren, Überschriften, Musikmuster ----------
+import { asteroidsDaten } from "./asteroids.mjs";
+asteroidsDaten({ lies, melde, dateien });
+
 // ---------- 1. Syntax ----------
 function syntax(code, name) { try { new vm.Script(code, { filename: name }); } catch (e) { melde(name, "Syntaxfehler: " + e.message); } }
 dateien.filter(d => d.endsWith(".js") && !d.startsWith("tests/")).forEach(d => syntax(lies(d), d));
