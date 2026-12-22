@@ -27,6 +27,10 @@ const SEITEN = ["index.html", "spiele/snake/index.html", "spiele/asteroids/index
 const fehler = [];
 const pruefe = (bedingung, text) => { if (!bedingung) fehler.push(text); };
 
+// ---------- Asteroids braucht WebGL und bekommt deshalb einen eigenen Browser (asteroids.mjs) ----------
+import { asteroidsSpielen } from "./asteroids.mjs";
+if (SEITEN.some(s => s.includes("asteroids"))) await asteroidsSpielen({ chromium, BASIS, fehler, pruefe });
+
 // ---------- Anspielen der Lernprogramme über ihre Test-Zugänge ----------
 const ANSPIELEN = {
   "spiele/gitarre/index.html": async (seite, wo) => {
@@ -672,7 +676,7 @@ ANSPIELEN["spiele/panzer/index.html"] = async (seite, wo) => {
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
 for (const [breite, hoehe] of [[1280, 800], [390, 780]]) {
   const fenster = await browser.newContext({ viewport: { width: breite, height: hoehe }, hasTouch: breite < 500, serviceWorkers: "block" });
-  for (const s of SEITEN) {
+  for (const s of SEITEN.filter(s => !s.includes("asteroids"))) {
     const seite = await fenster.newPage(), wo = s + " (" + breite + " px)";
     seite.on("console", m => { if ((m.type() === "error" || m.type() === "warning") && !/Service Worker registration blocked/.test(m.text())) fehler.push(wo + ": Konsole: " + m.text()); });
     seite.on("pageerror", e => fehler.push(wo + ": Fehler im Skript: " + e.message));
