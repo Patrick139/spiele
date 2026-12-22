@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Schuldwasser</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0907">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body data-modus="maus">
+<!-- Das 3D-Bild (gl_bild.js); nimmt auch Maus und Zeigerfang entgegen (steuerung.js) -->
+<canvas id="welt" aria-label="Spielbild"></canvas>
+
+<!-- Fingersteuerung im Querformat: links der Stock, rechts wischen = umsehen, Knöpfe rechts (steuerung.js) -->
+<div id="touch" class="weg">
+  <div id="blickfeld"></div>
+  <div id="stockfeld"><div id="stock"><div id="knauf"></div></div></div>
+  <div id="knoepfe">
+    <button id="kHandeln" data-k="handeln" type="button" aria-label="Handeln"><span class="icon"></span></button>
+    <button id="kWaffe" data-k="ziehen" type="button" aria-label="Waffe ziehen oder wegstecken"><span class="icon"></span></button>
+    <button id="kSchlag" data-k="schlag" type="button" class="kampf" aria-label="Schlag, halten: schwerer Schlag"><span class="icon"></span></button>
+    <button id="kBlock" data-k="block" type="button" class="kampf" aria-label="Blocken"><span class="icon"></span></button>
+    <button id="kWeg" data-k="weg" type="button" class="kampf" aria-label="Ausweichen"><span class="icon"></span></button>
+    <button id="kKraut" data-k="kraut" type="button" class="kampf" aria-label="Heilkraut"><span class="icon"></span><i id="krautZahl"></i></button>
+  </div>
+</div>
+
+<!-- Anzeigen im Spiel (oberflaeche.js) -->
+<div id="anzeige" class="weg">
+  <div id="zeit"><span id="gestirn"></span><span id="zeitText"></span><span id="oesen" title="Ösen"><span class="icon"></span><b id="oesenZahl"></b></span></div>
+  <div id="kompass" aria-hidden="true"><div id="kompassBand"></div><i></i><span id="wegweiser"></span></div>
+  <div id="oben">
+    <button id="kBeutel" type="button" aria-label="Beutel"><span class="icon"></span></button>
+    <button id="kTagebuch" type="button" aria-label="Tagebuch"><span class="icon"></span></button>
+    <button id="kKarte" type="button" aria-label="Karte"><span class="icon"></span></button>
+    <button id="kPause" type="button" aria-label="Pause"><span class="icon"></span></button>
+  </div>
+  <div id="kraft"><div id="leben" class="leiste"></div><div id="ausdauer" class="leiste"></div></div>
+  <div id="ziel" class="weg"><b id="zielName"></b><div id="zielLeben" class="leiste"></div></div>
+  <button id="nah" class="weg" type="button"></button>
+  <div id="schnur"></div>
+  <div id="ortsname" aria-live="polite"></div>
+  <div id="meldungen" role="status"></div>
+  <div id="zurufe"></div>
+</div>
+<div id="rede" class="weg"></div>
+<div id="schirm"></div>
+<div id="blende" class="weg"><p></p></div>
+<div id="drehen" class="weg"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="8" width="20" height="36" rx="4"/><path d="M12 40c2 10 12 16 24 14m0 0l-6-5m6 5l-5 6"/></svg><p>Dreh das Handy ins Querformat.</p><button id="kQuer" class="knopf" type="button">Bild drehen</button></div>
+<noscript>Dieses Spiel braucht JavaScript.</noscript>
+
+<!-- Klassische Skripte, keine Module: läuft per Doppelklick ohne Server. Die Reihenfolge ist wichtig (siehe Bauplan):
+     Werkzeuge und Landschaft -> Geschichte -> Inhalte -> Regeln -> Bild -> Bedienung -> spiel.js (Hauptschleife) -->
+<script src="js/kern.js"></script>
+<script src="js/gelaende.js"></script>
+<script src="js/karte_daten.js"></script>
+<script src="js/raeume_daten.js"></script>
+<script src="js/bewuchs_daten.js"></script>
+<script src="js/bedingung.js"></script>
+<script src="js/zustand.js"></script>
+<script src="js/gespraech.js"></script>
+<script src="js/regeln.js"></script>
+<!-- Inhalte -->
+<script src="js/daten/begriffe.js"></script>
+<script src="js/daten/leute.js"></script>
+<script src="js/daten/dinge.js"></script>
+<script src="js/daten/koennen.js"></script>
+<script src="js/daten/aufgaben.js"></script>
+<script src="js/daten/ausloeser.js"></script>
+<script src="js/daten/gruppen.js"></script>
+<script src="js/daten/ausgaenge.js"></script>
+<!-- Gespräche: je Figur eine Datei -->
+<script src="js/gespraeche/gesa.js"></script>
+<script src="js/gespraeche/toennes.js"></script>
+<script src="js/gespraeche/mette.js"></script>
+<script src="js/gespraeche/brandt.js"></script>
+<script src="js/gespraeche/ilse.js"></script>
+<script src="js/gespraeche/kass.js"></script>
+<script src="js/gespraeche/rike.js"></script>
+<script src="js/gespraeche/oswin.js"></script>
+<script src="js/gespraeche/fenna.js"></script>
+<script src="js/gespraeche/piet.js"></script>
+<script src="js/gespraeche/jorin.js"></script>
+<script src="js/gespraeche/veit.js"></script>
+<script src="js/gespraeche/alheit.js"></script>
+<script src="js/gespraeche/eck.js"></script>
+<script src="js/gespraeche/uli.js"></script>
+<script src="js/gespraeche/stecher.js"></script>
+<script src="js/gespraeche/losgaenger.js"></script>
+<!-- Regeln, Bild, Bedienung -->
+<script src="js/koerper.js"></script>
+<script src="js/wege.js"></script>
+<script src="js/welt.js"></script>
+<script src="js/spieler.js"></script>
+<script src="js/kampf.js"></script>
+<script src="js/gegner.js"></script>
+<script src="js/leute.js"></script>
+<script src="js/kamera.js"></script>
+<script src="js/szenen.js"></script>
+<script src="js/gl_kern.js"></script>
+<script src="js/gl_texturen.js"></script>
+<script src="js/gl_figuren.js"></script>
+<script src="js/gl_bauten.js"></script>
+<script src="js/gl_pflanzen.js"></script>
+<script src="js/gl_effekte.js"></script>
+<script src="js/gl_himmel.js"></script>
+<script src="js/gl_bild.js"></script>
+<script src="js/ton.js"></script>
+<script src="js/musik.js"></script>
+<script src="js/steuerung.js"></script>
+<script src="js/oberflaeche.js"></script>
+<script src="js/menues.js"></script>
+<script src="js/spiel.js"></script>
+</body>
+</html>
