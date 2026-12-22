@@ -133,7 +133,7 @@ export async function anspielenSegeln(seite, wo, { pruefe, fehler, BASIS }) {
   // Fragerunden: jede Art, die dritte Frage absichtlich falsch
   const typen = {};
   for (const art of ["mix", "kn", "vr", "ma", "te", "be", "wi"]) {
-    await geh("ueben"); await seite.click('#v-ueben [data-art="' + art + '"]'); await seite.click('#v-ueben [data-akt="runde"]'); let n = 0;
+    await geh("ueben"); await seite.click('#v-ueben [data-art="' + art + '"]'); await seite.click('#v-ueben [data-akt="runde"]'); await seite.waitForSelector("#v-runde .flaeche"); let n = 0;
     for (; n < 30; n++) {
       const f = await seite.evaluate(() => { const R = window.SE.runde(), q = !R.ende && R.fragen[R.nr]; return q ? { typ: q.typ, richtig: q.wahl ? q.wahl.indexOf(q.richtig) : q.richtig, wahl: q.wahl ? q.wahl.length : 0, verschieden: q.wahl ? new Set(q.wahl.map(x => x.id || x)).size : 0 } : null; }); if (!f) break;
       const falsch = n === 2; typen[f.typ] = 1;
