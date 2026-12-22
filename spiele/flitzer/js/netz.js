@@ -9,22 +9,35 @@
 //                  p { z, a }                 Positionen: Rennzeit und je Auto eine Zahlenreihe (packe / entpacke)
 //                  e { … }                    Ereignis aus physik.js (R.melde): Kiste genommen, Extra benutzt, Murmel getroffen, im Ziel
 //                  ende { rang }, weg { nr }  Ergebnis des Gastgebers; ein Gast ist ausgefallen, der Computer übernimmt
+//                  da, ade                    Lebenszeichen jede Sekunde (wer STILL lang schweigt, gilt als weg); jemand geht von sich aus
 // Neue Nachrichtenarten nur dazunehmen und FASSUNG erhöhen, wenn alte Fassungen nicht mehr mitspielen können.
 var NETZ = (function () {
 "use strict";
-var FASSUNG = 1, MAX = 5;                                                        // MAX = Autos im Rennen, also höchstens fünf Handys
-var N = { rolle: null, nummer: null, v: null, gaeste: {}, reihe: [], pc: null, g: null, p: null, offen: false, aufNachricht: null, aufStatus: null, wieder: null };
+var FASSUNG = 1, STILL = 8000, MAX = 5;                                                        // MAX = Autos im Rennen, also höchstens fünf Handys
+var N = { rolle: null, nummer: null, v: null, gaeste: {}, reihe: [], pc: null, g: null, p: null, offen: false, aufNachricht: null, aufStatus: null, wieder: null, gehoert: 0, puls: null };
 
 function kanal(dc, id) {
-  dc.onmessage = function (ev) { var o; try { o = JSON.parse(ev.data); } catch (e) { return; } if (N.aufNachricht) N.aufNachricht(o, id); };
+  dc.onmessage = function (ev) {
+    var o, g = N.gaeste[id]; try { o = JSON.parse(ev.data); } catch (e) { return; } if (!o) return; if (g) g.gehoert = Date.now(); else N.gehoert = Date.now();
+    if (o.t === "ade") { if (g) gastWeg(id); else hostWeg(); } else if (o.t !== "da" && N.aufNachricht) N.aufNachricht(o, id);
+  };
 }
+// Der Browser meldet eine abgerissene Verbindung oft erst nach einer halben Minute. Deshalb schickt jeder jede Sekunde ein Lebenszeichen.
+function pulsAn() {
+  clearInterval(N.puls); N.puls = setInterval(function () {
+    var t = Date.now(); if (t - N.schlag > 4000) { N.gehoert = t; N.reihe.forEach(function (id) { N.gaeste[id].gehoert = t; }); } N.schlag = t;                 // das eigene Handy war eingefroren: neu zählen
+    if (N.rolle === "gast") { schick(N.g, { t: "da" }); if (N.offen && t - N.gehoert > STILL) hostWeg(); }
+    else { sende({ t: "da" }); N.reihe.slice().forEach(function (id) { if (t - N.gaeste[id].gehoert > STILL) gastWeg(id); }); }
+  }, 1000); N.schlag = Date.now();
+}
+function hostWeg() { if (N.offen) { N.offen = false; melde("host weg"); } }
 function schick(dc, o) { if (dc && dc.readyState === "open") { try { dc.send(typeof o === "string" ? o : JSON.stringify(o)); return true; } catch (e) {} } return false; }
 
 // ---------- Gastgeber ----------
 function gastNeu(id) {
   var pc = new RTCPeerConnection({ iceServers: [] }), g = { id: id, pc: pc, g: null, p: null, da: false, sdp: null, letzt: 0, angenommen: false, seit: Date.now(), gehoert: 0 };
   N.gaeste[id] = g; g.g = pc.createDataChannel("g", { ordered: true }); g.p = pc.createDataChannel("p", { ordered: false, maxRetransmits: 0 }); kanal(g.g, id); kanal(g.p, id);
-  g.g.onopen = function () { g.da = true; g.gehoert = Date.now(); if (N.reihe.indexOf(id) < 0) N.reihe.push(id); melde("gast", id); };
+  g.g.onopen = function () { g.da = true; g.gehoert = Date.now(); if (N.reihe.indexOf(id) < 0) N.reihe.push(id); pulsAn(); melde("gast", id); };
   g.g.onclose = function () { gastWeg(id); };
   pc.onconnectionstatechange = function () { if (pc.connectionState === "failed" || pc.connectionState === "closed") gastWeg(id); };
   pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () { return VERB.warteAufIce(pc); }).then(function () { g.sdp = pc.localDescription.sdp; angebot(g); }).catch(function () { gastWeg(id); });
@@ -57,9 +70,9 @@ function beitreten(nummer, aufText) {
   return new Promise(function (ok, nein) {
     var host = null, antwort = null, mal = 0, fertig = false;
     var aus = function (text) { if (fertig) return; fertig = true; clearInterval(N.wieder); schliessen(); nein(new Error(text)); };
-    var auf = function () { if (fertig || !N.g || !N.p || N.g.readyState !== "open" || N.p.readyState !== "open") return; fertig = true; clearInterval(N.wieder); vermittlungZu(); N.offen = true; ok(); };
-    pc.ondatachannel = function (ev) { var dc = ev.channel; if (dc.label === "p") N.p = dc; else N.g = dc; kanal(dc, "host"); dc.onopen = auf; if (dc.label === "g") dc.onclose = function () { if (N.offen) { N.offen = false; melde("host weg"); } }; auf(); };
-    pc.onconnectionstatechange = function () { if (pc !== N.pc) return; if (pc.connectionState === "failed") { if (N.offen) { N.offen = false; melde("host weg"); } else aus("Die Handys finden sich nicht. Sind alle im selben WLAN?"); } };
+    var auf = function () { if (fertig || !N.g || !N.p || N.g.readyState !== "open" || N.p.readyState !== "open") return; fertig = true; clearInterval(N.wieder); vermittlungZu(); N.offen = true; N.gehoert = Date.now(); pulsAn(); ok(); };
+    pc.ondatachannel = function (ev) { var dc = ev.channel; if (dc.label === "p") N.p = dc; else N.g = dc; kanal(dc, "host"); dc.onopen = auf; if (dc.label === "g") dc.onclose = hostWeg; auf(); };
+    pc.onconnectionstatechange = function () { if (pc !== N.pc) return; if (pc.connectionState === "failed") { if (N.offen) hostWeg(); else aus("Die Handys finden sich nicht. Sind alle im selben WLAN?"); } };
     VERB.vermitteln(nummer, function (m, von) {
       if (pc !== N.pc || !N.v || m.an !== N.v.id) return;
       if (m.a === "voll") { aus("Das Rennen ist schon voll (höchstens " + MAX + " Handys)."); return; }
@@ -80,9 +93,11 @@ function beitreten(nummer, aufText) {
 function sende(o, ausser) { if (N.rolle === "gast") return schick(N.g, o); var s = JSON.stringify(o); N.reihe.forEach(function (id) { if (id !== ausser) schick(N.gaeste[id].g, s); }); return true; }
 function sendeAn(id, o) { var g = N.gaeste[id]; return !!g && schick(g.g, o); }
 function schnell(o) { if (N.rolle === "gast") return schick(N.p, o); var s = JSON.stringify(o); N.reihe.forEach(function (id) { schick(N.gaeste[id].p, s); }); return true; }
+// Alles beenden. Wer noch verbunden ist, bekommt ein „ade“; die Verbindungen gehen einen Augenblick später zu, sonst käme es nicht mehr an.
 function schliessen() {
-  vermittlungZu(); clearInterval(N.wieder); Object.keys(N.gaeste).forEach(function (id) { var g = N.gaeste[id]; try { g.pc.onconnectionstatechange = null; g.g.onclose = null; g.pc.close(); } catch (e) {} }); N.gaeste = {}; N.reihe = [];
-  var pc = N.pc; N.pc = null; N.offen = false; try { if (N.g) N.g.onclose = null; if (pc) { pc.onconnectionstatechange = null; pc.close(); } } catch (e) {} N.g = N.p = null; N.rolle = null;
+  vermittlungZu(); clearInterval(N.puls); var alle = []; if (N.rolle === "gast") { if (N.offen) schick(N.g, { t: "ade" }); } else sende({ t: "ade" });
+  Object.keys(N.gaeste).forEach(function (id) { var g = N.gaeste[id]; g.pc.onconnectionstatechange = null; g.g.onclose = g.g.onmessage = g.p.onmessage = null; alle.push(g.pc); }); if (N.pc) { N.pc.onconnectionstatechange = null; if (N.g) N.g.onclose = N.g.onmessage = null; if (N.p) N.p.onmessage = null; alle.push(N.pc); }
+  N.gaeste = {}; N.reihe = []; N.pc = N.g = N.p = null; N.offen = false; N.rolle = null; setTimeout(function () { alle.forEach(function (pc) { try { pc.close(); } catch (e) {} }); }, 250);
 }
 
 // ---------- Positionen ----------

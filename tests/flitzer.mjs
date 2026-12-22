@@ -2,7 +2,7 @@
 // flitzerSpielen: Menü, alle sechs Zimmer, Lenken (Finger, Pfeile oder Tasten), Extra, Pause, Rennen bis zum Ergebnis, Bestzeit, Pokal,
 //                 mehrere an einem Gerät (geteiltes Bild, gegenüber, ein Bild für alle).
 // flitzerHandys:  drei Seiten fahren dasselbe Rennen (Gastgeber, Beitritt mit Nummer, Beitritt über den Link im QR-Code), gleiches Ergebnis auf
-//                 allen; ein Gast fällt aus, der Computer fährt für ihn weiter; der Gastgeber geht.
+//                 allen; dann ein Pokal, bei dem ein Gast ausfällt und der Computer für ihn weiterfährt; am Ende geht der Gastgeber.
 // flitzerKachel:  die Kachel auf der Startseite: da, breit, führt zum Spiel. Danach zählt sie auf dieser Seite nicht mehr als Kachel mit, damit
 //                 browser.mjs die übrigen zählen kann, ohne dass gleichzeitig offene Pull Requests an derselben Zahl drehen.
 const bis = (seite, fn, ms = 15000) => seite.waitForFunction(fn, null, { timeout: ms }).then(() => true, () => false);
@@ -45,7 +45,11 @@ export async function flitzerSpielen(seite, wo, pruefe) {
   }
   // Pokal mit drei Strecken bis zur Siegerehrung: jedes Rennen vergibt 26 Punkte
   await seite.click('#strecken [data-id="pokal3"]'); await seite.click("#bStart");
-  for (let i = 0; i < 3; i++) { await bis(seite, () => window.FLITZER.S.phase === "rennen"); await seite.evaluate(() => window.FLITZER.vor(200, null, true)); pruefe(await seite.evaluate(i => { const S = window.FLITZER.S; return S.phase === "ergebnis" && S.pokal.i === i && S.pokal.punkte.reduce((a, b) => a + b, 0) === 26 * (i + 1); }, i), ort + ", Pokal: Rennen " + (i + 1) + " zählt nicht richtig"); await seite.click(i < 2 ? "[data-a=naechstes]" : "[data-a=sieger]"); }
+  for (let i = 0; i < 3; i++) {
+    await bis(seite, () => window.FLITZER.S.phase === "rennen"); pruefe(await seite.evaluate(() => { window.FLITZER.vor(1); return window.FLITZER.S.phase === "rennen"; }), ort + ", Pokal: Rennen " + (i + 1) + " ist sofort wieder aus"); await seite.evaluate(() => window.FLITZER.vor(200, null, true));
+    pruefe(await seite.evaluate(i => { const S = window.FLITZER.S; return S.phase === "ergebnis" && S.pokal.i === i && S.pokal.punkte.reduce((a, b) => a + b, 0) === 26 * (i + 1); }, i), ort + ", Pokal: Rennen " + (i + 1) + " zählt nicht richtig");
+    await seite.evaluate(() => { window.FLITZER.S.endeT = 0.3; }); await seite.click(i < 2 ? "[data-a=naechstes]" : "[data-a=sieger]");         // ein Rest vom Ende dieses Rennens darf das nächste nicht beenden
+  }
   pruefe(await seite.evaluate(() => document.querySelectorAll("#kasten .podest canvas").length === 3 && /Pokal/.test(document.querySelector("#kasten h2").textContent)), ort + ", Siegerehrung fehlt"); await seite.evaluate(() => window.FLITZER.menue());
   // mehrere an einem Gerät: geteiltes Bild (am Handy gegenüber, am PC zu viert), dann ein Bild für alle bis zum Sieg
   await seite.click('#strecken [data-id="kinderzimmer"]'); await seite.click('#cMit [data-w="' + (gross ? 4 : 2) + '"]'); await seite.click('#cBild [data-w="' + (gross ? "geteilt" : "gegenueber") + '"]'); await seite.click("#bStart"); await bis(seite, () => window.FLITZER.S.phase === "rennen");
@@ -86,11 +90,18 @@ export async function flitzerHandys({ chromium, vermittlerStarten, BASIS, fehler
     pruefe(orte.every(o => o.autos.every((a, i) => Math.hypot(a[0] - orte[0].autos[i][0], a[1] - orte[0].autos[i][1]) < 90 && a[2] === orte[0].autos[i][2] && a[3] === orte[0].autos[i][3])), ort + ": die Autos stehen nicht überall an derselben Stelle: " + JSON.stringify(orte.map(o => o.autos)));
     pruefe(await spulen([A, G, H], 130, () => window.FLITZER.S.phase === "ergebnis"), ort + ": das Rennen endet nicht auf allen Handys"); const tafel = await Promise.all([A, G, H].map(s => s.evaluate(() => [...document.querySelectorAll("#kasten .rang li")].map(l => l.querySelector(".wer").firstChild.textContent + " " + l.querySelector(".zt").textContent).join(" | "))));
     pruefe(tafel[0].split("|").length === 5 && tafel[0] === tafel[1] && tafel[1] === tafel[2], ort + ": die Ergebnisse sind verschieden: " + JSON.stringify(tafel));
-    // zweites Rennen, ein Gast verschwindet: der Computer übernimmt sein Auto; danach startet das nächste Rennen zu zweit
-    await A.click("[data-a=andere]"); pruefe((await faehrt(A)) && (await faehrt(G)) && (await faehrt(H)), ort + ": das zweite Rennen startet nicht"); await spulen([A, G, H], 5); await H.context().close();
-    pruefe(await bis(A, () => window.FLITZER.S.R.autos[2].eigen === true && window.FLITZER.S.R.autos[2].art === "ki"), ort + ": der Computer übernimmt den ausgefallenen Gast nicht"); const weg0 = await A.evaluate(() => window.FLITZER.S.R.autos[2].weg); await spulen([A, G], 4); pruefe(await A.evaluate(w => window.FLITZER.S.R.autos[2].weg > w + 20, weg0), ort + ": das Auto des ausgefallenen Gastes bleibt stehen");
-    pruefe(await spulen([A, G], 130, () => window.FLITZER.S.phase === "ergebnis"), ort + ": das Rennen endet nach dem Ausfall nicht"); await A.click("[data-a=nochmal]");
-    pruefe((await faehrt(A)) && (await faehrt(G)) && await A.evaluate(() => window.FLITZER.S.R.autos.map(a => a.art).join() === "mensch,fern,ki,ki,ki" && window.FLITZER.S.R.autos[2].name === "Mama"), ort + ": nach dem Ausfall geht es nicht zu zweit weiter");
+    // zurück in den Raum, kleiner Pokal zu dritt; im zweiten Rennen verschwindet ein Gast: Der Computer fährt sein Auto weiter, auch im dritten, samt Punkten
+    await A.click("[data-a=raum]"); pruefe((await imRaum(G)) && (await imRaum(H)), ort + ": zurück in den Raum geht nicht"); await A.selectOption("#nStrecke", "pokal3"); await A.click("#nStart"); let wer = [A, G, H];
+    for (let r = 0; r < 3; r++) {
+      const wo = ort + ", Pokal, Rennen " + (r + 1); pruefe((await Promise.all(wer.map(faehrt))).every(Boolean), wo + ": startet nicht auf allen Handys");
+      if (r === 1) {
+        await spulen(wer, 5); await H.context().close(); wer = [A, G]; pruefe(await bis(A, () => window.FLITZER.S.R.autos[2].eigen === true && window.FLITZER.S.R.autos[2].art === "ki"), wo + ": der Computer übernimmt den ausgefallenen Gast nicht");
+        const weg0 = await A.evaluate(() => window.FLITZER.S.R.autos[2].weg); await spulen(wer, 4); pruefe(await A.evaluate(w => window.FLITZER.S.R.autos[2].weg > w + 20, weg0), wo + ": das Auto des ausgefallenen Gastes bleibt stehen");
+      }
+      if (r === 2) pruefe(await A.evaluate(() => window.FLITZER.S.R.autos.map(a => a.art).join() === "mensch,fern,ki,ki,ki" && window.FLITZER.S.R.autos[2].name === "Mama"), wo + ": nach dem Ausfall fahren nicht dieselben weiter");
+      pruefe(await spulen(wer, 130, () => window.FLITZER.S.phase === "ergebnis"), wo + ": endet nicht auf allen Handys"); const p = await Promise.all(wer.map(s => s.evaluate(() => window.FLITZER.S.pokal.punkte))); pruefe(p.every(x => x.join() === p[0].join()) && p[0].reduce((a, b) => a + b, 0) === 26 * (r + 1), wo + ": Punkte stimmen nicht: " + JSON.stringify(p)); if (r < 2) await A.click("[data-a=naechstes]");
+    }
+    for (const s of wer) { await s.click("[data-a=sieger]"); pruefe(await s.evaluate(() => document.querySelectorAll("#kasten .podest canvas").length === 3), ort + ": Siegerehrung fehlt"); }
     await A.evaluate(() => { window.FLITZER.S.halt = false; window.FLITZER.menue(); }); pruefe(await bis(G, () => /Gastgeber ist weg/.test(document.getElementById("kasten").textContent)), ort + ": der Gast erfährt nicht, dass der Gastgeber weg ist");
     // falsche Nummer: klare Meldung statt endlosem Warten
     await G.click("[data-a=nRein]"); await G.fill("#nEin", "1000"); pruefe(await bis(G, () => /1000/.test(document.getElementById("nStatus").textContent) && !/Suche/.test(document.getElementById("nStatus").textContent), 30000), ort + ": keine Meldung bei falscher Nummer");

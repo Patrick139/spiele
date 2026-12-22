@@ -136,7 +136,7 @@ function starteRennen(c, fertig) {
     S.spieler = []; c.fahrer.forEach(function (f, nr) { if (f.lokal !== undefined) S.spieler[f.lokal] = neuerSpieler(nr); });
     c.fahrer.forEach(function (f, i) { f.farbe = FARBEN[i][0]; });
     var R = RENNEN.neu(c.strecke, c.fahrer, { runden: c.runden, modus: c.modus, saat: c.saat, extras: c.extras, reihe: c.reihe }); R.autos.forEach(function (a, i) { a.farbe2 = FARBEN[i][0]; a.rgb = FARBEN[i][1]; });
-    S.R = R; S.an = []; S.meld = []; S.koZeit = 0; S.gelandet = false; BILD.leeren(); UNTEN = {}; S.phase = "laden"; layout(); var zoom = Math.max.apply(null, S.an.map(function (v) { return v.zoom; })); S.B = zimmer(c.strecke, pxFuer(zoom));
+    S.R = R; S.an = []; S.meld = []; S.koZeit = 0; S.endeT = 0; BILD.leeren(); UNTEN = {}; S.phase = "laden"; layout(); var zoom = Math.max.apply(null, S.an.map(function (v) { return v.zoom; })); S.B = zimmer(c.strecke, pxFuer(zoom));
     if (!S.B.gemalt) { S.B.gemalt = true; try { S.B.boden.getContext("2d").getImageData(0, 0, 1, 1); } catch (e) {} }      // erzwingt das Malen jetzt, sonst ruckelt der Start
     if (S.netz) R.melde = function (m) { NETZ.sende({ t: "e", m: m }); };
     setTimeout(function () { if (fertig) fertig(); else los(); }, Math.max(0, (S.schnellstart ? 0 : 900) - (performance.now() - seit)));      // so lange bleibt der Hinweis zum Zimmer mindestens stehen
@@ -207,7 +207,7 @@ function rechnen(dt) {
     if (R.modus === "ko" && R.phase === "lauf" && R.koWarte <= 0) { S.koZeit += dt; RENNEN.koPruefen(R, koSicht(S.an[0])); }
     S.meld.forEach(function (m) { m.t += dt; }); S.meld = S.meld.filter(function (m) { return m.t < m.dauer; });
     if (S.phase === "rennen") motoren(R); if (S.lernen > 0 && R.t > 0) { S.lernen -= dt; if (S.spieler.some(function (sp) { return sp.finger && Math.hypot(sp.finger.x - sp.finger.ox, sp.finger.y - sp.finger.oy) > 20; }) && R.t > 3) { S.lernen = 0; E.gelernt = true; merke(); } }
-    if (S.endeT > 0) { S.endeT -= dt; if (S.endeT <= 0) { S.endeT = 0; rennenAus(); } }
+    if (S.endeT > 0) { S.endeT -= dt; if (S.endeT <= 0) { S.endeT = 0; if (S.phase === "rennen") rennenAus(); } }
   }
 }
 function motoren(R) { S.spieler.forEach(function (sp, i) { var a = R.autos[sp.nr], an = !a.raus && a.fall <= 0 && !a.fertig; TON.motor(i, a.fz.id, Math.abs(a.tempo) + (a.turbo > 0 ? 90 : 0), an ? (R.phase === "zahl" ? 0.25 : a.eing.gas) : 0, an ? 1 / Math.sqrt(S.spieler.length) : 0); }); }
@@ -254,7 +254,7 @@ function clampTitel() { return klemm(S.h * 0.26, 150, 240) * 0.62; }
 
 // ---------- Ende eines Rennens ----------
 function rennenAus() {
-  if (S.netz && NETZ.rolle === "gast") { S.netz.warteEnde = 6; return; }                                      // das Ergebnis kommt vom Gastgeber
+  if (S.netz && NETZ.rolle === "gast") { if (S.phase === "rennen") S.netz.warteEnde = 6; return; }                                      // das Ergebnis kommt vom Gastgeber
   var R = S.R, rang = RENNEN.rangliste(R); if (R.modus === "ko") rang = R.autos.slice().sort(function (a, b) { return b.punkte - a.punkte || a.platz - b.platz; });
   var P = S.pokal, l = rang.map(function (a, k) { if (P) P.punkte[a.nr] += PUNKTE[k] || 0; return { nr: a.nr, zeit: a.zeit, punkte: P ? P.punkte[a.nr] : a.punkte, plus: P ? PUNKTE[k] || 0 : 0 }; });
   if (S.netz) NETZ.sende({ t: "ende", l: l, pokal: P ? { i: P.i, n: P.liste.length, punkte: P.punkte } : null }); ergebnis(l);
