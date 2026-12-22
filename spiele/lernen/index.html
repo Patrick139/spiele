@@ -121,6 +121,7 @@
   @media (min-width: 561px) { .karten:not(.klein) { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 700px; } .karten:not(.klein) .karte { min-height: 170px; } }
   .karten.klein .karte { min-height: 112px; padding: 10px 6px; } .karten.klein .karte .bild { font-size: 38px; } .karten.klein .karte b { font-size: 15px; }
   .karten.klein .karte .buchst { height: 30px; }
+  .karten.klein.zwei { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 460px; }
   .mini-m { display: inline-block; width: 64px; vertical-align: bottom; }
   #kEinst { padding: 10px 14px; }
   @media (max-width: 560px) {
@@ -425,8 +426,9 @@
     <button class="karte gruen" id="kRechnen"><span class="bild">🍎+🍎</span><b>Rechnen</b><small class="sterne" data-spiel="rechnen"></small></button>
   </div>
   <h2 class="leicht">Für Große</h2>
-  <div class="karten klein">
-    <button class="karte tuerkis" id="kLinux" style="grid-column: 2"><span class="bild">🐧</span><b>Linux</b><small>Terminal und Fedora</small></button>
+  <div class="karten klein zwei">
+    <button class="karte tuerkis" id="kLinux"><span class="bild">🐧</span><b>Linux</b><small>Terminal und Fedora</small></button>
+    <button class="karte blau" id="kSegeln"><span class="bild">⛵</span><b>Segeln</b><small>Knoten, Vorrang, Manöver</small></button>
   </div>
   <p class="hinweis" id="stimmeHinweis"></p>
 </section>

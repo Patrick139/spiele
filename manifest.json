@@ -1,7 +1,7 @@
 {
   "name": "Spielesammlung",
   "short_name": "Spiele",
-  "description": "Spielen, lernen, Musik machen: Tetris zu zweit, Lernecke für Kinder, Koreanisch, Linux, Klavier, Gitarre, Liederbuch. Ohne Werbung, auch ohne Internet.",
+  "description": "Spielen, lernen, Musik machen: Tetris zu zweit, Lernecke für Kinder, Koreanisch, Linux, Segeln, Klavier, Gitarre, Liederbuch. Ohne Werbung, auch ohne Internet.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
