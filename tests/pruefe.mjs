@@ -15,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { flitzerRegeln } from "./flitzer_regeln.mjs";                          // Mini-Flitzer: Strecken, Rennen der Computer, Extras
 
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lies = p => fs.readFileSync(path.join(WURZEL, p), "utf8");
@@ -79,6 +80,9 @@ seiten.forEach(s => {
     }
   }
 }
+
+// ---------- Mini-Flitzer (eigene Datei) ----------
+console.log(flitzerRegeln(lies, melde));
 
 // ---------- 4. Lieder ----------
 {
