@@ -11,7 +11,7 @@ import { chromium } from "playwright";
 import { vermittlerStarten } from "./vermittler.mjs";
 
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const ART = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".mp3": "audio/mpeg" };
+const ART = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".mp3": "audio/mpeg", ".woff2": "font/woff2" };
 const server = http.createServer((anfrage, antwort) => {
   let p = decodeURIComponent(anfrage.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
   const datei = path.join(WURZEL, path.normalize(p));
@@ -284,6 +284,82 @@ const ANSPIELEN = {
     await seite.fill("#einName", "Testkind");
     pruefe(await seite.evaluate(() => window.LERNEN.name() === "Testkind" && document.querySelectorAll("#einStufen .stufen-zeile").length === 5), wo + ": Kinderecke, Einstellungen: Name oder Stufenliste fehlt");
     await seite.click("#einstellungen .heim"); await seite.click("#hubMampfi");
+    // Mampfis Bücher: Regal, jedes Buch von vorne bis hinten, Wort und Bild antippen, vorlesen, Rätsel mit Fehler und Nachschauen, Stern
+    await seite.evaluate(() => { window._gesagt = []; window.STIMME.sag = (t, spr, wort) => { window._gesagt.push(spr + ":" + t); if (wort) wort(0); return Promise.resolve(); }; return Promise.all([document.fonts.load("20px Andika"), document.fonts.load("700 20px Andika")]); });
+    // Doppeltipp auf den Pfeil blättert nur eine Seite; danach ohne Wartezeit weiter
+    pruefe(await seite.evaluate(() => { const B = window.BUCH; B.regal(); B.oeffne("drache", 3); B.vor(); B.vor(); const nr = B.nr; B.halt(); B.PAUSE = 0; window.LERNEN.schreib("buecher", {}); document.querySelector("#buRegal").click(); document.querySelector("#regal .heim").click(); return nr; }) === 4, wo + ": Bücher, Doppeltipp überspringt eine Seite");
+    await seite.click("#kBuecher");
+    const buecher = await seite.evaluate(() => [...document.querySelectorAll("#rgBuecher .rg-buch")].map(b => b.getAttribute("data-buch")));
+    pruefe(buecher.length >= 4 && await seite.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), wo + ": Bücher, Regal unvollständig oder zu breit (" + buecher + ")");
+    pruefe(await seite.evaluate(() => document.fonts.check("20px Andika") && document.fonts.check("700 20px Andika")), wo + ": Bücher, Schrift Andika wird nicht geladen");
+    for (const id of buecher) {
+      await tippe('#rgBuecher [data-buch="' + id + '"]');
+      for (let nr = 1; nr <= 15; nr++) {
+        const f = await seite.evaluate(async nr => {
+          const B = window.BUCH, s = B.blatt, aus = [], r = s.getBoundingClientRect(), warte = ms => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, ms)));
+          if (B.nr !== nr) aus.push("steht auf Seite " + B.nr);
+          if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) aus.push("Inhalt ragt über die Seite (" + s.scrollWidth + "x" + s.scrollHeight + " statt " + s.clientWidth + "x" + s.clientHeight + ")");
+          s.querySelectorAll(".bs-text p, .bt").forEach(p => { if (p.getBoundingClientRect().height > 1.9 * parseFloat(getComputedStyle(p).fontSize)) aus.push("Zeile bricht um: " + p.textContent); });
+          const b = s.querySelector(".bild"); if (b) { const q = b.getBoundingClientRect(); if (q.width < 120 || q.height < 90 || q.left < r.left - 1 || q.right > r.right + 1) aus.push("Bild fehlt oder sitzt falsch"); }
+          if (nr >= 3 && nr <= 14) {
+            // letztes Wort antippen: genau dieses Wort wird gesagt, die Silben stehen darüber und ganz im Bild
+            const w = [...s.querySelectorAll(".w")].filter(x => x.getAttribute("data-sag")).pop(); window._gesagt = []; w.click();
+            const l = document.getElementById("buLupe"), q = l.getBoundingClientRect();
+            if (window._gesagt.join() !== "de:" + w.getAttribute("data-sag") || l.textContent !== w.getAttribute("data-w") || l.querySelectorAll("span").length !== w.querySelectorAll("i").length) aus.push("Wort antippen: " + w.textContent + " -> " + window._gesagt);
+            if (q.left < 0 || q.right > window.innerWidth + 1 || q.top < 0) aus.push("Silbenfeld ragt hinaus: " + w.textContent);
+            b.click(); if (!b.classList.contains("los")) aus.push("Bild reagiert nicht");
+            // vorlesen: alles außer den reinen Geräuschen, danach ist der Knopf wieder aus
+            window._gesagt = []; document.getElementById("buHoeren").click(); for (let i = 0; i < 200 && B.liest; i++) await warte(5);
+            const soll = [...s.querySelectorAll(".w")].map(x => x.getAttribute("data-sag")).filter(Boolean).join(" "), ist = window._gesagt.map(x => x.slice(3)).join(" ").replace(/[.,!?:]/g, "");
+            if (B.liest || ist !== soll) aus.push("Vorlesen: „" + ist + "“ statt „" + soll + "“");
+          }
+          return aus;
+        }, nr);
+        f.forEach(t => pruefe(false, wo + ": Buch " + id + ", Seite " + nr + ": " + t));
+        if (nr < 15) { if (nr % 2) await tippe("#buVor"); else await seite.keyboard.press("ArrowRight"); await seite.waitForTimeout(60); }
+      }
+      const r = await seite.evaluate(async () => {
+        const B = window.BUCH, warte = ms => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, ms))), q = x => B.blatt.querySelector(x), vorher = window.LERNEN.sterne().lesen || 0, aus = [];
+        q('.br-wahl[data-k="2"] .br-tipp').click(); const nach = q(".br-nach"); if (!nach) return ["kein Hinweis zum Nachschauen"];
+        nach.click(); await warte(60); if (B.nr !== B.b.raetsel[0][4] + 2 || document.getElementById("buRaetsel").classList.contains("weg")) aus.push("Nachschauen führt auf Seite " + B.nr);
+        document.getElementById("buRaetsel").click(); await warte(60); if (B.nr !== 15 || B.frage !== 0) aus.push("Rückweg zum Rätsel stimmt nicht");
+        for (let i = 0; i < 3; i++) { q('.br-wahl[data-k="1"] .br-tipp').click(); for (let k = 0; k < 80 && B.frage <= i || (k < 80 && B.fertig && i < 2); k++) await warte(5); }
+        for (let k = 0; k < 80 && document.getElementById("belohnung").classList.contains("weg"); k++) await warte(5);
+        if (document.getElementById("belohnung").classList.contains("weg") || (window.LERNEN.sterne().lesen || 0) !== vorher + 1 || B.stand()[B.b.id].n < 1 || document.body.classList.contains("im-buch")) aus.push("kein Stern nach dem Rätsel");
+        return aus;
+      });
+      r.forEach(t => pruefe(false, wo + ": Buch " + id + ", Rätsel: " + t));
+      await tippe("#beNochmal"); await seite.waitForTimeout(60);
+    }
+    // Lesezeichen, Wischen, Silbenfarben
+    const buch = await seite.evaluate(async () => { const B = window.BUCH, warte = ms => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, ms))), aus = [], e = document.getElementById("buBuehne");
+      B.oeffne("drache", 5); const zieh = (a, b) => { const o = (x, t) => e.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: 300, bubbles: true })); o(a, "pointerdown"); o(b, "pointerup"); };
+      zieh(300, 180); await warte(60); if (B.nr !== 6) aus.push("Wischen nach links blättert nicht vor"); zieh(100, 260); await warte(60); if (B.nr !== 5) aus.push("Wischen nach rechts blättert nicht zurück");
+      const f = () => { const i = B.blatt.querySelectorAll(".bs-text .w i"), l = [...i].find(x => x.nextElementSibling); return getComputedStyle(l).color + getComputedStyle(l.nextElementSibling).color; }, ohne = f(); document.getElementById("buSilben").click(); if (f() === ohne) aus.push("Silben werden nicht gefärbt"); document.getElementById("buSilben").click(); if (f() !== ohne) aus.push("Silbenfarben gehen nicht mehr weg");
+      document.getElementById("buRegal").click(); if (!/Seite 5$/.test(document.querySelector('[data-buch="drache"] .rg-info').textContent)) aus.push("Lesezeichen fehlt im Regal"); return aus; });
+    buch.forEach(t => pruefe(false, wo + ": Bücher: " + t));
+    // Drucken: Bogen aufbauen wie beim Knopf „Drucken“, in der Druckansicht messen
+    await seite.evaluate(() => { window.print = () => { window._druck = (window._druck || 0) + 1; }; }); await seite.click("#rgDrucken");
+    for (const [art, blatt] of [["einzeln", 4], ["heft", 4]]) {
+      await seite.click('#druckwahl [name=drArt][value="' + art + '"]'); await seite.click("#drLos"); await seite.waitForTimeout(150); await seite.emulateMedia({ media: "print" });
+      const d = await seite.evaluate(() => { const aus = [], mm = 96 / 25.4; document.querySelectorAll("#druck .blatt").forEach(b => { const s = b.firstElementChild, wo = "Seite " + b.dataset.nr;
+          if (Math.abs(b.offsetWidth - 105 * mm) > 2 || Math.abs(b.offsetHeight - 148.4 * mm) > 2) aus.push(wo + " ist nicht A6"); if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) aus.push(wo + ": Inhalt ragt hinaus: " + s.textContent.slice(0, 40));
+          s.querySelectorAll(".bs-text p, .bt").forEach(p => { const g = parseFloat(getComputedStyle(p).fontSize); if (p.getBoundingClientRect().height > 1.9 * g) aus.push(wo + ", Zeile bricht um: " + p.textContent); if (g < 24) aus.push(wo + ": Schrift kleiner als 18 Punkt"); }); });
+        // Im Druck keine Maße in cqw, cqh, cqmin: Firefox setzt den Text damit falsch (Titel und Wörterseite zerfielen); .blatt legt dafür feste Millimeter fest
+        for (const r of document.querySelector('link[href*="buch.css"]').sheet.cssRules) if (r.selectorText && r.selectorText !== ".blatt" && /\dcq(w|h|min)/.test(r.cssText) && document.getElementById("druck").querySelector(r.selectorText)) aus.push("Regel " + r.selectorText + " misst im Druck mit cqw, cqh oder cqmin");
+        if (getComputedStyle(document.querySelector("#druck .blatt")).containerType !== "normal") aus.push(".blatt ist im Druck noch ein Container");
+        return { aus, bogen: document.querySelectorAll("#druck .a4").length, seiten: document.querySelectorAll("#druck .blatt").length, sonst: [...document.body.children].filter(e => e.id !== "druck" && e.offsetHeight).length, druck: window._druck }; });
+      pruefe(d.bogen === blatt * buecher.length && d.seiten === 16 * buecher.length && !d.sonst && d.druck, wo + ": Drucken (" + art + "): " + JSON.stringify(d).slice(0, 200)); d.aus.slice(0, 5).forEach(t => pruefe(false, wo + ": Drucken (" + art + "): " + t));
+      await seite.emulateMedia({ media: null });
+    }
+    // Zurück-Geste: Druckseite -> Regal, Buch -> Regal, Regal -> Übersicht; danach über den Knopf ins Regal und wieder heraus
+    const offen = () => seite.evaluate(() => document.querySelector(".schirm:not(.weg)").id), weg = [];
+    await seite.goBack(); await seite.waitForTimeout(80); weg.push(await offen()); await tippe('#rgBuecher [data-buch="sport"]'); await seite.goBack(); await seite.waitForTimeout(80); weg.push(await offen(), await seite.evaluate(() => String(document.body.classList.contains("im-buch")) + document.querySelectorAll("#druck *").length));
+    await seite.goBack(); await seite.waitForTimeout(80); weg.push(await offen()); await seite.click("#kBuecher"); await seite.click("#rgDrucken"); await seite.click("#drZurueck"); await seite.click("#regal .heim"); weg.push(await offen());
+    pruefe(weg.join() === "regal,regal,false0,hub,hub", wo + ": Bücher, Zurück-Geste führt falsch: " + weg);
+    // Strg+P: im Regal bleibt der Bogen leer (nichts wird ausgeblendet), bei offenem Buch kommt genau dieses Buch
+    pruefe(await seite.evaluate(() => { const B = window.BUCH, d = document.getElementById("druck"), r = [], stand = () => d.querySelectorAll(".a4").length + (document.body.classList.contains("druckt") ? "ja" : "nein"), strgP = () => window.dispatchEvent(new Event("beforeprint"));
+      B.regal(); strgP(); r.push(stand()); B.oeffne("sport", 5); strgP(); r.push(stand(), d.querySelector(".bt").textContent.trim()); B.halt(); B.regal(); r.push(stand()); return r.join(); }) === "0nein,4ja,Mampfi,0nein", wo + ": Bücher, Drucken mit Strg+P");
   },
   "spiele/lernen/noten/index.html": async (seite, wo) => {
     // erster Besuch: Lernweg mit sechs Leveln; ein Haken lässt sich setzen und wieder nehmen

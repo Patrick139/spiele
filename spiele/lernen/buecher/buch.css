@@ -1,0 +1,157 @@
+/* buch.css — Mampfis Bücher: Kachel, Regal, Buchseiten (Bildschirm und Druck), Bewegungen der Bilder, Druckbogen.
+   Eine Buchseite (.bs) misst alles an ihrem Rahmen (.blatt): --u und --v sind 1 % seiner Breite und Höhe, --m 1 % der kürzeren Seite. Deshalb sieht sie
+   im Regal, am Handy und auf A6 im Druck gleich aus. Im Druck sind die drei Maße feste Millimeter, denn Firefox setzt den Text mit cqw/cqh im Druck falsch.
+   Schrift: Andika von SIL (freie Schrift für Leseanfänger, OFL, siehe LIZENZ.md); ohne Ligaturen, damit „fi“ in Mampfi zwei Buchstaben bleibt. */
+@font-face { font-family: Andika; font-weight: 400; font-display: swap; src: url(andika.woff2) format("woff2"); }
+@font-face { font-family: Andika; font-weight: 700; font-display: swap; src: url(andika-fett.woff2) format("woff2"); }
+
+/* ---- Breite Kachel auf der Startseite der Lernecke ---- */
+.karte.breit { grid-column: 1 / -1; flex-direction: row; gap: 16px; min-height: 0 !important; padding: 12px 18px; --f: #ffb3a7; --d: #e07a68; }
+.karte.breit .bild { display: flex; align-items: flex-end; font-size: 50px; } .karte.breit .mini-m { width: 58px; }
+.karte.breit .text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; min-width: 0; }
+.karte.breit b { font-size: 21px; text-align: left; } .karte.breit small { min-height: 0; line-height: 1.2; }
+.karte.breit .sterne:empty { display: none; }
+@media (max-width: 560px) { .karte.breit .bild { font-size: 40px; } .karte.breit .mini-m { width: 48px; } .karte.breit b { font-size: 19px; } }
+
+/* ---- Regal ---- */
+#regal .regal-kopf { display: flex; align-items: center; gap: 14px; margin-top: 26px; }
+#rgMampfi { width: 84px; } #regal h2 { font-size: clamp(25px, 7vw, 36px); }
+.rg-buecher { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; width: 100%; max-width: 440px; }
+@media (min-width: 700px) and (orientation: portrait) { .rg-buecher { max-width: 640px; gap: 28px 34px; } .rg-info { font-size: 19px; } }
+@media (min-width: 700px) and (orientation: landscape) { .rg-buecher { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 980px; } }
+.rg-buch { position: relative; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform .12s; }
+.rg-buch:active { transform: translateY(4px) scale(.98); }
+.rg-buch .blatt { display: block; height: auto; aspect-ratio: 105 / 142; border-radius: 6px 16px 16px 6px; overflow: hidden; box-shadow: inset 9px 0 0 rgba(0, 0, 0, .10), 0 8px 0 rgba(120, 80, 20, .16), 0 14px 22px rgba(120, 80, 20, .20); }
+.rg-buch .blatt::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .16), rgba(255, 255, 255, .28) 3.5%, rgba(0, 0, 0, 0) 8%); pointer-events: none; }
+.rg-info { font-size: 15px; font-weight: 800; color: var(--sanft); padding: 3px 12px; border-radius: 999px; background: var(--karte); box-shadow: 0 3px 0 var(--rand); }
+.rg-eltern { width: 100%; max-width: 640px; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 6px; }
+
+/* ---- Buch ---- */
+body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }           /* sonst tippt ein Kind beim Blättern aus Versehen hinaus */
+#buch { overflow: hidden; gap: 10px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.bu-fort { flex: 1; height: 12px; border-radius: 6px; background: var(--rand); overflow: hidden; } .bu-fort i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--gelb-d); transition: width .3s; }
+.rund.an { background: var(--gelb); box-shadow: 0 4px 0 var(--gelb-d); }
+#buSilben { width: auto; padding: 0 14px; border-radius: 27px; font: 700 19px/1 Andika, sans-serif; } #buSilben i { font-style: normal; color: #1b5fb8; } #buSilben i + i { color: #c62f26; }
+#buBuehne { position: relative; flex: 1; width: 100%; max-width: 1180px; min-height: 0; touch-action: pan-y; perspective: 1800px; }
+.bu-nav { width: 100%; max-width: 760px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bu-nav .pfeil { width: 92px; height: 60px; border: 0; border-radius: 22px; background: var(--gelb); box-shadow: 0 5px 0 var(--gelb-d); font-size: 27px; font-weight: 900; } .bu-nav .pfeil:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--gelb-d); }
+.bu-nav #buRaetsel { border: 3px solid var(--rand); background: var(--karte); border-radius: 999px; padding: 10px 16px; font-weight: 800; font-size: 16px; }
+#buLupe { position: absolute; z-index: 9; transform: translateX(-50%); display: flex; gap: .16em; padding: .1em .42em .42em; background: #fff; border: 3px solid var(--tinte); border-radius: 18px; box-shadow: 0 5px 0 rgba(0, 0, 0, .10);
+  font: 700 clamp(34px, 9.5vmin, 58px)/1.35 Andika, sans-serif; font-variant-ligatures: none; white-space: nowrap; pointer-events: none; animation: lupeRein .16s; }
+#buLupe span { position: relative; } #buLupe span::after { content: ""; position: absolute; left: 7%; right: 7%; bottom: -.17em; height: .24em; border: .075em solid #ff8f3d; border-top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+@keyframes lupeRein { from { transform: translateX(-50%) scale(.7); opacity: 0; } }
+
+.blatt { position: relative; width: 100%; height: 100%; container-type: size; --u: 1cqw; --v: 1cqh; --m: 1cqmin; }
+.bs { position: absolute; inset: 0; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); font-family: Andika, ui-rounded, system-ui, sans-serif; font-variant-ligatures: none; color: #2b2233; background: #fffdf7; --rb: calc(4.2 * var(--u)); padding: var(--rb); text-align: left;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#buBlatt > .bs { border-radius: 24px; box-shadow: 0 1px 0 #efe2c8, 4px 5px 0 #fff7e4, 4px 6px 0 #e2d2b0, 0 14px 26px rgba(120, 80, 20, .16); }
+.bs .bild { position: relative; overflow: hidden; border-radius: calc(4 * var(--u)); } .bs .bild svg { display: block; width: 100%; height: 100%; font-family: Andika, sans-serif; }
+#buBlatt .bild { cursor: pointer; }
+.bs-nr { justify-self: center; font-size: calc(3.6 * var(--u)); line-height: 1; font-weight: 700; color: #8a7a63; }
+.bs h3 { margin: 0; font-size: calc(7 * var(--u)); line-height: 1.25; }
+.w { cursor: pointer; border-radius: .22em; } .w i { font-style: normal; } .w.laut { font-weight: 700; color: #d9481c; }
+#buBlatt .w.satz { background: #fff0b8; box-shadow: 0 0 0 .08em #fff0b8; } #buBlatt .w.an, #buBlatt .w.jetzt { background: #ffd95e; box-shadow: 0 0 0 .1em #ffd95e; }
+.silben .bs-text .w i:nth-child(odd), .silben .bw .w i:nth-child(odd), .silben .br-frage .w i:nth-child(odd), .silben .br-gross .w i:nth-child(odd), .silben .br-wahl .w i:nth-child(odd) { color: #1b5fb8; }
+.silben .bs-text .w i:nth-child(even), .silben .bw .w i:nth-child(even), .silben .br-frage .w i:nth-child(even), .silben .br-gross .w i:nth-child(even), .silben .br-wahl .w i:nth-child(even) { color: #c62f26; }
+
+/* Geschichte: Bild oben, Text darunter. Höchstens fünf Zeilen, die breiteste passt gerade in eine Zeile (--fs) */
+.bs-szene { grid-template-rows: auto minmax(0, 1fr) auto; }
+.bs-szene .bild { justify-self: center; width: min(100%, 68 * var(--v)); aspect-ratio: 5 / 4; }
+.bs-szene { --fs: min(7.4 * var(--u), (95 * var(--v) - min(74 * var(--u), 55 * var(--v))) / 8.1); }
+.bs-text { align-self: center; padding: 0 calc(1.2 * var(--u)); font-size: var(--fs); line-height: 1.5; } .bs-text p { margin: 0; }
+@container (min-aspect-ratio: 6/5) {                                                     /* breit (Tablet quer, PC): Bild links, Text rechts, wie ein offenes Buch */
+  .bs { --rb: 2.2cqw; }
+  .bs-szene { grid-template-columns: 50cqw minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 3.4cqw; --fs: min(3.3cqw, 10.4cqh); }
+  .bs-szene .bild { grid-row: 1 / 3; align-self: center; justify-self: stretch; width: auto; max-height: 100%; border-radius: 2cqw; }
+  .bs-szene .bs-nr, .bs-woerter .bs-nr { font-size: 1.9cqw; justify-self: end; }
+  .bs-szene::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50cqw + 2.5cqw); width: 2.8cqw; background: linear-gradient(90deg, transparent, rgba(120, 90, 40, .13) 48%, rgba(120, 90, 40, .05) 54%, transparent); pointer-events: none; }
+}
+
+/* Titel */
+.bs-titel { background: var(--f); grid-template-rows: auto auto auto; align-content: space-evenly; gap: calc(2 * var(--m)); justify-items: center; align-items: center; }
+.bt-schild { background: #fffdf7; border-radius: calc(5 * var(--m)); padding: calc(1.4 * var(--m)) calc(6 * var(--m)) calc(2 * var(--m)); box-shadow: 0 var(--m) 0 var(--f2); text-align: center; max-width: 100%; } .bt { font-weight: 700; font-size: min(10.4 * var(--u), 9 * var(--v)); line-height: 1.22; white-space: nowrap; }
+.bs-titel .bild { width: min(100%, 78 * var(--v)); aspect-ratio: 5 / 4; box-shadow: 0 0 0 calc(1.3 * var(--m)) #fffdf7; border-radius: calc(5 * var(--m)); max-height: 100%; } .bt-fuss { font-weight: 700; font-size: calc(4.8 * var(--m)); line-height: 1.3; color: var(--f2); background: #fffdf7; border-radius: 99px; padding: 0 calc(5 * var(--m)) calc(.3 * var(--m)); }
+
+/* Das kommt vor: sechs Wörter mit Bild */
+.bs-woerter { grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; gap: calc(1.6 * var(--m)); } .bs-woerter h3 { font-size: calc(7 * var(--m)); }
+.bw-gitter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: calc(2 * var(--m)) calc(3 * var(--m)); width: 100%; height: 100%; min-height: 0; }
+.bw { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; background: #fff4da; border-radius: calc(4 * var(--m)); padding: var(--m) var(--m) calc(1.4 * var(--m)); } .bw-bild { flex: 1; min-height: 0; width: 100%; } .bw-bild svg { display: block; width: 100%; height: 100%; }
+.bw p { margin: 0; font-size: calc(7 * var(--m)); line-height: 1.25; } #buBlatt .bw-bild { cursor: pointer; }
+.bw-bild svg { overflow: visible; }
+.bw-name { font-size: calc(4.8 * var(--m)); line-height: 1.4; white-space: nowrap; } .bw-name b:empty { display: inline-block; width: calc(40 * var(--u)); border-bottom: calc(.3 * var(--u)) solid #8a7a63; height: 1em; }
+@container (min-aspect-ratio: 6/5) { .bw-gitter { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); } }
+
+/* Leserätsel am Bildschirm */
+.bs-raetsel { justify-items: center; }
+#buBlatt .bs-raetsel { grid-template-rows: auto auto auto auto auto; align-content: space-evenly; gap: 6px; } #buBlatt .bs-raetsel h3 { font-size: clamp(22px, 5.6cqmin, 36px); color: #8a7a63; }
+.br-punkte { display: flex; gap: 10px; } .br-punkte span { width: 16px; height: 16px; border-radius: 50%; background: var(--rand); } .br-punkte .voll { background: var(--gelb-d); }
+.br-gross { margin: 0; text-align: center; font-size: clamp(26px, 7.4cqmin, 46px); line-height: 1.35; }
+.br-knoepfe { display: grid; gap: 14px; width: min(100%, 560px); } .br-wahl { display: flex; gap: 10px; align-items: stretch; }
+.br-tipp { flex: 1; min-height: 66px; padding: 6px 16px; border: 3px solid var(--rand); border-radius: 22px; background: #fff; box-shadow: 0 5px 0 var(--rand); font: 400 clamp(24px, 6.6cqmin, 38px)/1.25 Andika, sans-serif; font-variant-ligatures: none; }
+.br-ohr { width: 56px; border: 0; background: none; font-size: 24px; opacity: .75; }
+.br-tipp:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--rand); } .br-wahl.richtig .br-tipp { background: #dff7cf; border-color: var(--gut-d); box-shadow: 0 5px 0 var(--gut-d); animation: huepf .5s; } .br-wahl.falsch .br-tipp { opacity: .4; animation: wackel .4s; }
+.br-hilfe { min-height: 54px; } .br-nach { border: 3px solid var(--gelb-d); background: var(--gelb); border-radius: 999px; padding: 10px 18px; font: 700 19px/1.2 Andika, sans-serif; color: inherit; }
+
+/* Umblättern: das Blatt klappt am Rücken weg */
+.weg-klappen { transform-origin: 0 50%; animation: klappWeg .42s cubic-bezier(.45, .05, .75, .6) forwards; pointer-events: none; backface-visibility: hidden; } .her-klappen { transform-origin: 0 50%; animation: klappWeg .42s cubic-bezier(.25, .4, .55, .95) reverse; backface-visibility: hidden; }
+@keyframes klappWeg { to { transform: rotateY(-96deg); filter: brightness(.86); } }
+
+/* Hinweis, dass man das Bild antippen kann (nur bis zum ersten Mal) */
+.bild.tippen::after { content: "👆"; position: absolute; right: 3%; bottom: 4%; font-size: 34px; line-height: 1; animation: tippHand 1.2s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3)); }
+@keyframes tippHand { 50% { transform: translateY(-9px) scale(1.12); } }
+@media (orientation: landscape) and (max-height: 520px) {                                /* Handy quer: Pfeile neben das Buch */
+  #buch { padding: 6px 74px; gap: 5px; } #buch .rund { width: 42px; height: 42px; font-size: 20px; } #buch #buSilben { width: auto; padding: 0 10px; font-size: 15px; } #buBlatt > .bs { border-radius: 14px; }
+  .bu-nav { position: absolute; left: 0; right: 0; bottom: 10px; max-width: none; padding: 0 6px; pointer-events: none; } .bu-nav > * { pointer-events: auto; } .bu-nav .pfeil { width: 60px; }
+  .bs-raetsel h3, .br-punkte { display: none; } .br-knoepfe { gap: 7px; } .br-tipp { min-height: 46px; } .br-hilfe { min-height: 0; }
+}
+
+/* ---- Bewegungen beim Antippen: Das Bild macht, was im Text steht. Klassen a-… sitzen auf den Gruppen im SVG (Maße in Bildeinheiten, 400 x 320) ---- */
+.bild svg [class^="a-"] { transform-box: fill-box; transform-origin: 50% 100%; }
+.bild.los .a-huepf { animation: bHuepf .5s ease-in-out 3; } .bild.los .a-huepf2 { animation: bHuepf .5s ease-in-out .18s 3; } @keyframes bHuepf { 45% { transform: translateY(-22px) scale(.98, 1.03); } }
+.bild.los .a-wackel { animation: bWackel .45s ease-in-out 3; } @keyframes bWackel { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.bild.los .a-lach { animation: bLach .22s ease-in-out 6; } @keyframes bLach { 50% { transform: translateY(-6px) scale(1.02, .98); } }
+.bild.los .a-klopf { animation: bKlopf .24s ease-in-out 3; } @keyframes bKlopf { 50% { transform: translateY(-13px); } }
+.bild.los .a-klopfen { transform-origin: 0 75%; animation: bKlopfen .24s ease-in 3; } @keyframes bKlopfen { 40% { transform: rotate(-26deg); } }
+.bild.los .a-plopp { animation: bPlopp .7s cubic-bezier(.4, 0, .8, .5) 1; } @keyframes bPlopp { 0% { transform: translateY(-110px) rotate(-14deg); } 55% { transform: none; } 68% { transform: scale(1.06, .88); } 82% { transform: translateY(-6px); } }
+.bild.los .a-zitter { animation: bZitter .11s linear 12; } @keyframes bZitter { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.bild.los .a-blitz { transform-origin: 50% 50%; animation: bBlitz .36s ease-out 3; } @keyframes bBlitz { 0% { transform: scale(.4); opacity: 0; } 40% { opacity: 1; } }
+.bild.los .a-staub { animation: bStaub .7s ease-out .25s 1 backwards; } @keyframes bStaub { 0% { transform: scale(.1); opacity: 0; } 50% { transform: scale(1.35); opacity: 1; } }
+.bild.los .a-plumps { animation: bPlumps .8s cubic-bezier(.5, 0, .9, .6) 1; } @keyframes bPlumps { 0% { transform: translateY(-74px) rotate(-7deg); } 40% { transform: none; } 52% { transform: scale(1.09, .86); } 70% { transform: scale(.98, 1.04) translateY(-7px); } }
+.bild.los .a-dreh { transform-origin: 50% 50%; animation: bDreh .6s ease-in-out 3; } @keyframes bDreh { 25% { transform: rotate(-9deg) translateX(-7px); } 75% { transform: rotate(9deg) translateX(7px); } }
+.bild.los .a-steig { animation: bSteig .95s ease-in 2; } @keyframes bSteig { 0% { transform: translateY(18px) scale(.75); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-46px) scale(1.08); opacity: 0; } }
+.bild.los .a-stampf { animation: bStampf .36s cubic-bezier(.3, 0, .9, .6) 3; } @keyframes bStampf { 40% { transform: translateY(-24px); } 88% { transform: none; } 94% { transform: scale(1.05, .94); } }
+.bild.los .a-beben { animation: bBeben .12s linear 9; } @keyframes bBeben { 0%, 100% { transform: scale(1.03); } 25% { transform: translate(-3px, 4px) scale(1.03); } 75% { transform: translate(3px, -4px) scale(1.03); } }
+.bild.los .a-schaukel { transform-origin: 40% 0; animation: bSchaukel .8s ease-in-out 2; } @keyframes bSchaukel { 25% { transform: rotate(8deg); } 75% { transform: rotate(-8deg); } }
+.bild.los .a-schaukeln { transform-origin: 50% 80%; animation: bSchaukeln .8s ease-in-out 2; } @keyframes bSchaukeln { 25% { transform: rotate(-4deg) translateY(-5px); } 75% { transform: rotate(4deg) translateY(3px); } }
+.bild.los .a-atmen { animation: bAtmen .95s ease-in-out 2; } @keyframes bAtmen { 50% { transform: scale(1.02, 1.07); } }
+.bild.los .a-schmelz { animation: bSchmelz 1.7s ease-in-out 1; } @keyframes bSchmelz { 50% { transform: scale(1.08, .84); } }
+.bild.los .a-tropf { animation: bTropf .5s ease-in 3; } @keyframes bTropf { 0% { transform: translateY(-12px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(24px); opacity: .1; } }
+.bild.los .a-platsch { animation: bPlatsch .7s ease-out .15s 1 backwards; } @keyframes bPlatsch { 0% { transform: scale(.7, .05); } 55% { transform: scale(1.06, 1.16); } }
+.bild.los .a-saus { transform-origin: 50% 50%; animation: bSaus 1.1s cubic-bezier(.2, .7, .3, 1) 1; } @keyframes bSaus { 0% { transform: translate(-300px, 90px) rotate(-200deg) scale(.7); } }
+.bild.los .a-rutsch { transform-origin: 50% 50%; animation: bRutsch .9s ease-out 1; } @keyframes bRutsch { 0% { transform: translate(-150px, -84px) rotate(-14deg); } }
+.bild.los .a-zappel { animation: bZappel .3s ease-in-out 5; } @keyframes bZappel { 25% { transform: translateY(-9px) rotate(-5deg); } 75% { transform: translateY(5px) rotate(5deg); } }
+.bild.los .a-schwimm { animation: bSchwimm .75s ease-in-out 2; } @keyframes bSchwimm { 50% { transform: translateY(-9px) scale(1.04, .98); } }
+.bild.los .a-schnauf { animation: bSchnauf .42s ease-in-out 3; } @keyframes bSchnauf { 50% { transform: scale(1.05, .94); } }
+.bild.los .a-kick { transform-origin: 50% 50%; animation: bKick .7s cubic-bezier(.2, .7, .4, 1) 1; } @keyframes bKick { 0% { transform: translate(-62px, 52px) rotate(-420deg); } }
+.bild.los .a-ruelps { animation: bRuelps .8s ease-out 1; } @keyframes bRuelps { 20% { transform: scale(1.12, .88); } 45% { transform: scale(.95, 1.07); } 65% { transform: scale(1.03, .97); } }
+.bild.los .a-guck { animation: bGuck .7s ease-in-out 2; } @keyframes bGuck { 30%, 45% { transform: translateX(-5px); } 70%, 85% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .weg-klappen, .her-klappen { animation-duration: .01s; } .bild.los svg [class^="a-"] { animation-iteration-count: 1; } }
+
+/* ---- Drucken ---- */
+#druck { display: none; }
+#druckwahl .schritte { margin: 6px 0 4px; padding-left: 22px; font-size: 15px; line-height: 1.45; } #drLos { background: var(--gelb); border-color: var(--gelb-d); } #drLos:disabled { opacity: .4; } #drZahl { font-weight: 800; }
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+  body.druckt > *:not(#druck) { display: none !important; }
+  body.druckt #druck { display: block; }
+}
+.a4 { position: relative; width: 210mm; height: 296.8mm; display: grid; grid-template: repeat(2, 148.4mm) / repeat(2, 105mm); overflow: hidden; break-after: page; break-inside: avoid; background: #fff; }
+.druck .a4:last-child { break-after: auto; }
+.druck .blatt { width: 105mm; height: 148.4mm; container-type: normal; --u: 1.05mm; --v: 1.484mm; --m: 1.05mm; } .druck .bs { --rb: 7.5mm; background: #fff; padding-bottom: 6mm; } .druck .bs-titel { inset: 6mm; padding: 5mm; border-radius: 6mm; background: var(--f); } .druck .bt { font-size: calc(8.9 * var(--u)); }
+.druck .bs-szene { --fs: 20pt; } .druck .bs-szene .bild { border-radius: 4mm; } .druck .bs-nr { font-size: 9.5pt; } .druck .w.laut { color: #c8401a; }
+.schnitt { position: absolute; } .schnitt.quer { left: 0; right: 0; top: 50%; border-top: .25mm dashed #b9b2a6; } .schnitt.laengs { top: 0; bottom: 0; left: 50%; border-left: .25mm dashed #b9b2a6; } .heft .schnitt.laengs { border-left: .2mm dotted #d5cfc4; }
+.bs-raetsel .br-alle { display: flex; flex-direction: column; justify-content: space-around; width: 100%; } .druck .bs-raetsel { grid-template-rows: auto minmax(0, 1fr) auto; } .br-frage p { margin: 0 0 1mm; font-size: 16pt; line-height: 1.3; font-weight: 700; }
+.br-antwort { display: flex; align-items: center; gap: 3mm; font-size: 16pt; line-height: 1.5; padding-left: 2mm; } .br-kasten { width: 4.6mm; height: 4.6mm; border: .5mm solid #2b2233; border-radius: 1mm; flex: none; }
+.bs-rueck { grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 2.4mm; justify-items: center; } .druck .bs-rueck h3 { font-size: 15pt; text-align: center; font-weight: 700; text-wrap: balance; } .druck .bs-rueck .w { color: inherit; } .bk-rahmen { width: 100%; height: 100%; border: .7mm dashed var(--f2); border-radius: 5mm; box-sizing: border-box; }
+.bs-rueck p { margin: 0; font-size: 13pt; } .bk-sterne { display: flex; gap: 3mm; } .bk-sterne svg { width: 12mm; height: 12mm; }

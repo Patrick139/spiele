@@ -8,6 +8,8 @@
 //   5. Koreanisch: Kennungen eindeutig, zu jedem Eintrag eine Tondatei, Grammatikseiten passen zu den Lektionen
 //   6. Lernecke für Kinder: Wörter mit der eigenen Schrift schreibbar, Silben passen zu den Wörtern, Rechen- und Zählaufgaben jeder Stufe
 //      bleiben in ihrem Zahlenraum und haben genau eine richtige Antwort, Sätze in Deutsch und Englisch vollständig, Mampfis Geschenke
+//      Mampfis Bücher: Aufbau (zwölf Seiten, sechs Wörter, drei Rätselfragen), Regeln für Leseanfänger (Länge von Seiten, Zeilen und Sätzen),
+//      Silben vollständig und überall gleich getrennt, Bilder sauberes SVG, Druckbogen des Hefts in der richtigen Reihenfolge
 //   7. Linux: Kennungen eindeutig, Beispiele und Erklärungen im Quiz eindeutig, jede Mission des Übungsterminals geht mit ihren
 //      Musterlösungen Schritt für Schritt auf
 // Mit --sw wird die Liste in sw.js neu geschrieben und VERSION um eins erhöht (nach dem Anlegen oder Löschen von Dateien).
@@ -259,6 +261,61 @@ seiten.forEach(s => {
     if (!plaetze.includes(s.slot) || !s.de || !s.en || !s.blick || !(s.slot === "farbe" ? s.farbe && s.farbe.k : s.svg)) melde(wo, "mampfi.js: Geschenk " + s.id + " ist unvollständig (slot, de, en, blick, svg oder farbe)");
   });
   console.log("Lernecke: " + B.KONZEPTE.length + " Wörter (" + B.SILBEN.length + " mit Silben), " + M.SACHEN.length + " Geschenke für Mampfi, Aufgaben aller Stufen durchgerechnet");
+}
+
+// ---------- 6b. Mampfis Bücher ----------
+{
+  const ord = "spiele/lernen/buecher/", wo = "Bücher", k = { window: {}, Promise, setTimeout, LERNEN: { lies: (n, std) => std, name: () => "" } }; vm.createContext(k);
+  const seite = lies("spiele/lernen/index.html"), folge = [...seite.matchAll(/<script src="buecher\/([^"]+)"/g)].map(x => x[1]);
+  dateien.filter(d => d.startsWith(ord) && d.endsWith(".js")).forEach(d => { if (!folge.includes(d.slice(ord.length))) melde(wo, "nicht in spiele/lernen/index.html eingebunden: " + d); });
+  vm.runInContext(lies("spiele/lernen/js/stimme.js"), k); folge.forEach(d => vm.runInContext(lies(ord + d), k, { filename: d }));
+  vm.runInContext("this.L = BUECHER; this.B = BUCH; this.K = KLANG; this.T = TOENE;", k);
+  const { L, B, K, T } = k, ids = {}, getrennt = {}, VOKALE = /(?:aa|ai|au|äu|ee|ei|eu|ie|oi|oo|ui|[aeiouäöüy])/g; let woerter = 0, saetze = 0;
+  // Jede Silbe hat genau einen Vokal oder Zwielaut (Lautwörter ohne Vokal wie „CHRRR“ ausgenommen); dasselbe Wort ist überall gleich getrennt
+  const silben = (w, ort) => {
+    const t = w.silben.map(s => s.toLowerCase().replace(/([aeiouäöü])\1{2,}/g, "$1")), wort = t.join(""), form = t.join("-");
+    if (!w.rein || !/[aeiouäöüy]/.test(wort) || /^i+h$/.test(wort)) return;
+    if (t.some(s => (s.match(VOKALE) || []).length !== 1)) melde(wo, ort + ": Silben prüfen: „" + form + "“");
+    if (getrennt[wort] && getrennt[wort] !== form) melde(wo, ort + ": „" + form + "“ ist anderswo „" + getrennt[wort] + "“ getrennt"); getrennt[wort] = form;
+  };
+  const zeile = (z, ort) => {
+    if (z !== z.trim() || / {2}/.test(z) || /-( |$)|(^| )-|--/.test(z)) melde(wo, ort + ": Leerzeichen oder Silbenstrich falsch: „" + z + "“");
+    if (/[^A-Za-zÄÖÜäöüß0-9 .,:!?…„“-]/.test(z)) melde(wo, ort + ": Zeichen, das im Buch nicht vorgesehen ist: „" + z + "“");
+    const w = B.zerlege(z); w.forEach(x => silben(x, ort)); return w;
+  };
+  const svg = (h, ort) => {                                   // Tags paarig, keine Rechenreste
+    const offen = []; let m; const re = /<(\/?)([a-zA-Z]+)([^<>]*?)(\/?)>/g;
+    if (/undefined|NaN|\[object|Infinity/.test(h)) melde(wo, ort + ": Bild enthält undefined oder NaN");
+    while ((m = re.exec(h))) { if (m[1]) { if (offen.pop() !== m[2]) { melde(wo, ort + ": Bild, Tag </" + m[2] + "> passt nicht"); return; } } else if (!m[4]) offen.push(m[2]); }
+    if (offen.length) melde(wo, ort + ": Bild, Tag <" + offen.pop() + "> bleibt offen");
+  };
+  L.forEach(b => {
+    if (ids[b.id]) melde(wo, "Kennung doppelt: " + b.id); ids[b.id] = 1;
+    if (b.titel.length !== 2 || b.titel.join(" ") !== b.sagTitel || !b.farbe || !b.farbe2 || !b.malen) melde(wo, b.id + ": Titel, Farben oder Aufgabe für die Rückseite unvollständig");
+    if (b.seiten.length !== 12 || b.woerter.length !== 6 || b.raetsel.length !== 3) melde(wo, b.id + ": braucht zwölf Seiten, sechs Wörter und drei Rätselfragen (sonst geht der Druck nicht auf)");
+    svg(b.bild(), b.id + ", Titelbild"); zeile(b.malen, b.id + ", Rückseite");
+    b.woerter.forEach(w => { zeile(w[0], b.id + ", Wörter"); svg(w[1](), b.id + ", Wort " + w[0]); });
+    b.raetsel.forEach(q => { q.slice(0, 4).forEach(t => zeile(t, b.id + ", Rätsel")); if (q.length !== 5 || !(q[4] >= 1 && q[4] <= 12) || new Set(q.slice(1, 4)).size !== 3) melde(wo, b.id + ": Rätselfrage unvollständig: " + q[0]); });
+    b.seiten.forEach((s, i) => {
+      const ort = b.id + ", Seite " + (i + B.ERSTE), alle = s.text.flatMap(z => zeile(z, ort)), text = s.text.join(" "); let lang = 0;
+      if (s.text.length < 3 || s.text.length > 5) melde(wo, ort + ": drei bis fünf Zeilen");
+      s.text.forEach(z => { if (B.ohneStriche(z).length > 26) melde(wo, ort + ": Zeile zu lang (höchstens 26 Zeichen): „" + B.ohneStriche(z) + "“"); });
+      if (alle.filter(w => w.rein).length > 20) melde(wo, ort + ": mehr als 20 Wörter");
+      alle.forEach(w => { if (!w.rein) return; lang++; woerter++; if (lang > 7) melde(wo, ort + ": Satz mit mehr als 7 Wörtern"); if (/[.!?:]/.test(w.nach)) { lang = 0; saetze++; } });
+      if ((text.match(/„/g) || []).length !== (text.match(/“/g) || []).length) melde(wo, ort + ": Anführungszeichen nicht paarig");
+      if (!/[.!?…]“?$/.test(text)) melde(wo, ort + ": Satzzeichen am Ende fehlt");
+      if (!s.ton || !(K[s.ton] || T[s.ton])) melde(wo, ort + ": Geräusch unbekannt: " + s.ton);
+      const h = s.bild(); svg(h, ort); if (!/class="a-/.test(h)) melde(wo, ort + ": Beim Antippen bewegt sich nichts (keine Klasse a-…)");
+      if (b.id === "schwimmbad" && !/class="schlafi"/.test(h)) melde(wo, ort + ": Schlafi fehlt; er schläft in diesem Buch auf jedem Bild");
+    });
+  });
+  Object.values(B.LAUTE).forEach(l => { if (!(K[l.ton] || T[l.ton])) melde(wo, "LAUTE: Geräusch unbekannt: " + l.ton); });
+  // Heft: jede Seite einmal, auf jedem Streifen zusammen 17, Rückseite passend zur Vorderseite
+  const h = B.bogen("heft"), streifen = h.flatMap(s => [s.slice(0, 2), s.slice(2)]);
+  if (h.flat().slice().sort((a, b) => a - b).join() !== Array.from({ length: 16 }, (_, i) => i + 1).join() || streifen.some(s => s[0] + s[1] !== 17)) melde(wo, "Heft: Seiten fehlen oder stehen falsch nebeneinander");
+  [0, 2].forEach(i => { for (let j = 0; j < 4; j += 2) if (h[i + 1][j] !== h[i][j + 1] + 1 || h[i][j] !== h[i + 1][j + 1] + 1) melde(wo, "Heft: Vorder- und Rückseite passen nicht zusammen"); });
+  if (B.bogen("einzeln").flat().join() !== Array.from({ length: 16 }, (_, i) => i + 1).join()) melde(wo, "Einzelblätter: Reihenfolge stimmt nicht");
+  console.log("Mampfis Bücher: " + L.length + " (" + L.map(b => B.anzahl(b)).join(", ") + " Wörter), im Schnitt " + (woerter / saetze).toFixed(1) + " Wörter je Satz, " + Object.keys(getrennt).length + " verschiedene Wörter in Silben geprüft");
 }
 
 // ---------- 7. Linux ----------

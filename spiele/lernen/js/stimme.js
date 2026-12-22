@@ -38,7 +38,8 @@ var STIMME = {
   hatStimme: function (spr) { return this.an && (!this.geladen || !!this.waehle(spr)); },
 
   // Sagt den Text; das Versprechen erfuellt sich am Ende der Ansage oder spaetestens nach einer geschaetzten Sprechdauer.
-  sag: function (text, spr) {
+  // beiWort (optional) wird mit der Stelle im Text gerufen, sobald ein Wort drankommt; nicht jedes Geraet meldet das.
+  sag: function (text, spr, beiWort) {
     var self = this;
     return new Promise(function (ok) {
       var fertig = false, t;
@@ -52,6 +53,7 @@ var STIMME = {
         if (v) u.voice = v;
         u.rate = self.TEMPO; u.pitch = self.HOEHE;
         u.onend = ende; u.onerror = ende;
+        if (beiWort) u.onboundary = function (e) { if (!fertig && (!e.name || e.name === "word")) beiWort(e.charIndex); };
         setTimeout(function () { try { speechSynthesis.speak(u); } catch (e) { ende(); } }, 40);   // Android verschluckt sonst manchmal die Ansage direkt nach cancel()
       } catch (e) { ende(); }
     });

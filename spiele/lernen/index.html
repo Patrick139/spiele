@@ -399,6 +399,7 @@
   @keyframes fallen { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: .2 } }
   @keyframes platzen { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0 } }
 </style>
+<link rel="stylesheet" href="buecher/buch.css">
 </head>
 <body>
 
@@ -411,6 +412,7 @@
     <button class="spr" id="kEinst" aria-label="Einstellungen">⚙️</button>
   </div>
   <div class="karten">
+    <button class="karte breit" id="kBuecher"><span class="bild"><span id="buMini" class="mini-m"></span>📖</span><span class="text"><b>Mampfis Bücher</b><small>Geschichten zum Selberlesen</small><small class="sterne" data-spiel="lesen"></small></span></button>
     <button class="karte orange" id="kBauen"><span class="bild">🧩</span><span class="buchst" id="kBauenSvg"></span><b>Wörter bauen</b><small class="sterne" data-spiel="bauen"></small></button>
     <button class="karte sonne" id="kZaehlen"><span class="bild"><span id="zaMini" class="mini-m"></span>🔢</span><b>Mampfi zählt</b><small class="sterne" data-spiel="zaehlen"></small></button>
     <button class="karte rosa" id="kFuettern"><span class="bild"><span id="fuMini" class="mini-m"></span>🍪</span><b>Mampfi füttern</b><small class="sterne" data-spiel="fuettern"></small></button>
@@ -491,6 +493,41 @@
   <div id="uhOpt" class="optionen"></div>
 </section>
 
+<!-- Mampfis Bücher: Regal -->
+<section id="regal" class="schirm weg">
+  <div class="leiste"><button class="rund heim" aria-label="Zur Übersicht">🏠</button><div class="punkte"></div></div>
+  <div class="regal-kopf"><div id="rgMampfi"></div><h2>Mampfis Bücher</h2></div>
+  <div id="rgBuecher" class="rg-buecher"></div>
+  <div class="rg-eltern">
+    <button class="spr" id="rgDrucken">🖨️ Bücher drucken</button>
+    <p class="hinweis">Für Eltern: Zuerst selbst lesen lassen. Bleibt es an einem Wort hängen, das Wort antippen: Es wird gesagt und in Silben gezeigt. Dasselbe Buch mehrmals zu lesen macht das Lesen flüssig.</p>
+  </div>
+</section>
+
+<!-- Mampfis Bücher: ein Buch lesen -->
+<section id="buch" class="schirm weg">
+  <div class="leiste"><button class="rund" id="buRegal" aria-label="Zum Bücherregal">📚</button><div class="bu-fort"><i id="buFort"></i></div><button class="rund" id="buSilben" aria-label="Silben färben"><i>Sil</i><i>ben</i></button><button class="rund" id="buHoeren" aria-label="Seite vorlesen">🔊</button></div>
+  <div id="buBuehne"><div id="buBlatt" class="blatt"></div><div id="buLupe" class="weg"></div></div>
+  <div class="bu-nav"><button class="pfeil" id="buZurueck" aria-label="Zurückblättern">◀</button><button id="buRaetsel" class="weg">❓ Zum Rätsel</button><button class="pfeil" id="buVor" aria-label="Umblättern">▶</button></div>
+</section>
+
+<!-- Mampfis Bücher: Drucken (für Eltern) -->
+<section id="druckwahl" class="schirm weg">
+  <div class="leiste"><button class="rund" id="drZurueck" aria-label="Zum Bücherregal">📚</button><div class="punkte"></div></div>
+  <h2>Bücher drucken</h2>
+  <div class="ein-box"><h3>Welche?</h3><div id="drBuecher"></div></div>
+  <div class="ein-box">
+    <h3>Wie?</h3>
+    <label class="ein-zeile"><input type="radio" name="drArt" value="einzeln" checked><span><b>Vier Seiten auf einem Blatt</b>, der Reihe nach</span></label>
+    <label class="ein-zeile"><input type="radio" name="drArt" value="heft"><span><b>Kleines Heft</b> zum Falten und Klammern</span></label>
+    <label class="ein-zeile"><input type="checkbox" id="drSilben"><span>Silben blau und rot</span></label>
+    <p id="drEinzeln" class="hinweis links">Einseitig drucken. So lesen, oder an den Strichlinien ausschneiden und links klammern.</p>
+    <ol id="drHeft" class="schritte weg"><li>Beidseitig drucken, „an der langen Kante wenden“, Größe 100 %.</li><li>Jedes Blatt an der Strichlinie quer durchschneiden.</li><li>Die vier Streifen so stapeln, dass links von unten nach oben die Seiten 2, 4, 6 und 8 liegen.</li><li>In der Mitte falten und zweimal klammern. Fertig ist ein Heft in Postkartengröße.</li></ol>
+  </div>
+  <p id="drZahl"></p>
+  <button class="spr" id="drLos">🖨️ Drucken</button>
+</section>
+
 <!-- Einstellungen fuer Eltern -->
 <section id="einstellungen" class="schirm weg">
   <div class="leiste"><button class="rund heim" aria-label="Zur Übersicht">🏠</button><div class="punkte"></div></div>
@@ -535,8 +572,9 @@
 </section>
 
 <div id="konfetti"></div>
+<div id="druck" aria-hidden="true"></div>
 
-<!-- Klassische Skripte, keine Module. Reihenfolge: stimme -> schrift -> woerter -> mampfi -> Spiele (zaehlen nach fuettern) -> lernen (startet alles) -->
+<!-- Klassische Skripte, keine Module. Reihenfolge: stimme -> schrift -> woerter -> mampfi -> Spiele (zaehlen nach fuettern) -> Bücher (Zeichenkasten, Bücher, buch) -> lernen (startet alles) -->
 <script src="js/stimme.js"></script>
 <script src="js/schrift.js"></script>
 <script src="js/woerter.js"></script>
@@ -548,6 +586,15 @@
 <script src="js/fuettern.js"></script>
 <script src="js/zaehlen.js"></script>
 <script src="js/uhr.js"></script>
+<script src="buecher/figuren.js"></script>
+<script src="buecher/tiere.js"></script>
+<script src="buecher/dinge.js"></script>
+<script src="buecher/drache.js"></script>
+<script src="buecher/schule.js"></script>
+<script src="buecher/schwimmbad.js"></script>
+<script src="buecher/sport.js"></script>
+<script src="buecher/klang.js"></script>
+<script src="buecher/buch.js"></script>
 <script src="js/lernen.js"></script>
 <script src="../../zurueck.js"></script>
 </body>
