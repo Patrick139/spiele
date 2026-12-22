@@ -133,7 +133,7 @@ function playerTreffer(sp, schaden, z, angreifer) {
   if (angreifer && (sp.dornen || 0) > 0) schadenGegner(angreifer, sp.dornen, z, { durch: true });
   popup(z, sp.x, sp.y - 34, "-" + schaden, "#e05a5a");
   trefferFeedback(z);
-  z.blutMs = 320;                                  // roter Rand im Bild (hud.js)
+  z.blutMs = 320;                                  // roter Rand im Bild (gl_welt.js)
   if (sp.leben <= 0) { sp.leben = 0; z.tot = true; z.tode = (z.tode || 0) + 1; }
   return true;
 }

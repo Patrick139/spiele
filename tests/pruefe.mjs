@@ -5,7 +5,8 @@
 //   4. Lieder: Takte voll (Auftakt und Schlusstakt ergänzen sich), Töne auf der Gitarre spielbar (Übungen in einer Lage bleiben in dieser Lage),
 //      Stufe 1 nur Stammtöne, zu jedem Akkord ein Griff, linke Hand so lang wie die Melodie und unter ihr; der leichte Satz für die
 //      linke Hand hat höchstens zwei Töne zugleich und liegt in jedem Augenblick unter dem Melodieton, der gerade klingt
-//   5. Koreanisch: Kennungen eindeutig, zu jedem Eintrag eine Tondatei, Grammatikseiten passen zu den Lektionen
+//   5. Koreanisch: Kennungen eindeutig, zu jedem Eintrag eine Tondatei, Grammatikseiten passen zu den Lektionen, jede Regel hat einen Bauplan und
+//      genau eine Zweckgruppe, zu jeder Lektion ein Gespräch mit zwei falschen Antworten je Zeile, Verbformen stimmen mit einer Mustertabelle überein
 //   6. Lernecke für Kinder: Wörter mit der eigenen Schrift schreibbar, Silben passen zu den Wörtern, Rechen- und Zählaufgaben jeder Stufe
 //      bleiben in ihrem Zahlenraum und haben genau eine richtige Antwort, Sätze in Deutsch und Englisch vollständig, Mampfis Geschenke
 //      Mampfis Bücher, jede Regel in Deutsch, Englisch und Koreanisch: Aufbau (zwölf Seiten, sechs Wörter, drei Rätselfragen), Regeln für
@@ -13,11 +14,15 @@
 //      des Hefts in der richtigen Reihenfolge; zu jedem koreanischen Text eine Aufnahme, jedes koreanische Zeichen in den Schriftdateien
 //   7. Linux: Kennungen eindeutig, Beispiele und Erklärungen im Quiz eindeutig, jede Mission des Übungsterminals geht mit ihren
 //      Musterlösungen Schritt für Schritt auf
+//   8. Snake: jedes Level und jede Arena auf allen Feldgrößen (alles erreichbar, freie Bahn am Start, genug Platz für Obst), Computer-Schlangen
+//      spielen Level, Duelle und Endlosspiel zu Ende; Regeln (Rand, Kopf an Kopf, Extras, Löcher, später Schwenk), Stand für zwei Handys
 // Mit --sw wird die Liste in sw.js neu geschrieben und VERSION um eins erhöht (nach dem Anlegen oder Löschen von Dateien).
 import fs from "node:fs";
+import { flitzerRegeln } from "./flitzer_regeln.mjs";                          // Mini-Flitzer: Strecken, Rennen der Computer, Extras
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { pruefeSegeln } from "./segeln.mjs";
 
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lies = p => fs.readFileSync(path.join(WURZEL, p), "utf8");
@@ -87,6 +92,9 @@ seiten.forEach(s => {
   }
 }
 
+// ---------- Segeln (steht in segeln.mjs) ----------
+pruefeSegeln(lies, melde);
+
 // ---------- 4. Lieder ----------
 {
   const k = { window: {} }; vm.createContext(k);
@@ -145,10 +153,13 @@ seiten.forEach(s => {
     L.filter({ fuer: "klavier" }).length + " für Klavier; " + Object.keys(A.liste).length + " Gitarrengriffe");
 }
 
+// ---------- Mini-Flitzer (steht in flitzer_regeln.mjs) ----------
+console.log(flitzerRegeln(lies, melde));
+
 // ---------- 5. Koreanisch ----------
 {
   const ko = "spiele/lernen/koreanisch/", k = { window: {}, localStorage: { getItem: () => null, setItem: () => {} } }; vm.createContext(k);
-  vm.runInContext(lies(ko + "js/srs.js") + "\n" + lies(ko + "js/kern.js") + "\n;this.KO = KO;", k);
+  vm.runInContext(lies(ko + "js/srs.js") + "\n" + lies(ko + "js/kern.js") + "\n" + lies(ko + "js/formen.js") + "\n;this.KO = KO; this.FO = FO; this.HG = HG;", k);
   const seite = lies(ko + "index.html"), daten = fs.readdirSync(path.join(WURZEL, ko, "daten")).filter(d => d.endsWith(".js"));
   // in der Reihenfolge der Seite laden; jede Datendatei muss dort auch eingetragen sein
   const folge = [...seite.matchAll(/<script src="daten\/([^"]+)"/g)].map(x => x[1]);
@@ -159,18 +170,46 @@ seiten.forEach(s => {
     vm.runInContext(lies(ko + "daten/" + d), k, { filename: d });
     Object.keys(k.KO.lektionen).slice(lekVor).forEach(id => { if (vorher[id]) melde(d, "Lektionskennung doppelt: " + id); vorher[id] = d; });
   });
-  k.KO.stand = k.KO.leer(); k.KO.baueGrammatik();
+  k.KO.stand = k.KO.leer(); k.KO.baueGrammatik(); k.KO.verbindeToene();
   const KO = k.KO, dinge = Object.values(KO.dinge), bsp = Object.values(KO.gbsp);
   const anzahl = Object.values(KO.lektionen).reduce((n, l) => n + l.dinge.length, 0);
   if (anzahl !== dinge.length) melde(ko, "Kennungen von Wörtern oder Sätzen sind nicht eindeutig (" + anzahl + " Einträge, " + dinge.length + " Kennungen)");
-  dinge.concat(bsp).forEach(d => {
+  dinge.concat(bsp, Object.values(KO.extra)).forEach(d => {
     if (!d.ko || !d.de) melde(ko, d.id + ": Koreanisch oder Deutsch fehlt");
-    if (!gibt(ko + "ton/" + d.id + ".mp3")) melde(ko, d.id + ": Tondatei fehlt (werkzeug/ton_erzeugen.py laufen lassen)");
+    if (!gibt(ko + "ton/" + (d.ton || d.id) + ".mp3")) melde(ko, d.id + ": Tondatei fehlt (werkzeug/ton_erzeugen.py laufen lassen)");
   });
+  // Gespräche: eines je Lektion, abwechselnd, je eigener Zeile zwei falsche Antworten mit Begründung
+  Object.keys(KO.lektionen).forEach(id => { if (!KO.gespraech[id]) melde(ko, id + ": kein Gespräch"); });
+  Object.values(KO.gespraech).forEach(G => {
+    if (!KO.lektionen[G.id]) melde(ko, "Gespräch zu unbekannter Lektion " + G.id);
+    if (!G.titel || !G.szene || KO.STIMMEN[G.st] === undefined) melde(ko, "Gespräch " + G.id + ": Titel, Szene oder Stimme fehlt");
+    if (G.z.filter(z => z.wer === "i").length !== 3) melde(ko, "Gespräch " + G.id + ": braucht drei eigene Antworten");
+    G.z.forEach((z, i) => {
+      if (i && G.z[i - 1].wer === z.wer) melde(ko, z.id + ": zweimal dieselbe Seite hintereinander");
+      if (/[\u3164\u200b\u00a0]/.test(z.ko)) melde(ko, z.id + ": unsichtbares Zeichen im Text");
+      if (z.wer === "i" && (z.falsch.length !== 2 || new Set([z.ko, ...z.falsch.map(f => f.ko)]).size !== 3 || z.falsch.some(f => !f.grund))) melde(ko, z.id + ": braucht zwei verschiedene falsche Antworten mit Begründung");
+    });
+  });
+  // Grammatik: Bauplan und Zweckgruppe
+  const inGruppe = {}; KO.zweck.forEach(z => z.regeln.forEach(id => { inGruppe[id] = (inGruppe[id] || 0) + 1; if (!KO.regel[id]) melde(ko, "Zweckgruppe „" + z.titel + "“: unbekannte Regel " + id); }));
+  KO.regeln.filter(r => r.art === "regel").forEach(r => { if (!KO.plan[r.id]) melde(ko, r.id + ": Bauplan fehlt (daten/bauplan.js)"); if (inGruppe[r.id] !== 1) melde(ko, r.id + ": steht in " + (inGruppe[r.id] || 0) + " Zweckgruppen statt in einer"); });
+  Object.keys(KO.plan).forEach(id => { if (!KO.regel[id]) melde(ko, "Bauplan zu unbekannter Regel " + id); });
+  // Zahlen: Texte und Anzeigen je Gruppe eindeutig; Beträge zum Eintippen haben Ziffern
+  KO.zgruppen.forEach(g => { if (g.dinge.length < 8 || new Set(g.dinge.map(d => d.ko)).size !== g.dinge.length || new Set(g.dinge.map(d => d.de)).size !== g.dinge.length) melde(ko, "Zahlengruppe " + g.id + ": zu wenige oder doppelte Einträge"); if (g.eintippen && g.dinge.some(d => !/^[1-9]\d*$/.test(d.ziffern))) melde(ko, "Zahlengruppe " + g.id + ": Ziffern fehlen"); });
+  if (KO.zahlwort.sino(12500) !== "만 이천오백" || KO.zahlwort.sino(350000000) !== "삼억 오천만" || KO.zahlwort.kor(20, true) !== "스무" || KO.zahlwort.kor(34, true) !== "서른네") melde(ko, "Zahlwörter falsch gebildet");
+  KO.stein.forEach(b => b.dinge.forEach(d => { if (!d.ko.includes(b.silbe) || !d.zer) melde(ko, d.id + ": Silbe " + b.silbe + " oder Zerlegung fehlt"); }));
+  // Verbformen: Mustertabelle mit allen Arten unregelmäßiger Stämme
+  const FO = k.FO, wort = f => dinge.find(d => d.ko === f && d.form);
+  Object.entries({ "먹다": "geg 먹어요 verg 먹었어요 zuk 먹을_거예요 bitte 먹으세요 weil 먹어서 wenn 먹으면 nachdem 먹은_후에 foerm 먹습니다 schrift 먹는다 notiz 먹음", "가다": "geg 가요 verg 갔어요 zuk 갈_거예요 bitte 가세요 wenn 가면 foerm 갑니다 schrift 간다 sollen 갔어야_했어요 notiz 감",
+    "듣다": "geg 들어요 zuk 들을_거예요 wunsch 듣고_싶어요 bitte 들으세요 wenn 들으면 schrift 듣는다 dabei 들으면서", "덥다": "geg 더워요 verg 더웠어요 wenn 더우면 aber 덥지만 vor 더운_것 werden 더워져요 schrift 덥다 jedesto 더울수록", "만들다": "bitte 만드세요 wenn 만들면 nachdem 만든_후에 vor 만드는_것 foerm 만듭니다 schrift 만든다 grund 만드니까 zuk 만들_거예요 notiz 만듦",
+    "쓰다": "geg 써요 verg 썼어요 zuk 쓸_거예요 wenn 쓰면", "바쁘다": "geg 바빠요 weil 바빠서 vor 바쁜_것", "빠르다": "geg 빨라요 verg 빨랐어요 wenn 빠르면 vor 빠른_것", "붓다": "geg 부어요 wenn 부으면", "맛있다": "vor 맛있는_것 schrift 맛있다 dachte 맛있는_줄_알았어요", "크다": "geg 커요 vor 큰_것 notiz 큼" })
+    .forEach(([f, soll]) => { const t = soll.split(" "); for (let i = 0; i < t.length; i += 2) { const ist = FO.beuge(wort(f), t[i]).ganz, s = t[i + 1].replace(/_/g, " "); if (ist !== s) melde(ko, "Verbform " + f + " / " + t[i] + ": " + ist + " statt " + s); } });
+  dinge.filter(d => d.typ === "w" && d.form).forEach(d => FO.FORMEN.forEach(f => { const F = FO.form(f[0]); if (!FO.passt(d, F)) return; const r = FO.beuge(d, f[0]); if (!/^[가-힣]+$/.test(r.kern) || r.kern.length > 7) melde(ko, "Verbform nicht legbar: " + d.ko + " / " + f[0] + ": " + r.kern); }));
+  Object.entries(FO.SEITEN).forEach(([id, f]) => { if (!KO.regel[id] || !FO.form(f)) melde(ko, "Formen-Baukasten: " + id + " / " + f + " gibt es nicht"); });
   bsp.forEach(b => { if ((b.roh.match(/\[/g) || []).length !== (b.roh.match(/\]/g) || []).length) melde(ko, b.id + ": eckige Klammern nicht paarig"); });
   Object.keys((KO.gramRoh || {}).regeln || {}).forEach(id => { if (!KO.regel[id]) melde(ko, "Grammatikseite " + id + " gehört zu keiner Notiz einer Lektion"); });
   KO.regeln.forEach(r => (r.siehe || []).concat(r.verweis ? [r.verweis] : []).forEach(id => { if (!KO.regel[id]) melde(ko, r.id + ": verweist auf unbekannte Seite " + id); }));
-  console.log("Koreanisch: " + Object.keys(KO.lektionen).length + " Lektionen, " + dinge.length + " Wörter und Sätze, " + bsp.length + " Grammatikbeispiele");
+  console.log("Koreanisch: " + Object.keys(KO.lektionen).length + " Lektionen, " + dinge.length + " Wörter und Sätze, " + bsp.length + " Grammatikbeispiele, " + Object.keys(KO.gespraech).length + " Gespräche, " + KO.zgruppen.length + " Zahlengruppen, " + KO.stein.length + " Wortbausteine, " + FO.FORMEN.length + " Verbformen");
 }
 
 // ---------- 6. Lernecke für Kinder ----------
@@ -383,6 +422,65 @@ seiten.forEach(s => {
   if (S.vervollstaendigen("cd Dok").zeile !== "cd Dokumente/" || S.vervollstaendigen("cd Do").liste.length !== 2 || S.vervollstaendigen("sudo syst").zeile !== "sudo systemctl ") melde(wo, "Übungsterminal: Tab ergänzt nicht richtig");
   if (S.prompt() !== "[lerner@fedora ~]$ ") melde(wo, "Übungsterminal: Eingabezeile sieht anders aus als bei Fedora");
   console.log("Linux: " + L.befehle.length + " Befehle (je Stufe " + [1, 2, 3].map(s => L.befehle.filter(c => c.s === s).length).join(", ") + "), " + L.begriffe.length + " Begriffe, " + L.missionen.length + " Missionen mit ihren Musterlösungen durchgespielt");
+}
+
+// ---------- 8. Snake ----------
+{
+  const wo = "Snake", c = vm.createContext({ Math, console });
+  ["level.js", "kern.js"].forEach(d => vm.runInContext(lies("spiele/snake/js/" + d), c));
+  const K = c.KERN, L = c.LEVEL, soll = (ok, was) => { if (!ok) melde(wo, was); };
+  const mensch = { name: "A", typ: "mensch", haut: 0 }, ki = (stufe, n) => ({ name: "K" + (n || ""), typ: "ki", stufe, haut: 1 });
+  const groessen = [[1, 1], [3, 4], [2, 3], [10, 16], [9, 16], [9, 17], [9, 18], [9, 20], [1, 3]].map(([a, b]) => K.groesse(a, b, 400));
+  groessen.push(K.groesse(9, 12, 330), K.groesse(9, 18, 432));
+  groessen.forEach(g => soll(g.W >= 12 && g.W <= 22 && g.H >= g.W && g.H <= 40, "Feldgröße außerhalb des Rahmens: " + g.W + "x" + g.H));
+  soll(L.liste.length === 20 && L.welten.length === 5, "Es sind nicht 20 Level in fünf Welten");
+  // Aufbau: von überall kommt man überall hin; vor dem Start ist frei; Löcher führen nie in eine Mauer
+  const pruefeFeld = (w, name) => {
+    const e = K.erreichbar(w); let frei = 0, er = 0, gut = 0;
+    for (let i = 0; i < e.length; i++) if (w.feld[i] !== K.STEIN && w.feld[i] !== K.PORTAL) { frei++; er += e[i]; gut += w.gut[i]; }
+    soll(er === frei, name + ": " + (frei - er) + " Felder sind nicht erreichbar"); soll(gut > frei * 0.5, name + ": zu wenig Platz für Obst (" + gut + " von " + frei + ")");
+    let i = w.start; for (let n = 0; n < 5; n++) { soll(i >= 0 && w.feld[i] === K.LEER, name + ": Bahn vor dem Start ist nicht frei"); if (i >= 0) i = K.weiter(w, i, 3); }
+    w.portale.forEach(p => p.forEach((q, n) => { for (let r = 0; r < 4; r++) { const vor = q - K.DX[r] - K.DY[r] * w.W, z = K.weiter(w, vor, r); soll(z === p[1 - n] + K.DX[r] + K.DY[r] * w.W && w.feld[z] === K.LEER, name + ": Loch führt nicht sauber hindurch"); } }));
+  };
+  groessen.forEach(g => {
+    L.liste.forEach((l, n) => pruefeFeld(K.neu({ art: "abenteuer", level: n, W: g.W, H: g.H, saat: n, spieler: [mensch].concat(l.rivale ? [ki(l.rivale)] : []) }), "Level " + (n + 1) + " (" + l.name + ") auf " + g.W + "x" + g.H));
+    L.arenen.forEach((a, n) => pruefeFeld(K.neu({ art: "duell", arena: n, W: g.W, H: g.H, saat: n, spieler: [mensch, ki("mittel")] }), "Arena " + n + " auf " + g.W + "x" + g.H));
+  });
+  const lauf = (w, ms, dabei) => { for (let t = 0; t < ms && !w.ende; t += 16) { K.tick(w, 16); if (dabei) dabei(w); w.ev.length = 0; } return w; };
+  // Jedes Level ist zu schaffen: eine Computer-Schlange spielt es, bis das Loch aufgeht, und findet hinein
+  L.liste.forEach((l, n) => {
+    let ok = false;
+    for (let v = 0; v < 6 && !ok; v++) {
+      const w = K.neu({ art: "abenteuer", level: n, W: 15, H: 27, saat: n * 50 + v, spieler: [ki("schwer")].concat(l.rivale ? [ki("leicht", 2)] : []) });
+      lauf(w, 240000, w => { if (w.tor >= 0 && !w.gelegt) { w.gelegt = 1; if (w.schlangen[1]) w.schlangen[1].lebt = false; w.dinge = [{ id: 9999, x: w.tor % w.W, y: Math.floor(w.tor / w.W), art: "apfel", ttl: 0, voll: 0 }]; } });
+      ok = !!w.ende && w.ende.art === "geschafft";
+    }
+    soll(ok, "Level " + (n + 1) + " (" + l.name + ") ist in sechs Versuchen nicht zu schaffen");
+  });
+  const siege = { leicht: 0, schwer: 0 };
+  for (let k = 0; k < 24; k++) {
+    const w = lauf(K.neu({ art: "duell", regel: k % 2 ? "letzte" : "jagd", arena: k % 5, W: 15, H: 27, saat: k, dauer: 60000, spieler: [ki("leicht"), ki("schwer")] }), 260000);
+    soll(w.ende && w.ende.art === "runde", "Duell " + k + " geht nicht zu Ende"); if (w.ende && w.ende.sieger >= 0) siege[w.ende.sieger ? "schwer" : "leicht"]++;
+  }
+  soll(siege.schwer > siege.leicht, "Die schwere Computer-Schlange ist nicht besser als die leichte: " + JSON.stringify(siege));
+  const arten = {}; let welten = 0;
+  for (let k = 0; k < 10; k++) { const w = K.neu({ art: "endlos", W: 15, H: 27, saat: k, offen: k % 2 === 1, spieler: [ki("schwer")] }); lauf(w, 400000, w => w.ev.forEach(e => { arten[e.art] = 1; if (e.ding) arten[e.ding] = 1; if (e.art === "welt") welten++; })); soll(w.schlangen[0].gefressen > (w.ende ? 10 : 100), "Endlosspiel " + k + " endet zu früh oder gar nicht"); }
+  ["fress", "extra", "huhnDa", "ei", "huhn", "welt", "steinDa", "feuer", "geist", "magnet", "zeit", "drache", "schere", "herz", "gold"].forEach(a => soll(arten[a], "Endlosspiel: „" + a + "“ kommt nie vor"));
+  // Regeln im Einzelnen
+  const leer = (o, k, r) => { const w = K.neu(Object.assign({ art: "endlos", W: 15, H: 27, saat: 1, spieler: [Object.assign({}, mensch)] }, o)), s = w.schlangen[0]; w.dinge = []; w.obstSoll = 0; w.bisHuhn = 99; s.k = k; s.r = r; s.wachsen = 0; s.akk = 0; return [w, s]; };
+  { const [w, s] = leer({}, [{ x: 14, y: 5, r: 0 }, { x: 13, y: 5, r: 0 }], 0); K.tick(w, s.takt + 40); soll(s.lebt, "Kopf wartet nicht vor der Mauer"); K.lenken(w, 0, 3); K.tick(w, 16); soll(s.lebt && s.k[0].y === 4, "späte Lenkung vor der Mauer zählt nicht"); }
+  { const [w, s] = leer({}, [{ x: 14, y: 5, r: 0 }, { x: 13, y: 5, r: 0 }], 0); for (let i = 0; i < 40; i++) K.tick(w, 16); soll(!s.lebt && w.ende && w.ende.grund === "rand", "Mauer ist nicht tödlich"); }
+  { const [w, s] = leer({ offen: true }, [{ x: 14, y: 5, r: 0 }, { x: 13, y: 5, r: 0 }], 0); K.tick(w, s.takt + 1); soll(s.lebt && s.k[0].x === 0, "ohne Mauer geht es nicht auf der anderen Seite weiter"); }
+  { const [w, s] = leer({}, [{ x: 7, y: 9, r: 0 }, { x: 6, y: 9, r: 0 }], 0); soll(!K.lenken(w, 0, 2) && K.lenken(w, 0, 3) && K.lenken(w, 0, 2) && !K.lenken(w, 0, 0), "Kehrtwende auf der Stelle wird nicht verhindert"); }
+  { const [w, s] = leer({}, [{ x: 7, y: 9, r: 0 }, { x: 6, y: 9, r: 0 }], 0); s.herz = 1; s.k[0].x = 14; s.k[1].x = 13; for (let i = 0; i < 30; i++) K.tick(w, 16); soll(s.lebt && !s.herz && s.eff.geist > 0, "Herz fängt den Unfall nicht ab"); }
+  { const [w, s] = leer({}, [{ x: 7, y: 9, r: 0 }, { x: 6, y: 9, r: 0 }], 0); s.eff.magnet = 5000; K.legen(w, 5 * 15 + 9, "apfel"); let n = 0; while (!s.gefressen && n++ < 100) K.tick(w, 16); soll(s.gefressen === 1, "Magnet zieht das Obst nicht heran"); }
+  { const [w, s] = leer({}, [{ x: 3, y: 9, r: 0 }, { x: 2, y: 9, r: 0 }], 0); w.feld[9 * 15 + 9] = K.STEIN; s.eff.drache = 5000; s.feuerT = 10; for (let i = 0; i < 40; i++) K.tick(w, 16); soll(w.feld[9 * 15 + 9] === K.LEER, "Drachenfeuer sprengt den Stein nicht"); }
+  { const w = K.neu({ art: "duell", regel: "letzte", W: 15, H: 27, saat: 1, spieler: [Object.assign({}, mensch), Object.assign({}, mensch)] }), [a, b] = w.schlangen; a.k = [{ x: 5, y: 9, r: 0 }]; b.k = [{ x: 7, y: 9, r: 2 }]; a.r = 0; b.r = 2; w.dinge = []; for (let i = 0; i < 60 && !w.ende; i++) K.tick(w, 16); soll(w.ende && w.ende.sieger === -1, "Kopf an Kopf ist kein Unentschieden: " + JSON.stringify(w.ende)); }
+  // Zwei Handys: Der Stand des Gastgebers kommt beim Gast vollständig an
+  { const sp = [ki("schwer"), ki("mittel")], a = K.neu({ art: "duell", regel: "letzte", arena: 2, W: 15, H: 27, saat: 4, spieler: sp }), b = K.neu({ art: "duell", regel: "letzte", arena: 2, W: 15, H: 27, saat: 9, spieler: sp.map(s => Object.assign({}, s, { typ: "fern" })) }); let gleich = true, groesster = 0;
+    lauf(a, 90000, a => { const t = JSON.stringify(K.packen(a)); groesster = Math.max(groesster, t.length); K.auspacken(b, JSON.parse(t)); if (a.schlangen.some((s, i) => s.lebt !== b.schlangen[i].lebt || JSON.stringify(s.k) !== JSON.stringify(b.schlangen[i].k)) || a.dinge.length !== b.dinge.length || a.feld.join() !== b.feld.join()) gleich = false; });
+    soll(gleich && b.ende, "Stand für das zweite Handy stimmt nicht mit dem des Gastgebers überein"); soll(groesster < 9000, "Stand für das zweite Handy ist zu groß: " + groesster + " Zeichen"); }
+  console.log("Snake: 20 Level und " + L.arenen.length + " Arenen auf " + groessen.length + " Feldgrößen geprüft, Duelle leicht gegen schwer " + siege.leicht + " zu " + siege.schwer + ", " + welten + " Weltwechsel im Endlosspiel");
 }
 
 if (fehler.length) { console.error("\n" + fehler.length + " Fehler:\n- " + fehler.join("\n- ")); process.exit(1); }

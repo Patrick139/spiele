@@ -96,7 +96,7 @@ KO.block({
         ["제일", "am meisten"]
       ],
       s: [
-        ["이 집은 비싸지만 맛있어요.", "Dieses Lokal ist teuer, aber gut.", "집 heißt hier: Lokal"],
+        ["이 집은 비싸지만 맛있어요.", "Dieses Lokal ist teuer, aber gut.", "!집 heißt hier: Lokal"],
         ["양은 적지만 맛은 좋아요.", "Die Portion ist klein, aber es schmeckt gut."],
         ["싸고 맛있어요.", "Es ist billig und gut."],
         ["직원이 친절하고 분위기도 좋아요.", "Das Personal ist freundlich und die Stimmung ist auch gut."],

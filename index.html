@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Spielesammlung</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="Spielen, lernen, Musik machen: Tetris zu zweit, Lernecke für Kinder, Koreanisch, Linux, Klavier, Gitarre, Liederbuch. Ohne Werbung, auch ohne Internet.">
+<meta name="description" content="Spielen, lernen, Musik machen: Tetris zu zweit, Lernecke für Kinder, Koreanisch, Linux, Segeln, Klavier, Gitarre, Liederbuch. Ohne Werbung, auch ohne Internet.">
 <meta name="theme-color" content="#120a2e">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
@@ -53,6 +53,20 @@
     <section class="gruppe-k spiele" aria-labelledby="gSpiele">
       <h2 class="abschnitt" id="gSpiele">Spiele</h2>
       <div class="kacheln">
+        <a class="kachel breit" data-id="flitzer" href="spiele/flitzer/index.html">
+          <svg class="bild" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+            <g transform="rotate(-30 32 32)">
+              <path d="M-2 21h8M-6 32h9M-2 43h8" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <g fill="#16121f"><rect x="15" y="13" width="11" height="6" rx="2.4"/><rect x="40" y="13" width="11" height="6" rx="2.4"/><rect x="15" y="45" width="11" height="6" rx="2.4"/><rect x="40" y="45" width="11" height="6" rx="2.4"/></g>
+              <rect x="9" y="16" width="50" height="32" rx="7" fill="#fff" stroke="#2b2340" stroke-width="2.4"/>
+              <path d="M12 18.5h30M12 45.5h30" stroke="#ff7a1a" stroke-width="4.4" stroke-dasharray="6 6"/>
+              <path d="M43 20.5h5.5a6 6 0 0 1 5 6v11a6 6 0 0 1-5 6H43z" fill="#3b6ea8"/><path d="M45 23l5 6.5V24z" fill="#b9dcff"/>
+              <circle cx="26" cy="32" r="8.6" fill="#e8352c"/><path d="M26 27v10M21 32h10" stroke="#fff" stroke-width="3.6"/>
+              <rect x="37" y="22" width="4" height="8" rx="1.6" fill="#2f9bff"/><rect x="37" y="34" width="4" height="8" rx="1.6" fill="#2f9bff"/>
+            </g>
+          </svg>
+          <span class="text"><b>Mini-Flitzer</b><small>Autorennen im Kinderzimmer, am Frühstückstisch, unterm Christbaum …</small></span><span class="marke">👥 1 bis 5</span>
+        </a>
         <button class="kachel" id="kTetris" data-id="tetris">
           <svg class="bild" viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
             <g stroke="rgba(0,0,0,.35)" stroke-width="1.5">
@@ -64,18 +78,19 @@
           <b>Tetris</b><small>allein oder zu zweit, mit Eiern und Huhn</small><span class="marke">👥 zu zweit</span>
         </button>
         <a class="kachel" data-id="panzer" href="spiele/panzer/index.html"><span class="bild" aria-hidden="true">💥</span><b>Panzer</b><small>an einem Handy, auch gegen den Computer; wer gewinnt, kauft ein</small><span class="marke">👥 2 bis 4</span></a>
-        <a class="kachel" data-id="snake" href="spiele/snake/index.html"><span class="bild" aria-hidden="true">🐍</span><b>Snake</b><small>Wischen oder Pfeiltasten</small></a>
+        <a class="kachel" data-id="snake" href="spiele/snake/index.html"><span class="bild" aria-hidden="true">🐍</span><b>Snake</b><small>20 Level, Huhn und Drachenfeuer; allein oder gegeneinander</small><span class="marke">👥 zu zweit</span></a>
         <a class="kachel" data-id="schiessbude" href="spiele/schiessbude/index.html"><span class="bild" aria-hidden="true">🎯</span><b>Schießbude</b><small>tippen und treffen, eigenes Zielbild</small></a>
         <a class="kachel" data-id="asteroids" href="spiele/asteroids/index.html"><span class="bild" aria-hidden="true">☄️</span><b>Asteroids 2026</b><small>Raumschiff ausbauen, fünf Sektoren, Zwischenlevel und Bosse</small></a>
-        <a class="kachel" data-id="dungeon" href="spiele/dungeon/index.html"><span class="bild" aria-hidden="true">🗡️</span><b>Der Zehnte</b><small>Abenteuer im Dungeon</small><span class="marke">⌨️ nur PC</span></a>
+        <a class="kachel" data-id="dungeon" href="spiele/dungeon/index.html"><span class="bild" aria-hidden="true">🗡️</span><b>Der Zehnte</b><small>düsteres Abenteuer im Dungeon, für Große</small><span class="marke">🎮 auch mit Controller</span></a>
       </div>
     </section>
-    <section class="gruppe-k" aria-labelledby="gLernen">
+    <section class="gruppe-k lernen" aria-labelledby="gLernen">
       <h2 class="abschnitt" id="gLernen">Lernen</h2>
       <div class="kacheln">
         <a class="kachel breit" data-id="lernecke" href="spiele/lernen/index.html"><span class="bild" aria-hidden="true">🧒</span><span class="text"><b>Lernecke</b><small>für Kinder: Mampfis Bücher zum Selberlesen, Wörter bauen, Zählen und Rechnen, Uhr</small></span></a>
         <a class="kachel" data-id="koreanisch" href="spiele/lernen/koreanisch/index.html"><span class="bild hangul" aria-hidden="true">한</span><b>Koreanisch</b><small>Lernkarten und Übungen, A1 bis B1</small></a>
         <a class="kachel" data-id="linux" href="spiele/lernen/linux/index.html"><span class="bild" aria-hidden="true">🐧</span><b>Linux</b><small>Befehle und Übungsterminal</small></a>
+        <a class="kachel breit" data-id="segeln" href="spiele/lernen/segeln/index.html"><span class="bild" aria-hidden="true">⛵</span><span class="text"><b>Segeln</b><small>Knoten, Vorrang und Manöver für den A&#8209;Schein</small></span></a>
       </div>
     </section>
     <section class="gruppe-k" aria-labelledby="gMusik">

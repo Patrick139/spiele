@@ -48,16 +48,20 @@ button.kachel { background: linear-gradient(160deg, rgba(120,80,255,.55), rgba(2
 @media (hover: hover) { .kachel:not(.bald):hover { transform: translateY(-3px); border-color: rgba(255,255,255,.5); } .zuletzt a:hover { border-color: rgba(255,255,255,.5); } }
 :focus-visible { outline: 3px solid #ffd24a; outline-offset: 3px; }
 @media (min-width: 640px) {
-  .kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gruppe-k.lernen .kacheln { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .kachel.breit { grid-column: auto; flex-direction: column; justify-content: center; text-align: center; gap: 4px; padding: 14px 10px 12px; }
   .kachel.breit .text { align-items: center; } .kachel.breit .bild { font-size: 40px; line-height: 50px; height: 50px; }
 }
 @media (min-width: 960px) {
-  .gruppen { grid-template-columns: 1fr 1fr; }
+  .gruppen { grid-template-columns: 4fr 3fr; }
   .gruppe-k.spiele { grid-column: 1 / -1; } .gruppe-k.spiele .kacheln { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .kachel { min-height: 150px; }
 }
 @media (prefers-reduced-motion: reduce) { h1 span { animation: none; } .kachel, .zuletzt a { transition: none; } }
+/* Spiele: die breite Kachel steht am Handy und auf mittleren Schirmen allein in der ersten Reihe, am PC zählt sie doppelt (zwei Reihen zu vier Spalten) */
+.spiele .kachel.breit .bild { width: 64px; height: 64px; flex: none; }
+@media (min-width: 640px) { .spiele .kachel.breit { grid-column: 1 / -1; flex-direction: row; gap: 18px; text-align: left; } .spiele .kachel.breit .text { align-items: flex-start; } }
+@media (min-width: 960px) { .gruppe-k.spiele .kacheln { grid-template-columns: repeat(4, minmax(0, 1fr)); } .spiele .kachel.breit { grid-column: span 2; } }
 
 /* ---- Tetris: Auswahl und Verbinden ---- */
 .karte { width: min(380px, 100%); display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 14px 18px; border-radius: 22px;

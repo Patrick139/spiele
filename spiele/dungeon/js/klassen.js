@@ -167,22 +167,6 @@ function skillWaehlePerTaste(z, nr) {                   // Tasten 1 bis 9: Roste
   if (nr >= 1 && nr <= rost.length) skillWaehle(z, rost[nr - 1]);
 }
 
-// HUD-Platz fuer die gewaehlte Faehigkeit (hud.js ruft; gleiche Form wie novaSlot).
-function skillSlot(ctx, sp) {
-  var id = sp.skills.gewaehlt, d = skillDefVon(sp, id);
-  var farbe = klasseVon(sp).farben[d ? d.zweig : 0], res = skillRes(d);
-  var knapp = d && d.kosten && sp[res] < d.kosten;
-  return {
-    taste: "RMB", name: d ? d.name : "Faehigkeit",
-    kosten: d && d.kosten ? d.kosten + (res === "mana" ? " Mana" : " Ausdauer") : null,
-    hinweis: knapp ? (res === "mana" ? "Zu wenig Mana (" : "Zu wenig Ausdauer (") + d.kosten + ")" : null,
-    cd: d && d.abkling ? (sp.skillCd[id] || 0) / d.abkling : 0,
-    icon: function (x, y) {                             // Rune: Raute in der Zweig-Farbe
-      poly(ctx, [x, y - 10, x + 9, y, x, y + 10, x - 9, y], knapp ? "#5a5a7a" : farbe);
-      kr(ctx, x, y, 2.4, "#f0e6b8");
-    }
-  };
-}
 
 // ---- Ausfuehren (RMB): true = Klick gehoert der Faehigkeit -------------
 function skillRechtsklick(sp, z) {

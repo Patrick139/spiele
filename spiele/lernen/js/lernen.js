@@ -276,6 +276,7 @@ var LERNEN = {
     this.el("kUhr").onclick = function () { TOENE.tipp(); UHR.start(); };
     this.el("kKorea").onclick = function () { TOENE.tipp(); location.href = "koreanisch/index.html"; };   // eigene Seite (Koreanisch-Lernkarten)
     this.el("kLinux").onclick = function () { TOENE.tipp(); location.href = "linux/index.html"; };   // eigene Seite (Linux im Terminal, für Große)
+    this.el("kSegeln").onclick = function () { TOENE.tipp(); location.href = "segeln/index.html"; };   // eigene Seite (Segeln für den A-Schein, für Große)
     this.el("kNoten").onclick = function () { TOENE.tipp(); location.href = "noten/index.html"; };   // eigene Seite (Notenrally)
     this.el("kEinst").onclick = function () { self.einstellungen(); };
     var hm = MAMPFI.einsetzen(this.el("hubMampfi"));

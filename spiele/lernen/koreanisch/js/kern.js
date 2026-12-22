@@ -1,16 +1,24 @@
 // kern.js — Daten, Lernstand, Ton und Zusammenstellen der Lerneinheit. Kein Modul; globales Objekt KO.
-// Reihenfolge der Skripte: srs.js, kern.js, daten/*.js (rufen KO.block auf), ansicht.js.
+// Reihenfolge der Skripte: srs.js, kern.js, formen.js, daten/*.js (rufen KO.block, KO.grammatik, KO.gespraeche … auf), dann die Oberfläche.
 //
-// Kennungen: Wort a1-03w5, Satz a1-03s2, eigene Karte e<Zeitstempel>.
+// Kennungen: Wort a1-03w5, Satz a1-03s2, eigene Karte e<Zeitstempel>, Gesprächszeile d-a1-03z2, Zahl z-geld1z4, Wortbaustein b-1w3, Lehnwort l-dew2.
 // Lernkarten: <Wort>:r = Koreanisch → Deutsch, <Wort>:p = Deutsch → Koreanisch, <Satz>:s = Satz.
 // Lernstand (localStorage "koreanisch_v1"): karten {Kennung: {s, d, f fällig am Lerntag, l zuletzt, n richtige Wiederholungen, x Fehler}},
 // eigene [], gemerkt {}, pruef {} (Durchsicht), gram {Regel: Lerntag, an dem sie zuletzt angesehen wurde}, einst {neu, auto, deko, pin, ul Länge der Themenübung},
-// tage {Lerntag: {neu, wdh}}, ueb {Thema: {t Lerntag, r auf Anhieb richtig, g Aufgaben}} (letztes Ergebnis der Themenübung), sich Lerntag der letzten Sicherungsdatei.
+// tage {Lerntag: {neu, wdh}}, ueb {Thema: {t Lerntag, r auf Anhieb richtig, g Aufgaben}} (letztes Ergebnis der Themenübung), sich Lerntag der letzten Sicherungsdatei,
+// stempel {Lektion: {wort, hoer, satz, gram, gespr: Lerntag}} (vergeben in spiele.js), best {"Thema:paare": Sekunden, "Thema:blitz": Treffer}.
+// Weitere Einstellungen in einst: weiter (nach richtiger Antwort von selbst weiter), uebers (Übersetzung in Gesprächen zeigen).
 // Daneben liegt unter "koreanisch_v1_kopie" eine Kopie des Stands vom Beginn des Tages (siehe kopiere).
 var KO = {
   SCHLUESSEL: "koreanisch_v1", FASSUNG: 1,
   bloecke: [], dinge: {}, lektionen: {}, zeitVersatz: 0, stand: null, reihenCache: {},
   lekZahl: 0, gramRoh: null, regeln: [], regel: {}, gbsp: {},        // Grammatik: Rohdaten, Liste aller Seiten, Seite nach Kennung, Beispiele nach Kennung
+  gespraech: {}, zgruppen: [], stein: [], lehn: [], plan: {}, zweck: [], extra: {},     // Gespräche je Lektion, Zahlengruppen, Wortbausteine, Lehnwörter, Baupläne, Zweckgruppen; extra: alle Einträge daraus nach Kennung
+  // Stimme je Kürzel: Nummer im Sprachmodell (siehe werkzeug/ton_erzeugen.py); ohne Kürzel gilt die Stimme der Lektionen
+  STIMMEN: { w: 0, x: 2, m: 8, a: 6, k: 1 },
+  // Kürzel in den Bauplänen (daten/bauplan.js)
+  PLATZHALTER: { N: "Nomen", NK: "Nomen auf Konsonant", NV: "Nomen auf Vokal", NL: "Nomen auf Vokal oder ㄹ", O: "Ort", P: "Person", D: "Dauer", S: "Stamm", SK: "Stamm auf Konsonant", SV: "Stamm auf Vokal", SL: "Stamm auf ㄹ", "SL ohne ㄹ": "Stamm ohne ㄹ",
+    T: "Verbstamm", A: "Eigenschaftswort", AK: "Eigenschaft auf Konsonant", AV: "Eigenschaft auf Vokal", "T, A": "Verb, Eigenschaftswort", H: "höfliche Form ohne 요", G: "Vergangenheit (갔, 먹었)", "A, G": "Eigenschaftswort, Vergangenheit", "T, G": "Verb, Vergangenheit", "S, G": "Stamm, Vergangenheit", ZK: "한, 두, 세 …", ZS: "일, 이, 삼 …" },
 
   jetzt: function () { return Date.now() + this.zeitVersatz; },
   heute: function () { return SRS.tagNr(this.jetzt()); },
@@ -34,6 +42,54 @@ var KO = {
       });
     });
   },
+  // ---------- weitere Inhalte: Gespräche, Zahlen, Wortbausteine, Lehnwörter ----------
+  gespraeche: function (g) {
+    var self = this;
+    Object.keys(g).forEach(function (lek) {
+      var x = g[lek], G = { id: lek, titel: x.titel, szene: x.szene, st: x.st, z: [] };
+      x.z.forEach(function (z, i) {
+        var d = { id: "d-" + lek + "z" + (i + 1), typ: "d", wer: z[0], ko: z[1], de: z[2], falsch: z.slice(3).map(function (f) { return { ko: f[0], de: f[1], grund: f[2] }; }) };
+        if (d.wer === "p") d.st = x.st;
+        self.extra[d.id] = d; G.z.push(d);
+      });
+      self.gespraech[lek] = G;
+    });
+  },
+  zahlengruppe: function (g) {
+    var self = this;
+    g.dinge = g.e.map(function (e, i) { var d = { id: "z-" + g.id + "z" + (i + 1), typ: "z", ko: e[0], de: e[1], ziffern: e[2], gruppe: g.id, nr: i }; self.extra[d.id] = d; return d; });
+    this.zgruppen.push(g);
+  },
+  bausteine: function (liste) {
+    var self = this;
+    liste.forEach(function (b) {
+      var nr = self.stein.length + 1, B = { nr: nr, silbe: b[0], zeichen: b[1], de: b[2], stufe: b[3], dinge: [] };
+      b[4].forEach(function (w, i) { var d = { id: "b-" + nr + "w" + (i + 1), typ: "w", ko: w[0], de: w[1], form: "", zusatz: "", zer: w[2], silbe: b[0], lek: "" }; self.extra[d.id] = d; B.dinge.push(d); });
+      self.stein.push(B);
+    });
+  },
+  lehnwoerter: function (gruppen) {
+    var self = this;
+    gruppen.forEach(function (g) {
+      g.dinge = g.e.map(function (w, i) { var d = { id: "l-" + g.id + "w" + (i + 1), typ: "w", ko: w[0], de: w[1], form: "", zusatz: "", her: w[2], lek: "" }; self.extra[d.id] = d; return d; });
+      self.lehn.push(g);
+    });
+  },
+  bauplan: function (p) { this.plan = p; },
+  zwecke: function (z) { this.zweck = z.map(function (g, i) { return { nr: i + 1, titel: g[0], kurz: g[1], regeln: g[2] }; }); },
+  // Wörter, die es schon in einer Lektion gibt, brauchen keine eigene Aufnahme: d.ton nennt dann die vorhandene. Läuft beim Start, wenn alles geladen ist.
+  verbindeToene: function () {
+    var da = {}, self = this;
+    Object.keys(this.dinge).forEach(function (id) { var d = self.dinge[id]; if (d.typ === "w" && !da[d.ko]) da[d.ko] = id; });
+    Object.keys(this.extra).forEach(function (id) { var d = self.extra[id]; if (d.typ !== "w") return; if (da[d.ko]) d.ton = da[d.ko]; else da[d.ko] = id; });
+  },
+  // alle Einträge mit eigener Tondatei: [{ id, ko, st }]
+  tonListe: function () {
+    var self = this, aus = [];
+    [this.dinge, this.gbsp, this.extra].forEach(function (topf) { Object.keys(topf).forEach(function (id) { var d = topf[id]; if (!d.ton) aus.push({ id: id, ko: d.ko, st: d.st || "" }); }); });
+    return aus;
+  },
+
   // ---------- Grammatik ----------
   // Die Grammatikdateien (daten/grammatik*.js) rufen KO.grammatik auf, jede Stufe ihre eigene; mehrere Aufrufe werden zusammengelegt.
   // Zusammengebaut wird beim Start, wenn alle Lektionen geladen sind.
@@ -42,6 +98,8 @@ var KO = {
     (g.grund || []).forEach(function (x) { r.grund.push(x); });
     Object.keys(g.regeln || {}).forEach(function (id) { r.regeln[id] = g.regeln[id]; });
   },
+  // Stufe (A1, A2, B1) einer Lektion
+  stufeVon: function (lek) { return lek.slice(0, 2).toUpperCase(); },
   ohneKlammern: function (t) { return t.replace(/[\[\]]/g, ""); },
   baueGrammatik: function () {
     var self = this, g = this.gramRoh || { grund: [], regeln: {} };
@@ -80,6 +138,7 @@ var KO = {
   ding: function (id) {
     if (this.dinge[id]) return this.dinge[id];
     if (this.gbsp[id]) return this.gbsp[id];
+    if (this.extra[id]) return this.extra[id];
     var e = this.stand.eigene;
     for (var i = 0; i < e.length; i++) if (e[i].id === id) return { id: e[i].id, typ: "w", ko: e[i].ko, de: e[i].de, form: "", zusatz: "", notiz: e[i].notiz || "", eigen: true };
     return null;
@@ -91,7 +150,7 @@ var KO = {
 
   // ---------- Lernstand ----------
   leer: function () {
-    return { v: this.FASSUNG, karten: {}, eigene: [], gemerkt: {}, pruef: {}, tage: {}, gram: {}, ueb: {}, sich: 0, einst: { neu: 10, auto: true, deko: true, pin: "", ul: 20 } };
+    return { v: this.FASSUNG, karten: {}, eigene: [], gemerkt: {}, pruef: {}, tage: {}, gram: {}, ueb: {}, stempel: {}, best: {}, sich: 0, einst: { neu: 10, auto: true, deko: true, pin: "", ul: 20, weiter: false, uebers: true } };
   },
   lade: function () {
     var s = null;
@@ -101,7 +160,7 @@ var KO = {
   pruefeStand: function (s) {
     if (!s || typeof s !== "object" || s.v !== this.FASSUNG || typeof s.karten !== "object") return null;
     var l = this.leer();
-    ["eigene", "gemerkt", "pruef", "tage", "gram", "ueb"].forEach(function (k) { if (!s[k] || typeof s[k] !== "object") s[k] = l[k]; });
+    ["eigene", "gemerkt", "pruef", "tage", "gram", "ueb", "stempel", "best"].forEach(function (k) { if (!s[k] || typeof s[k] !== "object") s[k] = l[k]; });
     if (!Array.isArray(s.eigene)) s.eigene = [];
     if (typeof s.sich !== "number") s.sich = 0;
     s.einst = Object.assign(l.einst, s.einst || {});
@@ -285,13 +344,18 @@ var KO = {
     t.forEach(function (x, i) { if (self.ohneZeichen(x).length >= 2) kand.push(i); });
     if (!kand.length) kand = [0];
     var nr = kand[n % kand.length], richtig = this.ohneZeichen(t[nr]), topf = {}, lek = this.lektionen[d.lek];
-    // falsche Antworten: andere Satzteile derselben Lektion, sonst aller Lektionen
+    // falsche Antworten: andere Satzteile derselben Lektion, sonst aller Lektionen; bevorzugt solche mit gleicher Endung und ähnlicher Länge,
+    // damit sich die Lösung nicht schon an der Form erraten lässt (맛있어요 gegen 비싸요, 가방에 gegen 냉장고에)
     var sammle = function (dinge) {
       dinge.forEach(function (x) { if (x.typ === "s" && x.id !== d.id) self.teile(x.ko).forEach(function (y) { y = self.ohneZeichen(y); if (y && y !== richtig && d.ko.indexOf(y) < 0) topf[y] = 1; }); });
     };
     if (lek) sammle(lek.dinge);
     if (Object.keys(topf).length < 3) Object.keys(this.dinge).forEach(function (id) { sammle([self.dinge[id]]); });
-    var falsch = this.mische(Object.keys(topf)).slice(0, 3);
+    if (Object.keys(topf).filter(function (y) { return y.slice(-1) === richtig.slice(-1); }).length < 3 && lek) {      // zu wenig Ähnliches in der Lektion: Nachbarlektionen dazu
+      Object.keys(this.lektionen).forEach(function (id) { if (Math.abs(self.lektionen[id].nr - lek.nr) <= 3) sammle(self.lektionen[id].dinge); });
+    }
+    var naehe = function (y) { return (y.slice(-1) === richtig.slice(-1) ? 3 : 0) + (y.slice(-2) === richtig.slice(-2) && y.length > 2 ? 1 : 0) - Math.min(3, Math.abs(y.length - richtig.length)); };
+    var falsch = this.mische(this.mische(Object.keys(topf)).sort(function (a, b) { return naehe(b) - naehe(a); }).slice(0, 7)).slice(0, 3);
     return { teile: t, nr: nr, richtig: richtig, wahl: this.mische([richtig].concat(falsch)) };
   },
   bau: function (d) {
@@ -302,19 +366,25 @@ var KO = {
 
   // ---------- Ton ----------
   ton: {
-    el: null, stimme: undefined,
-    spiele: function (d, langsam) {
+    el: null, stimme: undefined, lauf: 0,
+    // danach (optional): läuft einmal, wenn die Aufnahme zu Ende ist – oder nach kurzer Zeit, falls sie sich nicht abspielen lässt.
+    // Startet vorher eine andere Aufnahme oder wird mit halt() gestoppt, läuft es nicht mehr.
+    spiele: function (d, langsam, danach) {
       if (!d) return;
-      if (d.eigen) { this.sprich(d.ko, langsam); return; }
-      var self = this;
+      var self = this, nr = ++this.lauf, uhr = 0;
+      var weiter = function () { if (nr === self.lauf && danach) { var f = danach; danach = null; clearTimeout(uhr); f(); } };
+      if (d.eigen) { this.sprich(d.ko, langsam); if (danach) uhr = setTimeout(weiter, 1500); return; }
       if (!this.el) this.el = new Audio();
       var a = this.el;
-      a.onerror = function () { self.sprich(d.ko, langsam); };          // Datei fehlt oder kein Netz: Stimme des Geräts
-      a.src = "ton/" + d.id + ".mp3";
+      a.onerror = function () { self.sprich(d.ko, langsam); if (danach) { clearTimeout(uhr); uhr = setTimeout(weiter, 1500); } };          // Datei fehlt oder kein Netz: Stimme des Geräts
+      a.onended = weiter;
+      a.src = "ton/" + (d.ton || d.id) + ".mp3";
       a.playbackRate = langsam ? 0.7 : 1;
       try { a.preservesPitch = true; } catch (e) {}
-      var p = a.play(); if (p && p.catch) p.catch(function () {});
+      var p = a.play(); if (p && p.catch) p.catch(function () { if (danach) { clearTimeout(uhr); uhr = setTimeout(weiter, 700); } });
+      if (danach) uhr = setTimeout(weiter, 9000);
     },
+    halt: function () { this.lauf++; if (this.el) { try { this.el.pause(); } catch (e) {} } },
     koreanischeStimme: function () {
       if (!("speechSynthesis" in window)) return null;
       var v = speechSynthesis.getVoices().filter(function (x) { return /^ko/i.test(x.lang); });
@@ -331,7 +401,7 @@ var KO = {
     // alle Tondateien eines Blocks aufs Gerät legen (für unterwegs ohne Netz)
     ladeAlle: function (fortschritt) {
       if (!("caches" in window)) return Promise.reject(new Error("Dieser Browser kann keine Dateien ablegen."));
-      var ids = Object.keys(KO.dinge).concat(Object.keys(KO.gbsp)), fertig = 0, fehler = 0;
+      var ids = KO.tonListe().map(function (d) { return d.id; }), fertig = 0, fehler = 0;
       return caches.open("ko-ton-v1").then(function (c) {
         var naechste = function () {
           if (!ids.length) return Promise.resolve();

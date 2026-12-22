@@ -32,6 +32,8 @@ var EFFEKTE = {
   wandlung: function (o, t) { kick(o, t, 34, 0.9, 1.4); geraeusch(o, t, 1.4, 0.4, 150, 3000, 0.7, 0.3);
                               [45, 52, 58, 63].forEach(function (m) { chor(o, t, m, 2.2, 0.09); }); },
   stufe: function (o, t) { [72, 76, 79, 84, 88].forEach(function (m, k) { glocke(o, t + k * 0.09, m, 4, 0.09); }); chor(o, t, 60, 2.2, 0.07); },
+  bruch: function (o, t) { geraeusch(o, t, 0.16, 0.4, 1800, 300, 0.8); geraeusch(o, t + 0.05, 0.22, 0.18, 3200, 900, 1.5); kick(o, t, 130, 0.22, 0.14); },   // Fass, Krug (dinge.js)
+  wahl: function (o, t) { geraeusch(o, t, 0.03, 0.06, 2600, 1800, 2); },                                                                                     // Menue
   skill: function (o, t) { glocke(o, t, 88, 2.5, 0.08); glocke(o, t + 0.07, 95, 2, 0.05); },
   tod: function (o, t) { kick(o, t, 40, 0.8, 1.2); glocke(o, t + 0.1, 45, 8, 0.15); glocke(o, t + 0.15, 51, 8, 0.1); }
 };

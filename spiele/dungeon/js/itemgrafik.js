@@ -1,13 +1,7 @@
 // itemgrafik.js — Gegenstaende zeichnen (Symbole, Beute am Boden), Ausruestung am Helden (figuren.js ruft ausrKoerper/
-// ausrKopf/ausrWaffe) und das Ausruestungsfenster (Taste I). Kein Modul; globale Funktionen. Nutzt sprites.js (rc, kr, lin, poly, glut).
+// ausrKopf/ausrWaffe). Das Ausruestungsfenster steht in oberflaeche.js. Kein Modul; globale Funktionen. Nutzt sprites.js (rc, kr, lin, poly, glut).
 
-var INV = { x: 70, y: 24, w: 820, h: 592, slotG: 62, beutelX: 520, beutelY: 150, spalten: 4 };
 var BEUTE_RADIUS = 22;               // px: so nah muss der Held sein, um Beute aufzunehmen
-function slotPos(sl) {               // Plaetze links neben der Figur
-  var i = SLOTS.indexOf(sl), pos = [[110, 150], [110, 232], [110, 314], [110, 396], [110, 478]];
-  return { x: INV.x + pos[i][0] - 90 + 20, y: INV.y + pos[i][1] - 30, w: INV.slotG, h: INV.slotG };
-}
-function beutelPos(i) { return { x: INV.beutelX + (i % INV.spalten) * (INV.slotG + 8), y: INV.beutelY + Math.floor(i / INV.spalten) * (INV.slotG + 8), w: INV.slotG, h: INV.slotG }; }
 
 // ---- Symbole ----------------------------------------------------------------------------
 function itemSymbol(ctx, cx, cy, s, it) {          // s = Seitenlaenge des Feldes, Symbol mittig
@@ -32,13 +26,6 @@ function itemSymbol(ctx, cx, cy, s, it) {          // s = Seitenlaenge des Felde
   ctx.restore();
 }
 
-function itemFeld(ctx, r, it, markiert) {          // Kasten mit Seltenheitsrand und Symbol
-  var sel = it ? SELTENHEIT[it.seltenheit].farbe : "#3a3426";
-  rc(ctx, r.x, r.y, r.w, r.h, "rgba(255,255,255,0.05)");
-  if (it) { var g = ctx.createRadialGradient(r.x + r.w / 2, r.y + r.h / 2, 2, r.x + r.w / 2, r.y + r.h / 2, r.w * 0.7); g.addColorStop(0, "rgba(255,255,255,0.10)"); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h); }
-  ctx.strokeStyle = markiert ? "#ffe08a" : sel; ctx.lineWidth = markiert ? 2 : 1; ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1); ctx.lineWidth = 1;
-  if (it) itemSymbol(ctx, r.x + r.w / 2, r.y + r.h / 2, r.w * 0.8, it);
-}
 
 // Beute am Boden: leuchtendes Symbol, Farbe nach Seltenheit.
 function beuteZeichnen(ctx, sx, sy, b) {
@@ -129,73 +116,5 @@ function beuteSchritt(z, sp) {
     if (!beutelPlatz(fp())) { if (!z.beutelVollMs || z.beutelVollMs < performance.now()) { popup(z, sp.x, sp.y - 44, "Beutel voll (I)", "#c88a8a"); z.beutelVollMs = performance.now() + 1500; } continue; }
     beutelAufnehmen(z, b.item); z.beute.splice(i, 1);
     popup(z, sp.x, sp.y - 44, b.item.name, SELTENHEIT[b.item.seltenheit].farbe); sfx("buch");
-  }
-}
-
-// ---- Fenster (Taste I) -------------------------------------------------------------------------------
-function invTreffer(mx, my) {          // { art: "slot"|"beutel", slot|idx } oder null
-  var i, r;
-  for (i = 0; i < SLOTS.length; i++) { r = slotPos(SLOTS[i]); if (mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) return { art: "slot", slot: SLOTS[i] }; }
-  for (i = 0; i < BEUTEL_MAX; i++) { r = beutelPos(i); if (mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) return { art: "beutel", idx: i }; }
-  return null;
-}
-function invSchritt(z, fl, mx, my, klick) {
-  if (fl.i || fl.escape) { z.invOffen = false; return; }
-  var t = invTreffer(mx, my), f = fp();
-  if (t && klick) {
-    if (t.art === "beutel" && f.beutel[t.idx]) itemAnlegen(z, t.idx);
-    else if (t.art === "slot" && f.ausruestung[t.slot]) { if (!itemAblegen(z, t.slot)) popup(z, z.spieler.x, z.spieler.y - 40, "Beutel voll", "#c88a8a"); }
-  }
-  if (t && fl.x) {
-    if (t.art === "beutel") itemWegwerfen(z, t.idx);
-  }
-}
-
-function tooltipZeichnen(ctx, it, mx, my, vergleich) {
-  var zeilen = itemZeilen(it), w = 230, h = 58 + zeilen.length * 18 + (vergleich ? 22 : 0);
-  var x = Math.min(mx + 16, 960 - w - 8), y = Math.min(my + 10, 640 - h - 8);
-  metallBox(ctx, x, y, w, h);
-  ctx.textAlign = "left"; ctx.fillStyle = SELTENHEIT[it.seltenheit].farbe; ctx.font = "bold 16px Georgia, serif"; ctx.fillText(it.name, x + 12, y + 24);
-  ctx.fillStyle = "#8a8368"; ctx.font = "italic 12px Georgia, serif"; ctx.fillText(SLOT_NAMEN[it.slot] + "  ·  " + SELTENHEIT[it.seltenheit].name + "  ·  Stufe " + it.stufe, x + 12, y + 42);
-  ctx.fillStyle = "#d8d0b4"; ctx.font = "14px Georgia, serif";
-  for (var i = 0; i < zeilen.length; i++) ctx.fillText(zeilen[i], x + 12, y + 64 + i * 18);
-  if (vergleich) { ctx.fillStyle = "#7d7660"; ctx.font = "12px Georgia, serif"; ctx.fillText("ersetzt: " + vergleich.name, x + 12, y + h - 10); }
-}
-
-function zeichneInventar(ctx, b, h, z) {
-  var I = INV, f = fp(), sp = z.spieler, i, r, mx = MAUS.x, my = MAUS.y, t = invTreffer(mx, my);
-  ctx.save();
-  ctx.fillStyle = "rgba(0,0,0,0.62)"; ctx.fillRect(0, 0, b, h);
-  metallBox(ctx, I.x, I.y, I.w, I.h);
-  ctx.textAlign = "center"; ctx.fillStyle = "#e8d9a4"; ctx.font = "30px Georgia, serif"; ctx.fillText("Ausrüstung", b / 2, I.y + 46);
-  ctx.fillStyle = "#a89a70"; ctx.font = "italic 16px Georgia, serif"; ctx.fillText(sp.held.name + "  ·  " + sp.held.klasse, b / 2, I.y + 72);
-  // Plaetze
-  ctx.font = "12px Georgia, serif";
-  for (i = 0; i < SLOTS.length; i++) {
-    r = slotPos(SLOTS[i]); itemFeld(ctx, r, f.ausruestung[SLOTS[i]], t && t.art === "slot" && t.slot === SLOTS[i]);
-    ctx.fillStyle = "#8a8368"; ctx.textAlign = "left"; ctx.fillText(SLOT_NAMEN[SLOTS[i]], r.x + r.w + 10, r.y + 24);
-    var it = f.ausruestung[SLOTS[i]];
-    ctx.fillStyle = it ? SELTENHEIT[it.seltenheit].farbe : "#4a4434"; ctx.fillText(it ? it.name : "leer", r.x + r.w + 10, r.y + 42);
-  }
-  // Figur
-  ctx.save(); ctx.translate(I.x + 395, I.y + 400); ctx.scale(4, 4);
-  var vorschau = { blick: Math.PI / 2, geht: false, gehT: 0, schlagAktiv: 0, dodgeT: 0, ausr: f.ausruestung, kombo: 0 };
-  ANIM = performance.now() / 1000;
-  heldZeichnen(ctx, 0, 0, vorschau, sp.held);
-  ctx.restore();
-  // Beutel
-  ctx.textAlign = "left"; ctx.fillStyle = "#a89a70"; ctx.font = "bold 16px Georgia, serif"; ctx.fillText("Beutel  " + f.beutel.length + " / " + BEUTEL_MAX, I.beutelX, I.beutelY - 14);
-  for (i = 0; i < BEUTEL_MAX; i++) itemFeld(ctx, beutelPos(i), f.beutel[i], t && t.art === "beutel" && t.idx === i);
-  // Werte
-  var s = itemSumme(f.ausruestung);
-  ctx.textAlign = "center"; ctx.fillStyle = "#cfc8b0"; ctx.font = "14px Georgia, serif";
-  ctx.fillText("Leben " + sp.lebenMax + "  ·  Ausdauer " + sp.ausdauerMax + "  ·  Mana " + sp.manaMax + " (+" + zahlText(MANA_REGEN + s.manaReg) + " /s)  ·  Schaden +" + zahlText(sp.schadenPlus) + "  ·  Verteidigung " + (sp.armor || 0) + "  ·  Tempo " + sp.tempo, b / 2, I.y + I.h - 54);
-  ctx.fillStyle = "#7d7660"; ctx.font = "13px Georgia, serif";
-  ctx.fillText("Klick auf ein Teil im Beutel: anlegen  ·  Klick auf einen Platz: ablegen  ·  X: Teil im Beutel wegwerfen  ·  I oder Esc schließt", b / 2, I.y + I.h - 28);
-  ctx.restore();
-  // Tooltip zuletzt
-  if (t) {
-    var ti = t.art === "slot" ? f.ausruestung[t.slot] : f.beutel[t.idx];
-    if (ti) { ctx.save(); tooltipZeichnen(ctx, ti, mx, my, t.art === "beutel" ? f.ausruestung[ti.slot] : null); ctx.restore(); }
   }
 }

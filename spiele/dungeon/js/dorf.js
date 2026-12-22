@@ -88,8 +88,8 @@ function naechstesDing(sp) {
 // Ein Simulationsschritt im Dorf. fl = Tastenflanken. Gibt true zurueck,
 // wenn das Tor betreten wird (spiel.js startet dann den Dungeon).
 function dorfSchritt(z, dt, fl) {
-  var sp = z.spieler, cam = kamera(BILD_B, BILD_H, sp);
-  sp.blick = Math.atan2(MAUS.y / ZOOM + cam.y - sp.y, MAUS.x / ZOOM + cam.x - sp.x);
+  var sp = z.spieler;
+  STEU.zielen(sp, z, dt);
   spielerSchritt(sp, z.ebene, dt);
   for (var i = 0; i < DORF_DINGE.length; i++) {              // Bewohner sind nicht durchlaessig
     var d = DORF_DINGE[i];

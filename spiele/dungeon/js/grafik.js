@@ -1,4 +1,4 @@
-// grafik.js — Dungeon zeichnen: Kamera mit Zoom, Licht, Nebel, Fackeln,
+// grafik.js — klassische 2D-Ansicht des Dungeons (ohne WebGL2 oder auf Wunsch; sonst gl_welt.js): Kamera mit Zoom, Licht, Nebel, Fackeln,
 // Figuren nach Tiefe sortiert. Nur Canvas-Formen. Sprites: sprites.js, figuren.js.
 // Weltkoordinaten sind Pixel (Kachel = 32); alles wird mit ZOOM vergroessert.
 
@@ -155,6 +155,7 @@ function zeichne(ctx, breite, hoehe, ebene, sp, nebel, z) {
     var geheimInnen = ebene.geheim && imGeheim(ebene, sp);
     for (var q = 0; z.funde && q < z.funde.length; q++) if (!z.funde[q].geheim || geheimInnen) ents.push({ y: z.funde[q].y, f: fundZeichnen, a: z.funde[q] });
     for (var kk = 0; z.kerzen && kk < z.kerzen.length; kk++) ents.push({ y: z.kerzen[kk].y, f: kerzeZeichnen, a: z.kerzen[kk] });
+    for (var dg = 0; z.dinge && dg < z.dinge.length; dg++) ents.push({ y: z.dinge[dg].y, f: dingMalen, a: z.dinge[dg] });   // Faesser, Kruege (dinge.js)
     zeichneGefahren(ctx, camX, camY, z);
   }
   ents.push({ y: sp.y, f: spielerZeichnen, a: sp });

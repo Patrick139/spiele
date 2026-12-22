@@ -7,7 +7,9 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { anspielenSegeln } from "./segeln.mjs";
 import { chromium } from "playwright";
+import { flitzerSpielen, flitzerHandys, flitzerKachel } from "./flitzer.mjs";
 import { vermittlerStarten } from "./vermittler.mjs";
 
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -23,13 +25,16 @@ const BASIS = "http://127.0.0.1:" + server.address().port + "/";
 
 const NUR = process.env.NUR || "";
 const SEITEN = ["index.html", "spiele/snake/index.html", "spiele/asteroids/index.html", "spiele/dungeon/index.html", "spiele/schiessbude/index.html",
-  "spiele/lernen/index.html", "spiele/lernen/noten/index.html", "spiele/lernen/koreanisch/index.html", "spiele/lernen/linux/index.html", "spiele/gitarre/index.html", "spiele/liederbuch/index.html", "spiele/panzer/index.html"].filter(s => s.includes(NUR));
+  "spiele/lernen/index.html", "spiele/lernen/noten/index.html", "spiele/lernen/koreanisch/index.html", "spiele/lernen/linux/index.html", "spiele/lernen/segeln/index.html", "spiele/gitarre/index.html", "spiele/liederbuch/index.html", "spiele/panzer/index.html"].filter(s => s.includes(NUR));
 const fehler = [];
 const pruefe = (bedingung, text) => { if (!bedingung) fehler.push(text); };
 
 // ---------- Asteroids braucht WebGL und bekommt deshalb einen eigenen Browser (asteroids.mjs) ----------
 import { asteroidsSpielen } from "./asteroids.mjs";
 if (SEITEN.some(s => s.includes("asteroids"))) await asteroidsSpielen({ chromium, BASIS, fehler, pruefe });
+// Der Zehnte ebenso (zehnte.mjs)
+import { zehnteSpielen } from "./zehnte.mjs";
+if (SEITEN.some(s => s.includes("dungeon"))) await zehnteSpielen({ chromium, BASIS, fehler, pruefe });
 
 // ---------- Anspielen der Lernprogramme über ihre Test-Zugänge ----------
 const ANSPIELEN = {
@@ -568,39 +573,107 @@ const ANSPIELEN = {
     pruefe(await seite.evaluate(() => window.KO.tag().neu > 0), wo + ": Koreanisch, Lerneinheit zählt keine neuen Karten");
     await seite.evaluate(() => { if (window.UI.einheit) window.UI.akt.abbruch.call(window.UI); });
     const karten = await seite.evaluate(() => JSON.stringify(window.KO.stand.karten));
-    // Themenübungen: drei Themen, jede Übungsart, per Klick; jede vierte Antwort falsch
-    for (const thema of ["a1-03", "b1-05", "grund"]) {
+    // letzte Bewertung zurücknehmen: Stand der Karte und Zähler wie vorher
+    const zurueck = await seite.evaluate(() => {
+      const KO = window.KO, UI = window.UI; UI.starteEinheit(5);
+      for (let i = 0; i < 40 && UI.jetzt; i++) {
+        const b = document.querySelector('#v-einheit [data-g="3"]');
+        if (b) { const vor = JSON.stringify([KO.stand.karten, KO.tag().neu, UI.einheit.fertig]), karte = UI.jetzt.karte; b.click(); if (!UI.einheit) return "Einheit zu kurz"; const da = !!KO.stand.karten[karte]; document.querySelector("#v-einheit [data-akt=rueckgaengig]").click();
+          const gut = da && JSON.stringify([KO.stand.karten, KO.tag().neu, UI.einheit.fertig]) === vor && UI.jetzt.karte === karte; UI.akt.abbruch.call(UI); return gut ? "gut" : "Stand nicht wiederhergestellt"; }
+        const w = document.querySelector("#v-einheit .knoepfe .haupt") || document.querySelector("#v-einheit .wahl button") || document.querySelector("#v-einheit [data-akt=stein]:not([disabled])"); if (!w) return "kein Knopf"; w.click();
+      }
+      return "keine Bewertung erreicht";
+    });
+    pruefe(zurueck === "gut", wo + ": Koreanisch, Bewertung zurücknehmen: " + zurueck);
+    const kartenDavor = await seite.evaluate(() => JSON.stringify(window.KO.stand.karten));
+    // Themenübungen: Lektionen, Regel, Zahlen, Verbformen, Wortbausteine, Lehnwörter und kurze Runde; jede Übungsart, per Klick; jede vierte Antwort falsch
+    const spiele = () => seite.evaluate(async () => {
+      const UI = window.UI, UE = window.UE, KO = window.KO, warte = ms => new Promise(r => setTimeout(r, ms));
+      const box = () => document.getElementById("v-" + UI.ansicht);
+      const lege = (a, falsch, akt) => {
+        const ziel = falsch ? a.S.richtig.slice().reverse() : a.S.richtig, benutzt = {};
+        if (falsch && ziel.join("") === a.S.richtig.join("")) ziel[0] = a.S.steine.find(s => s !== ziel[0]) || ziel[0];
+        for (const z of ziel) { let nr = a.S.steine.findIndex((s, i) => s === z && !benutzt[i]); if (nr < 0) nr = a.S.steine.findIndex((s, i) => !benutzt[i]); benutzt[nr] = 1; box().querySelector("[data-akt=" + akt + '][data-nr="' + nr + '"]').click(); }
+      };
+      if (UI.ansicht === "paare") {
+        for (let n = 0; n < 60 && UI.P; n++) {
+          const P = UI.P, d = P.links.find(x => !P.weg[x.id]); if (!d) { await warte(120); continue; }
+          if (n === 1) { const f = P.rechts.findIndex(x => x.id !== d.id && !P.weg[x.id]); if (f >= 0) { UI.paarWahl("l", P.links.indexOf(d)); UI.paarWahl("r", f); await warte(450); } }
+          box().querySelector('[data-s="l"][data-i="' + P.links.indexOf(d) + '"]').click(); box().querySelector('[data-s="r"][data-i="' + P.rechts.indexOf(d) + '"]').click();
+          if (n % 5 === 4) await warte(480);
+        }
+        await warte(500); return UI.P ? "Paare: kein Ende" : "ende";
+      }
+      if (UI.ansicht === "blitz") {
+        UI.BLITZ_ZEIT = 1; box().querySelector("[data-akt=blitzLos]").click();
+        for (let n = 0; n < 4 && UI.Z && UI.Z.jetzt; n++) { box().querySelector('[data-akt=blitz][data-j="' + (UI.Z.jetzt.stimmt ? 1 : 0) + '"]').click(); await warte(190); }
+        const gut = UI.Z ? UI.Z.richtig : -1; await warte(1300); return UI.Z ? "Blitz: kein Ende" : gut === 4 ? "ende" : "Blitz: " + gut + " von 4 gezählt";
+      }
+      if (UI.ansicht === "gespraech") {
+        KO.ton.spiele = (d, l, f) => { if (f) setTimeout(f, 1); };
+        for (let n = 0; n < 60 && UI.gs; n++) {
+          const g = UI.gs; if (!g.wahl) { await warte(120); continue; }
+          if (n % 2 === 0 && !g.falsch) { const f = g.wahl.findIndex(w => !w.ok); box().querySelectorAll(".aw")[f].click(); if (!box().querySelector(".grund")) return "Gespräch: keine Begründung"; }
+          box().querySelectorAll(".aw")[g.wahl.findIndex(w => w.ok)].click(); await warte(60);
+        }
+        if (UI.gs) return "Gespräch: kein Ende"; if (!box().querySelector(".neust, .karte")) return "Gespräch: Auswertung fehlt";
+        box().querySelector("[data-akt=gsRolle]").click();
+        for (let n = 0; n < 60 && UI.gs; n++) { const h = box().querySelector(".antworten .haupt"); if (h) h.click(); else await warte(120); }
+        return UI.gs ? "Rolle: kein Ende" : "ende";
+      }
+      for (let n = 1; n < 400; n++) {
+        const U = UI.ueb; if (!U || !U.jetzt) return "ende";
+        const a = U.jetzt, falsch = n % 4 === 0 && !a.wdh, b = box();
+        if (a.art === "karte") { b.querySelector("[data-akt=uebAuf]").click(); b.querySelector('[data-ok="' + (falsch ? 0 : 1) + '"]').click(); continue; }
+        if (a.art === "bau") {
+          const ziel = falsch ? a.B.richtig.slice().reverse() : a.B.richtig, benutzt = {};
+          ziel.forEach(w => { const nr = a.B.steine.findIndex((s, i) => s === w && !benutzt[i]); benutzt[nr] = 1; box().querySelector('[data-akt=uebStein][data-nr="' + nr + '"]').click(); });
+        } else if (a.S) { if (new Set(a.S.steine).size < 2 || a.S.richtig.some(z => !a.S.steine.includes(z))) return "Silben unbrauchbar: " + JSON.stringify(a.S); lege(a, falsch, "uebLege"); }
+        else if (a.art === "zahlTipp") { (falsch ? "7" : a.d.ziffern).split("").forEach(z => box().querySelector('[data-z="' + z + '"]').click()); box().querySelector("[data-akt=uebTippFertig]").click(); }
+        else {
+          if (a.wahl.length !== 4 || new Set(a.wahl).size !== 4 || !a.wahl.includes(a.richtig)) return "Antworten unbrauchbar: " + JSON.stringify(a.wahl);
+          b.querySelectorAll(".wahl button")[falsch ? a.wahl.findIndex(w => w !== a.richtig) : a.wahl.indexOf(a.richtig)].click();
+        }
+        if (!UI.ueb.jetzt.geloest) return "Aufgabe nicht gelöst: " + a.art;
+        if (UI.ueb.jetzt.ok === falsch && a.art !== "bau") return "falsch gewertet: " + a.art + " " + a.d.ko;
+        if (!box().querySelector(".urteil")) return "Rückmeldung fehlt: " + a.art;
+        box().querySelector("[data-akt=uebWeiter]").click();
+      }
+      return "kein Ende";
+    });
+    for (const thema of ["a1-03", "b1-05", "grund", "r:a2-01n1", "z:geld1", "z:anteil", "f:A1", "f:notiz", "b:5", "b:B1", "l:de"]) {
       await seite.evaluate(t => window.UI.akt.thema.call(window.UI, { getAttribute: () => t }), thema);
       const arten = await seite.evaluate(() => [...document.querySelectorAll("#v-thema [data-akt=uebStart]")].map(b => b.dataset.art));
       pruefe(arten.length > 0, wo + ": Koreanisch, Thema " + thema + " bietet keine Übung");
+      if (thema === "a1-03") pruefe(["gespraech", "silben", "diktat", "paare", "blitz", "misch", "bau", "gram"].every(a => arten.includes(a)), wo + ": Koreanisch, Lektion bietet nicht alle Übungen: " + arten);
       for (const art of arten) {
         await seite.evaluate(t => window.UI.akt.thema.call(window.UI, { getAttribute: () => t }), thema);
         await seite.click('#v-thema [data-art="' + art + '"]');
-        const r = await seite.evaluate(() => {
-          const UI = window.UI, box = document.getElementById("v-uebung");
-          for (let n = 1; n < 300; n++) {
-            const U = UI.ueb; if (!U || !U.jetzt) return "ende";
-            const a = U.jetzt, falsch = n % 4 === 0 && !a.wdh;
-            if (a.art === "karte") { box.querySelector("[data-akt=uebAuf]").click(); box.querySelector('[data-ok="' + (falsch ? 0 : 1) + '"]').click(); continue; }
-            if (a.art === "bau") {
-              const ziel = falsch ? a.B.richtig.slice().reverse() : a.B.richtig, benutzt = {};
-              ziel.forEach(w => { const nr = a.B.steine.findIndex((s, i) => s === w && !benutzt[i]); benutzt[nr] = 1; box.querySelector('[data-akt=uebStein][data-nr="' + nr + '"]').click(); });
-            } else {
-              if (a.wahl.length !== 4 || new Set(a.wahl).size !== 4 || !a.wahl.includes(a.richtig)) return "Antworten unbrauchbar: " + JSON.stringify(a.wahl);
-              box.querySelectorAll(".wahl button")[falsch ? a.wahl.findIndex(w => w !== a.richtig) : a.wahl.indexOf(a.richtig)].click();
-            }
-            if (!UI.ueb.jetzt.geloest) return "Aufgabe nicht gelöst: " + a.art;
-            box.querySelector("[data-akt=uebWeiter]").click();
-          }
-          return "kein Ende";
-        });
+        const r = await spiele();
         pruefe(r === "ende", wo + ": Koreanisch, " + thema + " / " + art + ": " + r);
-        pruefe(await seite.evaluate(() => !!document.querySelector("#v-uebung .zahlen")), wo + ": Koreanisch, " + thema + " / " + art + ": Auswertung fehlt");
       }
     }
-    pruefe(karten === await seite.evaluate(() => JSON.stringify(window.KO.stand.karten)), wo + ": Koreanisch, Themenübungen haben die Lernkarten verändert");
+    for (let i = 0; i < 4; i++) { await seite.evaluate(() => window.UI.akt.uebRunde.call(window.UI)); const n = await seite.evaluate(() => window.UI.ueb.gesamt), r = await spiele(); pruefe(r === "ende" && n === 10, wo + ": Koreanisch, kurze Runde (" + n + " Aufgaben): " + r); }
+    // alle 60 Gespräche lassen sich zeigen; Stempel nach fehlerfreiem Durchgang
+    const stempel = await seite.evaluate(() => { const UI = window.UI, KO = window.KO, T = window.UE.thema("a1-05"); delete KO.stand.stempel["a1-05"]; const neu = UI.stempelPruefen(T, { wort: { g: 9, r: 8 }, hoer: { g: 4, r: 4 }, satz: { g: 8, r: 5 } }).map(s => s[0]).join(); return neu + "|" + Object.keys(KO.stand.stempel["a1-05"] || {}).join(); });
+    pruefe(stempel === "wort|wort", wo + ": Koreanisch, Stempel falsch vergeben: " + stempel);
+    pruefe(kartenDavor === await seite.evaluate(() => JSON.stringify(window.KO.stand.karten)), wo + ": Koreanisch, Themenübungen haben die Lernkarten verändert");
+    // jede Grammatikseite zeichnen: Bauplan, Kurzprüfung, Baukasten; Adresse und Zurück-Taste
+    const seiten = await seite.evaluate(() => { const UI = window.UI, aus = []; window.KO.regeln.forEach(r => { UI.regelId = r.id; UI.male_regel(); const v = document.getElementById("v-regel"); if (r.art === "regel" && !v.querySelector(".bauplan .bz")) aus.push(r.id + " ohne Bauplan"); if (/undefined|NaN|\[object/.test(v.textContent)) aus.push(r.id + " fehlerhafter Text"); if (window.FO.SEITEN[r.id] && !v.querySelector(".kasten .ke b")) aus.push(r.id + " Baukasten leer"); }); return aus; });
+    pruefe(!seiten.length, wo + ": Koreanisch, Grammatikseiten: " + seiten.slice(0, 5).join("; "));
+    await seite.evaluate(() => { const UI = window.UI; UI.brichAb(); UI.zeig("heute"); UI.zeig("grammatik"); });
+    await seite.click("#gListe details summary"); await seite.click("#gListe details[open] .regelz");
+    pruefe(await seite.evaluate(() => window.UI.ansicht === "regel" && /^#regel\//.test(location.hash)), wo + ": Koreanisch, Regelseite hat keine Adresse");
+    await seite.click("#v-regel [data-akt=gtWahl]"); pruefe(await seite.evaluate(() => !!document.querySelector("#kurztest .urteil")), wo + ": Koreanisch, Kurzprüfung ohne Rückmeldung");
+    if (await seite.$("#v-regel [data-akt=regelUeben]")) { await seite.click("#v-regel [data-akt=regelUeben]"); await seite.goBack(); await seite.waitForFunction(() => window.UI.ansicht !== "uebung", null, { timeout: 5000 }).catch(() => fehler.push(wo + ": Koreanisch, Zurück-Taste beendet die Übung nicht")); }
+    for (let i = 0; i < 4 && await seite.evaluate(() => window.UI.ansicht !== "grammatik"); i++) { await seite.goBack(); await seite.waitForTimeout(80); }
+    pruefe(await seite.evaluate(() => window.UI.ansicht === "grammatik" && !!document.querySelector("#gListe details[open]")), wo + ": Koreanisch, Zurück-Taste führt nicht zur Grammatikliste oder die Gruppe ist wieder zu");
+    for (const s of ["A1", "A2", "B1", ""]) { await seite.click('#v-grammatik [data-akt=gStufe][data-w="' + s + '"]'); pruefe(await seite.evaluate(() => document.querySelectorAll("#gListe details").length > 5), wo + ": Koreanisch, Grammatik Stufe " + s + " leer"); }
+    await seite.click('#v-grammatik [data-akt=gOrdnung][data-w="lektion"]'); pruefe(await seite.evaluate(() => document.querySelectorAll("#gListe details").length === 61), wo + ": Koreanisch, Grammatik nach Lektion unvollständig"); await seite.click('#v-grammatik [data-akt=gOrdnung][data-w="zweck"]');
+    for (const w of ["gespraeche", "zahlen", "formen", "bausteine", "lehn"]) { await seite.evaluate(x => window.UI.akt.werk.call(window.UI, { getAttribute: n => n === "data-id" ? x : null }), w); pruefe(await seite.evaluate(() => document.querySelectorAll("#v-werk .zeile, #v-werk .steinwand button").length >= 3 && document.documentElement.scrollWidth <= innerWidth), wo + ": Koreanisch, Werkstatt " + w + " leer oder zu breit"); }
+    await seite.click('nav [data-akt="suche"]'); await seite.fill("#such", "weil"); pruefe(await seite.evaluate(() => document.querySelectorAll("#treffer .regelz").length > 0 && document.querySelectorAll("#treffer .ding").length > 0), wo + ": Koreanisch, Suche findet nicht beides, Sätze und Grammatik");
+    await seite.fill("#such", ""); await seite.click('#v-karten [data-r="eigene"]');
     // Sicherungsdatei teilen (das Teilen-Menü wird nachgestellt) und wieder einlesen
-    await seite.click('#v-uebung [data-ziel="ueben"]');                  // die Auswertung hat keine Fußleiste; über ihren Knopf zurück
     await seite.evaluate(() => { navigator.canShare = () => true; navigator.share = d => { window.geteilt = d.files[0]; return Promise.resolve(); }; });
     await seite.click('nav [data-ziel="mehr"]');
     await seite.evaluate(() => document.querySelectorAll("#v-mehr details").forEach(d => { d.open = true; }));
@@ -613,10 +686,11 @@ const ANSPIELEN = {
     await seite.evaluate(() => document.querySelectorAll("#v-mehr details").forEach(d => { d.open = true; }));
     await seite.click("#rKnopf"); await seite.click("#rKnopf");
     pruefe(await seite.evaluate(() => Object.keys(window.KO.stand.karten).length) === 0, wo + ": Koreanisch, Zurücksetzen löscht nicht");
-    await seite.click('#v-heute [data-akt="kopieLaden"]');
+    await seite.click('#v-heute [data-akt="kopieLaden"]');                // die Kopie enthält auch Stempel und Bestwerte
     pruefe(await seite.evaluate(() => Object.keys(window.KO.stand.karten).length) === vorher && vorher > 0, wo + ": Koreanisch, Kopie stellt den Lernstand nicht wieder her");
     for (const ziel of ["ueben", "lektionen", "grammatik", "karten", "mehr", "heute"]) await seite.click('nav [data-ziel="' + ziel + '"]');
   },
+  "spiele/lernen/segeln/index.html": (seite, wo) => anspielenSegeln(seite, wo, { pruefe, fehler, BASIS }),
   "spiele/lernen/linux/index.html": async (seite, wo) => {
     // jede Ansicht öffnen, Befehlsliste in allen Stufen, Suche
     for (const ziel of ["befehle", "ueben", "terminal", "mitreden", "start"]) await seite.click('nav [data-ziel="' + ziel + '"]');
@@ -633,6 +707,7 @@ const ANSPIELEN = {
         const f = await seite.evaluate(() => { const R = window.LX.runde(), q = R && R.nr < R.fragen.length ? R.fragen[R.nr] : null; return q && { typ: q.typ, a: q.a, wahl: q.wahl, richtig: q.richtig, wdh: !!q.wdh }; });
         if (!f) { ende = true; break; }
         const falsch = n === 2;
+        pruefe(!(await seite.isVisible("#rWeiter")), wo + ": Linux, Runde " + art + ": „Weiter“ ist schon vor der Antwort zu sehen");
         if (f.typ === "tip") { await seite.fill("#rEin", falsch ? "quatsch" : "  " + f.a[f.a.length - 1].replace(/ /g, "  ")); await seite.click("#rForm button"); }
         else { if (f.wahl.length !== 4 || new Set(f.wahl).size !== 4 || !f.wahl.includes(f.richtig)) fehler.push(wo + ": Linux, Antworten unbrauchbar: " + JSON.stringify(f.wahl)); await seite.click('#v-runde .wahl [data-i="' + (falsch ? f.wahl.findIndex(w => w !== f.richtig) : f.wahl.indexOf(f.richtig)) + '"]'); }
         pruefe(await seite.evaluate(falsch => { const u = document.getElementById("rUrteil"); return !u.hidden && !!u.querySelector(falsch ? ".schlecht" : ".gut"); }, falsch), wo + ": Linux, Runde " + art + ": Frage " + (n + 1) + " falsch gewertet");
@@ -666,6 +741,9 @@ const ANSPIELEN = {
     pruefe(await seite.evaluate(() => window.LX.punkte() >= 30 && document.getElementById("rangName").textContent === window.LX.rang(window.LX.punkte()).n && document.querySelectorAll("#v-start .fz").length === 5), wo + ": Linux, Startseite zeigt Rang oder Fortschritt nicht");
   }
 };
+// Mini-Flitzer steht in flitzer.mjs
+if ("spiele/flitzer/index.html".includes(NUR)) SEITEN.push("spiele/flitzer/index.html");
+ANSPIELEN["spiele/flitzer/index.html"] = (seite, wo) => flitzerSpielen(seite, wo, pruefe);
 
 // Panzer: drei Computer spielen zwei Runden ganz durch (Rundenende, Endergebnis); Mensch gegen Computer: Zielen über die Knöpfe, Schuss, Laden mit
 // Kauf, Schild in der nächsten Runde, Waffenwahl, Fortsetzen nach dem Neuladen. Dann auf ebenem Boden einzeln: Windstärke aus dem Menü, Wind in jedem
@@ -772,10 +850,75 @@ ANSPIELEN["spiele/panzer/index.html"] = async (seite, wo) => {
   await P(() => localStorage.clear());
 };
 
+// Snake: Menü und Levelkarte, Wischen, Handy drehen, Steuerarten, Level schaffen (Sterne), Endlosspiel bis zum Ende (Rekord, neue Haut),
+// Duell an einem Handy (jeder lenkt auf seiner Hälfte), gegen den Computer, Klassisch mit dem alten Rekord, Zurück-Taste
+ANSPIELEN["spiele/snake/index.html"] = async (seite, wo) => {
+  const quer = seite.viewportSize().width > seite.viewportSize().height, gr = seite.viewportSize(), Z = f => seite.evaluate(f);
+  const wisch = async (x0, y0, x1, y1) => { await seite.mouse.move(x0, y0); await seite.mouse.down(); for (let i = 1; i <= 5; i++) await seite.mouse.move(x0 + (x1 - x0) * i / 5, y0 + (y1 - y0) * i / 5); await seite.mouse.up(); };
+  const kiSpielt = (ms, halt) => seite.evaluate(([ms, halt]) => { const S = window.SNAKE; S.Z.eingefroren = true; if (S.Z.phase === "bereit") S.loslegen(); S.Z.w.schlangen.forEach(s => { if (s.typ === "mensch") { s.typ = "ki"; s.stufe = "schwer"; } });
+    for (let t = 0; t < ms; t += 640) { S.schritt(0.032, 20); if (["tafel", "schluss"].includes(S.Z.phase) && halt !== "durch") break; } return S.Z.phase; }, [ms, halt]);
+  pruefe(await Z(() => window.SNAKE.Z.phase === "demo" && window.SNAKE.Z.w.schlangen.length === 2 && !document.getElementById("menue").classList.contains("weg")), wo + ": Snake, Menü mit spielenden Schlangen fehlt");
+  await seite.evaluate(() => { localStorage.setItem("snake.hiscore", "432"); window.SNAKE.STAND.einst.voll = false; });      // im Vollbild lässt sich das Testfenster nicht drehen; Vollbild kommt ganz zum Schluss dran
+  await seite.click("#bAbenteuer");
+  pruefe(await Z(() => { const b = [...document.querySelectorAll("#kartenListe [data-level]")]; return b.length === 20 && b.filter(x => !x.disabled).length === 1 && document.querySelectorAll("#kartenListe .welt").length === 5; }), wo + ": Snake, Levelkarte stimmt nicht");
+  await seite.click('[data-level="0"]'); await seite.waitForTimeout(200);
+  pruefe(await Z(() => window.SNAKE.Z.phase === "bereit" && /Raus ins Grüne/.test(document.getElementById("ansage").textContent)), wo + ": Snake, Level 1 wartet nicht auf den ersten Wisch");
+  const mx = gr.width / 2, my = gr.height / 2, kopf = () => Z(() => window.SNAKE.Z.w.schlangen[0].r);
+  await wisch(mx, my, quer ? mx + 3 : mx + 60, quer ? my + 60 : my + 3); await seite.waitForTimeout(450);
+  const vorher = await kopf();
+  pruefe(await Z(() => window.SNAKE.Z.phase === "lauf") && vorher === (quer ? 2 : 0), wo + ": Snake, Wischen startet und lenkt nicht (Richtung " + vorher + ")");
+  // Drehen: Anzeige dreht mit, das Spiel hält kurz an; Wischen nach links am Bildschirm bleibt links am Bildschirm
+  await seite.setViewportSize({ width: gr.height, height: gr.width }); await seite.waitForTimeout(150);
+  pruefe(await Z(() => { const B = window.BILD.B, W = innerWidth, H = innerHeight; return window.SNAKE.Z.phase === "zahl" && (B.dreh !== 0) === (W > H) && B.ox >= 0 && B.oy >= 0 && B.ox + B.bw <= W && B.oy + B.bh <= H; }), wo + ": Snake, Drehen des Handys hält nicht an oder das Feld passt nicht");
+  await seite.waitForFunction(() => window.SNAKE.Z.phase === "lauf", null, { timeout: 5000 });
+  const dreh = await Z(() => { const S = window.SNAKE, w = S.Z.w, s = w.schlangen[0]; S.Z.eingefroren = true; s.k = [{ x: Math.floor(w.W / 2), y: Math.floor(w.H / 2), r: 3 }]; s.r = innerWidth > innerHeight ? 0 : 1; s.q = []; S.lenke(0, 2); const r = s.q[0]; S.Z.eingefroren = false; return [r, window.BILD.richtung(2)]; });
+  pruefe(dreh[0] === dreh[1], wo + ": Snake, Lenken nach dem Drehen stimmt nicht: " + dreh);
+  await seite.setViewportSize(gr); await seite.waitForTimeout(150);
+  // Pause und Zurück-Taste
+  await Z(() => { window.SNAKE.runde({ art: "abenteuer", level: 0 }); window.SNAKE.loslegen(); });
+  await seite.click("#hud .bPause"); pruefe(await Z(() => window.SNAKE.Z.phase === "pause" && /Pause/.test(document.getElementById("tafelInhalt").textContent)), wo + ": Snake, Pause fehlt");
+  await seite.click("#tafelInhalt .taste.gelb"); await seite.waitForFunction(() => window.SNAKE.Z.phase === "lauf", null, { timeout: 5000 });
+  await seite.goBack(); await seite.waitForTimeout(150); pruefe(await Z(() => window.SNAKE.Z.phase === "pause"), wo + ": Snake, Zurück-Taste hält das Spiel nicht an");
+  await seite.goBack(); await seite.waitForTimeout(200); pruefe(await Z(() => window.SNAKE.Z.phase === "demo" && window.SNAKE.Z.seite === "menue"), wo + ": Snake, Zurück-Taste führt aus der Pause nicht ins Menü");
+  // Level schaffen: Obst bis zum Loch, Sterne, nächstes Level offen
+  await Z(() => { window.SNAKE.runde({ art: "abenteuer", level: 0 }); window.SNAKE.Z.eingefroren = true; window.SNAKE.loslegen(); window.SNAKE.Z.w.schlangen[0].gefressen = 6; window.SNAKE.schritt(0.016, 2); });
+  pruefe(await Z(() => window.SNAKE.Z.w.tor >= 0 && /Loch/.test(document.querySelector("#hud .ziel").textContent)), wo + ": Snake, das Loch öffnet sich nicht");
+  await Z(() => { const S = window.SNAKE, w = S.Z.w, s = w.schlangen[0]; w.dinge = []; w.tor = (s.k[0].y - 3) * w.W + s.k[0].x; S.schritt(0.032, 90); });
+  pruefe(await Z(() => window.SNAKE.Z.phase === "tafel" && window.SNAKE.STAND.sterne[0] === 3 && document.querySelectorAll("#tafel .sterne b").length === 3 && /Level 2/.test(document.getElementById("tafel").textContent)), wo + ": Snake, Level 1 wird nicht mit drei Sternen gewertet");
+  await seite.click("#tafelInhalt .taste.gelb"); pruefe(await Z(() => window.SNAKE.Z.o.level === 1 && window.SNAKE.Z.phase === "bereit"), wo + ": Snake, Weiter führt nicht zu Level 2");
+  // Rivale gewinnt
+  await Z(() => { window.SNAKE.runde({ art: "abenteuer", level: 2 }); window.SNAKE.loslegen(); window.SNAKE.Z.w.schlangen[1].gefressen = 7; window.SNAKE.schritt(0.032, 50); });
+  pruefe(await Z(() => /Rivale war schneller/.test(document.getElementById("tafel").textContent)), wo + ": Snake, Sieg des Rivalen beendet das Level nicht");
+  // Steuerkreuz und zwei Daumen
+  const arten = await Z(() => { const S = window.SNAKE, r = {}; S.STAND.einst.steuer = "kreuz"; S.runde({ art: "endlos" }); r.kreuz = !document.getElementById("kreuz").classList.contains("weg"); const B = window.BILD.B, k = document.getElementById("kreuz").getBoundingClientRect(); r.frei = !r.kreuz || B.oy + B.bh <= k.top + 2 || B.ox + B.bw <= k.left + 2;
+    S.STAND.einst.steuer = "daumen"; S.runde({ art: "endlos" }); S.Z.eingefroren = true; S.loslegen(); const s = S.Z.w.schlangen[0]; const t = x => document.getElementById("cv").dispatchEvent(new PointerEvent("pointerdown", { clientX: x, clientY: 200, pointerId: 5, pointerType: "touch", bubbles: true })); t(innerWidth - 20); r.rechts = s.q[0]; t(20); r.dann = s.q[1]; S.STAND.einst.steuer = "wisch"; return r; });
+  pruefe(arten.kreuz === (gr.width < 500) && arten.frei && arten.rechts === 0 && arten.dann === 3, wo + ": Snake, Steuerkreuz oder Daumen-Steuerung stimmt nicht: " + JSON.stringify(arten));
+  // Endlosspiel bis zum Ende, Rekord und Häutung (Zebra ab 1.000 Punkten)
+  await Z(() => { window.SNAKE.runde({ art: "endlos" }); }); await kiSpielt(20000);
+  await Z(() => { const S = window.SNAKE, s = S.Z.w.schlangen[0]; if (S.Z.phase === "lauf") { s.typ = "mensch"; s.herz = 0; s.eff.geist = 0; s.punkte = Math.max(s.punkte, 1200); for (let i = 0; i < 40 && S.Z.phase !== "tafel"; i++) S.schritt(0.032, 10); } });
+  pruefe(await Z(() => { const S = window.SNAKE; return S.Z.phase === "tafel" && S.STAND.best["zu-normal"] >= 1000 && /Neuer Rekord/.test(document.getElementById("tafel").textContent) && /Zebra/.test(document.getElementById("tafel").textContent) && JSON.parse(localStorage.getItem("snake_stand")).best["zu-normal"] === S.STAND.best["zu-normal"]; }), wo + ": Snake, Endlosspiel: Ende, Rekord oder neue Haut fehlt");
+  // An einem Handy: Finger auf der eigenen Hälfte lenkt die eigene Schlange
+  await Z(() => { const S = window.SNAKE; S.Z.eingefroren = true; S.duellRunde(S.duellOptionen("ein", "jagd", 0)); S.schritt(0.032, 80); });
+  const haelfte = quer ? [[gr.width * 0.8, my], [gr.width * 0.3, my]] : [[mx, gr.height * 0.75], [mx, gr.height * 0.25]];
+  for (const [x, y] of haelfte) await wisch(x, y, quer ? x : x + 50, quer ? y + 50 : y);
+  pruefe(await Z(() => window.SNAKE.Z.phase === "lauf" && window.SNAKE.Z.w.schlangen.every(s => s.q.length === 1) && document.getElementById("hud2").classList.contains("weg") === (innerWidth > innerHeight)), wo + ": Snake, Duell an einem Handy: Hälften lenken nicht die eigene Schlange");
+  await kiSpielt(150000, "durch"); pruefe(await Z(() => window.SNAKE.Z.phase === "tafel" && document.querySelectorAll("#tafel .rang").length === 2 && /Revanche/.test(document.getElementById("tafel").textContent)), wo + ": Snake, Futterjagd endet nicht mit der Tafel");
+  // Gegen drei Computer-Schlangen bis zu drei Punkten
+  await Z(() => { const S = window.SNAKE; S.duellRunde(S.duellOptionen("pc", "letzte", 3, "mittel")); }); await kiSpielt(900000, "durch");
+  pruefe(await Z(() => { const S = window.SNAKE; return S.Z.phase === "tafel" && Math.max(...S.Z.w.schlangen.map(s => s.siege)) === 3 && S.Z.o.runde >= 3; }), wo + ": Snake, Letzte Schlange endet nicht bei drei Punkten");
+  // Klassisch: alter Rekord bleibt
+  await Z(() => { window.SNAKE.runde({ art: "klassisch" }); }); await kiSpielt(3000); pruefe(await Z(() => window.SNAKE.Z.w.schlangen.length === 1 && window.SNAKE.Z.rekordVorher === 432 && document.body.classList.contains("klassisch")), wo + ": Snake, Klassisch übernimmt den alten Rekord nicht");
+  await Z(() => { window.SNAKE.insMenue(); window.SNAKE.Z.eingefroren = false; });
+  await seite.click("#bHaeute"); pruefe(await Z(() => document.querySelectorAll("#hautListe .haut").length === 12 && !document.querySelector('[data-haut="7"]').disabled && document.querySelector('[data-haut="11"]').disabled), wo + ": Snake, Häute stimmen nicht");
+  await seite.click('[data-haut="7"]'); pruefe(await Z(() => window.SNAKE.STAND.haut === 7), wo + ": Snake, Haut lässt sich nicht wählen"); await seite.click("#haeute [data-zurueck]"); await seite.waitForTimeout(150);
+  await seite.click("#bEinst"); await seite.click('#wRand [data-w="offen"]'); await seite.click("#einst [data-zurueck]"); await seite.waitForTimeout(150); pruefe(await Z(() => /ohne Mauer/.test(document.getElementById("enText").textContent)), wo + ": Snake, Option „Ohne Mauer“ wirkt nicht");
+  await Z(() => { window.SNAKE.STAND.einst.voll = true; }); await seite.click("#bEndlos");                                    // mit Vollbild (nur am Handy): Das Spiel beginnt auf jeden Fall
+  await seite.waitForFunction(() => window.SNAKE.Z.phase === "bereit" && window.SNAKE.Z.w.offen, null, { timeout: 4000 }).catch(() => fehler.push(wo + ": Snake startet nicht, wenn Vollbild eingeschaltet ist"));
+};
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
 for (const [breite, hoehe] of [[1280, 800], [390, 780]]) {
   const fenster = await browser.newContext({ viewport: { width: breite, height: hoehe }, hasTouch: breite < 500, serviceWorkers: "block" });
-  for (const s of SEITEN.filter(s => !s.includes("asteroids"))) {
+  for (const s of SEITEN.filter(s => !/asteroids|dungeon/.test(s))) {
     const seite = await fenster.newPage(), wo = s + " (" + breite + " px)";
     seite.on("console", m => { if ((m.type() === "error" || m.type() === "warning") && !/Service Worker registration blocked/.test(m.text())) fehler.push(wo + ": Konsole: " + m.text()); });
     seite.on("pageerror", e => fehler.push(wo + ": Fehler im Skript: " + e.message));
@@ -801,6 +944,8 @@ for (const [breite, hoehe] of [[1280, 800], [390, 780]]) {
 }
 await browser.close();
 
+if ("spiele/flitzer/index.html".includes(NUR)) await flitzerHandys({ chromium, vermittlerStarten, BASIS, fehler, pruefe });       // drei Handys fahren dasselbe Rennen
+
 // ---------- Startseite und Tetris: zuletzt geöffnet, Zurück-Taste, Huhn, Rührei, zu zweit verbinden (Nummer, Link, ohne Internet) ----------
 // Zwei Seiten im selben Browser spielen zwei Handys. Die öffentlichen Vermittler ersetzt tests/vermittler.mjs (window.SPIELE_VERMITTLER).
 if (!NUR || /index|tetris/.test(NUR)) {
@@ -813,9 +958,10 @@ if (!NUR || /index|tetris/.test(NUR)) {
   const imSpiel = s => s.waitForFunction(() => window.SPIELE.S.phase === "zahl" || window.SPIELE.S.phase === "lauf", null, { timeout: 20000 }).then(() => true, () => false);
   try {
     const A = await seite("Gastgeber"), G = await seite("Gast"), wo = "Tetris zu zweit";
+    await flitzerKachel(A, BASIS, pruefe);                                     // prüft die Kachel von Mini-Flitzer; unten zählen nur die übrigen
     // Startseite: Kacheln in drei Gruppen, "Zuletzt" merkt sich Tetris, Zurück-Taste führt aus Tetris zur Startseite
     await A.goto(BASIS + "index.html?test"); await A.waitForTimeout(300);
-    pruefe(await A.evaluate(() => document.querySelectorAll("#menu .gruppe-k").length === 3 && document.querySelectorAll("#menu .kachel").length === 12 && document.getElementById("zuletzt").classList.contains("weg")), "Startseite: Gruppen oder Kacheln fehlen");
+    pruefe(await A.evaluate(() => document.querySelectorAll("#menu .gruppe-k").length === 3 && document.querySelectorAll("#menu .kachel").length === 13 && document.getElementById("zuletzt").classList.contains("weg")), "Startseite: Gruppen oder Kacheln fehlen");
     await A.click("#kTetris");
     pruefe(await A.evaluate(() => location.hash === "#tetris" && !document.getElementById("tmenu").classList.contains("weg")), "Startseite: Tetris öffnet sich nicht");
     await A.goBack(); await A.waitForTimeout(200);
@@ -871,6 +1017,53 @@ if (!NUR || /index|tetris/.test(NUR)) {
   await zwei.close(); await vermittler.stopp();
 }
 
+// ---------- Snake mit zwei Handys: Nummer, Lenken des Gasts, Gruß, Pause, Rundenende, Revanche, Link, ohne Internet; Tetris und Snake bleiben getrennt ----------
+if (!NUR || /snake/.test(NUR)) {
+  const vermittler = await vermittlerStarten();
+  const zwei = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required", "--disable-features=WebRtcHideLocalIpsWithMdns", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows"] });
+  const wo = "Snake zu zweit", S = BASIS + "spiele/snake/index.html?test";
+  const handy = async (name, w, h) => { const f = await zwei.newContext({ viewport: { width: w, height: h }, hasTouch: true, serviceWorkers: "block" }); await f.addInitScript(url => { window.SPIELE_VERMITTLER = [url]; }, vermittler.url); const s = await f.newPage();
+    s.on("pageerror", e => fehler.push(wo + ", " + name + ": Fehler im Skript: " + e.message)); s.on("console", m => { if ((m.type() === "error" || m.type() === "warning") && !/Service Worker registration blocked/.test(m.text())) fehler.push(wo + ", " + name + ": Konsole: " + m.text()); }); await s.goto(S); await s.waitForTimeout(300); return s; };
+  const warte = (s, f, was, ms = 9000) => s.waitForFunction(f, null, { timeout: ms }).then(() => true, () => { fehler.push(wo + ": " + was); return false; });
+  const imSpiel = () => ["lauf", "zahl"].includes(window.SNAKE.Z.phase) && window.SNAKE.Z.o.netz === true;
+  try {
+    const A = await handy("Gastgeber", 412, 860), G = await handy("Gast", 780, 360);       // Gast hält das Handy quer
+    await A.click("#bZweit"); await A.fill("#name", "Papa"); await A.click('#wRegel [data-w="letzte"]'); await A.click("#bHost");
+    await warte(A, () => /Warte/.test(document.getElementById("einladStatus").textContent), "Vermittlung meldet sich nicht");
+    const nummer = await A.evaluate(() => document.getElementById("nummer").textContent);
+    await G.click("#bZweit"); await G.fill("#name", "Kind"); await G.click("#bGast"); await G.fill("#nummerEin", nummer);
+    if (await warte(A, imSpiel, "Verbinden mit der Nummer geht nicht", 20000) && await warte(G, imSpiel, "Gast kommt nicht ins Spiel", 20000)) {
+      await warte(A, () => window.SNAKE.Z.phase === "lauf", "Runde beginnt nicht"); await warte(G, () => window.SNAKE.Z.phase === "lauf" && window.SNAKE.Z.w.schlangen[1].k.length > 1, "Stand kommt beim Gast nicht an");
+      const namen = [await A.evaluate(() => window.SNAKE.Z.w.schlangen.map(s => s.name + s.haut).join()), await G.evaluate(() => window.SNAKE.Z.w.schlangen.map(s => s.name + s.haut).join())];
+      pruefe(namen[0] === namen[1] && /^Papa\d,Kind\d$/.test(namen[0]) && await A.evaluate(() => { const s = window.SNAKE.Z.w.schlangen; return s[0].haut !== s[1].haut && !VERB.vermittlung; }), wo + ": Namen oder Häute stimmen nicht: " + namen);
+      // Gast lenkt: Wischen auf seinem quer gehaltenen Handy dreht seine Schlange beim Gastgeber
+      const seite2 = await G.evaluate(() => { const w = window.SNAKE.Z.w, h = w.schlangen[1].k[0], r = h.x < w.W / 2 ? 0 : 2; for (let rs = 0; rs < 4; rs++) if (window.BILD.richtung(rs) === r) { window.SNAKE.lenke(1, rs); return r; } });
+      await A.waitForFunction(r => window.SNAKE.Z.w.schlangen[1].r === r, seite2, { timeout: 2500 }).catch(() => fehler.push(wo + ": Lenken des Gasts kommt nicht an"));
+      await G.evaluate(() => NETZ.gruss(2)); await warte(A, () => /🐔/.test((document.querySelector(".gruss") || {}).textContent || ""), "Gruß kommt nicht an", 3000);
+      await G.evaluate(() => window.SNAKE.pause()); await warte(A, () => window.SNAKE.Z.phase === "pause", "Pause kommt nicht an", 3000); await A.evaluate(() => window.SNAKE.weiter()); await warte(G, () => window.SNAKE.Z.phase !== "pause", "Weiter kommt nicht an", 3000);
+      // Rundenende: Gast stirbt, der Punkt geht an den Gastgeber, die nächste Runde beginnt von selbst; beim dritten Punkt kommt die Tafel, dann Revanche
+      const gastRaus = async n => { await warte(A, () => window.SNAKE.Z.phase === "lauf", "Runde " + n + " beginnt nicht"); await A.evaluate(() => { const w = window.SNAKE.Z.w, s = w.schlangen[1], a = w.schlangen[0]; a.schutz = 1e6; s.schutz = 0; s.eff.geist = 0; s.k = [{ x: 0, y: 1, r: 2 }]; s.r = 2; s.q = []; }); };
+      await gastRaus(1); await warte(G, () => window.SNAKE.Z.o.runde === 2, "zweite Runde beginnt beim Gast nicht"); pruefe(await G.evaluate(() => window.SNAKE.Z.w.schlangen[0].siege === 1), wo + ": Punkt fehlt beim Gast");
+      await A.evaluate(() => { window.SNAKE.Z.o.siege[0] = 2; window.SNAKE.Z.w.schlangen[0].siege = 2; }); await gastRaus(2);
+      await warte(A, () => window.SNAKE.Z.phase === "tafel" && /Du hast gewonnen/.test(document.getElementById("tafel").textContent), "Endtafel beim Gastgeber fehlt"); await warte(G, () => window.SNAKE.Z.phase === "tafel" && /Papa gewinnt/.test(document.getElementById("tafel").textContent), "Endtafel beim Gast fehlt");
+      await G.click("#tafelInhalt .taste.gelb"); await warte(A, () => /Revanche/.test(document.getElementById("tafelStatus").textContent), "Wunsch nach Revanche kommt nicht an", 3000); await A.click("#tafelInhalt .taste.gelb");
+      await warte(G, () => window.SNAKE.Z.phase === "zahl" && window.SNAKE.Z.o.runde === 1 && window.SNAKE.Z.w.schlangen[0].siege === 0, "Revanche beginnt nicht");
+      await G.evaluate(() => window.SNAKE.insMenue()); await warte(A, () => /Verbindung weg/.test(document.getElementById("tafel").textContent), "Gastgeber merkt nicht, dass der Gast weg ist");
+    }
+    // Link aus dem QR-Code; dieselbe Nummer in Tetris führt nicht zu Snake
+    await A.evaluate(() => window.SNAKE.insMenue()); await A.click("#bZweit"); await A.click('#wRegel [data-w="jagd"]'); await A.click("#bHost"); await warte(A, () => /Warte/.test(document.getElementById("einladStatus").textContent), "zweite Einladung geht nicht");
+    const n2 = await A.evaluate(() => document.getElementById("nummer").textContent);
+    pruefe(await A.evaluate(async n => { const a = await VERB.raum(n); VERB.SPIEL = "tetris"; const b = await VERB.raum(n); VERB.SPIEL = "snake"; return a.thema !== b.thema && /^spiele-p139\/tetris\//.test(b.thema); }, n2), wo + ": Snake und Tetris teilen sich einen Raum");
+    await G.goto(S + "#t=" + n2); await warte(A, imSpiel, "Beitritt über den Link geht nicht", 20000); await warte(G, () => window.SNAKE.Z.phase === "lauf" && window.SNAKE.Z.o.regel === "jagd", "Futterjagd beginnt beim Gast nicht", 12000);
+    // Ohne Internet: zwei Codes, hier als Text
+    await A.evaluate(() => window.SNAKE.insMenue()); await G.evaluate(() => window.SNAKE.insMenue());
+    await A.click("#bZweit"); await A.click("#bHost"); await A.click("#bOhneNetz"); await warte(A, () => /^T1\./.test(document.getElementById("zeigText").value), "Code des Gastgebers fehlt");
+    await G.click("#bZweit"); await G.click("#bGast"); await G.click("#bOhneNetz2"); await G.fill("#einText", await A.evaluate(() => document.getElementById("zeigText").value)); await G.click("#bUebernehmen"); await warte(G, () => /^T1\./.test(document.getElementById("zeigText").value) && !document.getElementById("zeigen").classList.contains("weg"), "Antwortcode fehlt");
+    await A.click("#bWeiter"); await A.fill("#einText", await G.evaluate(() => document.getElementById("zeigText").value)); await A.click("#bUebernehmen"); await warte(A, imSpiel, "Verbinden ohne Internet geht nicht", 15000); await warte(G, imSpiel, "Verbinden ohne Internet geht beim Gast nicht", 15000);
+  } catch (e) { fehler.push(wo + ": abgebrochen: " + e.message.split("\n").slice(0, 3).join(" | ")); }
+  await zwei.close(); await vermittler.stopp();
+}
+
 // ---------- Stimmgerät mit künstlichem Mikrofon: der Browser spielt eine erzeugte Tondatei als Eingang ab ----------
 // Leise A-Saite mit Rauschen, erst 30 Cent zu tief, dann richtig; die Datei läuft in Schleife. Erwartet: erst „zu tief“, dann „stimmt“.
 if (!NUR || "spiele/gitarre/index.html".includes(NUR)) {
@@ -904,4 +1097,4 @@ if (!NUR || "spiele/gitarre/index.html".includes(NUR)) {
 server.close();
 if (fehler.length) { console.error(fehler.length + " Fehler:\n- " + fehler.join("\n- ")); process.exit(1); }
 console.log(NUR ? "Alles in Ordnung (nur „" + NUR + "“): " + SEITEN.length + " Seiten in zwei Größen gestartet und angespielt."
-  : "Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Tetris (allein mit Huhn, zu zweit mit Nummer, Link und ohne Internet), Gitarre (mit Stimmgerät am künstlichen Mikrofon), Kinderecke, Notenrally, Liederbuch, Koreanisch und Linux angespielt.");
+  : "Alles in Ordnung: " + SEITEN.length + " Seiten in zwei Größen gestartet, Tetris (allein mit Huhn, zu zweit mit Nummer, Link und ohne Internet), Gitarre (mit Stimmgerät am künstlichen Mikrofon), Kinderecke, Notenrally, Liederbuch, Koreanisch, Linux und Snake (allein und zu zweit) angespielt.");
