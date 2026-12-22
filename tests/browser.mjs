@@ -684,6 +684,7 @@ const ANSPIELEN = {
         const f = await seite.evaluate(() => { const R = window.LX.runde(), q = R && R.nr < R.fragen.length ? R.fragen[R.nr] : null; return q && { typ: q.typ, a: q.a, wahl: q.wahl, richtig: q.richtig, wdh: !!q.wdh }; });
         if (!f) { ende = true; break; }
         const falsch = n === 2;
+        pruefe(!(await seite.isVisible("#rWeiter")), wo + ": Linux, Runde " + art + ": „Weiter“ ist schon vor der Antwort zu sehen");
         if (f.typ === "tip") { await seite.fill("#rEin", falsch ? "quatsch" : "  " + f.a[f.a.length - 1].replace(/ /g, "  ")); await seite.click("#rForm button"); }
         else { if (f.wahl.length !== 4 || new Set(f.wahl).size !== 4 || !f.wahl.includes(f.richtig)) fehler.push(wo + ": Linux, Antworten unbrauchbar: " + JSON.stringify(f.wahl)); await seite.click('#v-runde .wahl [data-i="' + (falsch ? f.wahl.findIndex(w => w !== f.richtig) : f.wahl.indexOf(f.richtig)) + '"]'); }
         pruefe(await seite.evaluate(falsch => { const u = document.getElementById("rUrteil"); return !u.hidden && !!u.querySelector(falsch ? ".schlecht" : ".gut"); }, falsch), wo + ": Linux, Runde " + art + ": Frage " + (n + 1) + " falsch gewertet");
