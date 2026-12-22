@@ -1,5 +1,6 @@
 /* buch.css — Mampfis Bücher: Kachel, Regal, Buchseiten (Bildschirm und Druck), Bewegungen der Bilder, Druckbogen.
-   Eine Buchseite (.bs) misst alles an ihrem Rahmen (.blatt, Einheit cqw/cqh). Deshalb sieht sie im Regal, am Handy und auf A6 im Druck gleich aus.
+   Eine Buchseite (.bs) misst alles an ihrem Rahmen (.blatt): --u und --v sind 1 % seiner Breite und Höhe, --m 1 % der kürzeren Seite. Deshalb sieht sie
+   im Regal, am Handy und auf A6 im Druck gleich aus. Im Druck sind die drei Maße feste Millimeter, denn Firefox setzt den Text mit cqw/cqh im Druck falsch.
    Schrift: Andika von SIL (freie Schrift für Leseanfänger, OFL, siehe LIZENZ.md); ohne Ligaturen, damit „fi“ in Mampfi zwei Buchstaben bleibt. */
 @font-face { font-family: Andika; font-weight: 400; font-display: swap; src: url(andika.woff2) format("woff2"); }
 @font-face { font-family: Andika; font-weight: 700; font-display: swap; src: url(andika-fett.woff2) format("woff2"); }
@@ -40,14 +41,14 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 #buLupe span { position: relative; } #buLupe span::after { content: ""; position: absolute; left: 7%; right: 7%; bottom: -.17em; height: .24em; border: .075em solid #ff8f3d; border-top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
 @keyframes lupeRein { from { transform: translateX(-50%) scale(.7); opacity: 0; } }
 
-.blatt { position: relative; width: 100%; height: 100%; container-type: size; }
-.bs { position: absolute; inset: 0; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); font-family: Andika, ui-rounded, system-ui, sans-serif; font-variant-ligatures: none; color: #2b2233; background: #fffdf7; --rb: 4.2cqw; padding: var(--rb); text-align: left;
+.blatt { position: relative; width: 100%; height: 100%; container-type: size; --u: 1cqw; --v: 1cqh; --m: 1cqmin; }
+.bs { position: absolute; inset: 0; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); font-family: Andika, ui-rounded, system-ui, sans-serif; font-variant-ligatures: none; color: #2b2233; background: #fffdf7; --rb: calc(4.2 * var(--u)); padding: var(--rb); text-align: left;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 #buBlatt > .bs { border-radius: 24px; box-shadow: 0 1px 0 #efe2c8, 4px 5px 0 #fff7e4, 4px 6px 0 #e2d2b0, 0 14px 26px rgba(120, 80, 20, .16); }
-.bs .bild { position: relative; overflow: hidden; border-radius: 4cqw; } .bs .bild svg { display: block; width: 100%; height: 100%; font-family: Andika, sans-serif; }
+.bs .bild { position: relative; overflow: hidden; border-radius: calc(4 * var(--u)); } .bs .bild svg { display: block; width: 100%; height: 100%; font-family: Andika, sans-serif; }
 #buBlatt .bild { cursor: pointer; }
-.bs-nr { justify-self: center; font-size: 3.6cqw; line-height: 1; font-weight: 700; color: #8a7a63; }
-.bs h3 { margin: 0; font-size: 7cqw; line-height: 1.25; }
+.bs-nr { justify-self: center; font-size: calc(3.6 * var(--u)); line-height: 1; font-weight: 700; color: #8a7a63; }
+.bs h3 { margin: 0; font-size: calc(7 * var(--u)); line-height: 1.25; }
 .w { cursor: pointer; border-radius: .22em; } .w i { font-style: normal; } .w.laut { font-weight: 700; color: #d9481c; }
 #buBlatt .w.satz { background: #fff0b8; box-shadow: 0 0 0 .08em #fff0b8; } #buBlatt .w.an, #buBlatt .w.jetzt { background: #ffd95e; box-shadow: 0 0 0 .1em #ffd95e; }
 .silben .bs-text .w i:nth-child(odd), .silben .bw .w i:nth-child(odd), .silben .br-frage .w i:nth-child(odd), .silben .br-gross .w i:nth-child(odd), .silben .br-wahl .w i:nth-child(odd) { color: #1b5fb8; }
@@ -55,9 +56,9 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 
 /* Geschichte: Bild oben, Text darunter. Höchstens fünf Zeilen, die breiteste passt gerade in eine Zeile (--fs) */
 .bs-szene { grid-template-rows: auto minmax(0, 1fr) auto; }
-.bs-szene .bild { justify-self: center; width: min(100%, 68cqh); aspect-ratio: 5 / 4; }
-.bs-szene { --fs: min(7.4cqw, calc((95cqh - min(74cqw, 55cqh)) / 8.1)); }
-.bs-text { align-self: center; padding: 0 1.2cqw; font-size: var(--fs); line-height: 1.5; } .bs-text p { margin: 0; }
+.bs-szene .bild { justify-self: center; width: min(100%, 68 * var(--v)); aspect-ratio: 5 / 4; }
+.bs-szene { --fs: min(7.4 * var(--u), (95 * var(--v) - min(74 * var(--u), 55 * var(--v))) / 8.1); }
+.bs-text { align-self: center; padding: 0 calc(1.2 * var(--u)); font-size: var(--fs); line-height: 1.5; } .bs-text p { margin: 0; }
 @container (min-aspect-ratio: 6/5) {                                                     /* breit (Tablet quer, PC): Bild links, Text rechts, wie ein offenes Buch */
   .bs { --rb: 2.2cqw; }
   .bs-szene { grid-template-columns: 50cqw minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 3.4cqw; --fs: min(3.3cqw, 10.4cqh); }
@@ -67,17 +68,17 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 }
 
 /* Titel */
-.bs-titel { background: var(--f); grid-template-rows: auto auto auto; align-content: space-evenly; gap: 2cqmin; justify-items: center; align-items: center; }
-.bt-schild { background: #fffdf7; border-radius: 5cqmin; padding: 1.4cqmin 6cqmin 2cqmin; box-shadow: 0 1cqmin 0 var(--f2); text-align: center; max-width: 100%; } .bt { font-weight: 700; font-size: min(10.4cqw, 9cqh); line-height: 1.22; white-space: nowrap; }
-.bs-titel .bild { width: min(100%, 78cqh); aspect-ratio: 5 / 4; box-shadow: 0 0 0 1.3cqmin #fffdf7; border-radius: 5cqmin; max-height: 100%; } .bt-fuss { font-weight: 700; font-size: 4.8cqmin; line-height: 1.3; color: var(--f2); background: #fffdf7; border-radius: 99px; padding: 0 5cqmin .3cqmin; }
+.bs-titel { background: var(--f); grid-template-rows: auto auto auto; align-content: space-evenly; gap: calc(2 * var(--m)); justify-items: center; align-items: center; }
+.bt-schild { background: #fffdf7; border-radius: calc(5 * var(--m)); padding: calc(1.4 * var(--m)) calc(6 * var(--m)) calc(2 * var(--m)); box-shadow: 0 var(--m) 0 var(--f2); text-align: center; max-width: 100%; } .bt { font-weight: 700; font-size: min(10.4 * var(--u), 9 * var(--v)); line-height: 1.22; white-space: nowrap; }
+.bs-titel .bild { width: min(100%, 78 * var(--v)); aspect-ratio: 5 / 4; box-shadow: 0 0 0 calc(1.3 * var(--m)) #fffdf7; border-radius: calc(5 * var(--m)); max-height: 100%; } .bt-fuss { font-weight: 700; font-size: calc(4.8 * var(--m)); line-height: 1.3; color: var(--f2); background: #fffdf7; border-radius: 99px; padding: 0 calc(5 * var(--m)) calc(.3 * var(--m)); }
 
 /* Das kommt vor: sechs Wörter mit Bild */
-.bs-woerter { grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; gap: 1.6cqmin; } .bs-woerter h3 { font-size: 7cqmin; }
-.bw-gitter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 2cqmin 3cqmin; width: 100%; height: 100%; min-height: 0; }
-.bw { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; background: #fff4da; border-radius: 4cqmin; padding: 1cqmin 1cqmin 1.4cqmin; } .bw-bild { flex: 1; min-height: 0; width: 100%; } .bw-bild svg { display: block; width: 100%; height: 100%; }
-.bw p { margin: 0; font-size: 7cqmin; line-height: 1.25; } #buBlatt .bw-bild { cursor: pointer; }
+.bs-woerter { grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; gap: calc(1.6 * var(--m)); } .bs-woerter h3 { font-size: calc(7 * var(--m)); }
+.bw-gitter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: calc(2 * var(--m)) calc(3 * var(--m)); width: 100%; height: 100%; min-height: 0; }
+.bw { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; background: #fff4da; border-radius: calc(4 * var(--m)); padding: var(--m) var(--m) calc(1.4 * var(--m)); } .bw-bild { flex: 1; min-height: 0; width: 100%; } .bw-bild svg { display: block; width: 100%; height: 100%; }
+.bw p { margin: 0; font-size: calc(7 * var(--m)); line-height: 1.25; } #buBlatt .bw-bild { cursor: pointer; }
 .bw-bild svg { overflow: visible; }
-.bw-name { font-size: 4.8cqmin; line-height: 1.4; white-space: nowrap; } .bw-name b:empty { display: inline-block; width: 40cqw; border-bottom: .3cqw solid #8a7a63; height: 1em; }
+.bw-name { font-size: calc(4.8 * var(--m)); line-height: 1.4; white-space: nowrap; } .bw-name b:empty { display: inline-block; width: calc(40 * var(--u)); border-bottom: calc(.3 * var(--u)) solid #8a7a63; height: 1em; }
 @container (min-aspect-ratio: 6/5) { .bw-gitter { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); } }
 
 /* Leserätsel am Bildschirm */
@@ -142,13 +143,13 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 @page { size: A4 portrait; margin: 0; }
 @media print {
   html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
-  body > *:not(#druck) { display: none !important; }
-  #druck { display: block; }
+  body.druckt > *:not(#druck) { display: none !important; }
+  body.druckt #druck { display: block; }
 }
 .a4 { position: relative; width: 210mm; height: 296.8mm; display: grid; grid-template: repeat(2, 148.4mm) / repeat(2, 105mm); overflow: hidden; break-after: page; break-inside: avoid; background: #fff; }
 .druck .a4:last-child { break-after: auto; }
-.druck .blatt { width: 105mm; height: 148.4mm; } .druck .bs { --rb: 7.5mm; background: #fff; padding-bottom: 6mm; } .druck .bs-titel { inset: 6mm; padding: 5mm; border-radius: 6mm; background: var(--f); } .druck .bt { font-size: 8.9cqw; }
-.druck .bs-szene { --fs: min(6.75cqw, 20.4pt); } .druck .bs-szene .bild { border-radius: 4mm; } .druck .bs-nr { font-size: 9.5pt; } .druck .w.laut { color: #c8401a; }
+.druck .blatt { width: 105mm; height: 148.4mm; container-type: normal; --u: 1.05mm; --v: 1.484mm; --m: 1.05mm; } .druck .bs { --rb: 7.5mm; background: #fff; padding-bottom: 6mm; } .druck .bs-titel { inset: 6mm; padding: 5mm; border-radius: 6mm; background: var(--f); } .druck .bt { font-size: calc(8.9 * var(--u)); }
+.druck .bs-szene { --fs: 20pt; } .druck .bs-szene .bild { border-radius: 4mm; } .druck .bs-nr { font-size: 9.5pt; } .druck .w.laut { color: #c8401a; }
 .schnitt { position: absolute; } .schnitt.quer { left: 0; right: 0; top: 50%; border-top: .25mm dashed #b9b2a6; } .schnitt.laengs { top: 0; bottom: 0; left: 50%; border-left: .25mm dashed #b9b2a6; } .heft .schnitt.laengs { border-left: .2mm dotted #d5cfc4; }
 .bs-raetsel .br-alle { display: flex; flex-direction: column; justify-content: space-around; width: 100%; } .druck .bs-raetsel { grid-template-rows: auto minmax(0, 1fr) auto; } .br-frage p { margin: 0 0 1mm; font-size: 16pt; line-height: 1.3; font-weight: 700; }
 .br-antwort { display: flex; align-items: center; gap: 3mm; font-size: 16pt; line-height: 1.5; padding-left: 2mm; } .br-kasten { width: 4.6mm; height: 4.6mm; border: .5mm solid #2b2233; border-radius: 1mm; flex: none; }

@@ -341,6 +341,9 @@ const ANSPIELEN = {
       const d = await seite.evaluate(() => { const aus = [], mm = 96 / 25.4; document.querySelectorAll("#druck .blatt").forEach(b => { const s = b.firstElementChild, wo = "Seite " + b.dataset.nr;
           if (Math.abs(b.offsetWidth - 105 * mm) > 2 || Math.abs(b.offsetHeight - 148.4 * mm) > 2) aus.push(wo + " ist nicht A6"); if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) aus.push(wo + ": Inhalt ragt hinaus: " + s.textContent.slice(0, 40));
           s.querySelectorAll(".bs-text p, .bt").forEach(p => { const g = parseFloat(getComputedStyle(p).fontSize); if (p.getBoundingClientRect().height > 1.9 * g) aus.push(wo + ", Zeile bricht um: " + p.textContent); if (g < 24) aus.push(wo + ": Schrift kleiner als 18 Punkt"); }); });
+        // Im Druck keine Maße in cqw, cqh, cqmin: Firefox setzt den Text damit falsch (Titel und Wörterseite zerfielen); .blatt legt dafür feste Millimeter fest
+        for (const r of document.querySelector('link[href*="buch.css"]').sheet.cssRules) if (r.selectorText && r.selectorText !== ".blatt" && /\dcq(w|h|min)/.test(r.cssText) && document.getElementById("druck").querySelector(r.selectorText)) aus.push("Regel " + r.selectorText + " misst im Druck mit cqw, cqh oder cqmin");
+        if (getComputedStyle(document.querySelector("#druck .blatt")).containerType !== "normal") aus.push(".blatt ist im Druck noch ein Container");
         return { aus, bogen: document.querySelectorAll("#druck .a4").length, seiten: document.querySelectorAll("#druck .blatt").length, sonst: [...document.body.children].filter(e => e.id !== "druck" && e.offsetHeight).length, druck: window._druck }; });
       pruefe(d.bogen === blatt * buecher.length && d.seiten === 16 * buecher.length && !d.sonst && d.druck, wo + ": Drucken (" + art + "): " + JSON.stringify(d).slice(0, 200)); d.aus.slice(0, 5).forEach(t => pruefe(false, wo + ": Drucken (" + art + "): " + t));
       await seite.emulateMedia({ media: null });
@@ -350,6 +353,9 @@ const ANSPIELEN = {
     await seite.goBack(); await seite.waitForTimeout(80); weg.push(await offen()); await tippe('#rgBuecher [data-buch="sport"]'); await seite.goBack(); await seite.waitForTimeout(80); weg.push(await offen(), await seite.evaluate(() => String(document.body.classList.contains("im-buch")) + document.querySelectorAll("#druck *").length));
     await seite.goBack(); await seite.waitForTimeout(80); weg.push(await offen()); await seite.click("#kBuecher"); await seite.click("#rgDrucken"); await seite.click("#drZurueck"); await seite.click("#regal .heim"); weg.push(await offen());
     pruefe(weg.join() === "regal,regal,false0,hub,hub", wo + ": Bücher, Zurück-Geste führt falsch: " + weg);
+    // Strg+P: im Regal bleibt der Bogen leer (nichts wird ausgeblendet), bei offenem Buch kommt genau dieses Buch
+    pruefe(await seite.evaluate(() => { const B = window.BUCH, d = document.getElementById("druck"), r = [], stand = () => d.querySelectorAll(".a4").length + (document.body.classList.contains("druckt") ? "ja" : "nein"), strgP = () => window.dispatchEvent(new Event("beforeprint"));
+      B.regal(); strgP(); r.push(stand()); B.oeffne("sport", 5); strgP(); r.push(stand(), d.querySelector(".bt").textContent.trim()); B.halt(); B.regal(); r.push(stand()); return r.join(); }) === "0nein,4ja,Mampfi,0nein", wo + ": Bücher, Drucken mit Strg+P");
   },
   "spiele/lernen/noten/index.html": async (seite, wo) => {
     // erster Besuch: Lernweg mit sechs Leveln; ein Haken lässt sich setzen und wieder nehmen

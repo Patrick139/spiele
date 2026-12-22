@@ -78,7 +78,7 @@ var BUCH = {
   regal: function (begruessen) {
     var self = this, st = this.stand(), box = this.el("rgBuecher"), m = this.el("rgMampfi");
     TOENE.tipp(); this.liest = false; document.body.classList.remove("im-buch"); LERNEN.zeige("regal"); this.merkeOrt();
-    this.el("druck").innerHTML = ""; document.title = "Lernen";
+    this.bogenZeigen(""); document.title = "Lernen";
     if (!m.querySelector("svg")) { MAMPFI.einsetzen(m); m.onclick = function () { MAMPFI.kitzeln(m); }; }
     MAMPFI.ruhe(m, null);
     box.innerHTML = "";
@@ -235,9 +235,11 @@ var BUCH = {
       return self.bogen(art).map(function (vier) { return '<div class="a4">' + vier.map(function (nr) { return '<div class="blatt" data-nr="' + nr + '">' + self.seite(b, nr, true) + "</div>"; }).join("") + '<i class="schnitt quer"></i><i class="schnitt laengs"></i></div>'; }).join("");
     }).join("") + "</div>";
   },
+  // legt den Bogen bereit; solange er da ist (Klasse druckt), druckt der Browser nur ihn. Am Bildschirm bleibt er unsichtbar
+  bogenZeigen: function (html) { this.el("druck").innerHTML = html; document.body.classList.toggle("druckt", !!html); },
   druckwahl: function () {
     var self = this, box = this.el("drBuecher");
-    TOENE.tipp(); LERNEN.zeige("druckwahl"); this.el("druck").innerHTML = ""; document.title = "Mampfis Bücher";     // so heißt dann auch die PDF-Datei
+    TOENE.tipp(); LERNEN.zeige("druckwahl"); this.bogenZeigen(""); document.title = "Mampfis Bücher";     // so heißt dann auch die PDF-Datei
     if (!box.children.length) BUECHER.forEach(function (b) { var l = document.createElement("label"); l.className = "ein-zeile"; l.innerHTML = '<input type="checkbox" checked value="' + b.id + '"><span>' + b.sagTitel + "</span>"; box.appendChild(l); });
     var rechne = function () {
       var n = box.querySelectorAll("input:checked").length, heft = document.querySelector("#druckwahl [name=drArt]:checked").value === "heft", blaetter = n * (heft ? 2 : 4);
@@ -248,9 +250,9 @@ var BUCH = {
     rechne();
   },
   drucken: function () {
-    var ids = Array.prototype.map.call(document.querySelectorAll("#drBuecher input:checked"), function (i) { return i.value; }), d = this.el("druck");
+    var ids = Array.prototype.map.call(document.querySelectorAll("#drBuecher input:checked"), function (i) { return i.value; });
     if (!ids.length) return;
-    d.innerHTML = this.druckHtml(ids, document.querySelector("#druckwahl [name=drArt]:checked").value, this.el("drSilben").checked);
+    this.bogenZeigen(this.druckHtml(ids, document.querySelector("#druckwahl [name=drArt]:checked").value, this.el("drSilben").checked));
     var los = function () { window.print(); };                                    // der Bogen bleibt stehen, bis man die Seite verlässt: Am Handy druckt das System erst nach print()
     if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("20px Andika"), document.fonts.load("700 20px Andika")]).then(los, los); else los();
   },
@@ -262,6 +264,8 @@ var BUCH = {
     pf("buRegal", function () { self.halt(); self.regal(); }); pf("buHoeren", function () { self.vorlesen(); }); pf("buSilben", function () { self.silben(); });
     pf("buVor", function () { self.vor(); }); pf("buZurueck", function () { self.zurueck(); }); pf("buRaetsel", function () { TOENE.tipp(); self.zu(self.RAETSEL); });
     window.addEventListener("popstate", function () { self.zurueckGeste(); });
+    // Drucken über das Menü des Browsers (Strg+P) bei offenem Buch: dieses Buch, vier Seiten je Blatt
+    window.addEventListener("beforeprint", function () { if (document.body.classList.contains("im-buch")) self.bogenZeigen(self.druckHtml([self.b.id], "einzeln", self.wahl().silben)); });
     // Antippen und Wischen auf der Buchseite
     buehne.addEventListener("click", function (e) {
       if (Date.now() < self.sperre) return;
