@@ -356,6 +356,7 @@ const ANSPIELEN = {
           s.querySelectorAll(".bs-text p, .bt, .bw p").forEach(p => { if (p.getBoundingClientRect().height > 1.9 * parseFloat(getComputedStyle(p).fontSize)) aus.push(wo + "Zeile bricht um: " + p.textContent); }); }
         B.halt();
       }
+      B.sperre = 0;                                                                // nach dem Wischen (Probe davor) zählt 350 ms lang kein Antippen; ein schneller Rechner ist früher hier
       B.setzeSprache("de"); B.oeffne("drache", 9); const deutsch = text(); flagge("en"); const englisch = text(); if (B.nr !== 9 || !/^Der Drache/.test(deutsch) || !/^The dragon/.test(englisch)) aus.push("Flagge zeigt nicht dieselbe Seite auf Englisch: " + B.nr + " " + englisch);
       window._gesagt = []; [...B.blatt.querySelectorAll(".w")].pop().click(); flagge("ko"); if (window._gesagt.join() !== "en:Bump" || window.LERNEN.lies("buecher_wahl", {}).sprache !== "ko") aus.push("Wort auf Englisch oder gemerkte Sprache stimmt nicht: " + window._gesagt);
       window._gesagt = []; document.getElementById("buHoeren").click(); for (let i = 0; i < 400 && B.liest; i++) await warte(5); if (B.liest || window._gesagt.join("|") !== "ko:용이 나와요.|ko:용은 빨개요.|ko:용은 아주 커요.|ko:어, 어…|ko:꽈당!") aus.push("Vorlesen auf Koreanisch: " + window._gesagt.join("|"));
