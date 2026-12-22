@@ -21,7 +21,15 @@ var FIGUREN = (function () {
   function l(d, farbe, dicke, x) { return '<path d="' + d + '" fill="none" stroke="' + farbe + '" stroke-width="' + dicke + '" stroke-linecap="round" stroke-linejoin="round"' + zu(x) + "/>"; }
   function g(inhalt, trafo, kl) { return "<g" + (kl ? ' class="' + kl + '"' : "") + (trafo ? ' transform="' + trafo + '"' : "") + ">" + inhalt + "</g>"; }
   function rand(farbe, dicke) { return 'stroke="' + farbe + '" stroke-width="' + dicke + '" stroke-linejoin="round" stroke-linecap="round"'; }
-  function t(x, y, text, groesse, farbe, x2) { return '<text x="' + n(x) + '" y="' + n(y) + '" font-size="' + groesse + '" fill="' + farbe + '" text-anchor="middle" font-weight="700"' + zu(x2) + ">" + text + "</text>"; }
+  // Schrift in den Bildern steht in der Sprache des Buchs (FIGUREN.spr, gesetzt von buch.js). Eintrag: [Englisch, Größe, Koreanisch, Größe, tiefer]; Größe 1 = wie im Deutschen,
+  // tiefer: so viel weiter unten (als Anteil der Größe), denn einzelne koreanische Buchstaben sitzen hoch über der Grundlinie
+  var BILDTEXT = { SCHULE: ["SCHOOL", 1, "학교", 1.25], DRACHE: ["DRAGON", 0.95, "용의 집", 1.05], KEKSE: ["COOKIES", 0.82, "과자", 1.15], ZIEL: ["FINISH", 0.9, "도착", 1.05], "WÜRSTEL": ["SAUSAGES", 0.84, "소시지", 1.1],
+    AUS: ["BYE!", 1, "끝!", 1.1], "Hallo!": ["Hello!", 1, "안녕!", 1.05], Aa: ["Aa", 1, "가", 1.1], M: ["M", 1, "ㅁ", 1.45, 0.14], A: ["A", 1, "ㄱ", 1], B: ["B", 1, "ㄴ", 1], C: ["C", 1, "ㄷ", 1] };
+  function t(x, y, text, groesse, farbe, x2) {
+    var w = BILDTEXT[text], i = FIGUREN && FIGUREN.spr === "en" ? 0 : FIGUREN && FIGUREN.spr === "ko" ? 2 : -1;
+    if (w && i >= 0) { text = w[i]; groesse = n(groesse * w[i + 1]); if (i && w[4]) y += groesse * w[4]; }
+    return '<text x="' + n(x) + '" y="' + n(y) + '" font-size="' + groesse + '" fill="' + farbe + '" text-anchor="middle" font-weight="700"' + zu(x2) + ">" + text + "</text>";
+  }
   function stern(x, y, R, r2, zacken, f, x2) {
     var q = [], z = zacken || 5;
     for (var i = 0; i < z * 2; i++) { var a = i % 2 ? r2 : R, w = (i * 180 / z - 90) * Math.PI / 180; q.push(n(x + a * Math.cos(w)) + " " + n(y + a * Math.sin(w))); }
@@ -155,6 +163,6 @@ var FIGUREN = (function () {
     return setze((o.schatten === false ? "" : e(100, 202, 60, 7, "rgba(60,40,20,.14)")) + h, o, 100, 200);
   }
 
-  return { TINTE: TINTE, n: n, e: e, k: k, r: r, p: p, l: l, g: g, t: t, rand: rand, stern: stern, setze: setze, auge: auge, mund: mund, brauen: brauen, traenen: traenen, monster: monster, ARTEN: ARTEN,
+  return { spr: "de", TINTE: TINTE, n: n, e: e, k: k, r: r, p: p, l: l, g: g, t: t, rand: rand, stern: stern, setze: setze, auge: auge, mund: mund, brauen: brauen, traenen: traenen, monster: monster, ARTEN: ARTEN,
     id: function (v) { return (v || "b") + (++nr); } };
 })();

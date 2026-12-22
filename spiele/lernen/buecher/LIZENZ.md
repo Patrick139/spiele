@@ -2,7 +2,13 @@
 
 `andika.woff2` und `andika-fett.woff2` sind die Schrift **Andika** (Regular und Bold, lateinischer Zeichensatz), unverändert aus dem Paket `@fontsource/andika` 5.3.1. Andika ist für Menschen gemacht, die lesen lernen.
 
-Copyright (c) 2004-2022 SIL International. Lizenz: SIL Open Font License, Version 1.1, Wortlaut:
+Für die koreanischen Fassungen: `gowundodum-buecher.woff2` ist die Schrift **Gowun Dodum** (Regular), `jua-buecher.woff2` die Schrift **Jua** (Regular), beide aus der Sammlung [google/fonts](https://github.com/google/fonts) und auf die Zeichen verkleinert, die in den Büchern vorkommen (`werkzeug/schrift_ko.py`).
+
+- Andika: Copyright (c) 2004-2022 SIL International
+- Gowun Dodum: Copyright 2021 The Gowun Dodum Project Authors (https://github.com/yangheeryu/Gowun-Dodum)
+- Jua: Copyright 2018 The Jua Project Authors
+
+Alle drei stehen unter der SIL Open Font License, Version 1.1, Wortlaut:
 
 ```
 -----------------------------------------------------------

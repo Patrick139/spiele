@@ -23,9 +23,9 @@ var STIMME = {
   liste: function (spr) {
     return this.stimmen.filter(function (v) { return String(v.lang || "").replace("_", "-").toLowerCase().indexOf(spr) === 0; });
   },
-  // Stimme fuer "de" oder "en": die gewaehlte, sonst zuerst oesterreichisch bzw. britisch, dann deutsch bzw. amerikanisch, dann irgendeine passende
+  // Stimme fuer "de", "en" oder "ko": die gewaehlte, sonst zuerst oesterreichisch bzw. britisch, dann deutsch bzw. amerikanisch, dann irgendeine passende
   waehle: function (spr) {
-    var wunsch = spr === "en" ? ["en-gb", "en-us", "en"] : ["de-at", "de-de", "de"], v = this.stimmen, gew = this.wahl[spr];
+    var wunsch = { en: ["en-gb", "en-us", "en"], ko: ["ko-kr", "ko"] }[spr] || ["de-at", "de-de", "de"], v = this.stimmen, gew = this.wahl[spr];
     if (gew) for (var g = 0; g < v.length; g++) if (v[g].voiceURI === gew) return v[g];
     for (var w = 0; w < wunsch.length; w++) {
       for (var i = 0; i < v.length; i++) {
@@ -49,7 +49,7 @@ var STIMME = {
       try {
         speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(String(text)), v = self.waehle(spr);
-        u.lang = v ? v.lang : (spr === "en" ? "en-GB" : "de-DE");
+        u.lang = v ? v.lang : ({ en: "en-GB", ko: "ko-KR" }[spr] || "de-DE");
         if (v) u.voice = v;
         u.rate = self.TEMPO; u.pitch = self.HOEHE;
         u.onend = ende; u.onerror = ende;
@@ -58,7 +58,36 @@ var STIMME = {
       } catch (e) { ende(); }
     });
   },
-  still: function () { try { if (this.an) speechSynthesis.cancel(); } catch (e) {} }
+  // Spielt eine Aufnahme ab (koreanische Bücher, weil viele Geräte keine koreanische Stimme haben); lässt sie sich nicht laden, sagt die Handystimme den Text.
+  // beiWort wird wie bei sag() gerufen; die Stelle ist aus der Spielzeit geschätzt (Silben sind im Koreanischen ungefähr gleich lang).
+  audio: null, nr: 0,
+  spiele: function (datei, text, spr, beiWort) {
+    var self = this, a, nr;
+    this.still(); nr = this.nr;
+    return new Promise(function (ok) {
+      var fertig = false, ersetzt = false, takt = 0, wache, gewicht = [], summe = 0, alt = -1;
+      for (var i = 0; i < text.length; i++) { summe += /[가-힣]/.test(text.charAt(i)) ? 1 : /[.,!?…]/.test(text.charAt(i)) ? 0.7 : 0.15; gewicht.push(summe); }
+      var dauer = function () { return isFinite(a.duration) && a.duration > 0 ? a.duration : 0.5 + 0.2 * summe; };     // manche Server nennen die Länge erst, wenn alles geladen ist
+      var ende = function () { if (fertig) return; fertig = true; clearInterval(takt); clearTimeout(wache); ok(); };
+      var ersatz = function () { if (fertig || ersetzt) return; ersetzt = true; clearInterval(takt); clearTimeout(wache); if (nr !== self.nr) { ende(); return; } self.sag(text, spr, beiWort).then(ende); };
+      try {
+        a = self.audio = self.audio || new Audio();                                  // immer dasselbe Element: Am iPhone darf nur weiterspielen, was ein Antippen gestartet hat
+        a.onended = ende; a.onerror = ersatz; a.src = datei;
+        wache = setTimeout(ersatz, 6000);                                            // Netz hängt: nicht stumm bleiben
+        a.onplaying = function () { clearTimeout(wache); wache = setTimeout(ende, 2500 + 1000 * dauer()); };
+        if (beiWort) {
+          takt = setInterval(function () {
+            if (nr !== self.nr) { ende(); return; }
+            var t = Math.max(0, Math.min(1, (a.currentTime - 0.05) / Math.max(0.1, dauer() - 0.12))) * summe, k = 0;
+            while (k < gewicht.length - 1 && gewicht[k] <= t) k++;
+            if (k !== alt && !a.paused) { alt = k; beiWort(k); }
+          }, 60);
+        }
+        var p = a.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name === "AbortError") ende(); else ersatz(); });
+      } catch (e) { ersatz(); }
+    });
+  },
+  still: function () { this.nr++; try { if (this.an) speechSynthesis.cancel(); } catch (e) {} try { if (this.audio) this.audio.pause(); } catch (e2) {} }
 };
 
 var TOENE = {

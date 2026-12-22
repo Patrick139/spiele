@@ -3,7 +3,7 @@
 // Eine geaenderte Datei ist damit beim uebernaechsten Oeffnen da, auch wenn VERSION einmal nicht erhoeht wurde.
 // VERSION trotzdem erhoehen, wenn Dateien dazukommen oder wegfallen: Dann werden alle Dateien der Liste neu vorab geladen
 // und die alte Ablage geloescht.
-var VERSION = "sammlung-v38";
+var VERSION = "sammlung-v39";
 var DATEIEN = ["icon-192.png", "icon-512.png", "icon.svg", "index.html", "manifest.json", "style.css", "zurueck.js",
   "./",
   "js/input.js", "js/qrcode.js", "js/render.js", "js/render_wurf.js", "js/sound.js", "js/spiel.js", "js/tetris.js", "js/verbindung.js",
@@ -14,7 +14,7 @@ var DATEIEN = ["icon-192.png", "icon-512.png", "icon.svg", "index.html", "manife
   "spiele/dungeon/js/audio.js", "spiele/dungeon/js/baer.js", "spiele/dungeon/js/bildschirme.js", "spiele/dungeon/js/boss.js", "spiele/dungeon/js/bossgrafik.js", "spiele/dungeon/js/dorf.js", "spiele/dungeon/js/dorfgrafik.js", "spiele/dungeon/js/dreid.js", "spiele/dungeon/js/effekte.js", "spiele/dungeon/js/faehigkeiten.js", "spiele/dungeon/js/figuren.js", "spiele/dungeon/js/fortschritt.js", "spiele/dungeon/js/gebaeude.js", "spiele/dungeon/js/gegner.js", "spiele/dungeon/js/gegner2.js", "spiele/dungeon/js/gegnerbilder.js", "spiele/dungeon/js/geschichte.js", "spiele/dungeon/js/grafik.js", "spiele/dungeon/js/held.js", "spiele/dungeon/js/hud.js", "spiele/dungeon/js/itemgrafik.js", "spiele/dungeon/js/items.js", "spiele/dungeon/js/kammer.js", "spiele/dungeon/js/kampf.js", "spiele/dungeon/js/karte.js", "spiele/dungeon/js/klang.js", "spiele/dungeon/js/klassen.js", "spiele/dungeon/js/klassenbaum.js", "spiele/dungeon/js/leistung.js", "spiele/dungeon/js/musik.js", "spiele/dungeon/js/pause.js", "spiele/dungeon/js/raeume.js", "spiele/dungeon/js/speicher.js", "spiele/dungeon/js/spiel.js", "spiele/dungeon/js/spieler.js", "spiele/dungeon/js/sprites.js", "spiele/dungeon/js/szenen.js", "spiele/dungeon/js/wege.js", "spiele/dungeon/js/zauber.js",
   "spiele/gitarre/index.html",
   "spiele/lernen/index.html",
-  "spiele/lernen/buecher/andika-fett.woff2", "spiele/lernen/buecher/andika.woff2", "spiele/lernen/buecher/buch.css", "spiele/lernen/buecher/buch.js", "spiele/lernen/buecher/dinge.js", "spiele/lernen/buecher/drache.js", "spiele/lernen/buecher/figuren.js", "spiele/lernen/buecher/klang.js", "spiele/lernen/buecher/schule.js", "spiele/lernen/buecher/schwimmbad.js", "spiele/lernen/buecher/sport.js", "spiele/lernen/buecher/tiere.js",
+  "spiele/lernen/buecher/andika-fett.woff2", "spiele/lernen/buecher/andika.woff2", "spiele/lernen/buecher/buch.css", "spiele/lernen/buecher/buch.js", "spiele/lernen/buecher/dinge.js", "spiele/lernen/buecher/drache.js", "spiele/lernen/buecher/figuren.js", "spiele/lernen/buecher/gowundodum-buecher.woff2", "spiele/lernen/buecher/jua-buecher.woff2", "spiele/lernen/buecher/klang.js", "spiele/lernen/buecher/schule.js", "spiele/lernen/buecher/schwimmbad.js", "spiele/lernen/buecher/sport.js", "spiele/lernen/buecher/tiere.js",
   "spiele/lernen/js/anlaut.js", "spiele/lernen/js/bauen.js", "spiele/lernen/js/fuettern.js", "spiele/lernen/js/lernen.js", "spiele/lernen/js/mampfi.js", "spiele/lernen/js/rechnen.js", "spiele/lernen/js/schrift.js", "spiele/lernen/js/spuren.js", "spiele/lernen/js/stimme.js", "spiele/lernen/js/uhr.js", "spiele/lernen/js/woerter.js", "spiele/lernen/js/zaehlen.js",
   "spiele/lernen/koreanisch/index.html",
   "spiele/lernen/koreanisch/daten/a1_1.js", "spiele/lernen/koreanisch/daten/a1_2.js", "spiele/lernen/koreanisch/daten/a2_1.js", "spiele/lernen/koreanisch/daten/a2_2.js", "spiele/lernen/koreanisch/daten/b1_1.js", "spiele/lernen/koreanisch/daten/grammatik.js", "spiele/lernen/koreanisch/daten/grammatik_a2_1.js", "spiele/lernen/koreanisch/daten/grammatik_a2_2.js", "spiele/lernen/koreanisch/daten/grammatik_b1_1.js",
@@ -29,7 +29,7 @@ self.addEventListener("install", function (e) { e.waitUntil(caches.open(VERSION)
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== VERSION && k !== TON; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
 });
-// Tondateien der Koreanisch-App: nicht vorab laden (mehrere hundert), sondern beim ersten Abspielen im eigenen Ablagefach TON behalten.
+// Tondateien der Koreanisch-App und der koreanischen Bücher: nicht vorab laden (mehrere hundert), sondern beim ersten Abspielen im eigenen Ablagefach TON behalten.
 // Der Audio-Spieler fragt mit "Range" nach Teilstücken; solche Antworten lassen sich nicht ablegen. Deshalb wird immer die ganze Datei
 // geholt und abgelegt, und für eine Range-Anfrage daraus das verlangte Stück als 206-Antwort gebaut.
 var TON = "ko-ton-v1";
@@ -53,7 +53,7 @@ self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   var url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.indexOf("/koreanisch/ton/") >= 0) { e.respondWith(tonAntwort(e.request)); return; }
+  if (/\/(koreanisch|buecher)\/ton\//.test(url.pathname)) { e.respondWith(tonAntwort(e.request)); return; }
   e.respondWith(caches.open(VERSION).then(function (c) {
     return c.match(e.request, { ignoreSearch: true }).then(function (r) {
       var netz = fetch(e.request, { cache: "no-cache" }).then(function (a) {     // no-cache: beim Server nachfragen, ob es Neues gibt (meist nur eine kurze 304-Antwort)

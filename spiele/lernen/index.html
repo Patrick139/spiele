@@ -412,7 +412,7 @@
     <button class="spr" id="kEinst" aria-label="Einstellungen">⚙️</button>
   </div>
   <div class="karten">
-    <button class="karte breit" id="kBuecher"><span class="bild"><span id="buMini" class="mini-m"></span>📖</span><span class="text"><b>Mampfis Bücher</b><small>Geschichten zum Selberlesen</small><small class="sterne" data-spiel="lesen"></small></span></button>
+    <button class="karte breit" id="kBuecher"><span class="bild"><span id="buMini" class="mini-m"></span>📖</span><span class="text"><b>Mampfis Bücher</b><small>Geschichten zum Selberlesen 🇩🇪 🇬🇧 🇰🇷</small><small class="sterne" data-spiel="lesen"></small></span></button>
     <button class="karte orange" id="kBauen"><span class="bild">🧩</span><span class="buchst" id="kBauenSvg"></span><b>Wörter bauen</b><small class="sterne" data-spiel="bauen"></small></button>
     <button class="karte sonne" id="kZaehlen"><span class="bild"><span id="zaMini" class="mini-m"></span>🔢</span><b>Mampfi zählt</b><small class="sterne" data-spiel="zaehlen"></small></button>
     <button class="karte rosa" id="kFuettern"><span class="bild"><span id="fuMini" class="mini-m"></span>🍪</span><b>Mampfi füttern</b><small class="sterne" data-spiel="fuettern"></small></button>
@@ -496,17 +496,22 @@
 <!-- Mampfis Bücher: Regal -->
 <section id="regal" class="schirm weg">
   <div class="leiste"><button class="rund heim" aria-label="Zur Übersicht">🏠</button><div class="punkte"></div></div>
-  <div class="regal-kopf"><div id="rgMampfi"></div><h2>Mampfis Bücher</h2></div>
+  <div class="regal-kopf"><div id="rgMampfi"></div><h2 id="rgTitel">Mampfis Bücher</h2></div>
+  <div class="sprachen" role="group" aria-label="Sprache der Bücher">
+    <button class="spr" data-buchspr="de" lang="de">🇩🇪 Deutsch</button>
+    <button class="spr" data-buchspr="en" lang="en">🇬🇧 English</button>
+    <button class="spr" data-buchspr="ko" lang="ko">🇰🇷 한국어</button>
+  </div>
   <div id="rgBuecher" class="rg-buecher"></div>
   <div class="rg-eltern">
     <button class="spr" id="rgDrucken">🖨️ Bücher drucken</button>
-    <p class="hinweis">Für Eltern: Zuerst selbst lesen lassen. Bleibt es an einem Wort hängen, das Wort antippen: Es wird gesagt und in Silben gezeigt. Dasselbe Buch mehrmals zu lesen macht das Lesen flüssig.</p>
+    <p class="hinweis">Für Eltern: Zuerst selbst lesen lassen. Bleibt es an einem Wort hängen, das Wort antippen: Es wird gesagt und in Silben gezeigt. Dasselbe Buch mehrmals zu lesen macht das Lesen flüssig. Die Flaggen im Buch zeigen dieselbe Seite in der anderen Sprache.</p>
   </div>
 </section>
 
 <!-- Mampfis Bücher: ein Buch lesen -->
 <section id="buch" class="schirm weg">
-  <div class="leiste"><button class="rund" id="buRegal" aria-label="Zum Bücherregal">📚</button><div class="bu-fort"><i id="buFort"></i></div><button class="rund" id="buSilben" aria-label="Silben färben"><i>Sil</i><i>ben</i></button><button class="rund" id="buHoeren" aria-label="Seite vorlesen">🔊</button></div>
+  <div class="leiste"><button class="rund" id="buRegal" aria-label="Zum Bücherregal">📚</button><div class="bu-fort"><i id="buFort"></i></div><div class="bu-spr" role="group" aria-label="Sprache"><button data-buchspr="de" aria-label="Deutsch">🇩🇪</button><button data-buchspr="en" aria-label="English">🇬🇧</button><button data-buchspr="ko" aria-label="한국어">🇰🇷</button></div><button class="rund" id="buSilben" aria-label="Silben färben"><i>Sil</i><i>ben</i></button><button class="rund" id="buHoeren" aria-label="Seite vorlesen">🔊</button></div>
   <div id="buBuehne"><div id="buBlatt" class="blatt"></div><div id="buLupe" class="weg"></div></div>
   <div class="bu-nav"><button class="pfeil" id="buZurueck" aria-label="Zurückblättern">◀</button><button id="buRaetsel" class="weg">❓ Zum Rätsel</button><button class="pfeil" id="buVor" aria-label="Umblättern">▶</button></div>
 </section>
@@ -516,6 +521,11 @@
   <div class="leiste"><button class="rund" id="drZurueck" aria-label="Zum Bücherregal">📚</button><div class="punkte"></div></div>
   <h2>Bücher drucken</h2>
   <div class="ein-box"><h3>Welche?</h3><div id="drBuecher"></div></div>
+  <div class="ein-box"><h3>Sprache?</h3><div id="drSprachen">
+    <label class="ein-zeile"><input type="checkbox" value="de"><span>🇩🇪 Deutsch</span></label>
+    <label class="ein-zeile"><input type="checkbox" value="en"><span>🇬🇧 Englisch</span></label>
+    <label class="ein-zeile"><input type="checkbox" value="ko"><span>🇰🇷 Koreanisch</span></label>
+  </div></div>
   <div class="ein-box">
     <h3>Wie?</h3>
     <label class="ein-zeile"><input type="radio" name="drArt" value="einzeln" checked><span><b>Vier Seiten auf einem Blatt</b>, der Reihe nach</span></label>

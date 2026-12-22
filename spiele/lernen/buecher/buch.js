@@ -1,76 +1,145 @@
 // buch.js — Mampfis Bücher: Bücherregal, Lesen, Leserätsel und Drucken. Kein Modul; globales Objekt BUCH.
 // Aufbau eines Buchs (drache.js, schule.js …), eingetragen mit BUECHER.push({ … }):
 //   id          Kennung, nie ändern (daran hängen Lesezeichen und Sterne)
-//   titel       zwei Zeilen fürs Titelbild; sagTitel: derselbe Titel in einer Zeile; farbe, farbe2: Einband
+//   titel       zwei Zeilen fürs Titelbild; farbe, farbe2: Einband
 //   bild()      Titelbild; jedes Bild ist SVG-Text, 400 x 320 (Zeichenkasten: figuren.js, tiere.js, dinge.js)
-//   woerter     sechs Wörter mit kleinem Bild (120 x 120), sie stehen vorne im Buch
-//   seiten      zwölf Seiten { text: [Zeilen], bild(), ton }; ton: Geräusch beim Antippen des Bilds (klang.js)
-//   raetsel     drei Fragen [Frage, richtige Antwort, falsch, falsch, Seite zum Nachschauen (1 bis 12)]; malen: Aufgabe für die Rückseite im Druck
-// Bindestriche im Text sind Silbengrenzen. Regeln für den Text stehen in README.md („Neue Bücher“); tests/pruefe.mjs prüft sie.
+//   woerter     sechs Wörter [Deutsch, Englisch, Koreanisch, kleines Bild (120 x 120)], sie stehen vorne im Buch
+//   seiten      zwölf Seiten { de: [Zeilen], en: [Zeilen], ko: [Zeilen], bild(), ton }; ton: Geräusch beim Antippen des Bilds (klang.js)
+//   raetsel     drei Fragen { seite: zum Nachschauen (1 bis 12), de, en, ko: [Frage, richtige Antwort, falsch, falsch] }; malen: Aufgabe für die Rückseite im Druck
+// Jeder Text steht in allen Sprachen (SPRACHEN). Bindestriche im deutschen und englischen Text sind Silbengrenzen; im Koreanischen ist jedes Schriftzeichen eine Silbe,
+// dort kennzeichnet * ein Lautwort (im Deutschen und Englischen sind das die Wörter in Großbuchstaben).
+// Regeln für den Text stehen in README.md („Neue Bücher“); tests/pruefe.mjs prüft sie. Neue koreanische Texte brauchen Aufnahmen (werkzeug/ton_buecher.py).
 // Seitenzahlen wie im gedruckten Buch: 1 Titel, 2 Wörter, 3 bis 14 Geschichte, 15 Rätsel, 16 Rückseite (nur im Druck).
 
 var BUCH = {
   b: null, nr: 1, frage: 0, liest: false, fertig: false, zurueckZumRaetsel: false, wischen: null, sperre: 0, tief: false,
   ERSTE: 3, RAETSEL: 15, SEITEN: 16,
   PAUSE: 320, geblaettert: 0,                                                     // so lange (ms) zählt nach dem Blättern kein zweites Tippen, sonst überspringt ein Doppeltipp eine Seite
-  // Lautwörter, die die Handystimme nicht sagen kann oder zu denen ein Geräusch gehört. Schlüssel: klein, Wiederholungen zusammengezogen.
-  // sag: was gesprochen wird (leer = nur das Geräusch); fehlt es, wird das Wort selbst gesagt.
-  LAUTE: { bum: { ton: "bumm", sag: "Bumm" }, plumps: { ton: "plumps" }, knack: { ton: "knack" }, hicks: { ton: "hicks" }, boing: { ton: "boing" }, platsch: { ton: "platsch" }, haps: { ton: "haps" },
-    mampf: { ton: "mampf" }, "rülps": { ton: "ruelps" }, tor: { ton: "tor" }, hui: { ton: "huii", sag: "Hui" }, ih: { ton: "schreck", sag: "Ih" }, chr: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "" }, mh: { ton: "mmm", sag: "" }, pft: { ton: "pfff", sag: "" } },
+  SPRACHEN: ["de", "en", "ko"], spr: "de",                                        // Sprache der Bücher; unabhängig von der Lernecke umschaltbar
+  FLAGGEN: { de: "🇩🇪", en: "🇬🇧", ko: "🇰🇷" },
+  // Feste Texte auf den Buchseiten (auch im Druck) und im Regal
+  TEXTE: {
+    de: { reihe: "Mampfis Bücher", woerter: "Das kommt vor:", gehoert: "Das Buch gehört:", raetsel: "Leserätsel", stern: "Gelesen? Mal einen Stern an!", nach: "📖 Schau auf Seite % nach!", seite: "🔖 Seite %", neu: "neu", blase: "Lies mir was vor!", gruss: "Such dir ein Buch aus und lies mir vor!", lob: null },
+    en: { reihe: "Mampfi’s Books", woerter: "In this book:", gehoert: "This book belongs to:", raetsel: "Quiz", stern: "Read it? Colour in a star!", nach: "📖 Look at page %!", seite: "🔖 Page %", neu: "new", blase: "Read to me!", gruss: "Pick a book and read it to me!", lob: null },
+    ko: { reihe: "맘피 그림책", woerter: "이 책에 나와요:", gehoert: "이 책의 주인:", raetsel: "퀴즈", stern: "다 읽었나요? 별을 색칠해요!", nach: "📖 %쪽을 봐요!", seite: "🔖 %쪽", neu: "새 책", blase: "나한테 읽어 줘!", gruss: "책을 골라서 나한테 읽어 줘!", lob: ["잘했어!", "최고야!", "맞았어!", "대단해!"] }
+  },
+  t: function (k, zahl, spr) { return String(this.TEXTE[spr || this.spr][k]).replace("%", zahl); },
+  // Lautwörter, die die Stimme nicht sagen kann oder zu denen ein Geräusch gehört. Schlüssel: klein, Wiederholungen zusammengezogen.
+  // sag: was gesprochen wird (leer = nur das Geräusch); fehlt es, wird das Wort selbst gesagt. nurLaut: nur, wenn das Wort als Lautwort dasteht („im Tor“ ist kein Ausruf).
+  LAUTE: {
+    de: { bum: { ton: "bumm", sag: "Bumm" }, plumps: { ton: "plumps" }, knack: { ton: "knack" }, hicks: { ton: "hicks" }, boing: { ton: "boing" }, platsch: { ton: "platsch" }, haps: { ton: "haps" },
+      mampf: { ton: "mampf" }, "rülps": { ton: "ruelps" }, tor: { ton: "tor", nurLaut: true }, hui: { ton: "huii", sag: "Hui" }, ih: { ton: "schreck", sag: "Ih" }, chr: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "" }, mh: { ton: "mmm", sag: "" }, pft: { ton: "pfff", sag: "" } },
+    en: { bom: { ton: "bumm" }, bump: { ton: "plumps" }, crack: { ton: "knack" }, hic: { ton: "hicks" }, boing: { ton: "boing" }, splash: { ton: "platsch" }, gulp: { ton: "haps" }, munch: { ton: "mampf" }, burp: { ton: "ruelps" }, goal: { ton: "tor", nurLaut: true },
+      whe: { ton: "huii", sag: "Whee" }, ek: { ton: "schreck", sag: "Eek" }, z: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "", nurLaut: true }, pft: { ton: "pfff", sag: "" } },
+    ko: { "쿵": { ton: "bumm" }, "뻥": { ton: "bumm" }, "꽈당": { ton: "plumps" }, "빠직": { ton: "knack" }, "똑": { ton: "klopf" }, "딸꾹": { ton: "hicks" }, "깡충": { ton: "boing" }, "풍덩": { ton: "platsch" }, "꿀꺽": { ton: "haps" }, "냠냠": { ton: "mampf" }, "꺼억": { ton: "ruelps" }, "골": { ton: "tor" },
+      "슝": { ton: "huii" }, "슈웅": { ton: "huii" }, "앗": { ton: "schreck" }, "드르렁": { ton: "schnarch" }, "쿨쿨": { ton: "schnarch" }, "음": { ton: "mmm" }, "푸슈슈": { ton: "pfff" } }
+  },
+  LESUNG: { "ㅁ을": "미음을", "1학년이에요": "일 학년이에요" },                      // so spricht man es; geschrieben steht es anders
 
   el: function (id) { return document.getElementById(id); },
   stand: function () { return LERNEN.lies("buecher", {}); },
   merke: function (id, was) { var st = this.stand(), x; st[id] = st[id] || { n: 0, s: 1 }; for (x in was) st[id][x] = was[x]; LERNEN.schreib("buecher", st); },
-  wahl: function () { return LERNEN.lies("buecher_wahl", { silben: false, getippt: false }); },
+  wahl: function () { return LERNEN.lies("buecher_wahl", { silben: false, getippt: false, sprache: "" }); },
   setzeWahl: function (k, v) { var w = this.wahl(); w[k] = v; LERNEN.schreib("buecher_wahl", w); },
   buch: function (id) { return BUECHER.filter(function (b) { return b.id === id; })[0] || null; },
   klang: function (name) { var s = KLANG[name] ? KLANG : TOENE; if (s[name]) s[name](); },
 
-  // ---------- Text: Zeile in Wörter, Wort in Silben ----------
-  // Ein Wort: vor („), silben, nach (.!?“), rein (ohne Silbenstriche), sag (für die Stimme), ton (Geräusch)
-  zerlege: function (zeile) {
-    var self = this;
+  // ---------- Text: Zeile in Wörter, Wort in Silben, Wörter zu Sätzen ----------
+  // Ein Wort: vor („), silben, nach (.!?“), rein (ohne Silbenstriche), sag (für die Stimme), ton (Geräusch), laut (Lautwort: fett und farbig)
+  zerlege: function (zeile, spr) {
+    var self = this; spr = spr || this.spr;
     return String(zeile).split(" ").map(function (t) {
-      var m = /^([„‚(]*)(.*?)([.,:;!?…“‘)]*)$/.exec(t), rein = m[2].replace(/-/g, ""), kurz = rein.toLowerCase().replace(/(.)\1+/g, "$1"), laut = self.LAUTE[kurz], gross = /^[A-ZÄÖÜ]{3,}$/.test(rein);
-      if (laut && !gross && kurz === "tor") laut = null;                          // „im Tor“ ist kein Ausruf
-      var sag = laut && laut.sag !== undefined ? laut.sag : gross ? rein.charAt(0) + rein.slice(1).toLowerCase() : rein;
-      return { vor: m[1], silben: m[2] ? m[2].split("-") : [], nach: m[3], rein: rein, sag: sag, ton: laut ? laut.ton : "", laut: gross };
+      var m = /^([„‚“‘(]*)(\*?)(.*?)([.,:;!?…“‘”’)]*)$/.exec(t), rein = m[3].replace(/-/g, ""), kurz = rein.toLowerCase().replace(/(.)\1+/g, spr === "ko" ? "$&" : "$1"), laut = spr === "ko" ? !!m[2] : /^[A-ZÄÖÜ]{3,}$/.test(rein);
+      var l = spr === "ko" && !laut ? null : self.LAUTE[spr][kurz];
+      if (l && l.nurLaut && !laut && !/^(.)\1{2,}$/i.test(rein)) l = null;         // „Mmmmm“ gilt als Lautwort, „ein M“ nicht
+      var sag = l && l.sag !== undefined ? l.sag : spr === "ko" ? self.LESUNG[rein] || rein : laut ? rein.charAt(0) + rein.slice(1).toLowerCase() : rein;
+      return { vor: m[1], silben: !m[3] ? [] : spr === "ko" ? m[3].split("") : m[3].split("-"), nach: m[4], rein: rein, sag: sag, ton: l ? l.ton : "", laut: laut };
     });
   },
   wortHtml: function (w) {
     if (!w.rein) return '<span class="wz">' + w.vor + w.nach + "</span>";
-    return '<span class="w' + (w.laut ? " laut" : "") + '" role="button" data-w="' + w.rein + '" data-sag="' + w.sag + '" data-ton="' + w.ton + '" data-nach="' + w.nach + '">' + w.vor + w.silben.map(function (s) { return "<i>" + s + "</i>"; }).join("") + w.nach + "</span>";
+    return '<span class="w' + (w.laut ? " laut" : "") + '" role="button" data-w="' + w.rein + '" data-sag="' + w.sag + '" data-ton="' + w.ton + '" data-vor="' + w.vor + '" data-nach="' + w.nach + '">' + w.vor + w.silben.map(function (s) { return "<i>" + s + "</i>"; }).join("") + w.nach + "</span>";
   },
-  zeileHtml: function (zeile) { var self = this; return this.zerlege(zeile).map(function (w) { return self.wortHtml(w); }).join(" "); },
-  ohneStriche: function (t) { return String(t).replace(/-/g, ""); },
-  anzahl: function (b) { var self = this; return b.seiten.reduce(function (n, s) { return n + s.text.reduce(function (m, z) { return m + self.zerlege(z).filter(function (w) { return w.rein; }).length; }, 0); }, 0); },
+  zeileHtml: function (zeile, spr) { var self = this; return this.zerlege(zeile, spr).map(function (w) { return self.wortHtml(w); }).join(" "); },
+  ohneStriche: function (t) { return String(t).replace(/[-*]/g, ""); },
+  titel: function (b, spr) { return this.ohneStriche(b.titel[spr || this.spr].join(" ")); },
+  anzahl: function (b, spr) { var self = this; return b.seiten.reduce(function (n, s) { return n + s[spr].reduce(function (m, z) { return m + self.zerlege(z, spr).filter(function (w) { return w.rein; }).length; }, 0); }, 0); },
+  // Wörter zu Sätzen (fürs Vorlesen und für die Aufnahmen): Punkt, Doppelpunkt, Ruf- und Fragezeichen beenden einen Satz, eine wörtliche Rede beginnt einen neuen;
+  // dasselbe Lautwort mehrmals hintereinander („BUMM! BUMM! BUMM!“) bleibt ein Satz. Ergebnis: Listen von Wörtern aus zerlege()
+  saetze: function (woerter) {
+    var aus = [], s = [];
+    woerter.forEach(function (w, i) {
+      var n = woerter[i + 1];
+      if (s.length && /[„“‘]/.test(w.vor)) { aus.push(s); s = []; }
+      s.push(w);
+      if (/[.!?:…]/.test(w.nach) && !(n && w.laut && n.laut && n.rein === w.rein)) { aus.push(s); s = []; }
+    });
+    if (s.length) aus.push(s);
+    return aus.map(function (x) { return x.filter(function (w) { return w.rein; }); }).filter(function (x) { return x.length; });
+  },
+  // Was die Stimme bei einem Satz sagt; ab[i]: Stelle, an der das i-te Wort beginnt (-1 = wird nicht gesprochen)
+  sprechtext: function (satz) {
+    var text = "", ab = [], ton = "";
+    satz.forEach(function (w) { if (w.ton) ton = w.ton; if (!w.sag) { ab.push(-1); return; } if (text) text += " "; ab.push(text.length); text += w.sag + w.nach.replace(/[“”‘’)]/g, ""); });
+    return { text: text, ab: ab, ton: ton };
+  },
+  // Spricht in der Sprache der Bücher. Koreanisch kommt aus Aufnahmen: Der Dateiname ist aus dem Text gerechnet, eine Liste ist deshalb nicht nötig
+  sprich: function (text, beiWort) { return this.spr === "ko" ? STIMME.spiele(this.tonDatei(text), text, "ko", beiWort) : STIMME.sag(text, this.spr, beiWort); },
+  tonDatei: function (text) { return "buecher/ton/" + this.kennung(text) + ".mp3"; },
+  kennung: function (text) { var h = 2166136261; for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(16)).slice(-8); },
+  // Die Aufnahmen einer Seite holen, sobald sie einen Augenblick offen ist; dann kommt der Ton beim Antippen ohne Wartezeit (sw.js behält sie, auch für später ohne Internet)
+  geholt: {}, holzeit: 0,
+  vorladen: function () {
+    var self = this;
+    clearTimeout(this.holzeit);
+    if (this.spr === "ko" && window.fetch) this.holzeit = setTimeout(function () { if (self.spr === "ko" && document.body.classList.contains("im-buch")) self.holen(); }, 350);
+  },
+  holen: function () {
+    var self = this, texte = {};
+    this.teile().forEach(function (s) { texte[self.sprechtext(s).text] = 1; s.forEach(function (w) { texte[w.sag] = 1; }); });
+    Object.keys(texte).filter(Boolean).forEach(function (t) { var d = self.tonDatei(t); if (self.geholt[d]) return; self.geholt[d] = true; fetch(d).catch(function () { self.geholt[d] = false; }); });
+  },
+  // Alle koreanischen Texte, die gesprochen werden können (für werkzeug/ton_buecher.py und tests/pruefe.mjs)
+  aufnahmen: function () {
+    var self = this, aus = {}, nimm = function (zeilen) {
+      var w = []; zeilen.forEach(function (z) { w = w.concat(self.zerlege(z, "ko")); });
+      self.saetze(w).forEach(function (s) { aus[self.sprechtext(s).text] = 1; }); w.forEach(function (x) { if (x.sag) aus[x.sag] = 1; });
+    };
+    BUECHER.forEach(function (b) {
+      nimm(b.titel.ko); b.woerter.forEach(function (x) { nimm([x[2]]); }); b.seiten.forEach(function (s) { nimm(s.ko); });
+      b.raetsel.forEach(function (q) { q.ko.forEach(function (z) { nimm([z]); aus[self.ohneStriche(z)] = 1; }); });
+    });
+    this.TEXTE.ko.lob.concat(this.TEXTE.ko.gruss).forEach(function (z) { aus[z] = 1; });
+    return Object.keys(aus).filter(Boolean).map(function (x) { return { id: self.kennung(x), ko: x }; });
+  },
 
   // ---------- Seiten (Bildschirm und Druck benutzen dieselben) ----------
   svg: function (inhalt, blick) { return '<svg viewBox="' + (blick || "0 0 400 320") + '" preserveAspectRatio="xMidYMid ' + (blick ? "meet" : "slice") + '" aria-hidden="true">' + inhalt + "</svg>"; },
-  seite: function (b, nr, druck) {
-    var self = this, h = "", s;
+  // druck: true = Druckbogen, "regal" = Titelbild im Regal (Wörter nicht antippbar); spr: Sprache, sonst die eingestellte
+  seite: function (b, nr, druck, spr) {
+    var self = this, h = "", s, i, auf, zeile;
+    spr = spr || this.spr; i = this.SPRACHEN.indexOf(spr); FIGUREN.spr = spr;
+    auf = function (art, stil) { return '<div class="bs ' + art + " " + spr + '" lang="' + spr + '"' + (stil ? ' style="--f:' + b.farbe + ";--f2:" + b.farbe2 + '"' : "") + ">"; };
+    zeile = function (z) { return self.zeileHtml(z, spr); };
     if (nr === 1) {
-      h = '<div class="bs bs-titel" style="--f:' + b.farbe + ";--f2:" + b.farbe2 + '"><div class="bt-schild">' + b.titel.map(function (z) { return '<div class="bt">' + (druck === "regal" ? z : self.titelZeile(b, z)) + "</div>"; }).join("") + '</div><div class="bild" data-ton="kichern">' + this.svg(b.bild()) + '</div><div class="bt-fuss">Mampfis Bücher</div></div>';
+      h = auf("bs-titel", true) + '<div class="bt-schild">' + b.titel[spr].map(function (z) { return '<div class="bt">' + (druck === "regal" ? self.ohneStriche(z) : zeile(z)) + "</div>"; }).join("") + '</div><div class="bild" data-ton="kichern">' + this.svg(b.bild()) + '</div><div class="bt-fuss">' + this.t("reihe", 0, spr) + "</div></div>";
     } else if (nr === 2) {
       var name = druck ? "" : LERNEN.name();
-      h = '<div class="bs bs-woerter"><h3>Das kommt vor:</h3><div class="bw-gitter">' + b.woerter.map(function (w) { return '<div class="bw"><div class="bw-bild">' + self.svg(w[1](), "0 0 120 120") + "</div><p>" + self.zeileHtml(w[0]) + "</p></div>"; }).join("") + "</div>" +
-        (druck || name ? '<div class="bw-name">Das Buch gehört: <b>' + (name ? self.sicher(name) : "") + "</b></div>" : "<div></div>") + '<div class="bs-nr">2</div></div>';
+      h = auf("bs-woerter") + "<h3>" + this.t("woerter", 0, spr) + '</h3><div class="bw-gitter">' + b.woerter.map(function (w) { return '<div class="bw"><div class="bw-bild">' + self.svg(w[3](), "0 0 120 120") + "</div><p>" + zeile(w[i]) + "</p></div>"; }).join("") + "</div>" +
+        (druck || name ? '<div class="bw-name">' + this.t("gehoert", 0, spr) + " <b>" + (name ? self.sicher(name) : "") + "</b></div>" : "<div></div>") + '<div class="bs-nr">2</div></div>';
     } else if (nr >= this.ERSTE && nr < this.RAETSEL) {
       s = b.seiten[nr - this.ERSTE];
-      h = '<div class="bs bs-szene"><div class="bild" data-ton="' + (s.ton || "tipp") + '">' + this.svg(s.bild()) + '</div><div class="bs-text">' + s.text.map(function (z) { return "<p>" + self.zeileHtml(z) + "</p>"; }).join("") + '</div><div class="bs-nr">' + nr + "</div></div>";
+      h = auf("bs-szene") + '<div class="bild" data-ton="' + (s.ton || "tipp") + '">' + this.svg(s.bild()) + '</div><div class="bs-text">' + s[spr].map(function (z) { return "<p>" + zeile(z) + "</p>"; }).join("") + '</div><div class="bs-nr">' + nr + "</div></div>";
     } else if (nr === this.RAETSEL) {
-      if (druck) h = '<div class="bs bs-raetsel"><h3>Leserätsel</h3><div class="br-alle">' + b.raetsel.map(function (q, i) {
+      if (druck) h = auf("bs-raetsel") + "<h3>" + this.t("raetsel", 0, spr) + '</h3><div class="br-alle">' + b.raetsel.map(function (q, i) {
         var a = [[1, 2, 3], [2, 1, 3], [3, 2, 1]][(i + b.id.length) % 3];                       // feste Reihenfolge, die richtige Antwort steht nicht immer oben
-        return '<div class="br-frage"><p>' + self.zeileHtml(q[0]) + "</p>" + a.map(function (k) { return '<div class="br-antwort"><span class="br-kasten"></span><span>' + self.zeileHtml(q[k]) + "</span></div>"; }).join("") + "</div>"; }).join("") + '</div><div class="bs-nr">15</div></div>';
-      else h = '<div class="bs bs-raetsel"><h3>Leserätsel</h3><div class="br-punkte"></div><p class="br-gross"></p><div class="br-knoepfe"></div><div class="br-hilfe"></div></div>';
+        return '<div class="br-frage"><p>' + zeile(q[spr][0]) + "</p>" + a.map(function (k) { return '<div class="br-antwort"><span class="br-kasten"></span><span>' + zeile(q[spr][k]) + "</span></div>"; }).join("") + "</div>"; }).join("") + '</div><div class="bs-nr">15</div></div>';
+      else h = auf("bs-raetsel") + "<h3>" + this.t("raetsel", 0, spr) + '</h3><div class="br-punkte"></div><p class="br-gross"></p><div class="br-knoepfe"></div><div class="br-hilfe"></div></div>';
     } else if (nr === this.SEITEN) {
-      h = '<div class="bs bs-rueck" style="--f:' + b.farbe + ";--f2:" + b.farbe2 + '"><h3>' + this.zeileHtml(b.malen) + '</h3><div class="bk-rahmen"></div><p>Gelesen? Mal einen Stern an!</p><div class="bk-sterne">' + [1, 2, 3, 4, 5].map(function () { return self.svg(FIGUREN.stern(60, 63, 52, 22, 5, "#fff", FIGUREN.rand("#c9a24a", 5)), "0 0 120 120"); }).join("") + "</div></div>";
+      h = auf("bs-rueck", true) + "<h3>" + zeile(b.malen[spr]) + '</h3><div class="bk-rahmen"></div><p>' + this.t("stern", 0, spr) + '</p><div class="bk-sterne">' + [1, 2, 3, 4, 5].map(function () { return self.svg(FIGUREN.stern(60, 63, 52, 22, 5, "#fff", FIGUREN.rand("#c9a24a", 5)), "0 0 120 120"); }).join("") + "</div></div>";
     }
     return h;
   },
-  // Titelzeile mit antippbaren Wörtern; die Silben stehen im Text der Geschichte nicht, deshalb aus der Liste
-  TITELSILBEN: { Mampfi: "Mamp-fi", Drache: "Dra-che", Schule: "Schu-le", Schwimmbad: "Schwimm-bad" },
-  titelZeile: function (b, z) { var self = this; return z.split(" ").map(function (w) { return self.wortHtml(self.zerlege(self.TITELSILBEN[w] || w)[0]); }).join(" "); },
   sicher: function (t) { return String(t).replace(/[&<>"]/g, function (z) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[z]; }); },
 
   // ---------- Bücherregal ----------
@@ -81,16 +150,30 @@ var BUCH = {
     this.bogenZeigen(""); document.title = "Lernen";
     if (!m.querySelector("svg")) { MAMPFI.einsetzen(m); m.onclick = function () { MAMPFI.kitzeln(m); }; }
     MAMPFI.ruhe(m, null);
+    this.sprachknoepfe(); this.el("rgTitel").textContent = this.t("reihe");
     box.innerHTML = "";
     BUECHER.forEach(function (b) {
       var k = document.createElement("button"), s = st[b.id] || { n: 0, s: 1 }, mitten = s.s > 1 && s.s < self.SEITEN;
-      k.className = "rg-buch"; k.setAttribute("data-buch", b.id); k.setAttribute("aria-label", b.sagTitel);
-      k.innerHTML = '<span class="blatt">' + self.seite(b, 1, "regal") + "</span>" + '<span class="rg-info">' + (mitten ? "🔖 Seite " + s.s : s.n ? "⭐ " + s.n : "neu") + "</span>";
+      k.className = "rg-buch"; k.setAttribute("data-buch", b.id); k.setAttribute("aria-label", self.titel(b));
+      k.innerHTML = '<span class="blatt">' + self.seite(b, 1, "regal") + "</span>" + '<span class="rg-info">' + (mitten ? self.t("seite", s.s) : s.n ? "⭐ " + s.n + " " + self.SPRACHEN.filter(function (x) { return (s.in || ["de"]).indexOf(x) >= 0; }).map(function (x) { return self.FLAGGEN[x]; }).join("") : self.t("neu")) + "</span>";
       k.onclick = function () { self.oeffne(b.id, mitten ? s.s : 1); };
       box.appendChild(k);
     });
-    MAMPFI.blase(m, "Lies mir was vor!", 3200);
-    if (begruessen) STIMME.sag("Such dir ein Buch aus und lies mir vor!", "de");
+    MAMPFI.blase(m, this.t("blase"), 3200);
+    if (begruessen) this.sprich(this.t("gruss"));
+  },
+
+  // ---------- Sprache umschalten: im Regal die Titel, im offenen Buch dieselbe Seite in der anderen Sprache ----------
+  setzeSprache: function (spr) {
+    var offen = document.querySelector(".schirm:not(.weg)").id;
+    if (this.SPRACHEN.indexOf(spr) < 0) return;
+    if (offen === "buch") this.halt();
+    this.spr = spr; this.setzeWahl("sprache", spr); this.sprachknoepfe();
+    if (offen === "buch") { this.zu(this.nr, true); TOENE.tipp(); } else if (offen === "regal") this.regal();
+  },
+  sprachknoepfe: function () {
+    var self = this;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-buchspr]"), function (k) { var an = k.getAttribute("data-buchspr") === self.spr; k.classList.toggle("an", an); k.setAttribute("aria-pressed", an); });
   },
 
   // Zurück-Geste des Handys: führt aus dem Buch ins Regal und aus dem Regal zur Übersicht, nicht gleich aus der Lernecke hinaus
@@ -107,16 +190,17 @@ var BUCH = {
   oeffne: function (id, nr) {
     this.b = this.buch(id); if (!this.b) return;
     this.frage = 0; this.zurueckZumRaetsel = false;
-    document.body.classList.add("im-buch"); LERNEN.zeige("buch");
+    document.body.classList.add("im-buch"); LERNEN.zeige("buch"); this.sprachknoepfe();
     this.el("buch").classList.toggle("silben", this.wahl().silben); this.el("buSilben").classList.toggle("an", this.wahl().silben);
     this.el("buBlatt").innerHTML = ""; this.nr = 0; this.zu(nr || 1);
   },
-  // Zu einer Seite blättern: vor = Blatt klappt nach links weg, zurück = es kommt von links wieder
-  zu: function (nr) {
-    if (nr < 1 || nr > this.RAETSEL || nr === this.nr) return;
-    var blatt = this.el("buBlatt"), alt = blatt.lastElementChild, vor = nr > this.nr, erst = this.nr === 0, neu, box = document.createElement("div");
+  // Zu einer Seite blättern: vor = Blatt klappt nach links weg, zurück = es kommt von links wieder; tausch = dieselbe Seite neu (andere Sprache), ohne Klappen
+  zu: function (nr, tausch) {
+    if (nr < 1 || nr > this.RAETSEL || (nr === this.nr && !tausch)) return;
+    var blatt = this.el("buBlatt"), alt = blatt.lastElementChild, vor = nr > this.nr, erst = this.nr === 0 || tausch, neu, box = document.createElement("div");
     this.halt(); this.nr = nr;
     box.innerHTML = this.seite(this.b, nr); neu = box.firstChild;
+    if (tausch) { blatt.innerHTML = ""; neu.classList.add("frisch"); }
     while (blatt.children.length > 1) blatt.removeChild(blatt.firstElementChild);
     if (erst || !alt) blatt.appendChild(neu);
     else if (vor) { blatt.insertBefore(neu, alt); alt.classList.add("weg-klappen"); this.nachher(alt, function () { if (alt.parentNode) alt.parentNode.removeChild(alt); }); }
@@ -127,8 +211,8 @@ var BUCH = {
     this.el("buFort").style.width = (100 * (nr - 1) / (this.RAETSEL - 1)).toFixed(1) + "%";
     this.el("buZurueck").style.visibility = nr === 1 ? "hidden" : "visible"; this.el("buVor").style.visibility = nr === this.RAETSEL ? "hidden" : "visible";
     this.el("buRaetsel").classList.toggle("weg", !this.zurueckZumRaetsel || nr === this.RAETSEL);
-    if (!this.zurueckZumRaetsel) this.merke(this.b.id, { s: nr });
-    if (nr === this.RAETSEL) { this.zurueckZumRaetsel = false; this.raetsel(); }
+    if (!this.zurueckZumRaetsel && !tausch) this.merke(this.b.id, { s: nr });
+    if (nr === this.RAETSEL) { this.zurueckZumRaetsel = false; this.raetsel(); } else this.vorladen();
     if (!erst) TOENE.ton(300, 0.12, "triangle", 0.03, 700);
   },
   nachher: function (e, fn) { var weg = false, f = function () { if (!weg) { weg = true; fn(); } }; e.addEventListener("animationend", function (x) { if (x.target === e) f(); }); setTimeout(f, 700); },
@@ -143,12 +227,12 @@ var BUCH = {
     var self = this, sag = w.getAttribute("data-sag"), ton = w.getAttribute("data-ton");
     this.halt(); w.classList.add("an"); this.lupe(w);
     if (!sag) { this.klang(ton); LERNEN.spaeter(function () { w.classList.remove("an"); }, 1500); return; }
-    LERNEN.nachAnsage(STIMME.sag(sag, "de"), function () { if (ton) self.klang(ton); w.classList.remove("an"); }, 120);
+    LERNEN.nachAnsage(this.sprich(sag), function () { if (ton) self.klang(ton); w.classList.remove("an"); }, 120);
   },
   lupe: function (w) {
     var l = this.el("buLupe"), box = this.el("buBuehne").getBoundingClientRect(), r = w.getBoundingClientRect(), x, self = this;
     l.innerHTML = Array.prototype.map.call(w.querySelectorAll("i"), function (s) { return "<span>" + self.sicher(s.textContent) + "</span>"; }).join("");
-    l.classList.remove("weg");
+    l.classList.remove("weg"); l.classList.toggle("ko", this.spr === "ko");
     x = Math.max(l.offsetWidth / 2 + 6, Math.min(box.width - l.offsetWidth / 2 - 6, r.left + r.width / 2 - box.left));
     l.style.left = x + "px"; l.style.top = Math.max(4, r.top - box.top - l.offsetHeight - 10) + "px";
     LERNEN.spaeter(function () { l.classList.add("weg"); }, 3000);
@@ -159,33 +243,39 @@ var BUCH = {
     clearTimeout(bild._t); bild._t = setTimeout(function () { bild.classList.remove("los"); }, 2000);
     if (this.nr >= this.ERSTE && !this.wahl().getippt) this.setzeWahl("getippt", true);
   },
+  // Sätze der offenen Seite: Listen von Wörtern wie aus zerlege(), dazu el (das Element auf der Seite)
+  teile: function () {
+    var self = this, aus = [];
+    Array.prototype.forEach.call(this.blatt.querySelectorAll(".bt-schild, .bw p, .bs-text, .br-gross, .br-tipp"), function (teil) {
+      aus = aus.concat(self.saetze(Array.prototype.map.call(teil.querySelectorAll(".w, .wz"), function (w) {
+        var d = function (k) { return w.getAttribute("data-" + k) || ""; };
+        return { el: w, rein: d("w"), sag: d("sag"), ton: d("ton"), vor: d("vor"), nach: d("nach") || (d("w") ? "" : w.textContent), laut: w.classList.contains("laut") };
+      })));
+    });
+    return aus;
+  },
   // Vorlesen: Satz für Satz; wo das Gerät es meldet, wird das gerade gesprochene Wort hervorgehoben
   vorlesen: function () {
     if (this.liest) { this.halt(); return; }
     this.halt(); this.liest = true; this.el("buHoeren").classList.add("an");
-    var self = this, gen = LERNEN.gen, saetze = [[]], i = 0;
-    Array.prototype.forEach.call(this.blatt.querySelectorAll(".w"), function (w) {
-      saetze[saetze.length - 1].push(w);
-      var letztes = w.parentNode.querySelectorAll(".w"); letztes = letztes[letztes.length - 1] === w && !w.closest(".bs-text, .bt-schild");
-      if (/[.!?:…]/.test(w.getAttribute("data-nach")) || letztes || (w.nextElementSibling && w.nextElementSibling.className === "wz")) saetze.push([]);
-    });
-    saetze = saetze.filter(function (s) { return s.length; });
+    var self = this, gen = LERNEN.gen, saetze = this.teile(), i = 0;
     (function weiter() {
       if (gen !== LERNEN.gen) return;
-      if (i) saetze[i - 1].forEach(function (w) { w.classList.remove("satz", "jetzt"); });
+      if (i) saetze[i - 1].forEach(function (w) { w.el.classList.remove("satz", "jetzt"); });
       if (i >= saetze.length) { self.halt(); return; }
-      var s = saetze[i++], text = "", ab = [], ton = "";
-      s.forEach(function (w) { w.classList.add("satz"); var sag = w.getAttribute("data-sag"); if (w.getAttribute("data-ton")) ton = w.getAttribute("data-ton"); if (!sag) return; if (text) text += " "; ab.push([text.length, w]); text += sag + w.getAttribute("data-nach").replace(/[“‘]/g, ""); });
-      if (!text) { self.klang(ton); setTimeout(weiter, 1100); return; }
-      STIMME.sag(text, "de", function (stelle) { if (gen !== LERNEN.gen) return; ab.forEach(function (a, k) { a[1].classList.toggle("jetzt", a[0] <= stelle && (k === ab.length - 1 || ab[k + 1][0] > stelle)); }); })
-        .then(function () { if (gen !== LERNEN.gen) return; if (ton) self.klang(ton); setTimeout(weiter, ton ? 750 : 240); });
+      var s = saetze[i++], q = self.sprechtext(s);
+      s.forEach(function (w) { w.el.classList.add("satz"); });
+      if (!q.text) { self.klang(q.ton); setTimeout(weiter, 1100); return; }
+      self.sprich(q.text, function (stelle) { if (gen !== LERNEN.gen) return; var j = -1; q.ab.forEach(function (a, k) { if (a >= 0 && a <= stelle) j = k; }); s.forEach(function (w, k) { w.el.classList.toggle("jetzt", k === j); }); })
+        .then(function () { if (gen !== LERNEN.gen) return; if (q.ton) self.klang(q.ton); setTimeout(weiter, q.ton ? 750 : 240); });
     })();
   },
   silben: function () { var an = !this.wahl().silben; this.setzeWahl("silben", an); this.el("buch").classList.toggle("silben", an); this.el("buSilben").classList.toggle("an", an); TOENE.tipp(); },
 
   // ---------- Leserätsel: drei Fragen, dann gibt es einen Stern. Wer es nicht weiß, schaut im Buch nach ----------
   raetsel: function () {
-    var self = this, q = this.b.raetsel[this.frage], s = this.blatt, knoepfe = s.querySelector(".br-knoepfe"), hilfe = s.querySelector(".br-hilfe"), p = "";
+    if (this.frage >= this.b.raetsel.length) { this.geschafft(); return; }        // Sprache gewechselt, während das Lob nach der letzten Antwort lief
+    var self = this, seite = this.b.raetsel[this.frage].seite, q = this.b.raetsel[this.frage][this.spr], s = this.blatt, knoepfe = s.querySelector(".br-knoepfe"), hilfe = s.querySelector(".br-hilfe"), p = "";
     for (var i = 0; i < this.b.raetsel.length; i++) p += '<span class="' + (i < this.frage ? "voll" : "") + '"></span>';
     s.querySelector(".br-punkte").innerHTML = p; s.querySelector(".br-gross").innerHTML = this.zeileHtml(q[0]); knoepfe.innerHTML = ""; hilfe.innerHTML = "";
     this.fertig = false;
@@ -193,10 +283,11 @@ var BUCH = {
       var b = document.createElement("div");
       b.className = "br-wahl"; b.setAttribute("data-k", k);
       b.innerHTML = '<button class="br-tipp">' + self.zeileHtml(q[k]) + '</button><button class="br-ohr" aria-label="Antwort hören">🔊</button>';
-      b.querySelector(".br-tipp").onclick = function () { self.antwort(b, k === 1, q[4]); };
-      b.querySelector(".br-ohr").onclick = function () { self.halt(); STIMME.sag(self.ohneStriche(q[k]), "de"); };
+      b.querySelector(".br-tipp").onclick = function () { self.antwort(b, k === 1, seite); };
+      b.querySelector(".br-ohr").onclick = function () { self.halt(); self.sprich(self.ohneStriche(q[k])); };
       knoepfe.appendChild(b);
     });
+    this.vorladen();
   },
   antwort: function (b, richtig, seite) {
     var self = this, hilfe = this.blatt.querySelector(".br-hilfe"), knopf;
@@ -204,18 +295,18 @@ var BUCH = {
     this.halt();
     if (!richtig) {
       b.classList.add("falsch"); TOENE.falsch();
-      hilfe.innerHTML = ""; knopf = document.createElement("button"); knopf.className = "br-nach"; knopf.textContent = "📖 Schau auf Seite " + (seite + this.ERSTE - 1) + " nach!";
+      hilfe.innerHTML = ""; knopf = document.createElement("button"); knopf.className = "br-nach"; knopf.textContent = this.t("nach", seite + this.ERSTE - 1);
       knopf.onclick = function () { TOENE.tipp(); self.zurueckZumRaetsel = true; self.zu(seite + self.ERSTE - 1); };
       hilfe.appendChild(knopf);
       return;
     }
     this.fertig = true; b.classList.add("richtig"); hilfe.innerHTML = ""; TOENE.richtig(); LERNEN.konfetti(16, b);
     this.frage++;
-    LERNEN.nachAnsage(STIMME.sag(LERNEN.zufall(WOERTER.de.saetze.lob), "de"), function () { if (self.frage < self.b.raetsel.length) self.raetsel(); else self.geschafft(); }, 350);
+    LERNEN.nachAnsage(this.sprich(LERNEN.zufall(this.TEXTE[this.spr].lob || WOERTER[this.spr].saetze.lob)), function () { if (self.frage < self.b.raetsel.length) self.raetsel(); else self.geschafft(); }, 350);
   },
   geschafft: function () {
-    var st = this.stand()[this.b.id] || { n: 0 }, self = this;
-    this.merke(this.b.id, { n: (st.n || 0) + 1, s: 1 });
+    var st = this.stand()[this.b.id] || { n: 0 }, self = this, schon = st.in || (st.n ? ["de"] : []);     // in: Sprachen, in denen das Buch schon zu Ende gelesen ist
+    this.merke(this.b.id, { n: (st.n || 0) + 1, s: 1, in: schon.indexOf(this.spr) < 0 ? schon.concat(this.spr) : schon });
     document.body.classList.remove("im-buch");
     LERNEN.belohnung("lesen", function () { self.regal(); });
   },
@@ -228,37 +319,45 @@ var BUCH = {
     if (art === "heft") return this.HEFT.map(function (s) { return s[0].concat(s[1]); });
     var l = [], i; for (i = 1; i <= this.SEITEN; i += 4) l.push([i, i + 1, i + 2, i + 3]); return l;
   },
-  druckHtml: function (ids, art, silben) {
+  druckHtml: function (ids, art, silben, sprachen) {
     var self = this;
-    return '<div class="druck ' + art + (silben ? " silben" : "") + '">' + ids.map(function (id) {
-      var b = self.buch(id);
-      return self.bogen(art).map(function (vier) { return '<div class="a4">' + vier.map(function (nr) { return '<div class="blatt" data-nr="' + nr + '">' + self.seite(b, nr, true) + "</div>"; }).join("") + '<i class="schnitt quer"></i><i class="schnitt laengs"></i></div>'; }).join("");
+    return '<div class="druck ' + art + (silben ? " silben" : "") + '">' + (sprachen || [this.spr]).map(function (spr) {
+      return ids.map(function (id) {
+        var b = self.buch(id);
+        return self.bogen(art).map(function (vier) { return '<div class="a4">' + vier.map(function (nr) { return '<div class="blatt" data-nr="' + nr + '">' + self.seite(b, nr, true, spr) + "</div>"; }).join("") + '<i class="schnitt quer"></i><i class="schnitt laengs"></i></div>'; }).join("");
+      }).join("");
     }).join("") + "</div>";
   },
   // legt den Bogen bereit; solange er da ist (Klasse druckt), druckt der Browser nur ihn. Am Bildschirm bleibt er unsichtbar
   bogenZeigen: function (html) { this.el("druck").innerHTML = html; document.body.classList.toggle("druckt", !!html); },
   druckwahl: function () {
-    var self = this, box = this.el("drBuecher");
-    TOENE.tipp(); LERNEN.zeige("druckwahl"); this.bogenZeigen(""); document.title = "Mampfis Bücher";     // so heißt dann auch die PDF-Datei
-    if (!box.children.length) BUECHER.forEach(function (b) { var l = document.createElement("label"); l.className = "ein-zeile"; l.innerHTML = '<input type="checkbox" checked value="' + b.id + '"><span>' + b.sagTitel + "</span>"; box.appendChild(l); });
+    var self = this, box = this.el("drBuecher"), spr = document.querySelectorAll("#drSprachen input");
+    TOENE.tipp(); LERNEN.zeige("druckwahl"); this.bogenZeigen("");
+    if (!box.children.length) BUECHER.forEach(function (b) { var l = document.createElement("label"); l.className = "ein-zeile"; l.innerHTML = '<input type="checkbox" checked value="' + b.id + '"><span>' + self.titel(b, "de") + "</span>"; box.appendChild(l); });
+    Array.prototype.forEach.call(spr, function (i) { i.checked = i.value === self.spr; });                 // vorgewählt ist die Sprache, in der gerade gelesen wird
     var rechne = function () {
-      var n = box.querySelectorAll("input:checked").length, heft = document.querySelector("#druckwahl [name=drArt]:checked").value === "heft", blaetter = n * (heft ? 2 : 4);
-      self.el("drZahl").textContent = n ? blaetter + " Blatt A4" + (heft ? ", beidseitig" : "") : "Kein Buch gewählt.";
-      self.el("drLos").disabled = !n; self.el("drHeft").classList.toggle("weg", !heft); self.el("drEinzeln").classList.toggle("weg", heft);
+      var n = box.querySelectorAll("input:checked").length, sp = self.gewaehlt("drSprachen"), heft = document.querySelector("#druckwahl [name=drArt]:checked").value === "heft", blaetter = n * sp.length * (heft ? 2 : 4);
+      self.el("drZahl").textContent = blaetter ? blaetter + " Blatt A4" + (heft ? ", beidseitig" : "") : n ? "Keine Sprache gewählt." : "Kein Buch gewählt.";
+      self.el("drLos").disabled = !blaetter; self.el("drHeft").classList.toggle("weg", !heft); self.el("drEinzeln").classList.toggle("weg", heft);
+      document.title = self.t("reihe", 0, sp.length === 1 ? sp[0] : "de");                              // so heißt dann auch die PDF-Datei
     };
     Array.prototype.forEach.call(document.querySelectorAll("#druckwahl input"), function (i) { i.onchange = rechne; });
     rechne();
   },
+  gewaehlt: function (id) { return Array.prototype.map.call(document.querySelectorAll("#" + id + " input:checked"), function (i) { return i.value; }); },
   drucken: function () {
-    var ids = Array.prototype.map.call(document.querySelectorAll("#drBuecher input:checked"), function (i) { return i.value; });
-    if (!ids.length) return;
-    this.bogenZeigen(this.druckHtml(ids, document.querySelector("#druckwahl [name=drArt]:checked").value, this.el("drSilben").checked));
+    var ids = this.gewaehlt("drBuecher"), sp = this.gewaehlt("drSprachen");
+    if (!ids.length || !sp.length) return;
+    this.bogenZeigen(this.druckHtml(ids, document.querySelector("#druckwahl [name=drArt]:checked").value, this.el("drSilben").checked, sp));
     var los = function () { window.print(); };                                    // der Bogen bleibt stehen, bis man die Seite verlässt: Am Handy druckt das System erst nach print()
-    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("20px Andika"), document.fonts.load("700 20px Andika")]).then(los, los); else los();
+    if (document.fonts && document.fonts.load) Promise.all(this.SCHRIFTEN.map(function (s) { return document.fonts.load(s, "Aa맘"); })).then(los, los); else los();
   },
+  SCHRIFTEN: ["20px Andika", "700 20px Andika", '20px "Gowun Dodum"', "20px Jua"],
 
   init: function () {
     var self = this, buehne = this.el("buBuehne"), pf = function (id, fn) { self.el(id).onclick = fn; };
+    this.spr = this.SPRACHEN.indexOf(this.wahl().sprache) >= 0 ? this.wahl().sprache : LERNEN.sprache;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-buchspr]"), function (k) { k.onclick = function () { self.setzeSprache(k.getAttribute("data-buchspr")); }; });
     pf("kBuecher", function () { self.regal(true); });
     pf("rgDrucken", function () { self.druckwahl(); }); pf("drZurueck", function () { self.regal(); }); pf("drLos", function () { self.drucken(); });
     pf("buRegal", function () { self.halt(); self.regal(); }); pf("buHoeren", function () { self.vorlesen(); }); pf("buSilben", function () { self.silben(); });

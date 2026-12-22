@@ -149,7 +149,7 @@ var LERNEN = {
   },
   setzeSprache: function (s) {
     if (!WOERTER[s]) return;
-    this.sprache = s; this.setzeEinstellung("sprache", s);
+    this.sprache = s; this.setzeEinstellung("sprache", s); BUCH.setzeSprache(s);        // die Bücher folgen; im Regal lassen sie sich danach eigens umstellen (auch auf Koreanisch)
     TOENE.tipp(); this.hubAuffrischen(); this.sagNur(this.W().name);
   },
 

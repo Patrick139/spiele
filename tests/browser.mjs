@@ -226,7 +226,7 @@ const ANSPIELEN = {
   // dabei bei jeder zweiten Aufgabe zuerst falsch antworten. Danach Geschenke auspacken, Schrank, Einstellungen.
   "spiele/lernen/index.html": async (seite, wo) => {
     // Zeit raffen und Stimme stumm, damit eine Runde in ein, zwei Sekunden durch ist
-    await seite.evaluate(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, (ms || 0) / 15, ...a); window.STIMME.sag = () => Promise.resolve(); window._breit = 0; window._nr = 0; });
+    await seite.evaluate(() => { const st = window._echteUhr = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, (ms || 0) / 15, ...a); window.STIMME.sag = () => Promise.resolve(); window._breit = 0; window._nr = 0; });
     const schritt = () => seite.evaluate(() => {
       const schirm = document.querySelector(".schirm:not(.weg)"), id = schirm.id, q = s => document.querySelector(s), klick = el => { if (el) el.click(); return !!el; };
       const zuBreit = Math.max(document.documentElement.scrollWidth - window.innerWidth, schirm.scrollWidth - schirm.clientWidth);
@@ -321,7 +321,7 @@ const ANSPIELEN = {
       const r = await seite.evaluate(async () => {
         const B = window.BUCH, warte = ms => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, ms))), q = x => B.blatt.querySelector(x), vorher = window.LERNEN.sterne().lesen || 0, aus = [];
         q('.br-wahl[data-k="2"] .br-tipp').click(); const nach = q(".br-nach"); if (!nach) return ["kein Hinweis zum Nachschauen"];
-        nach.click(); await warte(60); if (B.nr !== B.b.raetsel[0][4] + 2 || document.getElementById("buRaetsel").classList.contains("weg")) aus.push("Nachschauen führt auf Seite " + B.nr);
+        nach.click(); await warte(60); if (B.nr !== B.b.raetsel[0].seite + 2 || document.getElementById("buRaetsel").classList.contains("weg")) aus.push("Nachschauen führt auf Seite " + B.nr);
         document.getElementById("buRaetsel").click(); await warte(60); if (B.nr !== 15 || B.frage !== 0) aus.push("Rückweg zum Rätsel stimmt nicht");
         for (let i = 0; i < 3; i++) { q('.br-wahl[data-k="1"] .br-tipp').click(); for (let k = 0; k < 80 && B.frage <= i || (k < 80 && B.fertig && i < 2); k++) await warte(5); }
         for (let k = 0; k < 80 && document.getElementById("belohnung").classList.contains("weg"); k++) await warte(5);
@@ -338,18 +338,41 @@ const ANSPIELEN = {
       const f = () => { const i = B.blatt.querySelectorAll(".bs-text .w i"), l = [...i].find(x => x.nextElementSibling); return getComputedStyle(l).color + getComputedStyle(l.nextElementSibling).color; }, ohne = f(); document.getElementById("buSilben").click(); if (f() === ohne) aus.push("Silben werden nicht gefärbt"); document.getElementById("buSilben").click(); if (f() !== ohne) aus.push("Silbenfarben gehen nicht mehr weg");
       document.getElementById("buRegal").click(); if (!/Seite 5$/.test(document.querySelector('[data-buch="drache"] .rg-info').textContent)) aus.push("Lesezeichen fehlt im Regal"); return aus; });
     buch.forEach(t => pruefe(false, wo + ": Bücher: " + t));
-    // Drucken: Bogen aufbauen wie beim Knopf „Drucken“, in der Druckansicht messen
+    // Sprachen: im Regal umschalten, jede Seite jedes Buchs auf Englisch und Koreanisch messen, mitten im Buch dieselbe Seite wechseln, vorlesen, Rätsel, eine echte Aufnahme abspielen
+    const sprachen = await seite.evaluate(async () => {
+      const B = window.BUCH, S = window.STIMME, aus = [], warte = ms => new Promise(ok => setTimeout(ok, ms)), flagge = l => document.querySelector('#buch [data-buchspr="' + l + '"]').click(), text = () => B.blatt.querySelector(".bs-text").textContent, echt = S.spiele;
+      S.spiele = (d, t, s, wort) => { window._gesagt.push(s + ":" + t); if (wort) wort(0); return Promise.resolve(); };
+      for (const [l, wort] of [["en", /Dragon/], ["ko", /용/]]) { document.querySelector('#regal [data-buchspr="' + l + '"]').click(); if (!wort.test(document.querySelector('[data-buch="drache"] .bt-schild').textContent) || document.documentElement.scrollWidth > window.innerWidth) aus.push("Regal schaltet nicht um oder ist zu breit: " + l); }
+      await Promise.all(B.SCHRIFTEN.map(f => document.fonts.load(f, "Aa맘"))); if (!B.SCHRIFTEN.every(f => document.fonts.check(f, "Aa맘"))) aus.push("koreanische Schrift wird nicht geladen");
+      for (const l of ["en", "ko"]) for (const b of window.BUECHER) {
+        B.oeffne(b.id, 1); B.setzeSprache(l);
+        for (let nr = 1; nr <= 15; nr++) { B.zu(nr, true); const s = B.blatt, wo = b.id + " (" + l + "), Seite " + nr + ": ";
+          if (B.nr !== nr || s.lang !== l || !s.classList.contains(l)) aus.push(wo + "falsche Seite oder Sprache"); if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) aus.push(wo + "Inhalt ragt über die Seite");
+          s.querySelectorAll(".bs-text p, .bt, .bw p").forEach(p => { if (p.getBoundingClientRect().height > 1.9 * parseFloat(getComputedStyle(p).fontSize)) aus.push(wo + "Zeile bricht um: " + p.textContent); }); }
+        B.halt();
+      }
+      B.setzeSprache("de"); B.oeffne("drache", 9); const deutsch = text(); flagge("en"); const englisch = text(); if (B.nr !== 9 || !/^Der Drache/.test(deutsch) || !/^The dragon/.test(englisch)) aus.push("Flagge zeigt nicht dieselbe Seite auf Englisch: " + B.nr + " " + englisch);
+      window._gesagt = []; [...B.blatt.querySelectorAll(".w")].pop().click(); flagge("ko"); if (window._gesagt.join() !== "en:Bump" || window.LERNEN.lies("buecher_wahl", {}).sprache !== "ko") aus.push("Wort auf Englisch oder gemerkte Sprache stimmt nicht: " + window._gesagt);
+      window._gesagt = []; document.getElementById("buHoeren").click(); for (let i = 0; i < 400 && B.liest; i++) await warte(5); if (B.liest || window._gesagt.join("|") !== "ko:용이 나와요.|ko:용은 빨개요.|ko:용은 아주 커요.|ko:어, 어…|ko:꽈당!") aus.push("Vorlesen auf Koreanisch: " + window._gesagt.join("|"));
+      B.zu(15, true); B.blatt.querySelector('.br-wahl[data-k="2"] .br-tipp').click(); if (!/^📖 4쪽/.test((B.blatt.querySelector(".br-nach") || {}).textContent)) aus.push("Rätsel auf Koreanisch: Hinweis fehlt");
+      window._gesagt = []; let stellen = 0; const schnell = window.setTimeout; window.setTimeout = window._echteUhr;      // eine Aufnahme läuft in echter Zeit
+      const ergebnis = await Promise.race([echt.call(S, B.tonDatei("용이 나와요."), "용이 나와요.", "ko", () => stellen++).then(() => "fertig"), warte(9000).then(() => "hängt")]); if (ergebnis !== "fertig" || stellen < 2 || window._gesagt.length) aus.push("Aufnahme spielt nicht: " + ergebnis + ", " + stellen + " Stellen, ersatzweise gesagt: " + window._gesagt); window.setTimeout = schnell;
+      B.halt(); B.setzeSprache("de"); B.regal(); return aus;
+    });
+    sprachen.slice(0, 12).forEach(t => pruefe(false, wo + ": Bücher, Sprachen: " + t));
+    // Drucken: Bogen aufbauen wie beim Knopf „Drucken“, in der Druckansicht messen; vorgewählt ist nur die Sprache, in der gelesen wird
     await seite.evaluate(() => { window.print = () => { window._druck = (window._druck || 0) + 1; }; }); await seite.click("#rgDrucken");
+    pruefe(await seite.evaluate(() => [...document.querySelectorAll("#drSprachen input:checked")].map(i => i.value).join()) === "de", wo + ": Drucken: falsche Sprache vorgewählt"); await seite.click('#drSprachen [value="en"]'); await seite.click('#drSprachen [value="ko"]');
     for (const [art, blatt] of [["einzeln", 4], ["heft", 4]]) {
       await seite.click('#druckwahl [name=drArt][value="' + art + '"]'); await seite.click("#drLos"); await seite.waitForTimeout(150); await seite.emulateMedia({ media: "print" });
-      const d = await seite.evaluate(() => { const aus = [], mm = 96 / 25.4; document.querySelectorAll("#druck .blatt").forEach(b => { const s = b.firstElementChild, wo = "Seite " + b.dataset.nr;
+      const d = await seite.evaluate(() => { const aus = [], mm = 96 / 25.4; document.querySelectorAll("#druck .blatt").forEach(b => { const s = b.firstElementChild, wo = "Seite " + b.dataset.nr + " (" + s.lang + ")";
           if (Math.abs(b.offsetWidth - 105 * mm) > 2 || Math.abs(b.offsetHeight - 148.4 * mm) > 2) aus.push(wo + " ist nicht A6"); if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) aus.push(wo + ": Inhalt ragt hinaus: " + s.textContent.slice(0, 40));
           s.querySelectorAll(".bs-text p, .bt").forEach(p => { const g = parseFloat(getComputedStyle(p).fontSize); if (p.getBoundingClientRect().height > 1.9 * g) aus.push(wo + ", Zeile bricht um: " + p.textContent); if (g < 24) aus.push(wo + ": Schrift kleiner als 18 Punkt"); }); });
         // Im Druck keine Maße in cqw, cqh, cqmin: Firefox setzt den Text damit falsch (Titel und Wörterseite zerfielen); .blatt legt dafür feste Millimeter fest
         for (const r of document.querySelector('link[href*="buch.css"]').sheet.cssRules) if (r.selectorText && r.selectorText !== ".blatt" && /\dcq(w|h|min)/.test(r.cssText) && document.getElementById("druck").querySelector(r.selectorText)) aus.push("Regel " + r.selectorText + " misst im Druck mit cqw, cqh oder cqmin");
         if (getComputedStyle(document.querySelector("#druck .blatt")).containerType !== "normal") aus.push(".blatt ist im Druck noch ein Container");
         return { aus, bogen: document.querySelectorAll("#druck .a4").length, seiten: document.querySelectorAll("#druck .blatt").length, sonst: [...document.body.children].filter(e => e.id !== "druck" && e.offsetHeight).length, druck: window._druck }; });
-      pruefe(d.bogen === blatt * buecher.length && d.seiten === 16 * buecher.length && !d.sonst && d.druck, wo + ": Drucken (" + art + "): " + JSON.stringify(d).slice(0, 200)); d.aus.slice(0, 5).forEach(t => pruefe(false, wo + ": Drucken (" + art + "): " + t));
+      pruefe(d.bogen === 3 * blatt * buecher.length && d.seiten === 48 * buecher.length && !d.sonst && d.druck, wo + ": Drucken (" + art + "): " + JSON.stringify(d).slice(0, 200)); d.aus.slice(0, 5).forEach(t => pruefe(false, wo + ": Drucken (" + art + "): " + t));
       await seite.emulateMedia({ media: null });
     }
     // Zurück-Geste: Druckseite -> Regal, Buch -> Regal, Regal -> Übersicht; danach über den Knopf ins Regal und wieder heraus

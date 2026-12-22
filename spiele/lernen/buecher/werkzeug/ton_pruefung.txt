@@ -1,0 +1,4 @@
+Kennung | Solltext | erste Erkennung | zweite Erkennung | abweichende Laute   (beste von bis zu 14 Aufnahmen)
+1631aa4a | 꺼억 | 꺼 어 | 꺼 | 1, 2
+394fbb73 | 맘피는 헉헉. | 맘피는 헉허. | 만피는  허커 | 1, 2
+5b2f4671 | 꺼억! | 거 어 | 꺼 | 1, 2
