@@ -28,6 +28,7 @@
   .unter { margin: 0; text-align: center; color: var(--leise); }
   .karte { background: var(--karte); border: 1px solid var(--rand); border-radius: 16px; padding: 12px; }
   .ueberschrift { font-weight: 700; margin: 0 0 8px; }
+  .ueberschrift.abstand { margin-top: 12px; }
   .sz { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin: 0 0 8px; }
   .punkt { width: 16px; height: 16px; border-radius: 50%; display: inline-block; flex: none; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
   .sz input, .sz select { background: var(--feld); border: 1px solid var(--rand); border-radius: 10px; padding: 10px; min-width: 0; min-height: 44px; }
@@ -57,11 +58,16 @@
   #kopf > * { flex: none; }
   #kName { font-weight: 800; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 3.5em; }
   .luecke { flex: 1 1 0 !important; min-width: 0; }
-  .wind { font-weight: 700; background: rgba(255,255,255,.08); border-radius: 999px; padding: 4px 10px; }
+  .wind { font-weight: 700; background: rgba(255,255,255,.08); border-radius: 12px; padding: 4px 10px 6px; display: inline-flex; flex-direction: column; align-items: center; gap: 3px; min-width: 88px; line-height: 1.15; }
+  .wind.neu { animation: windneu .9s ease-out; }
+  @keyframes windneu { 0% { background: rgba(143,211,255,.65); } 100% { background: rgba(255,255,255,.08); } }
+  .messer { position: relative; display: block; width: 72px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; }
+  .messer::after { content: ""; position: absolute; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: #fff; }
+  .messer i { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, #8fd3ff, #4aa8ff); }
   .rund { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--rand); background: rgba(255,255,255,.06); font-size: 17px; }
   .rund.aus { opacity: .45; text-decoration: line-through; }
   #buehne { flex: 1 1 auto; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  #cv { display: block; touch-action: none; border-radius: 6px; }
+  #cv { display: block; touch-action: none; }
   #banner { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); background: rgba(10,6,30,.8); border: 2px solid currentColor;
     border-radius: 999px; padding: 5px 16px; font-weight: 800; font-size: 16px; pointer-events: none; opacity: 0; transition: opacity .22s;
     white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
@@ -82,15 +88,19 @@
   .feuer { flex: 1; min-height: 54px; border: 0; border-radius: 14px; font-size: 20px; font-weight: 900; letter-spacing: .08em; color: #fff;
     background: linear-gradient(180deg, #ff6b4a, #e0382b); box-shadow: 0 4px 0 #8f1f17; }
   .feuer:active { transform: translateY(2px); box-shadow: 0 2px 0 #8f1f17; }
-  .fahr { width: 64px; min-height: 54px; border-radius: 14px; border: 1px solid var(--rand); background: var(--feld); font-size: 15px; line-height: 1.1; padding: 0; }
-  .info { min-height: 18px; text-align: center; font-size: 13px; color: var(--leise); }
-  @media (orientation: landscape) and (max-height: 620px) {
+  .fahr { width: 64px; min-height: 54px; border-radius: 14px; border: 1px solid var(--rand); background: var(--feld); font-size: 20px; line-height: 1.1; padding: 0; touch-action: none; -webkit-touch-callout: none; }
+  .info { min-height: 18px; display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.2; color: var(--leise); }
+  .sprit { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+  .sprit > span { display: block; width: 58px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.16); overflow: hidden; }
+  .sprit i { display: block; height: 100%; background: var(--gelb); border-radius: 4px; }
+  @media (min-aspect-ratio: 5/4), (orientation: landscape) and (max-height: 620px) {             /* breites Bild: Bedienung rechts daneben */
     #spiel { display: grid; grid-template-columns: minmax(0, 1fr) 240px; grid-template-rows: auto minmax(0, 1fr); }
     #kopf { grid-column: 1 / 3; min-height: 42px; padding: 3px 8px; }
     #buehne { grid-column: 1; grid-row: 2; }
     #steuer { grid-column: 2; grid-row: 2; align-content: center; overflow-y: auto; padding: 2px 10px 6px 4px; gap: 5px; }
     .pm { height: 40px; }
     .fahr { min-height: 46px; width: 54px; }
+    .info { font-size: 12px; }
     .feuer { min-height: 46px; }
     .waffe { min-height: 42px; }
   }
@@ -99,8 +109,9 @@
   #tafel > span.tot { opacity: .45; text-decoration: line-through; }
   #tafel > span.dran { box-shadow: 0 0 0 2px var(--f) inset; }
   #tafel i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  @media (orientation: portrait) { #tafel { display: flex; } #buehne { align-items: flex-end; } }
-  @media (max-width: 440px) { #kRunde { display: none; } #kopf { gap: 6px; } .rund { width: 36px; height: 36px; } .wind { padding: 4px 8px; } }
+  @media (min-aspect-ratio: 5/4) and (min-width: 1100px) { #spiel { grid-template-columns: minmax(0, 1fr) 300px; } #steuer { gap: 10px; padding: 2px 14px 6px 12px; } }
+  @media (orientation: portrait) { #tafel { display: flex; } }
+  @media (max-width: 440px) { #tafel { font-size: 12.5px; gap: 5px; } #tafel > span { padding: 3px 8px; gap: 4px; } #kRunde { display: none; } #kopf { gap: 6px; } .rund { width: 36px; height: 36px; } .wind { padding: 4px 8px 6px; } }
 
   /* ---------- Überlagerungen (Rundenende, Laden, Waffenwahl, Pause, Ende) ---------- */
   #ueber { position: fixed; inset: 0; background: rgba(5,3,15,.74); display: flex; align-items: center; justify-content: center; padding: 10px; z-index: 10; }
@@ -156,18 +167,24 @@
     <div class="karte">
       <p class="ueberschrift">Runden</p>
       <div class="chips" id="rundenWahl"></div>
+      <p class="ueberschrift abstand">Wind</p>
+      <div class="chips" id="windWahl"></div>
+      <p class="tipp" id="windInfo"></p>
     </div>
     <button class="gross-knopf" id="bStart">Los geht's</button>
     <details class="karte hilfe">
       <summary>So geht's</summary>
       <ol>
-        <li>Reihum zielt jeder: Winkel und Kraft einstellen, dann <b>FEUER</b>. Tippen ins Bild richtet das Rohr dorthin aus.</li>
-        <li>Oben steht der Wind. Er treibt die Geschosse ab, und er dreht sich von Zug zu Zug.</li>
-        <li>Wer als Letzter übrig ist, gewinnt die Runde. Geld gibt es für jeden Schadenspunkt, für Abschüsse und am meisten für den Sieg.</li>
-        <li>Nach jeder Runde geht es in den Laden: stärkere Waffen, Panzerung, Schild, Fallschirm, Treibstoff, Zielfernrohr. Der Sieger kauft zuerst.</li>
+        <li>Reihum: erst ein Stück fahren (<b>◀ ▶</b> gedrückt halten, solange Sprit da ist), dann Winkel und Kraft einstellen und <b>FEUER</b>. Tippen ins Bild richtet das Rohr dorthin aus.</li>
+        <li>Der Wind weht in jedem Zug anders und treibt die Geschosse ab. Oben stehen Richtung und Stärke; Wolken, Blätter, Sand oder Schnee zeigen ihn auch im Bild. Wie stark er werden kann, stellst du hier im Menü ein.</li>
+        <li>Die eigene letzte Flugbahn bleibt als Punkte stehen, unten steht die letzte Einstellung samt Wind: So lässt sich nachbessern.</li>
+        <li>Treffer schieben Panzer weg. Wer ins Wasser fällt, ist draußen, tiefe Stürze kosten Leben. Am Ufer bremst der eigene Panzer von selbst.</li>
+        <li>Kisten fallen am Fallschirm herunter: hinfahren und einsammeln (€ Geld, ? Waffe, rotes Kreuz Reparatur). Beschossene Kisten explodieren.</li>
+        <li>Wer als Letzter übrig ist, gewinnt die Runde. Dauert sie lang, steigt das Wasser. Geld gibt es für jeden Schadenspunkt, für Abschüsse und am meisten für den Sieg.</li>
+        <li>Nach jeder Runde geht es in den Laden: stärkere Waffen, Panzerung, Schild, Fallschirm, Zusatztank, Zielfernrohr. Der Sieger kauft zuerst.</li>
         <li>Gesamtsieger ist, wer die meisten Runden gewinnt (bei Gleichstand: wer mehr verdient hat).</li>
         <li>Mehrere Menschen spielen an einem Handy: einfach weiterreichen. Das Spiel merkt sich den Stand, auch wenn die Seite zugeht.</li>
-        <li>Am PC: Pfeiltasten zum Zielen, Leertaste zum Schießen, W für die Waffe, A und D zum Fahren.</li>
+        <li>Am PC: Pfeiltasten zum Zielen, A und D zum Fahren, Leertaste zum Schießen, W für die Waffe.</li>
       </ol>
     </details>
     <p class="tipp">Tipp: Handy quer halten, dann wird das Spielfeld größer.</p>
@@ -181,7 +198,7 @@
     <b id="kName"></b>
     <span id="kLeben"></span>
     <span class="luecke"></span>
-    <span class="wind" id="kWind" title="Wind"></span>
+    <span class="wind" id="kWind" title="Wind"><span id="kWindT"></span><span class="messer"><i id="kWindB"></i></span></span>
     <span id="kRunde" class="klein leise"></span>
     <button id="bTon" class="rund" aria-label="Ton an oder aus">♪</button>
     <button id="bPause" class="rund" aria-label="Menü">☰</button>
@@ -206,151 +223,330 @@
       <button class="pm" id="kPlus" aria-label="mehr Kraft">+</button>
     </div>
     <div class="feuerreihe bedien">
-      <button class="fahr" id="bLinks" aria-label="nach links fahren">◀<br>⛽</button>
+      <button class="fahr" id="bLinks" aria-label="nach links fahren">◀</button>
       <button class="feuer" id="bFeuer">FEUER</button>
-      <button class="fahr" id="bRechts" aria-label="nach rechts fahren">▶<br>⛽</button>
+      <button class="fahr" id="bRechts" aria-label="nach rechts fahren">▶</button>
     </div>
-    <div class="info" id="sInfo"></div>
+    <div class="info"><span class="sprit" title="Sprit in diesem Zug">⛽<span><i id="sSpritB"></i></span></span><span id="sInfo"></span></div>
   </div>
 </section>
 
 <section id="ueber" class="weg"><div id="ueberInhalt"></div></section>
 
 <script>
-// Panzer — rundenbasiertes Artilleriespiel nach dem Vorbild von „Scorched Earth“ (1991): 2 bis 4 Panzer, Mensch oder Computer,
-// zerstörbares Gelände, Wind, Laden zwischen den Runden. Alles in dieser Datei; gezeichnet wird auf einer Leinwand in Welteinheiten (W × H).
+// Panzer — rundenbasiertes Artilleriespiel nach dem Vorbild von „Scorched Earth“ (1991), mit Anleihen bei „Worms“: 2 bis 4 Panzer, Mensch
+// oder Computer. Reihum fahren, zielen, schießen; der Wind weht in jedem Zug anders; die Landschaft besteht aus einzelnen Punkten (Überhänge,
+// Höhlen, Inseln) und wird weggesprengt; Treffer schieben Panzer weg, unten wartet das Wasser; Kisten am Fallschirm; Laden zwischen den Runden.
+// Alles in dieser Datei; gezeichnet wird auf einer Leinwand in Welteinheiten (W × H), was der Bildschirm mehr zeigt, ist Himmel und Meer.
 // Spielstand: localStorage „panzer_spiel“ (wird zu Beginn jedes Zugs und im Laden geschrieben), Einstellungen „panzer_einst“, Ton „panzer_ton“.
-// Für die Prüfung im Browser: window.PANZER (neu, bis, feuer, Z).
+// Für die Prüfung im Browser: window.PANZER (neu, bis, feuer, Z …, ganz unten).
 (function () {
 "use strict";
 
 // ---------- Grundwerte ----------
-var W = 960, H = 600;                                   // Spielwelt in Welteinheiten
-var SCHWERE = 300, KRAFT_V = 6.2, WIND_A = 5;           // Fallbeschleunigung, Geschwindigkeit je Kraftpunkt, Beschleunigung je Windstufe
+var W = 960, H = 600, TIEF = H + 80;                    // Spielwelt in Einheiten, ein Punkt der Landschaft = eine Einheit; TIEF = kein Boden darunter
+var SCHWERE = 300, KRAFT_V = 6.2, WIND_A = 7.5;         // Fallbeschleunigung, Geschwindigkeit je Kraftpunkt, Beschleunigung je Windstufe
 var TEMPO = 1.35, DT = 1 / 120;                         // Spieltempo gegenüber Echtzeit; feste Schrittweite der Flugbahn
 var SOLD = 300, GELD_SCHADEN = 10, GELD_ABSCHUSS = 1000, SIEGPRAEMIE = 2500;
-var ZUEGE_JE_SPIELER = 12;                              // danach ist die Zeit um: Sieger ist, wer am meisten Leben hat
 var SCHILD = 50, PANZERUNG = 25;
-var TS = 1.3, ROHR_Y = 14, ROHR_L = 22, MITTE = 9, TREFF = 17;   // Panzer: Zeichenmaßstab, Höhe und Länge des Rohrs, Mitte über dem Boden, Trefferradius
+var SPRIT = 100, TANK_PLUS = 50, FAHRT = 46;             // Fahrstrecke je Zug, Zuschlag je Zusatztank, Fahrtempo
+var WASSER = H - 34, ZUEGE_BIS_FLUT = 8, FLUT = 22;     // Wasserlinie; nach so vielen Zügen je Panzer steigt sie jeden Zug um FLUT
+var STURZ_AB = 45, STURZ = 0.32;                        // Stürze bis STURZ_AB tun nichts, darüber STURZ Schaden je Einheit
+var KISTE_CHANCE = 0.3, KISTEN_MAX = 3;
+var TS = 1.5, ROHR_Y = 16, ROHR_L = 26, MITTE = 10, TREFF = 19;   // Panzer: Zeichenmaßstab, Höhe und Länge des Rohrs, Mitte über dem Boden, Trefferradius
+var KETTE = 13, KLETTER = 26;                           // halbe Kettenlänge; höchste Stufe, über die ein Panzer fahren kann
 var FARBEN = ["#ff5252", "#4aa8ff", "#ffd23f", "#45d16a"];
 var EINST_KEY = "panzer_einst", SPIEL_KEY = "panzer_spiel", TON_KEY = "panzer_ton";
 
+// Windstärke (Wahl im Menü): max = größte Stufe, anders = so viele Stufen weicht der Wind mindestens vom letzten eigenen Zug ab,
+// damit dieselbe Einstellung nicht zweimal trifft
+var WINDE = {
+  aus: { name: "Aus", max: 0, anders: 0, text: "Windstille. Das Ziel ändert sich nur, wenn ein Panzer fährt oder weggeschoben wird." },
+  leicht: { name: "Leicht", max: 3, anders: 2, text: "Voller Wind trägt einen weiten Schuss gut eine Panzerlänge ab." },
+  mittel: { name: "Mittel", max: 6, anders: 3, text: "Voller Wind trägt einen weiten Schuss knapp drei Panzerlängen ab." },
+  stark: { name: "Stark", max: 10, anders: 4, text: "Voller Wind trägt einen weiten Schuss vier bis fünf Panzerlängen ab." }
+};
 var WAFFEN = [
-  { id: "granate", name: "Granate", icon: "⚫", r: 22, schaden: 40, text: "immer dabei, unbegrenzt" },
-  { id: "gross", name: "Große Granate", icon: "💣", r: 36, schaden: 60, preis: 1000, menge: 3, max: 30, text: "größerer Krater, mehr Schaden" },
-  { id: "huepf", name: "Hüpfbombe", icon: "🏀", r: 26, schaden: 45, preis: 1200, menge: 3, max: 30, text: "springt bis zu dreimal weiter, dann knallt sie" },
-  { id: "splitter", name: "Splitterbombe", icon: "🎆", r: 20, schaden: 30, preis: 2000, menge: 2, max: 20, text: "teilt sich am höchsten Punkt in fünf Granaten" },
-  { id: "atom", name: "Atombombe", icon: "☢️", r: 80, schaden: 100, preis: 3500, menge: 1, max: 5, text: "riesiger Krater – selbst Abstand halten" }
+  { id: "granate", name: "Granate", icon: "⚫", r: 24, schaden: 40, text: "immer dabei, unbegrenzt" },
+  { id: "gross", name: "Große Granate", icon: "💣", r: 38, schaden: 60, preis: 1000, menge: 3, max: 30, text: "größerer Krater, mehr Schaden, schiebt weiter weg" },
+  { id: "kugel", name: "Bowlingkugel", icon: "🎳", r: 28, schaden: 45, preis: 1200, menge: 3, max: 30, windfest: true, text: "so schwer, dass ihr der Wind egal ist" },
+  { id: "huepf", name: "Hüpfbombe", icon: "🏀", r: 28, schaden: 45, preis: 1200, menge: 3, max: 30, text: "springt bis zu dreimal weiter, dann knallt sie" },
+  { id: "splitter", name: "Splitterbombe", icon: "🎆", r: 22, schaden: 30, preis: 2000, menge: 2, max: 20, text: "teilt sich am höchsten Punkt in fünf Granaten" },
+  { id: "atom", name: "Atombombe", icon: "☢️", r: 85, schaden: 100, preis: 3500, menge: 1, max: 5, text: "riesiger Krater – selbst Abstand halten" }
 ];
 var DINGE = [
   { id: "panzerung", name: "Panzerung", icon: "🔩", preis: 2500, menge: 1, max: 4, text: "+25 Leben, bleibt für das ganze Spiel" },
   { id: "schild", name: "Schild", icon: "🛡️", preis: 1200, menge: 1, max: 5, text: "fängt 50 Schaden ab; wirkt eine Runde und wird von selbst eingesetzt" },
   { id: "fallschirm", name: "Fallschirm", icon: "🪂", preis: 700, menge: 2, max: 10, text: "öffnet sich bei tiefem Sturz: kein Sturzschaden" },
-  { id: "treibstoff", name: "Treibstoff", icon: "⛽", preis: 500, menge: 100, max: 500, text: "zum Fahren mit ◀ ▶ – 100 reichen für gut drei Panzerlängen" },
-  { id: "zielfernrohr", name: "Zielfernrohr", icon: "🔭", preis: 3000, menge: 1, max: 1, text: "zeigt den Anfang der Flugbahn, bleibt für das ganze Spiel" }
+  { id: "tank", name: "Zusatztank", icon: "⛽", preis: 1000, menge: 1, max: 3, text: "in jedem Zug weiter fahren, bleibt für das ganze Spiel" },
+  { id: "zielfernrohr", name: "Zielfernrohr", icon: "🔭", preis: 3000, menge: 1, max: 1, text: "zeigt den Anfang der Flugbahn samt Wind, bleibt für das ganze Spiel" }
 ];
+// Bodenfarben von oben nach unten; gras = Kante, hell, Schatten; dick = Dicke der Grasschicht; flocke = was der Wind durchs Bild treibt
 var THEMEN = [
-  { himmel: ["#3f8fe8", "#bfe3ff"], ferne: "rgba(70,120,170,.45)", boden: ["#4c9a2a", "#24480f"], kante: "#86d955", sonne: ["#fff3b0", .83, .15, 30] },
-  { himmel: ["#2b1a4f", "#ff8a4c"], ferne: "rgba(60,30,70,.55)", boden: ["#6b4a2b", "#2e1e10"], kante: "#c08a55", sonne: ["#ffb36b", .2, .5, 44] },
-  { himmel: ["#04061a", "#1c2850"], ferne: "rgba(30,40,80,.7)", boden: ["#3c4a5c", "#151b26"], kante: "#c8d6e8", sonne: ["#f4f1de", .76, .16, 22], sterne: true },
-  { himmel: ["#f09a4a", "#ffe1a8"], ferne: "rgba(190,110,60,.4)", boden: ["#d9a55b", "#8f5f2b"], kante: "#f7d491", sonne: ["#fff6d5", .7, .2, 36] },
-  { himmel: ["#6f8fbf", "#e4edf8"], ferne: "rgba(150,170,200,.55)", boden: ["#eef3f9", "#8a9bb3"], kante: "#ffffff", sonne: ["#fffbe8", .3, .17, 26] }
+  { himmel: ["#3f8fe8", "#c9e8ff"], ferne: ["rgba(96,150,200,.55)", "rgba(70,128,150,.6)"], boden: ["#94623a", "#40261a"], gras: ["#5fb336", "#a2e35c", "#2f6d1f"], dick: 5, halme: true, sonne: ["#fff3b0", .83, .17, 30],
+    wasser: ["#4a92d2", "rgba(32,92,170,.78)", "#d6f0ff"], wolke: 0.92, flocke: "blatt", flockeFarben: ["#8bcf3f", "#d6e25a", "#4f9e2f"], fallen: 16 },
+  { himmel: ["#2b1a4f", "#ff9a5a"], ferne: ["#8a4c68", "#5a3150"], boden: ["#85502f", "#2f1a16"], gras: ["#d08a35", "#ffc765", "#7d4318"], dick: 5, halme: true, sonne: ["#ffd08a", .2, .5, 44],
+    wasser: ["#8a5a8c", "rgba(62,36,96,.8)", "#ffd9b0"], wolke: 0.4, flocke: "blatt", flockeFarben: ["#f0a13c", "#d9502c", "#f6cf5a"], fallen: 18 },
+  { himmel: ["#04061a", "#26366a"], ferne: ["rgba(36,48,96,.8)", "rgba(20,28,60,.85)"], boden: ["#56647c", "#1b2233"], gras: ["#7fa0b8", "#c4dcec", "#3b4d63"], dick: 4, halme: true, sonne: ["#f4f1de", .76, .17, 22], sterne: true,
+    wasser: ["#1f3568", "rgba(12,24,58,.82)", "#9dbcf0"], wolke: 0.16, flocke: "funke", flockeFarben: ["#ffe9a0", "#c8ff9a"], fallen: 3 },
+  { himmel: ["#f09a4a", "#ffe9bd"], ferne: ["rgba(206,132,78,.45)", "rgba(178,100,58,.5)"], boden: ["#dca45c", "#8a5528"], gras: ["#f0cd84", "#fff0bd", "#c08a45"], dick: 7, halme: false, sonne: ["#fff6d5", .7, .2, 36],
+    wasser: ["#5fc0bc", "rgba(24,128,142,.76)", "#effff8"], wolke: 0.3, flocke: "sand", flockeFarben: ["#fff0c4", "#e9b872"], fallen: 5 },
+  { himmel: ["#6f8fbf", "#eaf2fb"], ferne: ["rgba(168,188,216,.65)", "rgba(130,154,190,.65)"], boden: ["#8492ab", "#3c475d"], gras: ["#f2f7fd", "#ffffff", "#b9c8dd"], dick: 9, halme: false, sonne: ["#fffbe8", .3, .18, 26],
+    wasser: ["#86b2d6", "rgba(60,108,156,.78)", "#ffffff"], wolke: 0.85, flocke: "schnee", flockeFarben: ["#ffffff"], fallen: 30 }
 ];
+var SPRUECHE = {                                        // Sprechblasen nach einem Schuss
+  getroffen: ["Aua!", "He!", "Mein Lack!", "Na warte!", "Frechheit!", "Das gibt Rache!"],
+  daneben: ["Der Wind war's!", "War Absicht.", "Nur ein Warnschuss.", "Fast!", "Hoppla."],
+  spott: ["Daneben!", "Hier bin ich!", "Haha!", "War das alles?"],
+  selbst: ["Ups.", "Das war ich selbst.", "Falscher Knopf!"],
+  abschuss: ["Erwischt!", "Und tschüss!", "Volltreffer!"]
+};
 
 // ---------- Zustand ----------
 var Z = {
   phase: "menue",          // menue, zielen (Mensch), ki (Computer), flug, rundeAus, rundeEnde, laden, gesamt
-  pause: false, einst: null, spieler: [], runde: 0, dran: 0, zug: 0, wind: 0, thema: 0, sterne: [],
-  boden: new Float32Array(W), geschosse: [], explosionen: [], teile: [], schrift: [],
-  warte: 0, kiZeit: 0, kiPlan: null, fahren: 0, uhr: 0, wackeln: 0, blitz: 0,
-  bericht: null, ladenReihe: [], ladenPos: 0, skala: 0, pix: 1, himmelNeu: true, bodenNeu: true
+  pause: false, halt: false, einst: null, spieler: [], runde: 0, dran: 0, zug: 0, wind: 0, windZeig: 0, thema: 0, stil: "", sterne: [],
+  erde: new Uint8Array(W * H),                          // Landschaft: 0 = Luft, 1 = Erde, 2 = verbrannte Erde (Kraterrand, ohne Gras)
+  wasser: WASSER, wasserZeig: WASSER, flutZug: -1,
+  geschosse: [], explosionen: [], zuender: [], teile: [], rauch: [], schrift: [], kisten: [], blase: null,
+  schuss: null,            // was der laufende Schuss angerichtet hat (für Sprüche und Abschüsse durch Wasser)
+  warte: 0, kiZeit: 0, kiPlan: null, fahren: 0, faehrt: false, gewarnt: 0, uhr: 0, wackeln: 0, blitz: 0,
+  bericht: null, ladenReihe: [], ladenPos: 0, skala: 0, pix: 1, ex: 0, ey: 0, himmelNeu: true, bodenNeu: true
 };
 var $ = function (id) { return document.getElementById(id); };
-var cv = $("cv"), ctx = cv.getContext("2d"), himmelBild = document.createElement("canvas"), bodenBild = document.createElement("canvas");
+var cv = $("cv"), ctx = cv.getContext("2d"), himmelBild = document.createElement("canvas"), bodenBild = document.createElement("canvas"), bodenGross = document.createElement("canvas");
+bodenBild.width = W; bodenBild.height = H;             // ein Bildpunkt je Einheit; bodenGross ist dasselbe in Bildschirmgröße (spart Rechenzeit je Bild)
+var bodenCtx = bodenBild.getContext("2d"), bodenDaten = bodenCtx.createImageData(W, H), PUNKTE = new Uint32Array(bodenDaten.data.buffer);
 
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function geld(n) { return Math.round(n).toLocaleString("de-DE") + " €"; }
 function mische(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+function eins(liste) { return liste[Math.floor(Math.random() * liste.length)]; }
+function rgb(hex) { return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]; }
 function px(n) { return n / (Z.skala || 1); }                                   // Welteinheiten für n Bildschirmpunkte
 function waffeVon(id) { for (var i = 0; i < WAFFEN.length; i++) if (WAFFEN[i].id === id) return WAFFEN[i]; return WAFFEN[0]; }
 function ware(id) { for (var i = 0; i < WAFFEN.length; i++) if (WAFFEN[i].id === id) return WAFFEN[i]; for (i = 0; i < DINGE.length; i++) if (DINGE[i].id === id) return DINGE[i]; return null; }
 function aktiver() { return Z.spieler[Z.dran]; }
 function lebende() { return Z.spieler.filter(function (sp) { return sp.t.lebt; }); }
 function farbName(sp) { return "<span class='nam' style='color:" + sp.farbe + "'>" + esc(sp.name) + "</span>"; }
+function windText(w) { return w === 0 ? "0" : w < 0 ? "◀ " + (-w) : w + " ▶"; }
 
-// ---------- Gelände ----------
+// ---------- Landschaft bauen ----------
+var STILE = ["huegel", "klippen", "inseln", "schweben", "berg"];
+function rauschfeld(nx, ny) {                           // weiches Zufallsfeld, x und y von 0 bis 1, Werte von -1 bis 1
+  var g = new Float32Array((nx + 2) * (ny + 2)); for (var i = 0; i < g.length; i++) g[i] = Math.random() * 2 - 1;
+  return function (x, y) {
+    var fx = x * nx, fy = y * ny, ix = fx | 0, iy = fy | 0, u = fx - ix, v = fy - iy, p = iy * (nx + 2) + ix, q = p + nx + 2;
+    u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+    return (g[p] * (1 - u) + g[p + 1] * u) * (1 - v) + (g[q] * (1 - u) + g[q + 1] * u) * v;
+  };
+}
+// Gerechnet wird auf einem groben Gitter D (alle R Einheiten ein Wert, über 0 = Erde): Höhenlinie aus Wellen, dazu Rauschen, das Überhänge und
+// Löcher ergibt; Rinnen, Schwebeinseln und Höhlen kommen dazu. Danach wird das Gitter weich auf alle Punkte übertragen.
 function gelaende() {
-  var b = Z.boden, wellen = [], i, x;
-  for (i = 0; i < 4; i++) wellen.push({ f: (0.5 + i * (0.9 + Math.random())) * 2 * Math.PI / W, a: (1 / (i + 1)) * (0.6 + Math.random() * 0.8), p: Math.random() * 7 });
-  if (Math.random() < 0.35) for (i = 0; i < 3; i++) wellen.push({ f: (6 + Math.random() * 10) * 2 * Math.PI / W, a: 0.06 + Math.random() * 0.08, p: Math.random() * 7 });   // zerklüftet
-  var roh = new Float32Array(W), lo = Infinity, hi = -Infinity;
-  for (x = 0; x < W; x++) { var y = 0; for (i = 0; i < wellen.length; i++) y += Math.sin(x * wellen[i].f + wellen[i].p) * wellen[i].a; roh[x] = y; if (y < lo) lo = y; if (y > hi) hi = y; }
-  var oben = H * (0.26 + Math.random() * 0.17), unten = H * (0.8 + Math.random() * 0.1);
-  for (x = 0; x < W; x++) b[x] = oben + (roh[x] - lo) / (hi - lo || 1) * (unten - oben);
-  Z.bodenNeu = true;
-}
-// Panzer gleichmäßig verteilen (Reihenfolge zufällig) und den Boden unter ihnen ebnen
-function platziere() {
-  var n = Z.spieler.length, reihe = mische(Z.spieler.map(function (sp) { return sp.i; })), b = Z.boden;
-  reihe.forEach(function (k, platz) {
-    var x = Math.round(W * (platz + 0.5) / n + (Math.random() - 0.5) * W / n * 0.45), i, h = 0;
-    x = clamp(x, 40, W - 41);
-    for (i = x - 18; i <= x + 18; i++) h += b[i];
-    h /= 37;
-    for (i = x - 30; i <= x + 30; i++) { var d = Math.abs(i - x), w = d <= 20 ? 1 : (30 - d) / 10; b[i] = b[i] * (1 - w) + h * w; }
-    var t = Z.spieler[k].t; t.x = x; t.y = h;
-  });
-  Z.bodenNeu = true;
-}
-// Krater: Was im Kreis liegt, verschwindet; Erde darüber rutscht nach (Höhenprofil)
-function krater(cx, cy, r) {
-  var b = Z.boden;
-  for (var x = Math.max(0, Math.floor(cx - r)); x <= Math.min(W - 1, Math.ceil(cx + r)); x++) {
-    var dx = x + 0.5 - cx, h2 = r * r - dx * dx; if (h2 <= 0) continue;
-    var h = Math.sqrt(h2), von = Math.max(cy - h, b[x]), bis = Math.min(cy + h, H);
-    if (bis > von) b[x] = Math.min(H - 4, b[x] + (bis - von));
+  var R = 4, gw = W / R + 1, gh = H / R + 1, D = new Float32Array(gw * gh), hoehe = new Float32Array(gw), E = Z.erde, n = Z.spieler.length, stil, i, j, k, x, y;
+  do stil = eins(STILE); while (stil === Z.stil);
+  Z.stil = stil;
+  var art = { huegel: [0.3, 0.76, 0.35], klippen: [0.3, 0.74, 0.95], inseln: [0.36, 0.7, 0.55], schweben: [0.56, 0.8, 0.4], berg: [0.6, 0.76, 0.5] }[stil];
+  var oben = H * (art[0] + Math.random() * 0.1), unten = H * (art[1] + Math.random() * 0.06), wellen = [], lo = Infinity, hi = -Infinity;
+  for (i = 0; i < 4; i++) wellen.push([(0.5 + i * (0.9 + Math.random())) * 6.283 / gw, (0.6 + Math.random() * 0.8) / (i + 1), Math.random() * 7]);
+  for (i = 0; i < gw; i++) { y = 0; for (k = 0; k < 4; k++) y += Math.sin(i * wellen[k][0] + wellen[k][2]) * wellen[k][1]; hoehe[i] = y; lo = Math.min(lo, y); hi = Math.max(hi, y); }
+  for (i = 0; i < gw; i++) hoehe[i] = oben + (hoehe[i] - lo) / (hi - lo || 1) * (unten - oben);
+  var bergX = W * (0.42 + Math.random() * 0.16), gipfel = H * (0.2 + Math.random() * 0.1);
+  if (stil === "berg") for (i = 0; i < gw; i++) { k = Math.exp(-Math.pow((i * R - bergX) / (W * 0.13), 2)); hoehe[i] = hoehe[i] * (1 - k) + gipfel * k; }
+  var rinne = function (mitte, halb) { for (var i = 0; i < gw; i++) { var q = clamp(1 - (Math.abs(i * R - mitte) - halb) / 40, 0, 1); hoehe[i] += q * q * (3 - 2 * q) * (H + 80 - hoehe[i]); } };
+  if (stil === "inseln") { var luecken = []; for (i = 1; i < n; i++) luecken.push(i); mische(luecken).slice(0, 2).forEach(function (l) { rinne(W * l / n + (Math.random() - 0.5) * 50, 25 + Math.random() * 35); }); }
+  rinne(0, 20); rinne(W, 20);                           // ringsum Meer
+  var n1 = rauschfeld(9, 6), n2 = rauschfeld(24, 15);
+  for (j = 0; j < gh; j++) for (i = 0; i < gw; i++) D[j * gw + i] = (j * R - hoehe[i]) / 70 + art[2] * (0.75 * n1(i / gw, j / gh) + 0.35 * n2(i / gw, j / gh));
+  if (stil === "schweben") {
+    var anzahl = 2 + Math.floor(Math.random() * 2);
+    for (k = 0; k < anzahl; k++) {
+      var ix = W * (k + 0.5) / anzahl + (Math.random() - 0.5) * 110, iy = H * (0.27 + Math.random() * 0.13), rx = 60 + Math.random() * 50, ry = 20 + Math.random() * 14;
+      for (j = 0; j < gh; j++) for (i = 0; i < gw; i++) {
+        x = (i * R - ix) / rx; y = (j * R - iy) / (j * R < iy ? ry * 0.55 : ry * 1.5); if (x * x + y * y > 2) continue;
+        D[j * gw + i] = Math.max(D[j * gw + i], 1 - x * x - y * y + 0.4 * n2(i / gw, j / gh));
+      }
+    }
   }
-  Z.bodenNeu = true;
+  var grabe = function (cx, cy, r) {
+    for (var j = Math.max(0, Math.floor((cy - r - 30) / R)); j <= Math.min(gh - 1, (cy + r + 30) / R); j++) for (var i = Math.max(0, Math.floor((cx - r - 30) / R)); i <= Math.min(gw - 1, (cx + r + 30) / R); i++)
+      D[j * gw + i] = Math.min(D[j * gw + i], (Math.hypot(i * R - cx, j * R - cy) - r) / 25);
+  };
+  if (stil === "berg") { y = H * (0.58 + Math.random() * 0.06); var bis = bergX + W * (Math.random() < 0.5 ? 0.22 : -0.02); for (x = bergX - W * 0.22; x < bis; x += 14) { grabe(x, y, 19 + Math.random() * 7); y = clamp(y + (Math.random() - 0.5) * 9, H * 0.55, H * 0.68); } }
+  else for (k = Math.floor(Math.random() * 3); k > 0; k--) {                                     // Höhlengänge
+    x = W * (0.15 + Math.random() * 0.7); y = hoehe[Math.round(x / R)] + 40 + Math.random() * 50; var w = Math.random() < 0.5 ? 0 : Math.PI;
+    if (y < WASSER - 60) for (i = 0; i < 13; i++) { grabe(x, y, 17 + Math.random() * 7); w += (Math.random() - 0.5) * 0.9; x += Math.cos(w) * 17; y = clamp(y + Math.sin(w) * 11, 40, WASSER - 50); }
+  }
+  var marke = new Uint8Array(gw * gh);                  // kleine Brocken, die lose in der Luft hängen, fallen weg
+  for (k = 0; k < D.length; k++) if (D[k] > 0 && !marke[k]) {
+    var stapel = [k], teil = []; marke[k] = 1;
+    while (stapel.length) {
+      var p = stapel.pop(), sx = p % gw; teil.push(p);
+      [sx > 0 ? p - 1 : -1, sx < gw - 1 ? p + 1 : -1, p - gw, p + gw].forEach(function (q) { if (q >= 0 && q < D.length && D[q] > 0 && !marke[q]) { marke[q] = 1; stapel.push(q); } });
+    }
+    if (teil.length < 70) teil.forEach(function (q) { D[q] = -0.3; });
+  }
+  for (j = 0; j < gh - 1; j++) for (i = 0; i < gw - 1; i++) {
+    var a = D[j * gw + i], b = D[j * gw + i + 1], c = D[(j + 1) * gw + i], d = D[(j + 1) * gw + i + 1];
+    for (y = 0; y < R; y++) { var l = a + (c - a) * y / R, r = b + (d - b) * y / R; for (x = 0; x < R; x++) E[(j * R + y) * W + i * R + x] = l + (r - l) * x / R > 0 ? 1 : 0; }
+  }
 }
-// Höchster Bodenpunkt unter der Kette eines Panzers
-function grund(x) {
-  var a = Math.max(0, Math.round(x - 12)), e = Math.min(W - 1, Math.round(x + 12)), m = H;
-  for (var i = a; i <= e; i++) if (Z.boden[i] < m) m = Z.boden[i];
-  return m;
+// Panzer gleichmäßig verteilen (Reihenfolge zufällig), jeweils auf den ebensten von vielen zufälligen Plätzen, und den Boden dort ebnen
+function platziere() {
+  var n = Z.spieler.length;
+  mische(Z.spieler.map(function (sp) { return sp.i; })).forEach(function (k, platz) {
+    var mitte = W * (platz + 0.5) / n, best = null, x, y, i, note;
+    for (var v = 0; v < 60; v++) {
+      x = Math.round(clamp(mitte + (Math.random() - 0.5) * W / n * 0.5, 75, W - 75)); y = bodenBei(x, -1, 0);
+      if (y > WASSER - 45) continue;
+      note = Math.random() * 60; for (i = -18; i <= 18; i += 6) note += Math.min(60, Math.abs(bodenBei(x + i, -1, 0) - y));
+      for (i = 5; i < 40; i += 5) if (!fest(x, y + i)) note += 40;                                 // dünne Decke über einer Höhle
+      if (!best || note < best.note) best = { x: x, y: y, note: note };
+    }
+    if (!best) best = { x: Math.round(mitte), y: WASSER - 80 };
+    ebne(best.x, best.y);
+    Z.spieler[k].t.x = best.x; Z.spieler[k].t.y = best.y;
+  });
+}
+function ebne(x, y) {
+  for (var i = Math.max(0, x - 30); i <= Math.min(W - 1, x + 30); i++) {
+    var w = clamp((31 - Math.abs(i - x)) / 10, 0, 1), b = bodenBei(i, -1, 0), z = Math.round(y * w + b * (1 - w)), j;
+    for (j = b; j < z; j++) Z.erde[j * W + i] = 0;                                                  // abtragen, was höher liegt
+    if (w === 1) for (j = z; j < (b - z < 60 ? Math.max(b, z + 16) : z + 16) && j < H; j++) Z.erde[j * W + i] = Z.erde[j * W + i] || 1;   // Mitte: fester Boden, mindestens 16 dick
+    else if (b - y < 40) for (j = z; j < b; j++) Z.erde[j * W + i] = 1;                               // Rand: kleine Lücken füllen, tiefe Abhänge bleiben
+  }
+}
+
+// ---------- Landschaft abfragen, sprengen, einfärben ----------
+function fest(x, y) { x = Math.floor(x); y = Math.floor(y); return x >= 0 && x < W && y >= 0 && y < H && Z.erde[y * W + x] > 0; }
+// Bodenhöhe in Spalte x, gesucht ab Höhe y: Liegt dort Erde, geht es höchstens kl nach oben (sonst -1 = Wand), sonst hinunter bis zur Erde
+function bodenBei(x, y, kl) {
+  x = Math.round(x); y = Math.floor(y);
+  if (x < 0 || x >= W || y >= H) return TIEF;
+  var E = Z.erde, n;
+  if (y >= 0 && E[y * W + x]) { for (n = 1; n <= kl; n++) if (y - n < 0 || !E[(y - n) * W + x]) return y - n + 1; return -1; }
+  for (n = Math.max(0, y); n < H; n++) if (E[n * W + x]) return n;
+  return TIEF;
+}
+// Wie ein Panzer in x steht: Höhe und Neigung aus drei Punkten (Kettenenden und Mitte); wl, wr = Wand links, rechts; null = steckt in der Erde
+function stand(x, y, kl) {
+  var m = bodenBei(x, y, kl), l = bodenBei(x - KETTE, y, kl), r = bodenBei(x + KETTE, y, kl), wl = l < 0, wr = r < 0, h = m;
+  if (m < 0) return null;
+  if (wl) l = m; if (wr) r = m;
+  if (Math.abs(l - r) <= 50) h = Math.min(m, (l + r) / 2);
+  return { y: h, neig: Math.atan2(clamp(r, h - 30, h + 14) - clamp(l, h - 30, h + 14), 2 * KETTE), wl: wl, wr: wr };
+}
+function normale(x, y) {                                // Richtung aus dem Boden heraus
+  var nx = 0, ny = 0;
+  for (var i = -5; i <= 5; i++) for (var j = -5; j <= 5; j++) if (fest(x + i, y + j)) { nx -= i; ny -= j; }
+  var l = Math.hypot(nx, ny); return l ? [nx / l, ny / l] : [0, -1];
+}
+function krater(cx, cy, r) {
+  var E = Z.erde, R = r + 5, x0 = Math.max(0, Math.floor(cx - R)), x1 = Math.min(W - 1, Math.ceil(cx + R)), y0 = Math.max(0, Math.floor(cy - R)), y1 = Math.min(H - 1, Math.ceil(cy + R));
+  for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+    var p = y * W + x, d = (x + 0.5 - cx) * (x + 0.5 - cx) + (y + 0.5 - cy) * (y + 0.5 - cy);
+    if (d <= r * r) E[p] = 0; else if (d <= R * R && E[p]) E[p] = 2;
+  }
+  var k = kruemel(x0 - 6, y0 - 6, x1 + 6, y1 + 6);
+  faerbe(Math.min(x0, k[0]) - 10, Math.min(y0, k[1]) - 10, Math.max(x1, k[2]) + 11, Math.max(y1, k[3]) + 11);
+}
+// Winzige Reste, die nach einem Krater in der Luft hängen, fallen weg; zurück kommt das Rechteck, in dem etwas verschwunden ist
+var marken = new Int32Array(W * H), markeNr = 0;
+function kruemel(x0, y0, x1, y1) {
+  var E = Z.erde, ab = markeNr, weg = [W, H, 0, 0];
+  for (var y = Math.max(1, y0); y <= Math.min(H - 2, y1); y++) for (var x = Math.max(1, x0); x <= Math.min(W - 2, x1); x++) {
+    var p0 = y * W + x; if (!E[p0] || marken[p0] > ab) continue;
+    var nr = ++markeNr, liste = [p0], gross = false; marken[p0] = nr;
+    for (var k = 0; k < liste.length && !gross; k++) {
+      var nb = [liste[k] - 1, liste[k] + 1, liste[k] - W, liste[k] + W];
+      for (var q = 0; q < 4; q++) { var p = nb[q]; if (p < 0 || p >= E.length || !E[p] || marken[p] === nr) continue; if (marken[p] > ab || liste.length > 160) { gross = true; break; } marken[p] = nr; liste.push(p); }
+    }
+    if (!gross) liste.forEach(function (p) { var px = p % W, py = p / W | 0; E[p] = 0; weg = [Math.min(weg[0], px), Math.min(weg[1], py), Math.max(weg[2], px), Math.max(weg[3], py)]; });
+  }
+  return weg;
+}
+// Muster im Boden: feines Korn und Steine, 256 × 256, wiederholt sich
+var KORN = (function () {
+  var n = 256, k = new Float32Array(n * n), i, x, y;
+  for (i = 0; i < k.length; i++) k[i] = (Math.random() - 0.5) * 0.1;
+  for (i = 0; i < 34; i++) {
+    var cx = Math.random() * n, cy = Math.random() * n, rx = 5 + Math.random() * 9, ry = rx * (0.55 + Math.random() * 0.3);
+    for (y = -Math.ceil(ry + 2); y <= ry + 2; y++) for (x = -Math.ceil(rx + 2); x <= rx + 2; x++) {
+      var d = Math.sqrt(x * x / (rx * rx) + y * y / (ry * ry)), p = (Math.floor(cy + y + n) % n) * n + Math.floor(cx + x + n) % n;
+      if (d < 0.82) k[p] = 0.12 - y / ry * 0.08 + k[p] * 0.4; else if (d < 1.05) k[p] = -0.18;
+    }
+  }
+  return k;
+})();
+var HALM = new Uint8Array(W); for (var h0 = 0; h0 < W; h0++) HALM[h0] = Math.floor(Math.random() * 60);
+// Bildpunkte der Landschaft in einem Rechteck neu berechnen: Gras, verbrannte Ränder, Erde mit Muster, dunkle Kanten
+function faerbe(x0, y0, x1, y1) {
+  var E = Z.erde, B = PUNKTE, th = THEMEN[Z.thema], g0 = rgb(th.gras[0]), g1 = rgb(th.gras[1]), g2 = rgb(th.gras[2]), b0 = rgb(th.boden[0]), b1 = rgb(th.boden[1]), x, y, p, k, q, m, f, tief, gras, dick, halm;
+  var farbe = function (r, g, b, a) { return (a << 24 | b << 16 | g << 8 | r) >>> 0; }, halmFarbe = farbe(g0[0], g0[1], g0[2], 235);
+  x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1));
+  if (x1 <= x0 || y1 <= y0) return;
+  for (x = x0; x < x1; x++) {
+    dick = th.dick + HALM[x] % 4; halm = th.halme ? HALM[x] % 6 - 1 : 0; tief = 0;
+    for (y = y0 - 1; y >= 0 && tief < 24 && E[y * W + x]; y--) tief++;
+    gras = tief > 0 && E[(y + 1) * W + x] === 1;
+    for (y = y0; y < y1; y++) {
+      p = y * W + x;
+      if (!E[p]) { tief = 0; B[p] = 0; continue; }
+      if (!tief) { gras = E[p] === 1; if (gras) for (k = 1; k <= halm && y - k >= 0; k++) B[p - k * W] = halmFarbe; }
+      tief++;
+      if (gras && tief <= dick) { f = tief <= 2 ? g1 : g0; q = 1; }
+      else if (gras && tief <= dick + 2) { f = g2; q = 1; }
+      else {
+        m = clamp((y - 170) / (H - 170), 0, 1); f = [b0[0] + (b1[0] - b0[0]) * m, b0[1] + (b1[1] - b0[1]) * m, b0[2] + (b1[2] - b0[2]) * m];
+        q = 1 + KORN[(y & 255) * 256 + (x & 255)];
+        if (!gras && tief <= 8) q *= 0.42 + tief * 0.07;
+        else if (!(x > 2 && E[p - 3]) || !(x < W - 3 && E[p + 3]) || (y < H - 3 && !E[p + 3 * W])) q *= 0.66;
+      }
+      k = x > 0 && x < W - 1 && y > 0 && y < H - 1 && !(E[p - 1] && E[p + 1] && E[p - W] && E[p + W]) ? 175 : 255;     // Rand etwas durchscheinend: wirkt glatter
+      B[p] = farbe(Math.min(255, f[0] * q) | 0, Math.min(255, f[1] * q) | 0, Math.min(255, f[2] * q) | 0, k);
+    }
+    for (k = 0; k < 6 && y1 + k < H; k++) if (E[(y1 + k) * W + x]) {                               // Halme, die von knapp unterhalb hereinragen
+      p = (y1 + k) * W + x; if (E[p] === 1 && !E[p - W]) for (q = 1; q <= halm; q++) B[p - q * W] = halmFarbe;
+      break;
+    }
+  }
+  bodenCtx.putImageData(bodenDaten, 0, 0, x0, Math.max(0, y0 - 6), x1 - x0, y1 - Math.max(0, y0 - 6)); Z.bodenNeu = true;
 }
 
 // ---------- Flugbahn ----------
+function rohrfuss(t) { return { x: t.x + Math.sin(t.neig) * ROHR_Y, y: t.y - Math.cos(t.neig) * ROHR_Y }; }
 function geschoss(sp, winkel, kraft, w) {
-  var a = winkel * Math.PI / 180, v = kraft * KRAFT_V, cx = Math.cos(a), cy = Math.sin(a), t = sp.t;
-  return { x: t.x + cx * ROHR_L, y: t.y - ROHR_Y - cy * ROHR_L, vx: cx * v, vy: -cy * v, w: w, von: sp.i, alter: 0, hupf: 0, kind: false, spur: [] };
+  var a = winkel * Math.PI / 180, v = kraft * KRAFT_V, cx = Math.cos(a), cy = Math.sin(a), f = rohrfuss(sp.t);
+  return { x: f.x + cx * ROHR_L, y: f.y - cy * ROHR_L, vx: cx * v, vy: -cy * v, w: w, wind: waffeVon(w).windfest ? 0 : Z.wind, von: sp.i, alter: 0, hupf: 0, kind: false, haupt: true, spur: [] };
 }
-// Ein Schritt: null (fliegt weiter), "raus", "boden" oder die Nummer des getroffenen Spielers
+// Ein Schritt: null (fliegt weiter), "raus", "wasser", "boden" oder die Nummer des getroffenen Spielers
 function fliege(g, d) {
-  g.vx += Z.wind * WIND_A * d; g.vy += SCHWERE * d; g.x += g.vx * d; g.y += g.vy * d; g.alter += d;
-  if (g.x < -300 || g.x > W + 300 || g.y > H + 40 || g.alter > 20) return "raus";
+  g.vx += g.wind * WIND_A * d; g.vy += SCHWERE * d; g.x += g.vx * d; g.y += g.vy * d; g.alter += d;
+  if (g.x < -420 || g.x > W + 420 || g.alter > 20) return "raus";
   for (var k = 0; k < Z.spieler.length; k++) {
     var t = Z.spieler[k].t;
     if (!t.lebt || (k === g.von && g.alter < 0.12)) continue;
     var dx = g.x - t.x, dy = g.y - (t.y - MITTE);
     if (dx * dx + dy * dy < TREFF * TREFF) return k;
   }
-  if (g.x >= 0 && g.x < W && g.y >= Z.boden[g.x | 0]) return "boden";
-  return null;
+  if (g.x >= 0 && g.x < W && g.y >= 0 && g.y < H && Z.erde[(g.y | 0) * W + (g.x | 0)]) return "boden";
+  return g.y > Z.wasser + 3 ? "wasser" : null;
 }
 function abprallen(g) {
-  var x = clamp(g.x | 0, 2, W - 3), s = (Z.boden[x + 2] - Z.boden[x - 2]) / 4, l = Math.sqrt(s * s + 1), nx = s / l, ny = -1 / l;   // Normale zeigt aus dem Boden
-  var vn = g.vx * nx + g.vy * ny;
-  if (vn < 0) { g.vx -= 2 * vn * nx; g.vy -= 2 * vn * ny; }
-  g.vx *= 0.62; g.vy *= 0.62; g.y = Z.boden[x] - 1.5; g.hupf++;
+  var n = normale(g.x, g.y), vn = g.vx * n[0] + g.vy * n[1], k = 0;
+  if (vn < 0) { g.vx -= 2 * vn * n[0]; g.vy -= 2 * vn * n[1]; }
+  g.vx *= 0.62; g.vy *= 0.62; g.hupf++;
+  while (fest(g.x, g.y) && k++ < 14) { g.x += n[0]; g.y += n[1]; }
 }
-// Für den Computer: wo schlägt ein Schuss ein? (ohne Schaden, ohne Teilen)
-function simuliere(sp, winkel, kraft, w) {
-  var g = geschoss(sp, winkel, kraft, w);
+// Für den Computer: wo schlägt ein Schuss ein? (ohne Schaden, ohne Teilen; wind = der geschätzte Wind)
+function simuliere(sp, winkel, kraft, w, wind) {
+  var g = geschoss(sp, winkel, kraft, w); g.wind = wind;
   for (var n = 0; n < 2400; n++) {
     var e = fliege(g, DT);
     if (e === null) continue;
-    if (e === "raus") return null;
+    if (e === "raus" || e === "wasser") return null;
     if (w === "huepf" && e === "boden" && g.hupf < 3) { abprallen(g); if (Math.hypot(g.vx, g.vy) > 45) continue; }
     return g;
   }
@@ -363,149 +559,293 @@ function bewegeGeschosse(dt) {
       var g = Z.geschosse[k], vor = g.vy, e = fliege(g, d);
       if (g.w === "splitter" && !g.kind && vor < 0 && g.vy >= 0 && e === null) {      // am höchsten Punkt: teilen
         Z.geschosse.splice(k, 1);
-        [-80, -40, 0, 40, 80].forEach(function (o) { Z.geschosse.push({ x: g.x, y: g.y, vx: g.vx + o, vy: g.vy, w: "splitter", von: g.von, alter: g.alter, hupf: 0, kind: true, spur: [] }); });
+        [-80, -40, 0, 40, 80].forEach(function (o) { Z.geschosse.push({ x: g.x, y: g.y, vx: g.vx + o, vy: g.vy, w: "splitter", wind: g.wind, von: g.von, alter: g.alter, hupf: 0, kind: true, haupt: o === 0, spur: [] }); });
         ton("hupf"); continue;
       }
       if (e === null) continue;
       if (e === "raus") { Z.geschosse.splice(k, 1); continue; }
+      if (e === "wasser") { Z.geschosse.splice(k, 1); platsch(g.x, 14); continue; }
       if (g.w === "huepf" && e === "boden" && g.hupf < 3) { abprallen(g); ton("hupf"); if (Math.hypot(g.vx, g.vy) > 45) continue; }
       var wd = waffeVon(g.w);
       Z.geschosse.splice(k, 1);
-      explosion(g.x, g.y, wd.r, wd.schaden, g.von, g.w);
+      explosion(g.x, g.y, wd.r, wd.schaden, g.von, g.w, g.vx / (Math.hypot(g.vx, g.vy) || 1));
     }
   }
-  Z.geschosse.forEach(function (g) { g.spur.push(g.x, g.y); if (g.spur.length > 70) g.spur.splice(0, 2); });
+  Z.geschosse.forEach(function (g) {
+    var l = Z.spieler[g.von].letzte;
+    g.spur.push(g.x, g.y); if (g.spur.length > 70) g.spur.splice(0, 2);
+    if (g.haupt && l) l.bahn.push(g.x, g.y);
+  });
 }
 
-// ---------- Treffer, Schaden, Fallen ----------
-function explosion(x, y, r, schaden, von, art) {
+// ---------- Treffer, Rückstoß, Schaden ----------
+// seite: waagrechter Anteil der Flugrichtung (−1 bis 1); in diese Richtung schiebt der Treffer mit
+function explosion(x, y, r, schaden, von, art, seite) {
   Z.explosionen.push({ x: x, y: y, r: r, t: 0, dauer: art === "atom" ? 1.1 : 0.6, art: art });
   krater(x, y, r);
   Z.spieler.forEach(function (sp) {
     var t = sp.t; if (!t.lebt) return;
-    var d = Math.hypot(x - t.x, y - (t.y - MITTE)), reich = r + 14;
-    if (d >= reich) return;
-    schadeTank(sp, Math.round(schaden * clamp(1 - Math.max(0, d - 10) / (reich - 10), 0, 1)), von);
+    var dx = t.x - x, dy = t.y - MITTE - y, d = Math.hypot(dx, dy) || 1, reich = r + 18;
+    if (Z.schuss && sp.i !== von) Z.schuss.nah = Math.min(Z.schuss.nah, d);
+    if (d < reich) schadeTank(sp, Math.round(schaden * clamp(1 - Math.max(0, d - TREFF) / (reich - TREFF), 0, 1)), von);
+    if (d < reich * 1.25) schubse(t, dx / d, dy / d, (80 + r * 2.3) * (1 - 0.65 * d / (reich * 1.25)), seite || 0);
   });
-  var th = THEMEN[Z.thema], n = Math.min(60, 8 + r * 0.8);
-  for (var k = 0; k < n; k++) {
-    var a = Math.random() * Math.PI, v = 60 + Math.random() * (120 + r * 3);
-    Z.teile.push({ x: x, y: y, vx: Math.cos(a) * v, vy: -Math.sin(a) * v, t: 0, leben: 0.7 + Math.random() * 0.9, farbe: Math.random() < 0.35 ? "#ffb347" : th.kante, gr: 1.5 + Math.random() * 2.2 });
+  for (var k = Z.kisten.length - 1; k >= 0; k--) {      // getroffene Kisten gehen gleich danach selbst hoch
+    var ki = Z.kisten[k]; if (Math.hypot(ki.x - x, ki.y - 10 - y) > r + 10) continue;
+    Z.kisten.splice(k, 1); Z.zuender.push({ x: ki.x, y: ki.y - 8, t: 0.18, von: von });
   }
+  var th = THEMEN[Z.thema], n = Math.min(60, 8 + r * 0.8), a, v;
+  for (k = 0; k < n; k++) {
+    a = Math.random() * Math.PI; v = 60 + Math.random() * (120 + r * 3);
+    Z.teile.push({ x: x, y: y, vx: Math.cos(a) * v, vy: -Math.sin(a) * v, t: 0, leben: 0.7 + Math.random() * 0.9, farbe: Math.random() < 0.35 ? "#ffb347" : Math.random() < 0.5 ? th.boden[0] : th.gras[0], gr: 1.5 + Math.random() * 2.4 });
+  }
+  for (k = 0; k < 4 + r / 8; k++) rauch(x + (Math.random() - 0.5) * r, y + (Math.random() - 0.5) * r, 5 + Math.random() * r * 0.28, 0.35);
   Z.wackeln = Math.max(Z.wackeln, Math.min(14, r / 5));
   if (art === "atom") Z.blitz = 1;
   ton("knall", r); zittern(r);
 }
+function schubse(t, ux, uy, v, seite) {                 // weg von der Explosion, immer ein Stück nach oben
+  var nx = ux + seite * 0.45, ny = Math.min(uy, 0) - 0.75, l = Math.hypot(nx, ny), q;
+  if (!t.luft) { t.luft = true; t.vx = t.vy = 0; t.hoch = t.y; t.prall = 0; }
+  t.vx += nx / l * v; t.vy = Math.min(t.vy, 0) + ny / l * v;
+  q = Math.hypot(t.vx, t.vy); if (q > 330) { t.vx *= 330 / q; t.vy *= 330 / q; }
+}
 function schadeTank(sp, dmg, von) {
-  var t = sp.t;
+  var t = sp.t, s = Z.schuss;
   if (dmg <= 0 || !t.lebt || t.hp <= 0) return;
   if (t.schild > 0) { var ab = Math.min(t.schild, dmg); t.schild -= ab; dmg -= ab; schrift(t.x, t.y - 46, "🛡 −" + ab, "#8fdcff"); }
   if (dmg <= 0) return;
-  var echt = Math.min(dmg, t.hp), sch = Z.spieler[von];
+  var echt = Math.min(dmg, t.hp), sch = Z.spieler[von], fremd = !!sch && von !== sp.i;
   t.hp -= dmg;
-  schrift(t.x, t.y - 46, "−" + dmg, "#ff6b6b");
-  if (sch && von !== sp.i) sch.rS += echt;
-  if (t.hp <= 0) { t.hp = 0; t.stirbt = 0.55; t.toeter = von; if (sch && von !== sp.i) sch.rK++; }
+  schrift(t.x, t.y - 46, "−" + Math.round(dmg), "#ff6b6b");
+  if (fremd) { sch.rS += echt; sp.getroffen = true; }
+  if (s) { if (fremd) { s.schaden += echt; s.opfer = sp.i; } else if (von === sp.i) s.selbst += echt; }
+  if (t.hp <= 0) { t.hp = 0; t.stirbt = 0.55; t.toeter = von; if (fremd) { sch.rK++; if (s) s.tot++; } }
 }
-function schrift(x, y, text, farbe) {
+function schrift(x, y, text, farbe, dauer) {
   var nah = Z.schrift.filter(function (s) { return s.t < 0.35 && Math.abs(s.x - x) < 20; }).length;
-  Z.schrift.push({ x: x, y: y - nah * 16, text: text, farbe: farbe, t: 0 });
+  Z.schrift.push({ x: x, y: y - nah * 16, text: text, farbe: farbe, t: 0, dauer: dauer || 1.4 });
 }
-function fallen(dt) {
+function rauch(x, y, r, hell) { if (Z.rauch.length < 90) Z.rauch.push({ x: x, y: y, r: r, t: 0, leben: 0.9 + Math.random() * 0.8, hell: hell }); }
+function platsch(x, stark) {
+  for (var k = 0; k < stark; k++) { var a = Math.PI * (0.25 + Math.random() * 0.5), v = 60 + Math.random() * (60 + stark * 5); Z.teile.push({ x: x + (Math.random() - 0.5) * 16, y: Z.wasser - 1, vx: Math.cos(a) * v, vy: -Math.sin(a) * v, t: 0, leben: 0.8, farbe: THEMEN[Z.thema].wasser[2], gr: 2 + Math.random() * 2, nass: true }); }
+  ton("platsch", stark);
+}
+
+// ---------- Panzer: fahren, fliegen, fallen, untergehen ----------
+// Ein Fahrschritt um eine Einheit (r = −1 links, 1 rechts): neue Lage samt Spritverbrauch oder null, wenn eine Wand oder eine niedrige Decke im Weg ist
+function fahrSchritt(x, y, r) {
+  var nx = x + r, s = nx < 14 || nx > W - 14 ? null : stand(nx, y, KLETTER);
+  if (!s || (r < 0 ? s.wl : s.wr) || y - s.y > 14) return null;
+  for (var i = -10; i <= 10; i += 10) { var b = bodenBei(nx + i, s.y, KLETTER); for (var k = 5; b > 0 && k <= 25; k += 5) if (fest(nx + i, b - k)) return null; }
+  return { x: nx, y: s.y, neig: s.neig, kosten: 1 + Math.max(0, y - s.y) * 0.6 };
+}
+// Endet der Sturz über eine Kante im Wasser? Vorausgerechnet mit einem Doppelgänger, der nichts auslöst (lebt = false: kein Schaden, kein Schirm)
+function insWasser(x, y, r) {
+  var d = { t: { x: x, y: y, vx: r * 40, vy: 0, hoch: y, prall: 9, luft: true, schirm: false, lebt: false, neig: 0 }, dinge: {} };
+  for (var k = 0; k < 400 && d.t.luft && d.t.y <= Z.wasser + 12; k++) fliegePanzer(d, 1 / 60);
+  return d.t.y > Z.wasser + 12;
+}
+function fahre(sp, r, dt) {
+  var t = sp.t, n, kante;
+  t.rest = Math.min(4, t.rest + FAHRT * dt); Z.faehrt = t.sprit > 0;
+  while (t.rest >= 1 && t.sprit > 0 && !t.luft) {
+    n = fahrSchritt(t.x, t.y, r); kante = !!n && n.y > t.y + 5;
+    if (!n || n.y > Z.wasser + 6 || (kante && insWasser(n.x, t.y, r))) {                            // Wand, oder am Ufer: Da bremst der Panzer von selbst
+      if (n && Z.gewarnt !== r) { Z.gewarnt = r; schrift(t.x, t.y - 46, "Halt, Wasser!", "#8fd3ff"); }
+      t.rest = 0; Z.faehrt = false; return;
+    }
+    if (kante) { t.x = n.x; t.luft = true; t.vx = r * 40; t.vy = 0; t.hoch = t.y; t.prall = 9; t.rest = 0; return; }
+    t.x = n.x; t.y = n.y; t.neig = n.neig; t.rad += r; t.sprit = Math.max(0, t.sprit - n.kosten); t.rest -= n.kosten;
+    if (Math.random() < 0.12) rauch(t.x - r * 20, t.y - 3, 3 + Math.random() * 3, 0.5);
+  }
+}
+function seite(x, y, r) { x += r * (KETTE + 2); return fest(x, y - 10) || fest(x, y - 16) || fest(x, y - 22); }
+function bewegePanzer(dt) {
   Z.spieler.forEach(function (sp) {
-    var t = sp.t, gr = grund(t.x);
-    if (!t.faellt) {
-      if (gr <= t.y + 0.5) { if (gr < t.y) t.y = gr; return; }
-      t.faellt = true; t.vy = 0; t.fallStart = t.y; t.schirm = false;
-      if (t.lebt && sp.dinge.fallschirm > 0 && gr - t.y > 30) { t.schirm = true; sp.dinge.fallschirm--; }
+    var t = sp.t, s;
+    if (t.weg) return;
+    if (!t.luft) {
+      s = stand(t.x, t.y, KLETTER);
+      if (!s) t.y -= 2;
+      else if (s.y <= t.y + 3) { t.y = s.y; t.neig = s.neig; }
+      else { t.luft = true; t.vx = t.vy = 0; t.hoch = t.y; t.prall = 9; }                           // Boden weggesprengt
     }
-    t.vy = Math.min(t.vy + SCHWERE * dt, t.schirm ? 45 : 900);
-    t.y += t.vy * dt;
-    if (t.y >= gr) {
-      t.y = gr; t.faellt = false;
-      var h = t.y - t.fallStart;
-      if (t.lebt && !t.schirm && h > 22) schadeTank(sp, Math.round((h - 22) * 0.45), Z.dran);
-      t.schirm = false;
-    }
+    if (t.luft) fliegePanzer(sp, dt);
+    if (t.y > Z.wasser + 12) versinke(sp);
   });
 }
+function fliegePanzer(sp, dt) {
+  var t = sp.t, n = Math.max(1, Math.ceil(dt / DT - 1e-6)), d = dt / n, s, li, re;
+  for (var k = 0; k < n && t.luft && t.y <= Z.wasser + 12; k++) {
+    t.vy = Math.min(t.vy + SCHWERE * d, t.schirm ? 50 : 900);
+    if (t.schirm) t.vx += (Z.wind * 3 - t.vx) * d * 2;                                              // am Schirm trägt auch der Wind
+    li = seite(t.x + t.vx * d, t.y, -1); re = seite(t.x + t.vx * d, t.y, 1);
+    if (t.vx < 0 && li || t.vx > 0 && re) t.vx *= -0.35; else t.x += t.vx * d;
+    li = seite(t.x, t.y, -1); re = seite(t.x, t.y, 1);
+    if (li !== re) t.x += (li ? 60 : -60) * d;
+    if (t.vy < 0 && fest(t.x, t.y - 28)) t.vy = 0;
+    t.y += t.vy * d; t.hoch = Math.min(t.hoch, t.y); t.neig += (clamp(t.vx / 300, -0.5, 0.5) - t.neig) * Math.min(1, d * 5);
+    if (t.vy < 0) continue;
+    if (t.lebt && !t.schirm && sp.dinge.fallschirm > 0 && t.vy > 60) { var u = bodenBei(t.x, t.y, 0); if (u - t.hoch > STURZ_AB + 15 && u - t.y > 25) { t.schirm = true; sp.dinge.fallschirm--; } }
+    s = stand(t.x, t.y, 8);
+    if (s && s.y <= t.y) lande(sp, s);
+  }
+}
+function lande(sp, s) {
+  var t = sp.t, tief = s.y - t.hoch;
+  t.y = s.y;
+  if (t.lebt && !t.schirm && tief > STURZ_AB) schadeTank(sp, Math.round((tief - STURZ_AB) * STURZ), Z.schuss ? Z.schuss.von : sp.i);
+  t.schirm = false; t.hoch = t.y;
+  if (t.prall < 2 && t.vy > 90 && Math.abs(t.vx) > 25) { t.prall++; t.vy *= -0.3; t.vx *= 0.55; return; }                // hüpft noch einmal nach
+  t.luft = false; t.vx = t.vy = 0; t.neig = s.neig;
+}
+function versinke(sp) {
+  var t = sp.t, s = Z.schuss, sch = s ? Z.spieler[s.von] : null;
+  if (t.lebt) {
+    if (t.hp > 0 && sch && sch !== sp) { sch.rS += t.hp; sch.rK++; s.schaden += t.hp; s.tot++; }
+    schrift(t.x, Z.wasser - 14, "Blubb!", "#d6f0ff", 1.8); platsch(t.x, 26);
+  }
+  t.lebt = false; t.weg = true; t.hp = 0; t.stirbt = 0; t.luft = false;
+}
+
+// ---------- Kisten am Fallschirm ----------
+function neueKiste() {                                  // meist in der Nähe eines Panzers, damit sich das Hinfahren lohnt
+  if (Z.kisten.length >= KISTEN_MAX) return;
+  for (var v = 0; v < 30; v++) {
+    var bei = eins(lebende()).t, x = Math.round(v % 3 ? bei.x + (Math.random() < 0.5 ? -1 : 1) * (60 + Math.random() * 160) : 70 + Math.random() * (W - 140)), zuNah = function (o) { return Math.abs(o.x - x) < 55; };
+    if (x < 70 || x > W - 70 || bodenBei(x, -1, 0) > Z.wasser - 25 || Z.kisten.some(zuNah) || lebende().some(function (sp) { return zuNah(sp.t); })) continue;
+    Z.kisten.push({ x: x, y: -50, vy: 85, luft: true, schirm: true, art: eins(["geld", "waffe", "waffe", "reparatur"]) });
+    return;
+  }
+}
+function bewegeKisten(dt) {
+  for (var i = Z.kisten.length - 1; i >= 0; i--) {
+    var k = Z.kisten[i], b, nx;
+    if (k.luft) {
+      if (!k.schirm) k.vy = Math.min(k.vy + SCHWERE * dt, 600);
+      else { nx = clamp(k.x + Z.wind * 1.6 * dt, 30, W - 30); if (!fest(nx, k.y - 6)) k.x = nx; }
+      b = bodenBei(k.x, k.y, 12); k.y += k.vy * dt;
+      if (b < 0 || k.y >= b) { if (b > 0) k.y = b; k.luft = k.schirm = false; }
+    } else if (bodenBei(k.x, k.y, 6) > k.y + 2) { k.luft = true; k.vy = 0; }
+    if (k.y > Z.wasser + 8) { Z.kisten.splice(i, 1); platsch(k.x, 10); continue; }
+    for (var j = 0; j < Z.spieler.length; j++) {
+      var sp = Z.spieler[j], t = sp.t;
+      if (t.lebt && t.hp > 0 && Math.abs(t.x - k.x) < 27 && Math.abs(t.y - k.y) < 27) { Z.kisten.splice(i, 1); nimmKiste(sp, k); break; }
+    }
+  }
+}
+function nimmKiste(sp, k) {
+  var t = sp.t, z = Math.random(), text;
+  if (k.art === "geld") { var n = z < 0.5 ? 500 : z < 0.85 ? 800 : 1500; sp.geld += n; sp.verdient += n; text = "+" + geld(n); }
+  else if (k.art === "reparatur") { t.hp += 30; t.max = Math.max(t.max, t.hp); text = "+30 Leben"; }
+  else { var l = z < 0.3 ? ["gross", 2] : z < 0.55 ? ["huepf", 2] : z < 0.78 ? ["kugel", 2] : z < 0.95 ? ["splitter", 1] : ["atom", 1]; sp.waffen[l[0]] += l[1]; text = "+ " + l[1] + " × " + ware(l[0]).name; }
+  schrift(k.x, k.y - 44, text, "#ffe27a", 2.4); ton("kiste");
+  if (sp === aktiver()) zeigeSteuer();
+}
 function ruhig() {
-  return !Z.geschosse.length && !Z.explosionen.some(function (e) { return e.t < e.dauer * 0.6; }) &&
-    Z.spieler.every(function (sp) { return !sp.t.faellt && !(sp.t.stirbt > 0); });
+  return !Z.geschosse.length && !Z.zuender.length && !Z.explosionen.some(function (e) { return e.t < e.dauer * 0.6; }) &&
+    Z.spieler.every(function (sp) { return sp.t.weg || (!sp.t.luft && !(sp.t.stirbt > 0)); });
+}
+
+// ---------- Sprüche ----------
+function sage(sp, art) { if (Math.random() < 0.65) Z.blase = { i: sp.i, text: eins(SPRUECHE[art]), t: 0 }; }
+function kommentar() {                                  // nach jedem Schuss: Es spricht, wen es angeht
+  var s = Z.schuss, sch, andere; if (!s) return;
+  sch = Z.spieler[s.von]; andere = lebende().filter(function (sp) { return sp !== sch; });
+  if (s.selbst && sch.t.lebt) sage(sch, "selbst");
+  else if (s.tot && sch.t.lebt) sage(sch, "abschuss");
+  else if (s.opfer >= 0 && Z.spieler[s.opfer].t.lebt) sage(Z.spieler[s.opfer], "getroffen");
+  else if (!s.schaden && andere.length) { if (s.nah > 130 && Math.random() < 0.5) sage(eins(andere), "spott"); else if (sch.t.lebt) sage(sch, "daneben"); }
 }
 
 // ---------- Ablauf: Spiel, Runde, Zug ----------
+function neuerPanzer() {
+  return { x: 0, y: 0, hp: 100, max: 100, schild: 0, lebt: true, weg: false, stirbt: 0, toeter: -1, winkel: 60, kraft: 60, neig: 0, sprit: 0,
+    luft: false, vx: 0, vy: 0, hoch: 0, prall: 0, schirm: false, rest: 0, rad: 0, rueck: 0, zy: 0, zn: 0 };   // zy, zn: gezeigte Höhe und Neigung (laufen weich nach)
+}
 function neuerSpieler(s, i) {
   return { i: i, name: s.name, farbe: FARBEN[i], art: s.art, stufe: s.stufe || "mittel", geld: 0, siege: 0, verdient: 0,
-    waffen: { gross: 0, huepf: 0, splitter: 0, atom: 0 }, dinge: { panzerung: 0, schild: 0, fallschirm: 0, treibstoff: 0, zielfernrohr: 0 },
-    waffe: "granate", rS: 0, rK: 0, kiZiel: -1, kiFolge: 0,
-    t: { x: 0, y: 0, hp: 100, max: 100, schild: 0, lebt: true, stirbt: 0, faellt: false, vy: 0, fallStart: 0, schirm: false, winkel: 60, kraft: 60, toeter: -1 } };
+    waffen: { gross: 0, kugel: 0, huepf: 0, splitter: 0, atom: 0 }, dinge: { panzerung: 0, schild: 0, fallschirm: 0, tank: 0, zielfernrohr: 0 },
+    waffe: "granate", rS: 0, rK: 0, kiZiel: -1, kiFolge: 0, windAlt: null, getroffen: false, letzte: null, t: neuerPanzer() };
 }
 function neuesSpiel(e) {
-  Z.einst = { runden: e.runden, spieler: e.spieler.map(function (s) { return { name: s.name, art: s.art, stufe: s.stufe }; }) };
+  Z.einst = { runden: e.runden, wind: WINDE[e.wind] ? e.wind : "mittel", spieler: e.spieler.map(function (s) { return { name: s.name, art: s.art, stufe: s.stufe }; }) };
   Z.spieler = Z.einst.spieler.map(neuerSpieler);
   Z.runde = 0; Z.bericht = null; Z.pause = false;
   loescheSpielstand(); zeigeSpiel(); neueRunde();
   if (innerHeight > innerWidth && innerWidth < 700) banner("Tipp: Handy quer halten – größeres Bild", "#b9add9", 2.2);
 }
-function leereEffekte() { Z.geschosse = []; Z.explosionen = []; Z.teile = []; Z.schrift = []; Z.wackeln = 0; Z.blitz = 0; Z.fahren = 0; Z.kiPlan = null; }
+function leereEffekte() { Z.geschosse = []; Z.explosionen = []; Z.zuender = []; Z.teile = []; Z.rauch = []; Z.schrift = []; Z.blase = null; Z.schuss = null; Z.wackeln = 0; Z.blitz = 0; Z.fahren = 0; Z.kiPlan = null; }
+function neueSterne() { var s = []; for (var k = 0; k < 90; k++) s.push([+Math.random().toFixed(3), +Math.random().toFixed(3), Math.random() < 0.2 ? 2.2 : 1.4]); return s; }
 function neueRunde() {
   ueberZu(); Z.runde++; Z.zug = 0; leereEffekte();
   var alt = Z.thema; Z.thema = Math.floor(Math.random() * THEMEN.length);
   if (Z.thema === alt && Z.runde > 1) Z.thema = (Z.thema + 1) % THEMEN.length;
-  Z.sterne = [];
-  for (var k = 0; k < 70; k++) Z.sterne.push([Math.round(Math.random() * W), Math.round(Math.random() * H * 0.6), Math.random() < 0.2 ? 2 : 1.2]);
-  gelaende(); platziere();
-  Z.wind = Math.round((Math.random() * 2 - 1) * 6);
+  Z.sterne = neueSterne();
+  Z.wasser = Z.wasserZeig = WASSER; Z.flutZug = -1; Z.wind = 0; Z.kisten = [];
+  gelaende(); platziere(); faerbe(0, 0, W, H);
   Z.spieler.forEach(function (sp) {
-    var t = sp.t;
-    t.max = 100 + PANZERUNG * sp.dinge.panzerung; t.hp = t.max; t.lebt = true; t.stirbt = 0; t.faellt = false; t.vy = 0; t.schirm = false; t.toeter = -1;
-    t.schild = 0; if (sp.dinge.schild > 0) { sp.dinge.schild--; t.schild = SCHILD; }
-    t.winkel = t.x < W / 2 ? 60 : 120; t.kraft = 60;
-    sp.rS = 0; sp.rK = 0; sp.kiZiel = -1; sp.kiFolge = 0;
+    var x = sp.t.x, y = sp.t.y, t = sp.t = neuerPanzer();
+    t.x = x; t.y = t.zy = t.hoch = y; t.max = t.hp = 100 + PANZERUNG * sp.dinge.panzerung;
+    if (sp.dinge.schild > 0) { sp.dinge.schild--; t.schild = SCHILD; }
+    t.winkel = t.x < W / 2 ? 60 : 120;
+    sp.rS = 0; sp.rK = 0; sp.kiZiel = -1; sp.kiFolge = 0; sp.windAlt = null; sp.getroffen = false; sp.letzte = null;
   });
-  Z.himmelNeu = Z.bodenNeu = true;
+  Z.himmelNeu = true;
   Z.dran = (Z.runde - 2 + Z.spieler.length * 10) % Z.spieler.length;      // naechsterZug geht eins weiter: Runde r beginnt Spieler r
   Z.phase = "flug";
   banner("Runde " + Z.runde + " von " + Z.einst.runden, "#ffd23f", 1.4, true);
   naechsterZug();
 }
 function naechsterZug() {
-  if (lebende().length <= 1) { rundeEnde(false); return; }
-  if (Z.zug >= ZUEGE_JE_SPIELER * Z.spieler.length) { rundeEnde(true); return; }
-  var n = Z.spieler.length, i = Z.dran;
+  var n = Z.spieler.length, i = Z.dran, sp;
+  kommentar(); Z.schuss = null;
+  if (lebende().length <= 1) { rundeEnde(); return; }
+  if (Z.zug >= ZUEGE_BIS_FLUT * n && Z.flutZug !== Z.zug) {                // Das Wasser steigt; die Phase bleibt „flug“, bis klar ist, wer untergeht
+    if (Z.flutZug < 0) banner("Das Wasser steigt!", "#8fd3ff", 1.8);
+    Z.flutZug = Z.zug; Z.wasser -= FLUT; Z.warte = 0; ton("platsch", 20); return;
+  }
   for (var k = 0; k < n; k++) { i = (i + 1) % n; if (Z.spieler[i].t.lebt) break; }
-  Z.dran = i; Z.zug++;
-  if (Z.zug > 1 && Math.random() < 0.45) Z.wind = clamp(Z.wind + (Math.random() < 0.5 ? -1 : 1), -8, 8);
+  Z.dran = i; Z.zug++; sp = aktiver();
+  Z.wind = neuerWind(sp.windAlt); sp.windAlt = Z.wind;
+  if (Z.zug > 1 && Math.random() < KISTE_CHANCE) neueKiste();
   starteZug();
+}
+function neuerWind(alt) {
+  var w = WINDE[Z.einst.wind], neu, v = 0;
+  do neu = Math.round((Math.random() * 2 - 1) * w.max) || 0; while (alt !== null && Math.abs(neu - alt) < w.anders && ++v < 60);
+  return neu;
 }
 function starteZug() {
   var sp = aktiver();
   if (sp.waffe !== "granate" && !(sp.waffen[sp.waffe] > 0)) sp.waffe = "granate";
-  Z.kiPlan = null; Z.fahren = 0; Z.warte = 0; Z.kiZeit = 0.7;
+  sp.t.sprit = vollerTank(sp); sp.t.rest = 0;
+  Z.kiPlan = null; Z.fahren = 0; Z.gewarnt = 0; Z.warte = 0; Z.kiZeit = 0.5;
   Z.phase = sp.art === "ki" ? "ki" : "zielen";
   banner(sp.name + " ist dran", sp.farbe, 1.2);
   speichern("zug"); zeigeSteuer();
 }
+function vollerTank(sp) { return SPRIT + TANK_PLUS * sp.dinge.tank; }
 function feuern() {
   var sp = aktiver();
-  if (!sp || (Z.phase !== "zielen" && Z.phase !== "ki")) return;
-  var w = sp.waffe;
+  if (!sp || (Z.phase !== "zielen" && Z.phase !== "ki") || sp.t.luft) return;
+  var w = sp.waffe, t = sp.t;
   if (w !== "granate") { if (sp.waffen[w] > 0) sp.waffen[w]--; else sp.waffe = w = "granate"; }
-  Z.geschosse.push(geschoss(sp, sp.t.winkel, sp.t.kraft, w));
+  var g = geschoss(sp, t.winkel, t.kraft, w);
+  sp.letzte = { winkel: t.winkel, kraft: t.kraft, wind: Z.wind, bahn: [g.x, g.y] };
+  Z.schuss = { von: sp.i, schaden: 0, selbst: 0, tot: 0, opfer: -1, nah: Infinity };
+  Z.geschosse.push(g); t.rueck = 1; rauch(g.x, g.y, 6, 0.6); rauch(g.x + g.vx * 0.02, g.y + g.vy * 0.02, 4, 0.6);
   Z.phase = "flug"; Z.warte = 0; Z.fahren = 0; Z.kiPlan = null;
   ton("schuss"); zeigeSteuer();
 }
-function rundeEnde(zeitAus) {
-  var lebend = lebende(), sieger = null;
-  var staerke = function (sp) { return sp.t.hp + sp.t.schild; };
-  if (lebend.length === 1) sieger = lebend[0];
-  else if (zeitAus && lebend.length) { lebend.sort(function (a, b) { return staerke(b) - staerke(a); }); if (staerke(lebend[0]) > staerke(lebend[1])) sieger = lebend[0]; }
-  var b = { runde: Z.runde, sieger: sieger ? sieger.i : -1, zeitAus: !!zeitAus, zeilen: [] };
+function rundeEnde() {
+  var lebend = lebende(), sieger = lebend.length === 1 ? lebend[0] : null;
+  var b = { runde: Z.runde, sieger: sieger ? sieger.i : -1, zeilen: [] };
   Z.spieler.forEach(function (sp) {
-    var v = SOLD + sp.rS * GELD_SCHADEN + sp.rK * GELD_ABSCHUSS + (sp === sieger ? SIEGPRAEMIE : 0);
+    var v = Math.round(SOLD + sp.rS * GELD_SCHADEN + sp.rK * GELD_ABSCHUSS + (sp === sieger ? SIEGPRAEMIE : 0));
     sp.geld += v; sp.verdient += v; if (sp === sieger) sp.siege++;
-    b.zeilen.push({ i: sp.i, schaden: sp.rS, abschuesse: sp.rK, verdienst: v, kauf: null });
+    b.zeilen.push({ i: sp.i, schaden: Math.round(sp.rS), abschuesse: sp.rK, verdienst: v, kauf: null });
   });
   if (Z.runde < Z.einst.runden) Z.spieler.forEach(function (sp, k) { if (sp.art === "ki") b.zeilen[k].kauf = kiKauf(sp); });
   Z.bericht = b; Z.phase = "rundeAus"; Z.warte = 1.1;
@@ -545,16 +885,15 @@ function kaufen(sp, id) {
   return true;
 }
 function kiKauf(sp) {
-  var liste = sp.stufe === "leicht" ? ["gross", "huepf", "schild", "fallschirm", "splitter", "atom"] : ["schild", "panzerung", "gross", "splitter", "atom", "fallschirm", "gross", "panzerung"];
+  var liste = sp.stufe === "leicht" ? ["gross", "huepf", "schild", "fallschirm", "splitter", "atom"] : ["schild", "panzerung", "gross", "kugel", "splitter", "atom", "fallschirm", "tank", "gross", "panzerung"];
   var stueck = {};
   for (var durchgang = 0; durchgang < 3; durchgang++) liste.forEach(function (id) { if (Math.random() < 0.85 && kaufen(sp, id)) stueck[id] = (stueck[id] || 0) + ware(id).menge; });
   return Object.keys(stueck).map(function (id) { return ware(id).name + (stueck[id] > 1 ? " ×" + stueck[id] : ""); });
 }
 function bestandText(sp, w) {
   var n = bestand(sp, w.id);
-  if (w.id === "panzerung") return "Stufe " + n + " von " + w.max;
+  if (w.id === "panzerung" || w.id === "tank") return "Stufe " + n + " von " + w.max;
   if (w.id === "zielfernrohr") return n ? "vorhanden" : "noch keines";
-  if (w.id === "treibstoff") return Math.round(n);
   return n;
 }
 function zeigeLaden(scroll) {
@@ -563,8 +902,7 @@ function zeigeLaden(scroll) {
   if (Z.bericht && Z.bericht.sieger === sp.i) h += "<p class='siegerzeile'>🏆 Sieger der Runde – die Siegprämie von " + geld(SIEGPRAEMIE) + " ist schon dabei.</p>";
   h += "<p class='geldzeile'>Geld: <b>" + geld(sp.geld) + "</b></p>";
   var zeile = function (w) {
-    var voll = bestand(sp, w.id) + w.menge > w.max, ok = kannKaufen(sp, w.id);
-    var preis = voll ? "voll" : (w.id === "treibstoff" ? "+" + w.menge + "<br>" : w.menge > 1 ? w.menge + " Stück<br>" : "") + geld(w.preis);
+    var voll = bestand(sp, w.id) + w.menge > w.max, ok = kannKaufen(sp, w.id), preis = voll ? "voll" : (w.menge > 1 ? w.menge + " Stück<br>" : "") + geld(w.preis);
     return "<div class='ware'><span class='wi'>" + w.icon + "</span><span><b>" + w.name + "</b><small>" + w.text + "</small><small class='hat'>Bestand: " + bestandText(sp, w) +
       "</small></span><button class='kauf' data-aktion='kauf' data-wert='" + w.id + "'" + (ok ? "" : " disabled") + ">" + preis + "</button></div>";
   };
@@ -580,209 +918,330 @@ function kiWaffe(sp, ziel, gegner) {
   var h = sp.waffen, z = Math.random(), weit = Math.abs(sp.t.x - ziel.t.x) > 150;
   var nah = gegner.filter(function (o) { return o !== ziel && Math.abs(o.t.x - ziel.t.x) < 110; }).length;
   if (h.atom > 0 && weit && (nah > 0 || ziel.t.hp > 70) && z < 0.55) return "atom";
+  if (h.kugel > 0 && Math.abs(Z.wind) >= 4 && z < 0.5) return "kugel";
   if (h.splitter > 0 && z < 0.45) return "splitter";
   if (h.gross > 0 && z < 0.7) return "gross";
   if (h.huepf > 0 && z < 0.4) return "huepf";
   return "granate";
 }
-// Zielt mit der echten Flugbahn (Wind, Gelände) und streut je nach Stufe; trifft ein Ziel mehrmals hintereinander genauer
+// Zielt mit der echten Flugbahn und streut je nach Stufe; den Wind schätzt er wie ein Mensch, je schwächer die Stufe, desto schlechter.
+// Bleibt er an einem Ziel, wird er etwas genauer. d = wie weit der beste gefundene Schuss danebenläge
 function kiPlane(sp, zwang) {
   var t = sp.t, gegner = Z.spieler.filter(function (o) { return o !== sp && o.t.lebt; }), ziel;
-  if (!gegner.length) return { winkel: t.winkel, kraft: t.kraft, waffe: "granate" };
+  if (!gegner.length) return { winkel: t.winkel, kraft: t.kraft, waffe: "granate", d: 0 };
   var naeher = function (a, b) { return Math.abs(a.t.x - t.x) - Math.abs(b.t.x - t.x); };
-  if (sp.stufe === "leicht") ziel = gegner[Math.floor(Math.random() * gegner.length)];
+  if (sp.stufe === "leicht") ziel = eins(gegner);
   else if (sp.stufe === "schwer") ziel = gegner.slice().sort(function (a, b) { return (a.t.hp + a.t.schild) - (b.t.hp + b.t.schild) || naeher(a, b); })[0];
   else ziel = gegner.slice().sort(naeher)[0];
   var waffe = zwang || kiWaffe(sp, ziel, gegner), wd = waffeVon(waffe), zx = ziel.t.x, zy = ziel.t.y - MITTE, best = null, w, k;
+  var wind = wd.windfest ? 0 : Z.wind * (sp.stufe === "leicht" ? Math.random() : sp.stufe === "schwer" ? 0.85 + Math.random() * 0.3 : 0.5 + Math.random() * 0.75);
   var probe = function (w, k) {
-    var g = simuliere(sp, w, k, waffe); if (!g) return;
+    var g = simuliere(sp, w, k, waffe, wind); if (!g) return;
     var d = Math.hypot(g.x - zx, (g.y - zy) * 0.6);
-    if (Math.hypot(g.x - t.x, g.y - (t.y - MITTE)) < wd.r + 20) d += 2000;                 // sich nicht selbst treffen
+    if (Math.hypot(g.x - t.x, g.y - (t.y - MITTE)) < wd.r + 24) d += 2000;                 // sich nicht selbst treffen
     if (!best || d < best.d) best = { w: w, k: k, d: d };
   };
   for (w = 6; w <= 174; w += 3) for (k = 20; k <= 100; k += 2.5) probe(w, k);
   if (best) { var bw = best.w, bk = best.k; for (w = bw - 2.5; w <= bw + 2.5; w += 0.5) for (k = bk - 2.5; k <= bk + 2.5; k += 0.5) if (w >= 0 && w <= 180 && k >= 5 && k <= 100) probe(w, k); }
-  else best = { w: t.x < W / 2 ? 55 : 125, k: 65 };
+  else best = { w: t.x < W / 2 ? 55 : 125, k: 65, d: 3000 };
   if (sp.kiZiel === ziel.i) sp.kiFolge++; else { sp.kiZiel = ziel.i; sp.kiFolge = 0; }
-  var f = { leicht: [5, 8], mittel: [2.2, 3.5], schwer: [0.8, 1.3] }[sp.stufe] || [2.2, 3.5], lern = Math.pow(sp.stufe === "leicht" ? 0.9 : 0.7, sp.kiFolge);
-  return { winkel: Math.round(clamp(best.w + gauss() * f[0] * lern, 0, 180) * 2) / 2, kraft: Math.round(clamp(best.k + gauss() * f[1] * lern, 5, 100) * 2) / 2, waffe: waffe };
+  var f = { leicht: [5, 8], mittel: [3.2, 5], schwer: [1.3, 2] }[sp.stufe] || [3.2, 5], lern = Math.max(0.6, Math.pow(sp.stufe === "leicht" ? 0.94 : 0.88, sp.kiFolge));
+  return { winkel: Math.round(clamp(best.w + gauss() * f[0] * lern, 0, 180) * 2) / 2, kraft: Math.round(clamp(best.k + gauss() * f[1] * lern, 5, 100) * 2) / 2, waffe: waffe, d: best.d };
+}
+// Wohin fährt der Computer? Zu einer Kiste in Reichweite, bergauf bei steigendem Wasser, nach einem Treffer (selten auch so) ein Stück weg; sonst bleibt er stehen (null)
+function kiFahrt(sp, muss) {
+  var t = sp.t, klug = { leicht: 0.45, mittel: 0.8, schwer: 1 }[sp.stufe] || 0.8, wege = [], ziel = null, weg = sp.getroffen;
+  sp.getroffen = false;
+  [-1, 1].forEach(function (r) {
+    var x = t.x, y = t.y, rest = t.sprit, n;
+    while (rest > 0 && (n = fahrSchritt(x, y, r)) && n.y <= y + 5 && n.y < Z.wasser - 4) { rest -= n.kosten; x = n.x; y = n.y; wege.push(n); }
+  });
+  Z.kisten.forEach(function (k) {
+    if (k.luft || ziel !== null || Math.random() > klug) return;
+    wege.forEach(function (w) { if (ziel === null && Math.abs(w.x - k.x) < 20 && Math.abs(w.y - k.y) < 22) ziel = w.x; });
+  });
+  if (ziel !== null || !wege.length) return ziel;
+  if (t.y > Z.wasser - 40 || Z.flutZug >= 0) { var hoch = wege.slice().sort(function (a, b) { return a.y - b.y; })[0]; if (hoch.y < t.y - 6) return hoch.x; }
+  if (muss || Math.random() < (weg ? klug * 0.8 : 0.2)) { var fern = wege.filter(function (w) { return Math.abs(w.x - t.x) > 25; }); if (fern.length) return eins(fern).x; }
+  return null;
 }
 function kiSchritt(sp, dt) {
-  var t = sp.t, p = Z.kiPlan;
-  if (!p) { p = Z.kiPlan = kiPlane(sp); sp.waffe = p.waffe; zeigeSteuer(); }
+  var t = sp.t, p = Z.kiPlan, q;
   Z.kiZeit -= dt;
-  var dw = p.winkel - t.winkel, sw = 90 * dt, dk = p.kraft - t.kraft, sk = 60 * dt;
-  t.winkel = Math.abs(dw) <= sw ? p.winkel : t.winkel + Math.sign(dw) * sw;
-  t.kraft = Math.abs(dk) <= sk ? p.kraft : t.kraft + Math.sign(dk) * sk;
+  if (!p) { if (Z.kiZeit > 0) return; p = Z.kiPlan = { fahrt: kiFahrt(sp, false), gefahren: false, ziel: null, alt: null, steht: 0 }; }
+  if (p.fahrt !== null) {                               // erst fahren …
+    if (t.luft) { p.fahrt = null; Z.fahren = 0; return; }
+    p.steht = p.alt === t.x ? p.steht + dt : 0; p.alt = t.x; p.gefahren = true;
+    if (Math.abs(p.fahrt - t.x) >= 1 && t.sprit > 0 && p.steht < 0.3) { Z.fahren = Math.sign(p.fahrt - t.x); return; }
+    p.fahrt = null; Z.fahren = 0;
+  }
+  if (t.luft) return;
+  if (!p.ziel) {                                        // … dann zielen; geht von hier kein brauchbarer Schuss, einmal den Platz wechseln
+    q = kiPlane(sp);
+    if (q.d > 60 && !p.gefahren && (p.fahrt = kiFahrt(sp, true)) !== null) return;
+    p.ziel = q; sp.waffe = q.waffe; Z.kiZeit = 0.6; zeigeSteuer();
+  }
+  var dw = p.ziel.winkel - t.winkel, sw = 90 * dt, dk = p.ziel.kraft - t.kraft, sk = 60 * dt;
+  t.winkel = Math.abs(dw) <= sw ? p.ziel.winkel : t.winkel + Math.sign(dw) * sw;
+  t.kraft = Math.abs(dk) <= sk ? p.ziel.kraft : t.kraft + Math.sign(dk) * sk;
   zeigeWerte();
-  if (Z.kiZeit <= 0 && t.winkel === p.winkel && t.kraft === p.kraft) feuern();
+  if (Z.kiZeit <= 0 && t.winkel === p.ziel.winkel && t.kraft === p.ziel.kraft) feuern();
 }
 
 // ---------- Schritt (Spiellogik je Bild) ----------
 function schritt(echt) {
   if (Z.pause || Z.phase === "menue") return;
-  var dt = echt * TEMPO, k;
-  Z.uhr += dt;
+  var dt = echt * TEMPO, k, sp = aktiver();
+  Z.uhr += dt; Z.faehrt = false;
+  Z.windZeig += (Z.wind - Z.windZeig) * Math.min(1, dt * 2.5); Z.wasserZeig += (Z.wasser - Z.wasserZeig) * Math.min(1, dt * 3);
   for (k = 0; k < Z.explosionen.length; k++) Z.explosionen[k].t += dt;
   Z.explosionen = Z.explosionen.filter(function (e) { return e.t < e.dauer + 0.05; });
   Z.teile.forEach(function (p) {
-    p.t += dt; p.vy += SCHWERE * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-    var xi = p.x | 0; if (xi >= 0 && xi < W && p.y >= Z.boden[xi]) { p.y = Z.boden[xi]; p.vx *= 0.3; p.vy = 0; }
+    p.t += dt; p.vy += SCHWERE * dt; p.x += (p.vx + Z.wind * 3) * dt; p.y += p.vy * dt;
+    if (!p.nass && p.vy > 0 && fest(p.x, p.y)) { p.vx *= 0.2; p.vy = 0; p.y -= 1; }
   });
-  Z.teile = Z.teile.filter(function (p) { return p.t < p.leben && p.y < H + 10; });
+  Z.teile = Z.teile.filter(function (p) { return p.t < p.leben && p.y < Z.wasser + 6; });
+  Z.rauch.forEach(function (p) { p.t += dt; p.x += Z.wind * 5 * dt; p.y -= 14 * dt; p.r += 7 * dt; });
+  Z.rauch = Z.rauch.filter(function (p) { return p.t < p.leben; });
   Z.schrift.forEach(function (s) { s.t += dt; });
-  Z.schrift = Z.schrift.filter(function (s) { return s.t < 1.4; });
+  Z.schrift = Z.schrift.filter(function (s) { return s.t < s.dauer; });
+  if (Z.blase && (Z.blase.t += dt) > 2.4) Z.blase = null;
   Z.wackeln = Math.max(0, Z.wackeln - dt * 25); Z.blitz = Math.max(0, Z.blitz - dt * 1.4);
   if (Z.phase === "rundeEnde" || Z.phase === "laden" || Z.phase === "gesamt") return;
 
   bewegeGeschosse(dt);
+  for (k = Z.zuender.length - 1; k >= 0; k--) { var z = Z.zuender[k]; if ((z.t -= dt) <= 0) { Z.zuender.splice(k, 1); explosion(z.x, z.y, 28, 30, z.von, "kiste", 0); } }
   Z.spieler.forEach(function (sp) {
     var t = sp.t;
-    if (t.stirbt > 0) { t.stirbt -= dt; if (t.stirbt <= 0) { t.stirbt = 0; t.lebt = false; explosion(t.x, t.y - MITTE, 30, 35, t.toeter >= 0 ? t.toeter : sp.i, "tod"); } }
+    if (t.stirbt > 0) { t.stirbt -= dt; if (t.stirbt <= 0) { t.stirbt = 0; t.lebt = false; explosion(t.x, t.y - MITTE, 30, 35, t.toeter >= 0 ? t.toeter : sp.i, "tod", 0); } }
   });
-  var sp = aktiver();
-  if (Z.phase === "zielen" && Z.fahren && sp.dinge.treibstoff > 0 && !sp.t.faellt) {
-    var t = sp.t, nx = clamp(t.x + Z.fahren * 45 * dt, 18, W - 18), ng = grund(nx);
-    if (t.y - ng <= 8) { sp.dinge.treibstoff = Math.max(0, sp.dinge.treibstoff - Math.abs(nx - t.x)); t.x = nx; if (ng < t.y) t.y = ng; zeigeSteuer(); }
-  }
-  fallen(dt);
-  if ((Z.phase === "zielen" || Z.phase === "ki") && (!sp.t.lebt || sp.t.hp <= 0)) { Z.phase = "flug"; Z.warte = 0; zeigeSteuer(); }
+  if ((Z.phase === "zielen" || Z.phase === "ki") && Z.fahren && !sp.t.luft && sp.t.lebt) { fahre(sp, Z.fahren, dt); zeigeSprit(); }
+  bewegePanzer(dt); bewegeKisten(dt);
+  Z.spieler.forEach(function (sp) {
+    var t = sp.t; t.zy = t.luft ? t.y : t.zy + (t.y - t.zy) * Math.min(1, dt * 16); t.zn += (t.neig - t.zn) * Math.min(1, dt * 12); t.rueck = Math.max(0, t.rueck - dt * 5);
+    if (!t.weg && (!t.lebt || t.hp < t.max * 0.35) && Math.random() < dt * (t.lebt ? 2.5 : 1.2)) rauch(t.x + (Math.random() - 0.5) * 8, t.y - 22, 3, 0.2);
+  });
+  if ((Z.phase === "zielen" || Z.phase === "ki") && (!sp.t.lebt || sp.t.hp <= 0)) { Z.phase = "flug"; Z.warte = 0; Z.fahren = 0; zeigeSteuer(); }
   if (Z.phase === "ki") kiSchritt(sp, dt);
   else if (Z.phase === "flug") { if (ruhig()) { Z.warte += dt; if (Z.warte > 0.6) naechsterZug(); } else Z.warte = 0; }
   else if (Z.phase === "rundeAus") { Z.warte -= dt; if (Z.warte <= 0 && ruhig()) { Z.phase = "rundeEnde"; zeigeRundeEnde(); } }
 }
 
 // ---------- Zeichnen ----------
+// Sichtbar ist immer die ganze Welt (W × H, unten bündig); was auf der Bühne übrig bleibt, zeigt links und rechts Z.ex, oben Z.ey Einheiten mehr
 function groesse() {
   if ($("spiel").classList.contains("weg")) return;
   var r = $("buehne").getBoundingClientRect();
   if (r.width < 10 || r.height < 10) return;
-  var s = Math.min(r.width / W, r.height / H), cw = Math.max(1, Math.floor(W * s)), ch = Math.max(1, Math.floor(H * s)), dpr = Math.min(2, window.devicePixelRatio || 1);
+  var cw = Math.floor(r.width), ch = Math.floor(r.height), dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
   cv.style.width = cw + "px"; cv.style.height = ch + "px";
-  var pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
-  [cv, himmelBild, bodenBild].forEach(function (b) { if (b.width !== pw || b.height !== ph) { b.width = pw; b.height = ph; } });
-  Z.skala = cw / W; Z.pix = pw / W; Z.himmelNeu = Z.bodenNeu = true;
+  [cv, himmelBild].forEach(function (b) { if (b.width !== pw || b.height !== ph) { b.width = pw; b.height = ph; } });
+  Z.skala = Math.min(cw / W, ch / H); Z.pix = Z.skala * pw / cw; Z.ex = (cw / Z.skala - W) / 2; Z.ey = ch / Z.skala - H;
+  bodenGross.width = Math.round(W * Z.pix); bodenGross.height = Math.round(H * Z.pix);
+  Z.himmelNeu = Z.bodenNeu = true;
 }
 function baueHimmel() {
-  var c = himmelBild.getContext("2d"), th = THEMEN[Z.thema], gr = c.createLinearGradient(0, 0, 0, H);
-  c.setTransform(Z.pix, 0, 0, Z.pix, 0, 0);
+  var c = himmelBild.getContext("2d"), th = THEMEN[Z.thema], x0 = -Z.ex, y0 = -Z.ey, b = W + 2 * Z.ex, h = H + Z.ey, gr = c.createLinearGradient(0, y0, 0, H * 0.92), so = th.sonne, x, k;
+  c.setTransform(Z.pix, 0, 0, Z.pix, Z.ex * Z.pix, Z.ey * Z.pix);
   gr.addColorStop(0, th.himmel[0]); gr.addColorStop(1, th.himmel[1]);
-  c.fillStyle = gr; c.fillRect(0, 0, W, H);
-  if (th.sterne) { c.fillStyle = "rgba(255,255,255,.85)"; Z.sterne.forEach(function (s) { c.fillRect(s[0], s[1], s[2], s[2]); }); }
-  var so = th.sonne; c.fillStyle = so[0]; c.globalAlpha = 0.25; c.beginPath(); c.arc(so[1] * W, so[2] * H, so[3] * 1.6, 0, 6.283); c.fill();
-  c.globalAlpha = 1; c.beginPath(); c.arc(so[1] * W, so[2] * H, so[3], 0, 6.283); c.fill();
-  c.fillStyle = th.ferne; c.beginPath(); c.moveTo(0, H);                                    // ferne Berge
-  for (var x = 0; x <= W; x += 8) c.lineTo(x, H * 0.52 + Math.sin(x * 0.011 + Z.runde) * 34 + Math.sin(x * 0.027 + Z.runde * 2) * 16);
-  c.lineTo(W, H); c.closePath(); c.fill();
+  c.fillStyle = gr; c.fillRect(x0, y0, b, h);
+  if (th.sterne) { c.fillStyle = "rgba(255,255,255,.85)"; Z.sterne.forEach(function (s) { c.fillRect(x0 + s[0] * b, y0 + s[1] * h * 0.75, px(s[2] * 0.7), px(s[2] * 0.7)); }); }
+  var sx = so[1] * W, sy = so[2] * H - Z.ey * 0.35;
+  c.fillStyle = so[0]; c.globalAlpha = 0.14; c.beginPath(); c.arc(sx, sy, so[3] * 2.3, 0, 6.283); c.fill(); c.globalAlpha = 0.25; c.beginPath(); c.arc(sx, sy, so[3] * 1.6, 0, 6.283); c.fill();
+  c.globalAlpha = 1; c.beginPath(); c.arc(sx, sy, so[3], 0, 6.283); c.fill();
+  for (k = 0; k < 2; k++) {                                                                // zwei Reihen ferner Berge
+    c.fillStyle = th.ferne[k]; c.beginPath(); c.moveTo(x0, H);
+    for (x = x0; x <= x0 + b + 8; x += 8) c.lineTo(x, H * (0.5 + k * 0.17) + Math.sin(x * (0.0105 + k * 0.004) + Z.runde * 1.7 + k * 2) * (36 - k * 8) + Math.sin(x * (0.027 + k * 0.011) + Z.runde * 2.3) * 15 + Math.sin(x * 0.071 + k) * 4);
+    c.lineTo(x0 + b, H); c.closePath(); c.fill();
+  }
   Z.himmelNeu = false;
 }
-function baueBoden() {
-  var c = bodenBild.getContext("2d"), th = THEMEN[Z.thema], b = Z.boden, x;
-  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, bodenBild.width, bodenBild.height);
-  c.setTransform(Z.pix, 0, 0, Z.pix, 0, 0);
-  var gr = c.createLinearGradient(0, H * 0.3, 0, H); gr.addColorStop(0, th.boden[0]); gr.addColorStop(1, th.boden[1]);
-  c.beginPath(); c.moveTo(0, H);
-  for (x = 0; x < W; x += 2) c.lineTo(x, b[x]);
-  c.lineTo(W, b[W - 1]); c.lineTo(W, H); c.closePath(); c.fillStyle = gr; c.fill();
-  c.strokeStyle = th.kante; c.lineWidth = Math.max(2.5, px(2)); c.lineJoin = "round"; c.beginPath();
-  for (x = 0; x < W; x += 2) c.lineTo(x, b[x] + 1);
-  c.lineTo(W, b[W - 1] + 1); c.stroke();
-  Z.bodenNeu = false;
+var WOLKEN = [0, 1, 2].map(function (art) {             // drei Wolkenbilder, einmal gezeichnet
+  var b = document.createElement("canvas"), c = b.getContext("2d"); b.width = 260; b.height = 110; c.fillStyle = "#fff";
+  [[[60, 70, 30], [100, 50, 38], [150, 58, 34], [195, 72, 26]], [[50, 74, 24], [90, 62, 32], [128, 44, 34], [170, 62, 32], [210, 76, 20]], [[70, 68, 28], [118, 58, 38], [170, 70, 28]]][art].forEach(function (k) { c.beginPath(); c.arc(k[0], k[1], k[2], 0, 6.283); c.fill(); });
+  c.clearRect(0, 88, 260, 22); return b;
+});
+var HIMMEL = { wolken: [], flocken: [], uhr: 0 };
+for (var w0 = 0; w0 < 6; w0++) HIMMEL.wolken.push({ x: (w0 + Math.random() * 0.7) / 6, y: Math.random(), gr: 0.55 + Math.random() * 0.6, art: w0 % 3 });
+for (var f0 = 0; f0 < 70; f0++) HIMMEL.flocken.push({ x: Math.random(), y: Math.random(), z: 0.6 + Math.random() * 0.8, p: Math.random() * 6.28, f: Math.floor(Math.random() * 6) });
+// Wolken und Blätter, Sand, Schnee oder Funken ziehen mit dem Wind: Richtung und Stärke sieht man, ohne die Zahl zu lesen
+function zeichneWind(c) {
+  var th = THEMEN[Z.thema], x0 = -Z.ex, y0 = -Z.ey, b = W + 2 * Z.ex, h = H + Z.ey, wind = Z.windZeig, du = clamp(Z.uhr - HIMMEL.uhr, 0, 0.1), k, x, y, r;
+  HIMMEL.uhr = Z.uhr;
+  c.globalAlpha = th.wolke;
+  for (k = 0; k < HIMMEL.wolken.length; k++) {
+    var w = HIMMEL.wolken[k], bb = b + 300; w.x += wind * 5 * w.gr * du / bb; w.x -= Math.floor(w.x);
+    c.drawImage(WOLKEN[w.art], x0 - 280 + w.x * bb, y0 + h * (0.02 + w.y * 0.3), 200 * w.gr, 85 * w.gr);
+  }
+  var n = Z.einst && Z.einst.wind === "aus" ? 0 : Math.min(HIMMEL.flocken.length, Math.round(12 + Math.abs(wind) * 5));
+  for (k = 0; k < n; k++) {
+    var f = HIMMEL.flocken[k];
+    f.x += (wind * 19 + Math.sin(Z.uhr * 1.4 + f.p) * 7) * f.z * du / b; f.y += (th.fallen + Math.cos(Z.uhr * 1.1 + f.p) * 6) * f.z * du / h;
+    f.x -= Math.floor(f.x); f.y -= Math.floor(f.y);
+    x = x0 + f.x * b; y = y0 + f.y * h; r = Math.max(2.4, px(1.7)) * f.z;
+    c.fillStyle = c.strokeStyle = th.flockeFarben[f.f % th.flockeFarben.length];
+    if (th.flocke === "blatt") { c.globalAlpha = 0.9; c.save(); c.translate(x, y); c.rotate(Z.uhr * (1 + Math.abs(wind) * 0.3) + f.p); c.beginPath(); c.ellipse(0, 0, r * 1.7, r * 0.8, 0, 0, 6.283); c.fill(); c.restore(); }
+    else if (th.flocke === "sand") { c.globalAlpha = 0.9; c.lineWidth = r * 0.8; c.beginPath(); c.moveTo(x, y); c.lineTo(x - (wind || 0.4) * 4 * f.z, y - 1); c.stroke(); }
+    else { c.globalAlpha = th.flocke === "funke" ? 0.45 + 0.4 * Math.sin(Z.uhr * 3 + f.p) : 0.9; c.beginPath(); c.arc(x, y, r * 0.9, 0, 6.283); c.fill(); }
+  }
+  c.globalAlpha = 1;
+}
+function zeichneWasser(c, vorn) {
+  var th = THEMEN[Z.thema].wasser, x0 = -Z.ex - 20, x1 = W + Z.ex + 20, x, u = Z.uhr;
+  var hoehe = function (x) { return Z.wasserZeig + (vorn ? 1 : -8) + Math.sin(x * 0.035 + u * (vorn ? 1.7 : -1.2)) * 2 + Math.sin(x * 0.013 - u * 0.8) * 2.2; };
+  c.beginPath(); c.moveTo(x0, H + 20); for (x = x0; x < x1 + 10; x += 10) c.lineTo(x, hoehe(x)); c.lineTo(x1 + 10, H + 20); c.closePath();
+  c.fillStyle = vorn ? th[1] : th[0]; c.fill();
+  if (vorn) { c.strokeStyle = th[2]; c.lineWidth = Math.max(1.6, px(1.2)); c.globalAlpha = 0.75; c.beginPath(); for (x = x0; x < x1 + 10; x += 10) c.lineTo(x, hoehe(x)); c.stroke(); c.globalAlpha = 1; }
 }
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-function zeichnePanzer(c, sp, istDran) {
-  var t = sp.t, x = t.x, y = t.y, a = t.winkel * Math.PI / 180;
-  c.save(); c.translate(x, y); c.scale(TS, TS);
-  if (t.faellt && t.schirm) {                                                             // Fallschirm
+function kreis(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, 6.283); }
+function zeichnePanzer(c, sp) {
+  var t = sp.t, a = t.winkel * Math.PI / 180, k; if (t.weg) return;
+  c.save(); c.translate(t.x, t.zy); c.scale(TS, TS);
+  if (t.luft && t.schirm) {                                                               // Fallschirm
     c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = px(1);
-    c.beginPath(); c.moveTo(-13, -10); c.lineTo(-20, -40); c.moveTo(13, -10); c.lineTo(20, -40); c.stroke();
-    c.fillStyle = "#fff"; c.beginPath(); c.arc(0, -40, 21, Math.PI, 0); c.fill();
-    c.fillStyle = sp.farbe; c.beginPath(); c.arc(0, -40, 21, Math.PI * 1.33, Math.PI * 1.66); c.lineTo(0, -40); c.fill();
+    c.beginPath(); c.moveTo(-13, -10); c.lineTo(-20, -42); c.moveTo(13, -10); c.lineTo(20, -42); c.stroke();
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(0, -42, 21, Math.PI, 0); c.fill();
+    c.fillStyle = sp.farbe; c.beginPath(); c.arc(0, -42, 21, Math.PI * 1.33, Math.PI * 1.66); c.lineTo(0, -42); c.fill();
   }
+  c.rotate(t.zn); c.lineJoin = c.lineCap = "round";
   if (!t.lebt) {                                                                          // Wrack
-    c.fillStyle = "#2a2626"; rr(c, -14, -8, 28, 8, 3); c.fill();
-    c.fillStyle = "#3b3434"; c.beginPath(); c.arc(-2, -8, 6, Math.PI, 0); c.fill();
+    c.fillStyle = "#1d1a1c"; rr(c, -15, -6, 30, 6, 3); c.fill();
+    c.fillStyle = "#3a3334"; c.beginPath(); c.moveTo(-13, -6); c.lineTo(-9, -12); c.lineTo(3, -10); c.lineTo(9, -12); c.lineTo(14, -6); c.fill();
+    c.strokeStyle = "#3a3334"; c.lineWidth = 3; c.beginPath(); c.moveTo(-3, -11); c.lineTo(8, -17); c.stroke();
     c.restore(); return;
   }
-  c.lineCap = "round";
-  c.strokeStyle = "#1b1530"; c.lineWidth = 5; c.beginPath(); c.moveTo(0, -11); c.lineTo(Math.cos(a) * 17, -11 - Math.sin(a) * 17); c.stroke();
-  c.strokeStyle = sp.farbe; c.lineWidth = 2.6; c.stroke();
-  c.fillStyle = sp.farbe; c.strokeStyle = "rgba(0,0,0,.55)"; c.lineWidth = 1.2;
-  c.beginPath(); c.arc(0, -10, 7.5, Math.PI, 0); c.fill(); c.stroke();
-  rr(c, -14, -11, 28, 7, 3); c.fill(); c.stroke();
-  c.fillStyle = "#26222e"; rr(c, -15, -5, 30, 6, 3); c.fill();
-  c.fillStyle = "#77708a"; for (var k = -10; k <= 10; k += 5) { c.beginPath(); c.arc(k, -2, 1.6, 0, 6.283); c.fill(); }
-  if (t.schild > 0) {
-    c.fillStyle = "rgba(127,212,255,.13)"; c.strokeStyle = "rgba(127,212,255,.85)"; c.lineWidth = Math.max(1.2, px(1.4));
-    c.beginPath(); c.arc(0, -8, 21, 0, 6.283); c.fill(); c.stroke();
+  c.save(); c.translate(0, -ROHR_Y / TS); c.rotate(-a - t.zn);                              // Rohr mit Rückschlag
+  var l = ROHR_L / TS - t.rueck * 4;
+  c.strokeStyle = "#17121f"; c.lineWidth = 5.6; c.beginPath(); c.moveTo(0, 0); c.lineTo(l - 1.6, 0); c.stroke();
+  c.strokeStyle = sp.farbe; c.lineWidth = 3; c.stroke();
+  c.strokeStyle = "#17121f"; c.lineWidth = 6.4; c.beginPath(); c.moveTo(l - 2.6, 0); c.lineTo(l - 1.6, 0); c.stroke();
+  c.restore();
+  c.strokeStyle = "#17121f"; c.lineWidth = 1.4; c.fillStyle = sp.farbe;
+  c.beginPath(); c.arc(0, -11.5, 7.6, Math.PI, 0); c.closePath(); c.fill(); c.stroke();      // Kuppel
+  c.beginPath(); c.moveTo(-14, -6); c.lineTo(-11, -12); c.lineTo(11, -12); c.lineTo(14, -6); c.closePath(); c.fill(); c.stroke();   // Wanne
+  c.fillStyle = "rgba(255,255,255,.3)"; rr(c, -10, -11.2, 20, 1.7, 0.8); c.fill();
+  c.fillStyle = "#26212e"; rr(c, -15.5, -7, 31, 7.2, 3.5); c.fill(); c.stroke();              // Kette und Räder
+  for (k = -2; k <= 2; k++) {
+    c.fillStyle = "#8b849c"; kreis(c, k * 5.4, -3.4, 2.1); c.fill();
+    c.fillStyle = "#26212e"; kreis(c, k * 5.4 + Math.cos(t.rad * 0.45) * 1.1, -3.4 + Math.sin(t.rad * 0.45) * 1.1, 0.7); c.fill();
+  }
+  var zu = Math.sin(Z.uhr * 1.1 + sp.i * 2.1) > 0.985, bx = Math.cos(-a - t.zn), by = Math.sin(-a - t.zn);     // Augen schauen, wohin das Rohr zeigt
+  for (k = -1; k <= 1; k += 2) {
+    c.fillStyle = "#fff"; c.beginPath(); c.ellipse(k * 2.7, -14.6, 2.3, zu ? 0.4 : t.luft ? 2.9 : 2.4, 0, 0, 6.283); c.fill(); c.lineWidth = 0.7; c.stroke();
+    if (!zu) { c.fillStyle = "#17121f"; kreis(c, k * 2.7 + bx * 0.9, -14.6 + by * 0.9, 1.15); c.fill(); }
+  }
+  if (t.schild > 0) { c.fillStyle = "rgba(127,212,255,.13)"; c.strokeStyle = "rgba(150,222,255,.9)"; c.lineWidth = Math.max(1.2, px(1.4)); kreis(c, 0, -9, 22); c.fill(); c.stroke(); }
+  c.restore();
+}
+// Schildchen über jedem Panzer: Leben, auf breiten Bildern auch der Name; der Pfeil zeigt, wer dran ist.
+// Wer gerade zielt, bekommt nur den Pfeil (Name und Leben stehen in der Kopfzeile), damit die Ziellinie frei bleibt
+function zeichneSchildchen(c, sp, istDran) {
+  var t = sp.t; if (!t.lebt || t.weg) return;
+  var text = (W * Z.skala > 500 ? sp.name + " " : "") + Math.max(0, Math.round(t.hp)), h = px(15), y = t.zy - (t.schild > 0 ? 52 : 48) - h, b, x;
+  c.font = "800 " + px(11) + "px system-ui, sans-serif"; c.textAlign = "center"; b = Math.max(px(30), c.measureText(text).width + px(12)); x = clamp(t.x, -Z.ex + b / 2, W + Z.ex - b / 2);
+  if (istDran && Z.phase === "zielen") y += h; else {
+    c.fillStyle = "rgba(12,8,30,.78)"; rr(c, x - b / 2, y, b, h, px(5)); c.fill();
+    var q = clamp(t.hp / t.max, 0, 1);
+    c.fillStyle = q > 0.5 ? "#4ed36b" : q > 0.25 ? "#ffd23f" : "#ff5252"; c.fillRect(x - b / 2 + px(4), y + h - px(3), (b - px(8)) * q, px(1.8));
+    c.fillStyle = sp.farbe; c.fillText(text, x, y + px(10.4));
+  }
+  if (istDran) {
+    var my = y - px(7) + Math.sin(Z.uhr * 6) * px(2.5), s = px(6);
+    c.fillStyle = sp.farbe; c.strokeStyle = "#fff"; c.lineWidth = px(1.2); c.beginPath(); c.moveTo(x, my + s * 0.6); c.lineTo(x - s, my - s * 0.8); c.lineTo(x + s, my - s * 0.8); c.closePath(); c.fill(); c.stroke();
+  }
+}
+function zeichneKiste(c, k) {
+  c.save(); c.translate(k.x, k.y);
+  if (k.schirm) {
+    c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = px(1); c.beginPath(); c.moveTo(-9, -18); c.lineTo(-21, -46); c.moveTo(9, -18); c.lineTo(21, -46); c.stroke();
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(0, -46, 22, Math.PI, 0); c.fill(); c.fillStyle = "#ff6b4a"; c.beginPath(); c.arc(0, -46, 22, Math.PI * 1.33, Math.PI * 1.66); c.lineTo(0, -46); c.fill();
+  }
+  c.lineJoin = "round"; c.fillStyle = k.art === "reparatur" ? "#f4f1ea" : "#c98d4b"; c.strokeStyle = "#3a2412"; c.lineWidth = 2; rr(c, -12, -21, 24, 21, 3); c.fill(); c.stroke();
+  if (k.art === "reparatur") { c.fillStyle = "#e0382b"; c.fillRect(-2.6, -17.5, 5.2, 14); c.fillRect(-7, -13, 14, 5.2); }
+  else {
+    c.strokeStyle = "#8a5a2b"; c.beginPath(); c.moveTo(-10, -15.5); c.lineTo(10, -15.5); c.moveTo(-10, -5); c.lineTo(10, -5); c.stroke();
+    c.font = "800 13px system-ui, sans-serif"; c.textAlign = "center"; c.fillStyle = "#3a2412"; c.fillText(k.art === "geld" ? "€" : "?", 0, -5.6);
   }
   c.restore();
-  var bw = Math.max(36, px(28)), bh = Math.max(4.5, px(4)), by = y - (t.schild > 0 ? 42 : 33) - bh;
-  c.fillStyle = "rgba(0,0,0,.6)"; c.fillRect(x - bw / 2 - 1, by - 1, bw + 2, bh + 2);
-  var q = clamp(t.hp / t.max, 0, 1);
-  c.fillStyle = q > 0.5 ? "#4ed36b" : q > 0.25 ? "#ffd23f" : "#ff5252"; c.fillRect(x - bw / 2, by, bw * q, bh);
-  if (istDran) {
-    var hop = Math.sin(Z.uhr * 6) * px(2.5), my = by - px(7) + hop, s = px(6);
-    c.fillStyle = sp.farbe; c.strokeStyle = "#fff"; c.lineWidth = px(1.2);
-    c.beginPath(); c.moveTo(x, my + s * 0.6); c.lineTo(x - s, my - s * 0.8); c.lineTo(x + s, my - s * 0.8); c.closePath(); c.fill(); c.stroke();
-  }
 }
 function zeichneZiel(c, sp) {
-  var t = sp.t, a = t.winkel * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a), x0 = t.x + cx * (ROHR_L + 4), y0 = t.y - ROHR_Y - cy * (ROHR_L + 4), len = 12 + t.kraft * 0.55;
-  c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = px(1.5); c.setLineDash([px(4), px(4)]);
+  var t = sp.t, a = t.winkel * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a), f = rohrfuss(t), x0 = f.x + cx * (ROHR_L + 4), y0 = f.y - cy * (ROHR_L + 4), len = 12 + t.kraft * 0.55, l = sp.letzte, i;
+  if (l && l.bahn.length > 6) {                                                           // die eigene letzte Flugbahn bleibt blass stehen
+    c.fillStyle = sp.farbe; c.globalAlpha = 0.5;
+    for (i = 6; i < l.bahn.length; i += 6) { kreis(c, l.bahn[i], l.bahn[i + 1], px(1.3)); c.fill(); }
+    c.globalAlpha = 1;
+  }
+  c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = px(1.6); c.setLineDash([px(4), px(4)]);
   c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + cx * len, y0 - cy * len); c.stroke(); c.setLineDash([]);
   if (sp.dinge.zielfernrohr) {
-    var g = geschoss(sp, t.winkel, t.kraft, sp.waffe); c.fillStyle = "rgba(255,255,255,.9)";
-    for (var n = 1; n <= 120; n++) { if (fliege(g, DT) !== null) break; if (n % 6 === 0) { c.beginPath(); c.arc(g.x, g.y, px(1.8), 0, 6.283); c.fill(); } }
+    var g = geschoss(sp, t.winkel, t.kraft, sp.waffe); c.fillStyle = "rgba(255,255,255,.95)";
+    for (var n = 1; n <= 120; n++) { if (fliege(g, DT) !== null) break; if (n % 6 === 0) { kreis(c, g.x, g.y, px(1.8)); c.fill(); } }
   }
 }
+function zeichneBlase(c) {
+  var b = Z.blase, t = b && Z.spieler[b.i].t; if (!b || t.weg || !t.lebt) return;
+  c.font = "700 " + px(13) + "px system-ui, sans-serif"; c.textAlign = "center";
+  var w = c.measureText(b.text).width + px(18), h = px(25), x = clamp(t.x, -Z.ex + w / 2 + px(4), W + Z.ex - w / 2 - px(4)), y = t.zy - (t.schild > 0 ? 52 : 48) - px(58);
+  c.globalAlpha = clamp(Math.min(b.t / 0.12, (2.4 - b.t) / 0.3), 0, 1); c.fillStyle = "#fff"; c.strokeStyle = "rgba(20,12,40,.7)"; c.lineWidth = px(1.4);
+  rr(c, x - w / 2, y, w, h, px(10)); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(t.x - px(5), y + h - px(1)); c.lineTo(t.x, y + h + px(8)); c.lineTo(t.x + px(5), y + h - px(1)); c.closePath(); c.fill();
+  c.fillStyle = "#1b1530"; c.fillText(b.text, x, y + px(17)); c.globalAlpha = 1;
+}
 function zeichne() {
-  var c = ctx, sp = aktiver(), ox = 0, oy = 0;
+  var c = ctx, sp = aktiver(), ox = 0, oy = 0, amZug = Z.phase === "zielen" || Z.phase === "ki";
   if (Z.wackeln > 0) { ox = (Math.random() - 0.5) * Z.wackeln; oy = (Math.random() - 0.5) * Z.wackeln; }
-  c.setTransform(1, 0, 0, 1, 0, 0);
   if (Z.himmelNeu) baueHimmel();
-  if (Z.bodenNeu) baueBoden();
-  c.drawImage(himmelBild, 0, 0);
-  c.drawImage(bodenBild, ox * Z.pix, oy * Z.pix);
-  c.setTransform(Z.pix, 0, 0, Z.pix, ox * Z.pix, oy * Z.pix);
-  if (Z.phase === "zielen" && sp && sp.art === "mensch" && sp.t.lebt) zeichneZiel(c, sp);
-  Z.spieler.forEach(function (s) { zeichnePanzer(c, s, s === sp && (Z.phase === "zielen" || Z.phase === "ki")); });
+  if (Z.bodenNeu) { var bc = bodenGross.getContext("2d"); bc.clearRect(0, 0, bodenGross.width, bodenGross.height); bc.drawImage(bodenBild, 0, 0, bodenGross.width, bodenGross.height); Z.bodenNeu = false; }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(himmelBild, 0, 0);
+  var welt = function () { c.setTransform(Z.pix, 0, 0, Z.pix, (Z.ex + ox) * Z.pix, (Z.ey + oy) * Z.pix); };
+  welt(); zeichneWind(c); zeichneWasser(c, false);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bodenGross, Math.round((Z.ex + ox) * Z.pix), Math.round((Z.ey + oy) * Z.pix)); welt();
+  Z.kisten.forEach(function (k) { zeichneKiste(c, k); });
+  Z.spieler.forEach(function (s) { zeichnePanzer(c, s); });
+  Z.rauch.forEach(function (p) { c.globalAlpha = clamp(1 - p.t / p.leben, 0, 1) * 0.5; c.fillStyle = p.hell > 0.45 ? "#e9e4ee" : p.hell > 0.3 ? "#8d8794" : "#4a454f"; kreis(c, p.x, p.y, p.r); c.fill(); });
+  c.globalAlpha = 1;
   Z.geschosse.forEach(function (g) {
     var s = g.spur, i;
-    if (s.length >= 4) { c.strokeStyle = "rgba(255,255,255,.4)"; c.lineWidth = Math.max(1, px(1.2)); c.beginPath(); c.moveTo(s[0], s[1]); for (i = 2; i < s.length; i += 2) c.lineTo(s[i], s[i + 1]); c.stroke(); }
-    if (g.y < -2) {                                                                       // über dem oberen Rand: Pfeil zeigt, wo es fliegt
-      var x = clamp(g.x, 6, W - 6), y = px(9), q = px(5);
+    if (s.length >= 4) { c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = Math.max(1.4, px(1.4)); c.beginPath(); c.moveTo(s[0], s[1]); for (i = 2; i < s.length; i += 2) c.lineTo(s[i], s[i + 1]); c.stroke(); }
+    if (g.y < -Z.ey - 2) {                                                                  // über dem oberen Rand: Pfeil zeigt, wo es fliegt
+      var x = clamp(g.x, -Z.ex + 6, W + Z.ex - 6), y = -Z.ey + px(9), q = px(5);
       c.fillStyle = "#fff"; c.beginPath(); c.moveTo(x, y - q); c.lineTo(x - q, y + q * 0.8); c.lineTo(x + q, y + q * 0.8); c.closePath(); c.fill(); return;
     }
-    var r = g.w === "atom" ? Math.max(5, px(4)) : Math.max(3, px(2.6));
-    c.fillStyle = g.w === "atom" ? "#ffe14a" : g.w === "huepf" ? "#ff9a3c" : "#ffffff"; c.strokeStyle = "rgba(0,0,0,.65)"; c.lineWidth = Math.max(1, px(1));
-    c.beginPath(); c.arc(g.x, g.y, r, 0, 6.283); c.fill(); c.stroke();
+    c.fillStyle = { atom: "#ffe14a", huepf: "#ff9a3c", kugel: "#5b6bd6" }[g.w] || "#ffffff"; c.strokeStyle = "rgba(0,0,0,.7)"; c.lineWidth = Math.max(1, px(1));
+    kreis(c, g.x, g.y, g.w === "atom" || g.w === "kugel" ? Math.max(6, px(4)) : Math.max(4, px(2.8))); c.fill(); c.stroke();
   });
+  zeichneWasser(c, true);
   Z.explosionen.forEach(function (e) {
     var p = e.t / e.dauer; if (p >= 1) return;
-    var r = e.r * (p < 0.3 ? 0.3 + p / 0.3 * 0.7 : 1), a = 1 - Math.max(0, (p - 0.3) / 0.7);
-    var gr = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, r);
+    var r = e.r * (p < 0.3 ? 0.3 + p / 0.3 * 0.7 : 1), a = 1 - Math.max(0, (p - 0.3) / 0.7), gr = c.createRadialGradient(e.x, e.y, 0, e.x, e.y, r);
     gr.addColorStop(0, "rgba(255,255,225," + a + ")"); gr.addColorStop(0.4, "rgba(255,190,60," + (a * 0.95) + ")");
     gr.addColorStop(0.8, "rgba(230,70,20," + (a * 0.7) + ")"); gr.addColorStop(1, "rgba(120,20,10,0)");
-    c.fillStyle = gr; c.beginPath(); c.arc(e.x, e.y, r, 0, 6.283); c.fill();
+    c.fillStyle = gr; kreis(c, e.x, e.y, r); c.fill();
+    c.strokeStyle = "rgba(255,245,215," + (0.55 * (1 - p)) + ")"; c.lineWidth = px(2.5) * (1 - p) + 0.5; kreis(c, e.x, e.y, e.r * (0.5 + p * 1.1)); c.stroke();
   });
   Z.teile.forEach(function (p) { c.globalAlpha = clamp(1 - p.t / p.leben, 0, 1); c.fillStyle = p.farbe; var s = Math.max(p.gr, px(1.5)); c.fillRect(p.x - s / 2, p.y - s / 2, s, s); });
   c.globalAlpha = 1;
-  c.font = "800 " + px(14) + "px system-ui, sans-serif"; c.textAlign = "center"; c.lineWidth = px(3); c.strokeStyle = "rgba(0,0,0,.75)";
-  Z.schrift.forEach(function (s) { c.globalAlpha = clamp(1.4 - s.t, 0, 1); var y = s.y - s.t * 30; c.strokeText(s.text, s.x, y); c.fillStyle = s.farbe; c.fillText(s.text, s.x, y); });
+  Z.spieler.forEach(function (s) { zeichneSchildchen(c, s, amZug && s === sp); });
+  if (Z.phase === "zielen" && sp && sp.t.lebt && !sp.t.luft) zeichneZiel(c, sp);
+  c.font = "800 " + px(14) + "px system-ui, sans-serif"; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = px(3); c.strokeStyle = "rgba(0,0,0,.75)";
+  Z.schrift.forEach(function (s) { var b = c.measureText(s.text).width / 2, x = clamp(s.x, -Z.ex + b + px(4), W + Z.ex - b - px(4)), y = s.y - px(12) - s.t * 26; c.globalAlpha = clamp(s.dauer - s.t, 0, 1); c.strokeText(s.text, x, y); c.fillStyle = s.farbe; c.fillText(s.text, x, y); });
   c.globalAlpha = 1;
+  zeichneBlase(c);
   if (Z.blitz > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "rgba(255,255,240," + (Z.blitz * 0.75) + ")"; c.fillRect(0, 0, cv.width, cv.height); }
 }
 
 // ---------- Anzeige: Kopfzeile, Steuerung, Banner ----------
-var kopfAlt = "";
+var kopfAlt = "", windAlt = null;
 function zeigeKopf() {
   var sp = aktiver(); if (!sp) return;
-  var t = sp.t, w = Z.wind, s = sp.i + "|" + Math.round(t.hp) + "|" + t.schild + "|" + w + "|" + Z.runde;
+  var t = sp.t, w = Z.wind, s = sp.i + "|" + Math.round(t.hp) + "|" + t.schild + "|" + w + "|" + Z.runde + "|" + Z.zug;
   if (s === kopfAlt) return; kopfAlt = s;
   $("kPunkt").style.background = sp.farbe; $("kName").textContent = sp.name;
   $("kLeben").textContent = "❤ " + Math.max(0, Math.round(t.hp)) + (t.schild > 0 ? " 🛡 " + t.schild : "");
-  $("kWind").textContent = w === 0 ? "💨 0" : w < 0 ? "💨 ◀ " + (-w) : "💨 " + w + " ▶";
+  $("kWindT").textContent = Z.einst.wind === "aus" ? "windstill" : "Wind " + windText(w);
+  $("kWindB").style.cssText = (w < 0 ? "right:50%;" : "left:50%;") + "width:" + Math.abs(w) * 5 + "%";
+  if (windAlt !== w) { var el = $("kWind"); el.classList.remove("neu"); void el.offsetWidth; el.classList.add("neu"); windAlt = w; }
   $("kRunde").textContent = "Runde " + Z.runde + "/" + Z.einst.runden;
 }
 // Hochformat: Tafel mit allen Spielern (Leben, Siege) über dem Spielfeld
@@ -793,7 +1252,7 @@ function zeigeTafel() {
   $("tafel").innerHTML = Z.spieler.map(function (sp) {
     var dran = sp.i === Z.dran && (Z.phase === "zielen" || Z.phase === "ki");
     return "<span class='" + (sp.t.lebt ? "" : "tot") + (dran ? " dran" : "") + "' style='--f:" + sp.farbe + "'><i style='background:" + sp.farbe + "'></i><b>" +
-      esc(sp.name) + "</b>❤ " + Math.max(0, Math.round(sp.t.hp)) + (sp.siege ? " · 🏆 " + sp.siege : "") + "</span>";
+      esc(sp.name) + "</b>❤ " + Math.max(0, Math.round(sp.t.hp)) + (sp.siege ? " 🏆 " + sp.siege : "") + "</span>";
   }).join("");
 }
 function winkelText(w) { w = Math.round(w); return w === 90 ? "90° senkrecht" : w < 90 ? w + "° nach rechts" : (180 - w) + "° nach links"; }
@@ -803,14 +1262,14 @@ function zeigeWerte() {
   $("sWinkel").value = 180 - Math.round(t.winkel); $("vWinkel").textContent = winkelText(t.winkel);
   $("sKraft").value = Math.round(t.kraft); $("vKraft").textContent = Math.round(t.kraft);
 }
+function zeigeSprit() { var sp = aktiver(); $("sSpritB").style.width = Math.round(sp.t.sprit / vollerTank(sp) * 100) + "%"; }
 function zeigeSteuer() {
   var sp = aktiver(); if (!sp) return;
-  var mensch = Z.phase === "zielen" && sp.art === "mensch", w = waffeVon(sp.waffe), tr = Math.round(sp.dinge.treibstoff);
+  var mensch = Z.phase === "zielen" && sp.art === "mensch", w = waffeVon(sp.waffe), l = sp.letzte;
   $("steuer").classList.toggle("gesperrt", !mensch);
   $("wIcon").textContent = w.icon; $("wName").textContent = w.name; $("wAnz").textContent = w.id === "granate" ? "∞" : "× " + sp.waffen[w.id];
-  $("bLinks").classList.toggle("weg", !tr); $("bRechts").classList.toggle("weg", !tr);
-  $("sInfo").textContent = Z.phase === "ki" ? sp.name + " zielt …" : mensch ? (tr ? "Treibstoff: " + tr : "Ins Bild tippen: Rohr zielt dorthin") : "";
-  zeigeWerte(); zeigeKopf();
+  $("sInfo").textContent = Z.phase === "ki" ? sp.name + " ist am Zug …" : !mensch ? "" : l ? "Zuletzt: " + Math.round(Math.min(l.winkel, 180 - l.winkel)) + "°, Kraft " + Math.round(l.kraft) + ", Wind " + windText(l.wind) : "◀ ▶ halten: fahren · ins Bild tippen: zielen";
+  zeigeSprit(); zeigeWerte(); zeigeKopf();
 }
 var bannerReihe = [], bannerLaeuft = false, bannerNr = 0;
 function banner(text, farbe, dauer, sofort) {
@@ -837,7 +1296,6 @@ function ueberZu() { $("ueber").classList.add("weg"); }
 function zeigeRundeEnde() {
   var b = Z.bericht, s = b.sieger >= 0 ? Z.spieler[b.sieger] : null, letzte = b.runde >= Z.einst.runden;
   var h = "<h2>" + (s ? "🏆 " + farbName(s) + " gewinnt Runde " + b.runde + "!" : "Runde " + b.runde + ": niemand übrig") + "</h2>";
-  if (b.zeitAus) h += "<p class='leise'>Die Zeit ist um" + (s ? ": " + esc(s.name) + " hat am meisten Leben übrig." : " – Gleichstand, keine Siegprämie.") + "</p>";
   var zeilen = b.zeilen.slice().sort(function (x, y) { return (y.i === b.sieger) - (x.i === b.sieger) || y.verdienst - x.verdienst; });
   h += "<div class='tabelle'><table class='stand'><tr><th>Spieler</th><th>Schaden</th><th>Abschüsse</th><th>Geld</th><th>Siege</th></tr>";
   zeilen.forEach(function (z) { var sp = Z.spieler[z.i]; h += "<tr><td>" + farbName(sp) + "</td><td>" + z.schaden + "</td><td>" + z.abschuesse + "</td><td>+" + geld(z.verdienst) + "</td><td>" + sp.siege + "</td></tr>"; });
@@ -856,13 +1314,13 @@ function waffenWahl() {
     h += "<button class='wahl" + (sp.waffe === w.id ? " an" : "") + "' data-aktion='waffe' data-wert='" + w.id + "'" + (n > 0 ? "" : " disabled") + "><span class='wi'>" + w.icon +
       "</span><span><b>" + w.name + "</b><small>" + w.text + "</small></span><span class='wn'>" + (n === Infinity ? "∞" : "× " + n) + "</span></button>";
   });
-  h += "<p class='leise klein'>Mehr Waffen gibt es nach jeder Runde im Laden.</p><button class='knopf breit' data-aktion='zu'>Schließen</button>";
+  h += "<p class='leise klein'>Mehr Waffen gibt es in Kisten und nach jeder Runde im Laden.</p><button class='knopf breit' data-aktion='zu'>Schließen</button>";
   ueber(h);
 }
 function pause() {
   if (Z.phase === "rundeEnde" || Z.phase === "laden" || Z.phase === "gesamt") return;
   Z.pause = true; Z.fahren = 0;
-  var h = "<h2>Pause</h2><p class='leise'>Runde " + Z.runde + " von " + Z.einst.runden + "</p><ol class='rang'>";
+  var h = "<h2>Pause</h2><p class='leise'>Runde " + Z.runde + " von " + Z.einst.runden + " · Wind: " + WINDE[Z.einst.wind].name + "</p><ol class='rang'>";
   Z.spieler.forEach(function (sp) { h += "<li><span class='wer'>" + farbName(sp) + "<small>" + sp.siege + (sp.siege === 1 ? " Sieg" : " Siege") + " · " + geld(sp.geld) + "</small></span></li>"; });
   h += "</ol><button class='gross-knopf gruen' data-aktion='pauseWeiter'>Weiterspielen</button><button class='textlink' data-aktion='menue'>Zum Menü (der Zug beginnt dann von vorn)</button>";
   ueber(h);
@@ -880,28 +1338,45 @@ function aktion(a, wert) {
 }
 
 // ---------- Spielstand ----------
+// Die Landschaft als Text: spaltenweise Läufe, a = Luft, b = Erde, c = verbrannt, dahinter die Länge
+function erdeText() {
+  var E = Z.erde, s = [], v = E[0], n = 0;
+  for (var x = 0; x < W; x++) for (var y = 0; y < H; y++) { var e = E[y * W + x]; if (e === v) n++; else { s.push("abc"[v] + n); v = e; n = 1; } }
+  s.push("abc"[v] + n); return s.join("");
+}
+function erdeLesen(text) {
+  var E = Z.erde, p = 0;
+  (text.match(/[abc]\d+/g) || []).forEach(function (l) { var v = "abc".indexOf(l[0]); for (var n = +l.slice(1); n > 0 && p < W * H; n--, p++) E[(p % H) * W + (p / H | 0)] = v; });
+}
 function speichern(phase) {
-  var s = { v: 1, phase: phase, einst: Z.einst, runde: Z.runde, dran: Z.dran, zug: Z.zug, wind: Z.wind, thema: Z.thema, sterne: Z.sterne,
-    boden: Array.prototype.map.call(Z.boden, function (v) { return Math.round(v * 10) / 10; }), bericht: Z.bericht, ladenReihe: Z.ladenReihe, ladenPos: Z.ladenPos,
+  var s = { v: 2, phase: phase, einst: Z.einst, runde: Z.runde, dran: Z.dran, zug: Z.zug, wind: Z.wind, wasser: Z.wasser, thema: Z.thema, stil: Z.stil, sterne: Z.sterne, erde: erdeText(),
+    kisten: Z.kisten.map(function (k) { return { x: k.x, art: k.art }; }), bericht: Z.bericht, ladenReihe: Z.ladenReihe, ladenPos: Z.ladenPos,
     spieler: Z.spieler.map(function (sp) {
-      var c = {}, t = sp.t; for (var k in sp) if (k !== "t") c[k] = sp[k];
-      c.t = { x: t.x, y: t.y, hp: t.hp, max: t.max, schild: t.schild, lebt: t.lebt, winkel: t.winkel, kraft: t.kraft };
+      var c = {}, t = sp.t; for (var k in sp) if (k !== "t" && k !== "letzte") c[k] = sp[k];
+      c.t = { x: t.x, y: t.y, hp: t.hp, max: t.max, schild: t.schild, lebt: t.lebt, weg: t.weg, winkel: t.winkel, kraft: t.kraft };
       return c;
     }) };
   try { localStorage.setItem(SPIEL_KEY, JSON.stringify(s)); } catch (e) {}
 }
 function ladeSpielstand() {
-  try { var s = JSON.parse(localStorage.getItem(SPIEL_KEY)); if (s && s.v === 1 && s.spieler && s.spieler.length >= 2 && s.boden && s.boden.length === W) return s; } catch (e) {}
+  try { var s = JSON.parse(localStorage.getItem(SPIEL_KEY)); if (s && s.spieler && s.spieler.length >= 2 && (s.v === 2 ? typeof s.erde === "string" : s.v === 1 && s.boden && s.boden.length === W)) return s; } catch (e) {}
   return null;
 }
 function loescheSpielstand() { try { localStorage.removeItem(SPIEL_KEY); } catch (e) {} }
 function fortsetzen() {
   var s = ladeSpielstand(); if (!s) { zeigeMenue(); return; }
   try {
-    Z.einst = s.einst; Z.runde = s.runde; Z.dran = s.dran; Z.zug = s.zug; Z.wind = s.wind; Z.thema = s.thema % THEMEN.length; Z.sterne = s.sterne || [];
-    Z.boden = Float32Array.from(s.boden); Z.bericht = s.bericht; Z.ladenReihe = s.ladenReihe || []; Z.ladenPos = s.ladenPos || 0; Z.pause = false;
-    Z.spieler = s.spieler.map(function (c) { var t = c.t; t.stirbt = 0; t.faellt = false; t.vy = 0; t.fallStart = t.y; t.schirm = false; t.toeter = -1; return c; });
-    leereEffekte(); zeigeSpiel();
+    if (s.v === 1) {                                    // Stand der ersten Fassung (Höhenlinie statt Punkten, gekaufter Treibstoff statt Zusatztank)
+      Z.erde.fill(0); s.sterne = neueSterne(); s.boden.forEach(function (h, x) { for (var y = Math.round(h); y < H; y++) Z.erde[y * W + x] = 1; });
+      s.spieler.forEach(function (sp) { sp.waffen.kugel = 0; sp.dinge.tank = sp.dinge.treibstoff >= 100 ? 1 : 0; delete sp.dinge.treibstoff; sp.windAlt = null; });
+    } else erdeLesen(s.erde);
+    Z.einst = s.einst; if (!WINDE[Z.einst.wind]) Z.einst.wind = "mittel";
+    Z.runde = s.runde; Z.dran = s.dran; Z.zug = s.zug; Z.wind = s.wind; Z.thema = s.thema % THEMEN.length; Z.stil = s.stil || ""; Z.sterne = s.sterne || [];
+    Z.wasser = Z.wasserZeig = s.wasser || WASSER; Z.flutZug = Z.wasser < WASSER ? 0 : -1;
+    Z.bericht = s.bericht; Z.ladenReihe = s.ladenReihe || []; Z.ladenPos = s.ladenPos || 0; Z.pause = false;
+    Z.spieler = s.spieler.map(function (c) { var t = neuerPanzer(); for (var k in c.t) t[k] = c.t[k]; t.zy = t.hoch = t.y; c.t = t; c.letzte = null; return c; });
+    Z.kisten = (s.kisten || []).map(function (k) { return { x: k.x, y: bodenBei(k.x, -1, 0), vy: 0, luft: false, schirm: false, art: k.art }; });
+    leereEffekte(); faerbe(0, 0, W, H); zeigeSpiel();
     if (s.phase === "laden" && Z.ladenReihe.length) { Z.phase = "laden"; zeigeLaden(); }
     else if (s.phase === "rundeEnde" && Z.bericht) { Z.phase = "rundeEnde"; zeigeRundeEnde(); }
     else { ueberZu(); starteZug(); }
@@ -911,8 +1386,8 @@ function fortsetzen() {
 // ---------- Menü ----------
 var ARTEN = [["mensch", "Mensch"], ["leicht", "Computer leicht"], ["mittel", "Computer mittel"], ["schwer", "Computer schwer"]];
 var einst = (function () {
-  try { var e = JSON.parse(localStorage.getItem(EINST_KEY)); if (e && e.spieler && e.spieler.length >= 2 && e.spieler.length <= 4 && [3, 5, 7, 10].indexOf(e.runden) >= 0) return e; } catch (x) {}
-  return { runden: 5, spieler: [{ name: "Spieler 1", art: "mensch" }, { name: "Computer", art: "ki", stufe: "mittel" }] };
+  try { var e = JSON.parse(localStorage.getItem(EINST_KEY)); if (e && e.spieler && e.spieler.length >= 2 && e.spieler.length <= 4 && [3, 5, 7, 10].indexOf(e.runden) >= 0) { if (!WINDE[e.wind]) e.wind = "mittel"; return e; } } catch (x) {}
+  return { runden: 5, wind: "mittel", spieler: [{ name: "Spieler 1", art: "mensch" }, { name: "Computer", art: "ki", stufe: "mittel" }] };
 })();
 function speichereEinst() { try { localStorage.setItem(EINST_KEY, JSON.stringify(einst)); } catch (e) {} }
 function zeigeMenueListe() {
@@ -924,6 +1399,8 @@ function zeigeMenueListe() {
   }).join("");
   $("bWeniger").disabled = einst.spieler.length <= 2; $("bMehr").disabled = einst.spieler.length >= 4;
   $("rundenWahl").innerHTML = [3, 5, 7, 10].map(function (n) { return "<button class='chip" + (einst.runden === n ? " an" : "") + "' data-runden='" + n + "'>" + n + "</button>"; }).join("");
+  $("windWahl").innerHTML = Object.keys(WINDE).map(function (w) { return "<button class='chip" + (einst.wind === w ? " an" : "") + "' data-wind='" + w + "'>" + WINDE[w].name + "</button>"; }).join("");
+  $("windInfo").textContent = WINDE[einst.wind].text;
 }
 function zeigeMenue() {
   Z.phase = "menue"; Z.pause = false; ueberZu();
@@ -935,11 +1412,11 @@ function zeigeMenue() {
 }
 function zeigeSpiel() {
   $("menue").classList.add("weg"); $("spiel").classList.remove("weg"); document.body.classList.add("imspiel");
-  kopfAlt = tafelAlt = ""; zeigeTafel(); groesse();
+  kopfAlt = tafelAlt = ""; windAlt = null; zeigeTafel(); groesse();
 }
 
 // ---------- Ton ----------
-var AC = null, RAUSCH = null, tonAn = true;
+var AC = null, RAUSCH = null, tonAn = true, MOTOR = null;
 try { tonAn = localStorage.getItem(TON_KEY) !== "aus"; } catch (e) {}
 function weckeTon() {
   if (!tonAn) return;
@@ -953,20 +1430,21 @@ function weckeTon() {
 function ton(art, gr) {
   if (!tonAn || !AC || AC.state !== "running") return;
   var t0 = AC.currentTime, aus = AC.destination;
-  if (art === "knall" || art === "schuss") {
-    var schuss = art === "schuss", dauer = schuss ? 0.2 : Math.min(2.2, 0.4 + gr / 45);
+  if (art === "knall" || art === "schuss" || art === "platsch") {
+    var schuss = art === "schuss", nass = art === "platsch", dauer = schuss ? 0.2 : nass ? 0.45 : Math.min(2.2, 0.4 + gr / 45);
     var q = AC.createBufferSource(), f = AC.createBiquadFilter(), v = AC.createGain();
-    q.buffer = RAUSCH; q.loop = true; f.type = "lowpass";
-    f.frequency.setValueAtTime(schuss ? 2400 : 1400, t0); f.frequency.exponentialRampToValueAtTime(schuss ? 300 : 60, t0 + dauer);
-    v.gain.setValueAtTime(schuss ? 0.25 : Math.min(0.9, 0.3 + gr / 120), t0); v.gain.exponentialRampToValueAtTime(0.001, t0 + dauer);
+    q.buffer = RAUSCH; q.loop = true; f.type = nass ? "bandpass" : "lowpass";
+    f.frequency.setValueAtTime(schuss ? 2400 : nass ? 1500 : 1400, t0); f.frequency.exponentialRampToValueAtTime(schuss ? 300 : nass ? 380 : 60, t0 + dauer);
+    v.gain.setValueAtTime(schuss ? 0.25 : nass ? 0.5 : Math.min(0.9, 0.3 + gr / 120), t0); v.gain.exponentialRampToValueAtTime(0.001, t0 + dauer);
     q.connect(f); f.connect(v); v.connect(aus); q.start(t0, Math.random() * 0.5); q.stop(t0 + dauer + 0.05);
+    if (nass) return;
     var o = AC.createOscillator(), og = AC.createGain();
     o.frequency.setValueAtTime(schuss ? 160 : 90, t0); o.frequency.exponentialRampToValueAtTime(35, t0 + dauer * 0.8);
     og.gain.setValueAtTime(schuss ? 0.35 : 0.6, t0); og.gain.exponentialRampToValueAtTime(0.001, t0 + dauer * 0.8);
     o.connect(og); og.connect(aus); o.start(t0); o.stop(t0 + dauer);
     return;
   }
-  var noten = { hupf: [[520, 0.07]], kauf: [[988, 0.08], [1319, 0.16]], sieg: [[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.32]],
+  var noten = { hupf: [[520, 0.07]], kauf: [[988, 0.08], [1319, 0.16]], kiste: [[659, 0.07], [880, 0.07], [1175, 0.18]], sieg: [[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.32]],
     aus: [[392, 0.2], [330, 0.32]], fanfare: [[523, 0.15], [523, 0.1], [523, 0.1], [659, 0.16], [784, 0.16], [1047, 0.5]] }[art];
   if (!noten) return;
   var t = t0;
@@ -977,6 +1455,15 @@ function ton(art, gr) {
     o.connect(g); g.connect(aus); o.start(t); o.stop(t + n[1] + 0.02); t += n[1] * 0.9;
   });
 }
+function motor(an) {                                    // Brummen, solange ein Panzer fährt
+  if (an === !!MOTOR) return;
+  if (!an) { var m = MOTOR, t1 = AC.currentTime; MOTOR = null; m[2].gain.setTargetAtTime(0, t1, 0.04); m[0].stop(t1 + 0.3); m[1].stop(t1 + 0.3); return; }
+  if (!tonAn || !AC || AC.state !== "running") return;
+  var o = AC.createOscillator(), l = AC.createOscillator(), lg = AC.createGain(), f = AC.createBiquadFilter(), g = AC.createGain();
+  o.type = "sawtooth"; o.frequency.value = 58; l.frequency.value = 14; lg.gain.value = 10; f.type = "lowpass"; f.frequency.value = 420;
+  g.gain.setValueAtTime(0, AC.currentTime); g.gain.setTargetAtTime(0.16, AC.currentTime, 0.03);
+  l.connect(lg); lg.connect(o.frequency); o.connect(f); f.connect(g); g.connect(AC.destination); o.start(); l.start(); MOTOR = [o, l, g];
+}
 function zittern(r) {
   try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(Math.min(200, 20 + r * 1.5)); } catch (e) {}
 }
@@ -986,6 +1473,7 @@ function zeigeTonKnopf() { $("bTon").classList.toggle("aus", !tonAn); }
 function mensch() { var sp = aktiver(); return Z.phase === "zielen" && !Z.pause && sp && sp.art === "mensch" && $("ueber").classList.contains("weg"); }
 function dreh(d) { if (!mensch()) return; var t = aktiver().t; t.winkel = clamp(Math.round(t.winkel + d), 0, 180); zeigeWerte(); }
 function kraft(d) { if (!mensch()) return; var t = aktiver().t; t.kraft = clamp(Math.round(t.kraft + d), 5, 100); zeigeWerte(); }
+function losfahren(r) { if (mensch()) { if (Z.fahren !== r) Z.gewarnt = 0; Z.fahren = r; } }
 function naechsteWaffe() {
   if (!mensch()) return;
   var sp = aktiver(), ids = WAFFEN.map(function (w) { return w.id; }), i = ids.indexOf(sp.waffe);
@@ -1011,13 +1499,14 @@ $("bFeuer").addEventListener("click", function () { if (mensch()) feuern(); });
 $("bWaffe").addEventListener("click", waffenWahl);
 [["bLinks", -1], ["bRechts", 1]].forEach(function (p) {
   var el = $(p[0]);
-  el.addEventListener("pointerdown", function (e) { e.preventDefault(); if (mensch()) Z.fahren = p[1]; });
-  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { el.addEventListener(ev, function () { Z.fahren = 0; }); });
+  el.addEventListener("pointerdown", function (e) { e.preventDefault(); losfahren(p[1]); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { el.addEventListener(ev, function () { if (mensch()) Z.fahren = 0; }); });
+  el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 });
 function zielePerTipp(e) {
   if (!mensch()) return;
-  var r = cv.getBoundingClientRect(), t = aktiver().t, x = (e.clientX - r.left) / Z.skala, y = (e.clientY - r.top) / Z.skala;
-  var a = Math.atan2((t.y - ROHR_Y) - y, x - t.x) * 180 / Math.PI;
+  var r = cv.getBoundingClientRect(), t = aktiver().t, f = rohrfuss(t), x = (e.clientX - r.left) / Z.skala - Z.ex, y = (e.clientY - r.top) / Z.skala - Z.ey;
+  var a = Math.atan2(f.y - y, x - f.x) * 180 / Math.PI;
   if (a < 0) a = a < -90 ? 180 : 0;
   t.winkel = clamp(Math.round(a), 0, 180); zeigeWerte();
 }
@@ -1025,7 +1514,7 @@ cv.addEventListener("pointerdown", function (e) { e.preventDefault(); zielePerTi
 cv.addEventListener("pointermove", function (e) { if (e.buttons || e.pointerType === "touch") zielePerTipp(e); });
 $("bTon").addEventListener("click", function () {
   tonAn = !tonAn; try { localStorage.setItem(TON_KEY, tonAn ? "an" : "aus"); } catch (e) {}
-  if (tonAn) weckeTon(); zeigeTonKnopf();
+  if (tonAn) weckeTon(); else motor(false); zeigeTonKnopf();
 });
 $("bPause").addEventListener("click", pause);
 $("ueber").addEventListener("click", function (e) {
@@ -1043,15 +1532,16 @@ document.addEventListener("keydown", function (e) {
     case "ArrowRight": dreh(-s); break;
     case "ArrowUp": kraft(s); break;
     case "ArrowDown": kraft(-s); break;
-    case " ": case "Enter": feuern(); break;
+    case " ": case "Enter": if (!e.repeat) feuern(); break;
     case "w": case "W": naechsteWaffe(); break;
-    case "a": case "A": Z.fahren = -1; break;
-    case "d": case "D": Z.fahren = 1; break;
+    case "a": case "A": losfahren(-1); break;
+    case "d": case "D": losfahren(1); break;
     default: return;
   }
   e.preventDefault();
 });
-document.addEventListener("keyup", function (e) { if (/^[aAdD]$/.test(e.key)) Z.fahren = 0; });
+document.addEventListener("keyup", function (e) { if (/^[aAdD]$/.test(e.key) && mensch()) Z.fahren = 0; });
+document.addEventListener("visibilitychange", function () { if (document.hidden) { if (mensch()) Z.fahren = 0; motor(false); } });
 window.addEventListener("resize", groesse);
 if (window.ResizeObserver) new ResizeObserver(function () { groesse(); }).observe($("buehne"));   // z. B. wenn die Spielertafel umbricht
 
@@ -1067,6 +1557,7 @@ $("spielerListe").addEventListener("change", function (e) {
 $("bMehr").addEventListener("click", function () { if (einst.spieler.length < 4) { einst.spieler.push({ name: "Spieler " + (einst.spieler.length + 1), art: "mensch" }); speichereEinst(); zeigeMenueListe(); } });
 $("bWeniger").addEventListener("click", function () { if (einst.spieler.length > 2) { einst.spieler.pop(); speichereEinst(); zeigeMenueListe(); } });
 $("rundenWahl").addEventListener("click", function (e) { var b = e.target.closest("[data-runden]"); if (b) { einst.runden = +b.getAttribute("data-runden"); speichereEinst(); zeigeMenueListe(); } });
+$("windWahl").addEventListener("click", function (e) { var b = e.target.closest("[data-wind]"); if (b) { einst.wind = b.getAttribute("data-wind"); speichereEinst(); zeigeMenueListe(); } });
 $("bStart").addEventListener("click", function () {
   einst.spieler.forEach(function (s, i) { s.name = String(s.name || "").trim().slice(0, 12) || "Spieler " + (i + 1); });
   speichereEinst(); neuesSpiel(einst);
@@ -1078,6 +1569,7 @@ var letzte = 0;
 function rahmen(zeit) {
   var dt = letzte ? Math.min(0.05, (zeit - letzte) / 1000) : 1 / 60; letzte = zeit;
   if (Z.phase !== "menue") { if (!Z.halt) schritt(dt); zeigeKopf(); zeigeTafel(); if (Z.skala) zeichne(); }
+  motor(Z.phase !== "menue" && !Z.pause && Z.faehrt);
   requestAnimationFrame(rahmen);
 }
 zeigeTonKnopf(); zeigeMenue();
@@ -1085,16 +1577,25 @@ requestAnimationFrame(rahmen);
 
 // Zugang für die Prüfung im Browser (tests/browser.mjs)
 window.PANZER = {
-  Z: Z,
+  Z: Z, WINDE: WINDE, STILE: STILE,
   neu: neuesSpiel,
   feuer: feuern,
   schritt: schritt,
+  runde: neueRunde,
+  wind: neuerWind,
+  boden: bodenBei,
+  knall: explosion,
+  geschoss: geschoss,
+  menue: zeigeMenue,
+  farbe: function () { faerbe(0, 0, W, H); },
   plan: function (waffe) { return kiPlane(aktiver(), waffe); },
+  // wo schlägt ein Schuss des Spielers am Zug bei diesem Wind ein? (Geschoss am Einschlag oder null)
+  schuss: function (winkel, kraft, waffe, wind) { return simuliere(aktiver(), winkel, kraft, waffe || "granate", wind); },
   // spult die Spiellogik vor, bis die Phase erreicht ist; mit mensch=true zielt für Menschen der Computer (schwer)
   bis: function (phase, sek, mensch) {
     for (var t = 0; t < sek; t += 1 / 30) {
       if (Z.phase === phase) return true;
-      if (mensch && Z.phase === "zielen") { var sp = aktiver(), st = sp.stufe; sp.stufe = "schwer"; var p = kiPlane(sp); sp.stufe = st; sp.t.winkel = p.winkel; sp.t.kraft = p.kraft; feuern(); }
+      if (mensch && Z.phase === "zielen" && !aktiver().t.luft) { var sp = aktiver(), st = sp.stufe; sp.stufe = "schwer"; var p = kiPlane(sp); sp.stufe = st; sp.t.winkel = p.winkel; sp.t.kraft = p.kraft; feuern(); }
       schritt(1 / 30);
     }
     return Z.phase === phase;
