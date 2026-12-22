@@ -7,6 +7,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { anspielenSegeln } from "./segeln.mjs";
 import { chromium } from "playwright";
 import { vermittlerStarten } from "./vermittler.mjs";
 
@@ -23,7 +24,7 @@ const BASIS = "http://127.0.0.1:" + server.address().port + "/";
 
 const NUR = process.env.NUR || "";
 const SEITEN = ["index.html", "spiele/snake/index.html", "spiele/asteroids/index.html", "spiele/dungeon/index.html", "spiele/schiessbude/index.html",
-  "spiele/lernen/index.html", "spiele/lernen/noten/index.html", "spiele/lernen/koreanisch/index.html", "spiele/lernen/linux/index.html", "spiele/gitarre/index.html", "spiele/liederbuch/index.html", "spiele/panzer/index.html"].filter(s => s.includes(NUR));
+  "spiele/lernen/index.html", "spiele/lernen/noten/index.html", "spiele/lernen/koreanisch/index.html", "spiele/lernen/linux/index.html", "spiele/lernen/segeln/index.html", "spiele/gitarre/index.html", "spiele/liederbuch/index.html", "spiele/panzer/index.html"].filter(s => s.includes(NUR));
 const fehler = [];
 const pruefe = (bedingung, text) => { if (!bedingung) fehler.push(text); };
 
@@ -665,6 +666,7 @@ const ANSPIELEN = {
     pruefe(await seite.evaluate(() => Object.keys(window.KO.stand.karten).length) === vorher && vorher > 0, wo + ": Koreanisch, Kopie stellt den Lernstand nicht wieder her");
     for (const ziel of ["ueben", "lektionen", "grammatik", "karten", "mehr", "heute"]) await seite.click('nav [data-ziel="' + ziel + '"]');
   },
+  "spiele/lernen/segeln/index.html": (seite, wo) => anspielenSegeln(seite, wo, { pruefe, fehler, BASIS }),
   "spiele/lernen/linux/index.html": async (seite, wo) => {
     // jede Ansicht öffnen, Befehlsliste in allen Stufen, Suche
     for (const ziel of ["befehle", "ueben", "terminal", "mitreden", "start"]) await seite.click('nav [data-ziel="' + ziel + '"]');
@@ -928,7 +930,7 @@ if (!NUR || /index|tetris/.test(NUR)) {
     const A = await seite("Gastgeber"), G = await seite("Gast"), wo = "Tetris zu zweit";
     // Startseite: Kacheln in drei Gruppen, "Zuletzt" merkt sich Tetris, Zurück-Taste führt aus Tetris zur Startseite
     await A.goto(BASIS + "index.html?test"); await A.waitForTimeout(300);
-    pruefe(await A.evaluate(() => document.querySelectorAll("#menu .gruppe-k").length === 3 && document.querySelectorAll("#menu .kachel").length === 12 && document.getElementById("zuletzt").classList.contains("weg")), "Startseite: Gruppen oder Kacheln fehlen");
+    pruefe(await A.evaluate(() => document.querySelectorAll("#menu .gruppe-k").length === 3 && document.querySelectorAll("#menu .kachel").length === 13 && document.getElementById("zuletzt").classList.contains("weg")), "Startseite: Gruppen oder Kacheln fehlen");
     await A.click("#kTetris");
     pruefe(await A.evaluate(() => location.hash === "#tetris" && !document.getElementById("tmenu").classList.contains("weg")), "Startseite: Tetris öffnet sich nicht");
     await A.goBack(); await A.waitForTimeout(200);

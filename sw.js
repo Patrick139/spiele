@@ -21,6 +21,7 @@ var DATEIEN = ["icon-192.png", "icon-512.png", "icon.svg", "index.html", "manife
   "spiele/lernen/koreanisch/js/ansicht.js", "spiele/lernen/koreanisch/js/formen.js", "spiele/lernen/koreanisch/js/kern.js", "spiele/lernen/koreanisch/js/regel.js", "spiele/lernen/koreanisch/js/spiele.js", "spiele/lernen/koreanisch/js/srs.js", "spiele/lernen/koreanisch/js/ueben.js",
   "spiele/lernen/linux/app.js", "spiele/lernen/linux/daten.js", "spiele/lernen/linux/index.html", "spiele/lernen/linux/missionen.js", "spiele/lernen/linux/terminal.js",
   "spiele/lernen/noten/index.html",
+  "spiele/lernen/segeln/app.js", "spiele/lernen/segeln/daten.js", "spiele/lernen/segeln/formen.js", "spiele/lernen/segeln/index.html", "spiele/lernen/segeln/manoever.js", "spiele/lernen/segeln/seil.js", "spiele/lernen/segeln/szene.js", "spiele/lernen/segeln/vorrang.js",
   "spiele/liederbuch/index.html",
   "spiele/panzer/index.html",
   "spiele/schiessbude/index.html",

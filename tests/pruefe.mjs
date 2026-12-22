@@ -20,6 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { pruefeSegeln } from "./segeln.mjs";
 
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lies = p => fs.readFileSync(path.join(WURZEL, p), "utf8");
@@ -88,6 +89,9 @@ seiten.forEach(s => {
     }
   }
 }
+
+// ---------- Segeln (steht in segeln.mjs) ----------
+pruefeSegeln(lies, melde);
 
 // ---------- 4. Lieder ----------
 {
