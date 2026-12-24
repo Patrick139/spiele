@@ -317,13 +317,14 @@ console.log(flitzerRegeln(lies, melde));
   const getrennt = { de: {}, en: {}, ko: {} };
   // Deutsch: Jede Silbe hat genau einen Vokal oder Zwielaut (Lautwörter ohne Vokal wie „CHRRR“ ausgenommen). Englisch: jede Silbe einen Vokal, und ein Wort ohne Strich ist einsilbig
   // (stummes e am Ende zählt nicht). In beiden Sprachen ist dasselbe Wort überall gleich getrennt. Koreanisch: jedes Schriftzeichen ist eine Silbe, da ist nichts zu prüfen.
+  const FREMD = ["skate-board"];                              // englische Wörter im deutschen Text, bei denen ein Vokal stumm ist
   const silben = (w, ort, spr) => {
     if (!w.rein) return;
     if (spr === "ko") { getrennt.ko[w.rein] = 1; return; }
     const t = w.silben.map(s => s.toLowerCase().replace(/([aeiouäöü])\1{2,}/g, "$1")), wort = t.join(""), form = t.join("-");
     if (!/[aeiouäöüy]/.test(wort) || /^i+h$/.test(wort)) return;
     const n = s => (s.match(VOKALE[spr]) || []).length;
-    if (spr === "de" ? t.some(s => n(s) !== 1) : t.some(s => !n(s)) || (t.length === 1 && n(wort.replace(/’.*$/, "").replace(/([^aeiouy])(e|es|ed)$/, "$1")) > 1)) melde(wo, ort + ": Silben prüfen: „" + form + "“");
+    if (spr === "de" ? !FREMD.includes(form) && t.some(s => n(s) !== 1) : t.some(s => !n(s)) || (t.length === 1 && n(wort.replace(/’.*$/, "").replace(/([^aeiouy])(e|es|ed)$/, "$1")) > 1)) melde(wo, ort + ": Silben prüfen: „" + form + "“");
     if (getrennt[spr][wort] && getrennt[spr][wort] !== form) melde(wo, ort + ": „" + form + "“ ist anderswo „" + getrennt[spr][wort] + "“ getrennt"); getrennt[spr][wort] = form;
   };
   const zeile = (z, ort, spr) => {
