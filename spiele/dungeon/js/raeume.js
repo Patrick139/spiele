@@ -1,12 +1,12 @@
-// raeume.js — Raumtypen und Ebenenziele: Schluessel (oeffnet die Treppe), Truhe, Altar, Lager (Horde).
-// Jede Ebene bekommt beim Erzeugen (karte.js) Raumtypen; spiel.js legt die Fundstuecke an, E nutzt sie.
-// Typen: start | treppe | schluessel (Wachen + Elite, Schluessel) | schatz (Truhe, Wachen) |
-//        kapelle (Altar heilt einmal, keine Gegner) | horde (viele Gegner, sicherer Trank) | normal.
+// raeume.js — Was in den Raeumen einer Ebene zu holen ist: Schluessel (oeffnet die Treppe), Truhe, Altar.
+// Die Rollen vergibt karte.js (RAUM_PLAN); spiel.js legt die Fundstuecke an, E nutzt sie.
+// Rollen: start | treppe | schluessel (Wachen + Elite, Schluessel) | schatz (Truhe, Wachen) | kapelle (Altar heilt einmal, keine
+//         Gegner) | horde (grosser Saal, sicherer Trank) | unhold (unholde.js) | gemach (kammer.js) | ort (orte.js) | zelle | normal.
 // Kein Modul; globale Funktionen. Nutzt karte.js (begehbar, weglaengen), sprites.js (Zeichenhelfer),
 // kampf.js (popup), fortschritt.js (xpGeben).
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
-var HORDE_MIN = 6, HORDE_MAX = 8;          // Gegner im Lager
+var HORDE_MIN = 5, HORDE_MAX = 6;          // Gegner im grossen Saal
 var TRUHE_TRAENKE = 2;                     // Heiltraenke aus der Truhe
 var TRUHE_XP = 14;                         // Erfahrung je Ebene (Grundwert, steigt mit der Ebene)
 var ELITE_LEBEN = 2, ELITE_SCHADEN = 1;    // Elite: Leben x2, Schaden +1
@@ -14,36 +14,11 @@ var TRUHE_KREUZER = 9;                     // Kreuzer aus der Truhe je Ebene
 var SCHLUESSEL_NAMEN = ["Der Schlüssel zum Beinhaus", "Der Schlüssel zur Sakristei", "Der Schlüssel zum Pfandgewölbe", "Der letzte Schlüssel"];
 // -----------------------------------------------------------------------
 
-function raumEnthaelt(raum, gx, gy) { return gx > raum.x && gx < raum.x + raum.w - 1 && gy > raum.y && gy < raum.y + raum.h - 1; }
-
-// Typen vergeben (am Ende von erzeugeEbene). weit = Weglaengen vom Start (karte.js weglaengen).
-function raumTypenVergeben(e, weit) {
-  var rs = e.raeume, i, frei = [];
+// Rolle je Kachel (Bodenschmuck, Musik, 3D): am Ende von erzeugeEbene.
+function raumTypenEintragen(e) {
   e.typFeld = [];
   for (var y = 0; y < RASTER; y++) { e.typFeld.push([]); for (var x = 0; x < RASTER; x++) e.typFeld[y].push(""); }
-  for (i = 0; i < rs.length; i++) {
-    var r = rs[i];
-    r.typ = "normal";
-    if (raumEnthaelt(r, e.start.x, e.start.y)) r.typ = "start";
-    else if (raumEnthaelt(r, e.treppe.x, e.treppe.y)) r.typ = "treppe";
-    else frei.push(r);
-  }
-  e.schloss = false;
-  if (frei.length >= 6) {
-    function nimm(r, typ) { r.typ = typ; frei.splice(frei.indexOf(r), 1); }
-    function wegZu(r) { return weit[r.cy][r.cx]; }
-    frei.sort(function (a, b) { return wegZu(b) - wegZu(a); });                 // fern -> nah
-    nimm(frei[zufall(0, Math.min(2, frei.length - 1))], "schluessel");          // einer der drei fernsten
-    nimm(frei[zufall(0, frei.length - 1)], "schatz");
-    nimm(frei[frei.length - 1 - zufall(0, Math.min(1, frei.length - 1))], "kapelle");   // eher nah am Start: Erholung vor dem Weg
-    nimm(frei[zufall(0, frei.length - 1)], "horde");
-    if (e.ebenenNr >= 2 && frei.length > 3) nimm(frei[zufall(0, frei.length - 1)], "horde");
-    e.schloss = true; e.treppeOffen = false;
-  }
-  for (i = 0; i < rs.length; i++) {
-    var q = rs[i];
-    for (var yy = q.y + 1; yy < q.y + q.h - 1; yy++) for (var xx = q.x + 1; xx < q.x + q.w - 1; xx++) e.typFeld[yy][xx] = q.typ;
-  }
+  e.raeume.concat(e.verborgen).forEach(function (q) { for (var yy = q.y + 1; yy < q.y + q.h - 1; yy++) for (var xx = q.x + 1; xx < q.x + q.w - 1; xx++) e.typFeld[yy][xx] = q.typ; });
 }
 
 function raumTypAn(ebene, gx, gy) { return ebene.typFeld && ebene.typFeld[gy] ? ebene.typFeld[gy][gx] || "" : ""; }
@@ -57,7 +32,7 @@ function raumFunde(ebene) {
   for (var i = 0; i < ebene.raeume.length; i++) {
     var r = ebene.raeume[i], art = arten[r.typ];
     if (!art) continue;
-    var gx = r.cx, gy = r.cy - (begehbar(ebene, r.cx, r.cy - 1) ? 1 : 0);
+    var gx = r.cx, gy = r.cy - (r.typ !== "schatz" && begehbar(ebene, r.cx, r.cy - 1) ? 1 : 0);
     liste.push({ x: (gx + 0.5) * KACHEL, y: (gy + 0.5) * KACHEL, art: art, gelesen: false, verbraucht: false, offen: false, text: null, licht: art === "altar" && zustand.lichter.indexOf(ebene.ebenenNr) >= 0 });
   }
   return liste;
@@ -89,7 +64,7 @@ function raumNutzen(z, f) {
     xpGeben(z, Math.round(TRUHE_XP * (1 + 0.5 * (nr - 1))), f.x, f.y - 54);
     sfx("buch");
   } else if (f.art === "altar") {
-    if (sp.leben >= sp.lebenMax && sp.mana >= sp.manaMax) { popup(z, sp.x, sp.y - 40, "Dir fehlt gerade nichts", "#8a8fb8"); return true; }
+    if (sp.leben >= sp.lebenMax && sp.mana >= sp.manaMax) { popup(z, sp.x, sp.y - 40, "Du bist nicht verletzt", "#8a8fb8"); return true; }
     f.verbraucht = true; f.gelesen = true;
     sp.leben = sp.lebenMax; sp.mana = sp.manaMax; sp.ausdauer = sp.ausdauerMax;
     popup(z, sp.x, sp.y - 46, "Der Altar wärmt dich", "#9ec4ff");

@@ -5,8 +5,8 @@
 // (Taste K) ein. Kein Modul; globale Funktionen. Setzt held.js, zauber.js (MANA_MAX) voraus.
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
-var XP_ZOMBIE = 4, XP_SKELETT = 5, XP_WAECHTER = 30;   // Erfahrung auf Ebene 1
-var XP_NEU = { schildtraeger: 6, brecher: 9, beschwoerer: 8, bock: 7, pechbock: 8, wicht: 2, buettel: 16 };   // gegner2.js, gegner3.js
+var XP_ZOMBIE = 5, XP_SKELETT = 7, XP_WAECHTER = 40;   // Erfahrung auf Ebene 1; die Unholde stehen in unholde.js
+var XP_NEU = { schildtraeger: 8, brecher: 12, beschwoerer: 11, bock: 9, pechbock: 11, wicht: 3, buettel: 21, spiegelbild: 15 };   // gegner2.js, gegner3.js
 var XP_JE_EBENE = 0.5;       // jede tiefere Ebene gibt 50 % der Grundwerte mehr
 var XP_BASIS = 25;           // Erfahrung bis Stufe 2
 var XP_ZUWACHS = 20;         // jede weitere Stufe braucht so viel mehr

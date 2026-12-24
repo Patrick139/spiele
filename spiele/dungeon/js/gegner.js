@@ -1,27 +1,28 @@
 // gegner.js — Gegner: Zombie (langsam, viel Leben, Hieb mit roter
 // Ankkuendigung) und Skelettbogenschuetze (haelt Abstand, Pfeil mit
-// Ankkuendigung). Untaetig bis Sichtkontakt, dann verfolgen. Weitere Arten:
-// gegner2.js, gegner3.js. Traenke: haendler.js. Kein Modul; globale Funktionen.
+// Ankkuendigung). Was sie tun, bevor sie einen bemerken: wache.js. Weitere Arten:
+// gegner2.js, gegner3.js, unholde.js. Traenke: haendler.js. Kein Modul; globale Funktionen.
 
 // ---- Konstanten zum Nachjustieren ---------------------------------------
 var SICHT = 320;            // Sichtkontakt in Pixeln (durch Wände blockiert)
-var ZOMBIE_TEMPO = 52;      // Pixel pro Sekunde (basis, steigt je Ebene)
+var ZOMBIE_TEMPO = 41;      // Pixel pro Sekunde (basis, steigt je Ebene)
 var ZOMBIE_REICH = 44;      // Hiebreichweite
-var ZOMBIE_ANK = 0.5;       // Hieb kuendigt sich 0,5 s an
-var SKELETT_TEMPO = 70;
+var ZOMBIE_ANK = 0.62;      // Hieb kuendigt sich so lange an
+var SKELETT_TEMPO = 54;
 var SKELETT_ABST_UNTEN = 150;   // naeher -> weicht zurueck
 var SKELETT_ABST_OBEN = 240;    // weiter -> naeher heran
-var SKELETT_ANK = 0.4;          // Pfeil-Ankkuendigung
-var SKELETT_PAUSE = 0.5;        // nach jedem Schuss so lange bewegen statt zielen
-var PFEIL_TEMPO = 260;
+var SKELETT_ANK = 0.55;         // Pfeil-Ankkuendigung
+var SKELETT_PAUSE = 1.1;        // nach jedem Schuss so lange bewegen statt zielen
+var PFEIL_TEMPO = 240;
 var KNOFF_REIBUNG = 8;          // Rueckstoß klingt exponentiell ab
 var TRANK_CHANCE = 0.3;         // Chance auf Heiltrank beim Tod (seit es den Gurt gibt, verfaellt keiner mehr: haendler.js)
 var RUEST_REST = 0.4;           // so viel von jedem Schlag kommt durch, egal wie dick die Ruestung ist
 var TRANK_HEILUNG = 3;
 var TRANK_RADIUS = 26;          // so nah muss ein Trank am Boden liegen
 var EBENE4_STAERKE = 4.5;       // so stark rechnet das Pfandgewoelbe (die Ebenen 1 bis 3 rechnen mit ihrer Nummer)
-var SPINNE_TEMPO = 95;          // Schnell, aber schwach: nur Nahkampf, Hieb ohne Vorwarnung
-var SPINNE_ANK = 0.35;
+var ZAEH = 1.5;                 // so viel mehr halten sie aus als ihre Grundwerte (Zinswichte nicht): Jeder Einzelne zaehlt
+var SPINNE_TEMPO = 84;          // Schnell, aber schwach: nur Nahkampf, Hieb ohne Vorwarnung
+var SPINNE_ANK = 0.4;
 // -------------------------------------------------------------------------
 
 var GEGNER_ID = 0;
@@ -40,53 +41,74 @@ function gegnerBasis(x, y, art, ebeneNr) {
     g.radius = 12;
     g.leben = 4 + 2 * (n - 1);
     g.schaden = 1 + n;
-    g.tempo = ZOMBIE_TEMPO + 8 * (n - 1);
+    g.tempo = ZOMBIE_TEMPO + 5 * (n - 1);
   } else if (art === "spinne") {
     g.radius = 9;
     g.leben = 2 + (n - 1);        // sehr schwach, aber schnell
     g.schaden = 1;
-    g.tempo = SPINNE_TEMPO + 10 * (n - 1);
+    g.tempo = SPINNE_TEMPO + 6 * (n - 1);
   } else if (NEUE_ARTEN[art]) {
     neueArtWerte(g, art, n);                                          // gegner2.js, gegner3.js
   } else if (art === "ambros") {
-    g.radius = 16; g.leben = BOSS_LEBEN; g.schaden = 2; g.tempo = 60;   // Werte: boss.js
+    g.radius = 16; g.leben = BOSS_LEBEN; g.schaden = 2; g.tempo = 52;   // Werte: boss.js
   } else {
     g.radius = 11;
     g.leben = 2 + 2 * (n - 1);
     g.schaden = 1 + Math.floor(n / 2);
-    g.tempo = SKELETT_TEMPO + 8 * (n - 1);
+    g.tempo = SKELETT_TEMPO + 5 * (n - 1);
   }
+  if (art !== "ambros" && art !== "unhold" && art !== "wicht" && art !== "spiegelbild") g.leben *= ZAEH;
   g.leben = Math.max(1, Math.round(g.leben)); g.schaden = Math.max(1, Math.round(g.schaden));
   g.lebenMax = g.leben;
   return g;
 }
 
-// Gegner je Raum: Anzahl und Arten nach Raumtyp und Ebene (gegner2.js raumBesatzung). Startraum und Kapelle bleiben leer.
+// Gegner je Raum: Arten nach Rolle und Ebene (gegner2.js raumBesatzung), Haltung nach Art (wache.js). Start und Kapelle bleiben leer,
+// besondere Raeume stellt orte.js auf, den Raum des Unholds unholde.js. Dazu welche in Nischen und solche, die durch die Gaenge gehen.
+function freiePlatz(ebene, raum, belegt) {
+  for (var v = 0; v < 30; v++) {
+    var gx = zufall(raum.x + 1, raum.x + raum.w - 2), gy = zufall(raum.y + 1, raum.y + raum.h - 2), nah = false;
+    if (!begehbar(ebene, gx, gy)) continue;
+    for (var j = -1; j <= 1; j++) for (var i = -1; i <= 1; i++) if (kachelAn(ebene, gx + i, gy + j) === TUER) nah = true;
+    if (nah && v < 20) continue;
+    if (belegt.some(function (q) { return Math.hypot(q.x - (gx + 0.5) * KACHEL, q.y - (gy + 0.5) * KACHEL) < (v < 20 ? 40 : 20); })) continue;
+    return { x: (gx + 0.5) * KACHEL, y: (gy + 0.5) * KACHEL };
+  }
+  return null;
+}
 function erzeugeGegner(ebene, ebeneNr, startPunkt) {
-  var gegner = [];
-  for (var r = 0; r < ebene.raeume.length; r++) {
-    var raum = ebene.raeume[r];
-    if (startPunkt.x >= raum.x && startPunkt.x < raum.x + raum.w &&
-        startPunkt.y >= raum.y && startPunkt.y < raum.y + raum.h) continue;
-    if (raum.typ === "kapelle") continue;                                        // Erholungsraum: leer (raeume.js)
-    var arten = raumBesatzung(raum, ebeneNr), eliteNoch = raum.typ === "schluessel", erste = gegner.length;
+  var gegner = [], trupp = 0;
+  ebene.raeume.forEach(function (raum) {
+    if (raum.typ === "start" || raum.typ === "kapelle" || raum.typ === "unhold" || raum.typ === "gemach" || (startPunkt.x >= raum.x && startPunkt.x < raum.x + raum.w && startPunkt.y >= raum.y && startPunkt.y < raum.y + raum.h)) return;
+    if (raum.typ === "ort") { trupp++; (ORTE[raum.ort].besetzen ? ORTE[raum.ort].besetzen(ebene, raum, ebeneNr) : []).forEach(function (g) { g.trupp = trupp; g.heim = raum; gegner.push(g); }); return; }
+    var arten = raumBesatzung(raum, ebeneNr), eliteNoch = raum.typ === "schluessel", erste = gegner.length; trupp++;
     for (var i = 0; i < arten.length; i++) {
-      var gx = 0, gy = 0, ok = false;
-      for (var v = 0; v < 10 && !ok; v++) {                                      // freies Feld im Raum suchen
-        gx = zufall(raum.x + 1, raum.x + raum.w - 2); gy = zufall(raum.y + 1, raum.y + raum.h - 2);
-        ok = begehbar(ebene, gx, gy);
-      }
-      if (!ok) continue;
-      var gg = gegnerBasis((gx + 0.5) * KACHEL, (gy + 0.5) * KACHEL, arten[i], ebeneNr);
-      if (eliteNoch && arten[i] !== "spinne" && arten[i] !== "wicht") { eliteMachen(gg); eliteNoch = false; }      // Wache des Schluessels
+      var p = freiePlatz(ebene, raum, gegner); if (!p) continue;
+      var gg = gegnerBasis(p.x, p.y, arten[i], ebeneNr); gg.trupp = trupp; gg.heim = raum; gg.blick = Math.random() * 6.28;
+      haltungWaehlen(gg, raum.typ === "treppe" ? ["schlaeft"] : null);
+      if (eliteNoch && arten[i] !== "spinne" && arten[i] !== "wicht") { eliteMachen(gg); eliteNoch = false; gg.haltung = "steht"; gg.listig = false; }      // Wache des Schluessels
       gegner.push(gg);
     }
     if (raum.typ === "horde" && gegner.length > erste) gegner[gegner.length - 1].sichererTrank = true;
+  });
+  var art = [null, ["zombie", "skelett", "spinne"], ["skelett", "zombie", "bock"], ["schildtraeger", "bock", "skelett"], ["bock", "skelett", "pechbock"]][ebeneNr], st = [null, "schildtraeger", "skelett", "schildtraeger", "schildtraeger"][ebeneNr];
+  ebene.nischen.forEach(function (n, i) {                                     // in manchen Nischen steht eine Ruestung oder liegt einer; in einigen davon steckt noch Leben
+    n.art = ["statue", "leiche", "kerzen", "leer"][[0, 1, 0, 2, 3, 1, 0, 3][i % 8]];
+    if (n.art === "kerzen") moebel(ebene, "kerzen", n.x + 0.5 + n.rx * 0.2, n.y + 0.5 + n.ry * 0.2, 0, false);
+    if (n.art === "statue" && i < NISCHEN_LEBEN[ebeneNr] * 3 && i % 3 === 0) { var g = gegnerBasis((n.x + 0.5) * KACHEL, (n.y + 0.5) * KACHEL, st, ebeneNr); g.haltung = "statue"; g.listig = true; g.blick = Math.atan2(-n.ry, -n.rx); gegner.push(g); n.art = "besetzt"; }
+    else if (n.art === "leiche" && i < 6 && Math.random() < 0.5) { var q = gegnerBasis((n.x + 0.5) * KACHEL, (n.y + 0.5) * KACHEL, Math.random() < 0.6 ? "zombie" : "skelett", ebeneNr); q.haltung = "liegt"; q.listig = Math.random() < LIEGT_LISTIG; q.blick = Math.random() * 6.28; gegner.push(q); n.art = "besetzt"; }
+  });
+  var un = unholdStellen(ebene, ebeneNr); if (un) gegner.push(un);                       // unholde.js
+  for (var s = 0, v = 0; s < STREIFEN[ebeneNr] && v < 400; v++) {              // die durch die Gaenge gehen
+    var x = zufall(2, RASTER - 3), y = zufall(2, RASTER - 3); if (kachelAn(ebene, x, y) !== 1 || raumTypAn(ebene, x, y) || !ebene.weit || ebene.weit[y][x] < 16) continue;
+    var w = gegnerBasis((x + 0.5) * KACHEL, (y + 0.5) * KACHEL, art[zufall(0, art.length - 1)], ebeneNr); w.haltung = "wandert"; gegner.push(w); s++;
   }
   return gegner;
 }
+var NISCHEN_LEBEN = [0, 1, 1, 2, 2];          // Statuen, die keine sind, je Ebene
+var STREIFEN = [0, 2, 2, 3, 3];               // Streifen in den Gaengen je Ebene
 
-// Sichtkontakt: gerader Strahl, durch Fels blockiert (DDA ueber das Raster).
+// Sichtkontakt: gerader Strahl, durch Fels und geschlossene Tueren blockiert (ueber Tische sieht man hinweg).
 function sichtbar(ebene, x1, y1, x2, y2) {
   var dx = x2 - x1, dy = y2 - y1;
   var d = Math.sqrt(dx * dx + dy * dy);
@@ -94,7 +116,7 @@ function sichtbar(ebene, x1, y1, x2, y2) {
   var schritte = Math.ceil(d / (KACHEL / 2));
   for (var i = 1; i < schritte; i++) {
     var t = i / schritte;
-    if (!begehbar(ebene, Math.floor((x1 + dx * t) / KACHEL),
+    if (!blickFrei(ebene, Math.floor((x1 + dx * t) / KACHEL),
                             Math.floor((y1 + dy * t) / KACHEL))) return false;
   }
   return true;
@@ -103,9 +125,12 @@ function sichtbar(ebene, x1, y1, x2, y2) {
 // Schaden an einem Gegner inkl. Schadenszahl; Tod -> eventuell Heiltrank.
 // opt (optional): { durch: true } Zauber/Flaechen ignorieren das Schild; { bricht: true } schwere Schlaege zerbrechen es.
 function schadenGegner(g, schaden, z, opt) {
-  if (g.tot) return;
+  if (g.tot || g.unten) return;                                       // der Totengraeber unter der Erde (unholde.js)
+  if (g.art === "unhold" && (g.zustand === "idle" || g.zustand === "heim")) { g.zustand = "auftritt"; g.t = 0.9; g.gesagt = false; }
   if (g.art === "schildtraeger" && schildBlockt(g, z, opt)) return;   // Schild haelt (gegner2.js)
   if (g.benommen) schaden *= 2;                                       // Brecher nach dem Wandtreffer: doppelter Schaden
+  if (g.art !== "unhold" && (g.zustand === "idle" || g.zustand === "steigt")) { schaden *= SCHLAF_FAKTOR; if (g.haltung === "statue") g.war = "statue"; }       // er hat einen nicht kommen sehen
+  if (g.art !== "unhold" && g.art !== "ambros" && ahnungslos(g)) { var ue = g.zustand === "idle"; g.zustand = "jagd"; g.ohneSicht = 0; g.zuletztX = z.spieler.x; g.zuletztY = z.spieler.y; if (ue && g.trupp !== undefined) laerm(z, g.x, g.y, 210); }
   if (g.art === "ambros") {                       // Boss: erst nach dem Gespraech verwundbar, Stufen nicht ueberspringen
     if (g.sperre || !g.aktiv) return;
     schaden = Math.min(schaden, g.leben - g.mindest);
@@ -118,6 +143,8 @@ function schadenGegner(g, schaden, z, opt) {
     g.tot = true;
     z.toetungen++;
     if (g.boss) waechterTod(g, z);
+    if (g.art === "unhold") { unholdStirbt(g, z); return; }             // unholde.js
+    if (g.lohn) beuteFallen(z, g.x - 12, g.y + 10, g.lohn);            // aus einem besonderen Raum (orte.js)
     if (g.art === "beschwoerer") dienerZerfallen(g, z);                // Diener zerfallen mit ihm (gegner2.js)
     if (g.art === "wicht") wichtTod(g, z);                             // die anderen erschrecken (gegner3.js)
     g.hoehe = 0; muenzenVomGegner(z, g);                               // Kreuzer (haendler.js)
@@ -141,7 +168,7 @@ function playerTreffer(sp, schaden, z, angreifer) {
   z.blutMs = 320;                                  // roter Rand im Bild (gl_welt.js)
   if (sp.leben <= 0) {
     if (ilsesLicht(sp, z)) return true;
-    sp.leben = 0; z.tot = true; z.tode = (z.tode || 0) + 1;
+    sp.leben = 0; z.tot = true; z.tode = (z.tode || 0) + 1; var uh = unholdVon(z); z.erwischtVon = unholdWach(uh) ? uh.name : ""; if (unholdWach(uh) && UNHOLDE[uh.nr].id !== "abt") sprechen(uh.uart + "_lacht", { laut: 1 }); bossLacht(z);
   }
   return true;
 }
@@ -164,11 +191,11 @@ function bewegeGegner(g, ebene, dx, dy) {
 
 // Ein Simulationsschritt aller Gegner.
 function gegnerSchritt(z, ebene, dt) {
-  var sp = z.spieler;
+  var sp = z.spieler; vordereBestimmen(z);                              // wache.js: wer zuschlagen darf
   for (var i = 0; i < z.gegner.length; i++) {
     var g = z.gegner[i];
+    if (g.trefferBlink > 0) g.trefferBlink -= dt;                       // auch bei Toten, sonst liegen sie weiß da
     if (g.tot) continue;
-    if (g.trefferBlink > 0) g.trefferBlink -= dt;
     if (g.auftritt > 0) { g.auftritt -= dt; continue; }                 // steigt gerade aus dem Boden (boss.js rufen)
 
     // Rueckstoß (dritter Komboschlag) klingt ab
@@ -181,11 +208,15 @@ function gegnerSchritt(z, ebene, dt) {
 
     var dx = sp.x - g.x, dy = sp.y - g.y;
     var d = Math.sqrt(dx * dx + dy * dy);
-    var gegenSicht = d < SICHT && sichtbar(ebene, g.x, g.y, sp.x, sp.y);
-    if (gegenSicht && g.zustand === "idle") g.zustand = "jagd";
-    g.blick = Math.atan2(dy, dx);
-
+    if (g.art === "unhold") {                         // ihn haelt ein Schrei nur kurz auf, und dann lange nicht mehr
+      if (g.gebSperre > 0) { g.gebSperre -= dt; g.gebRem = 0; } else if (g.gebRem > 0) { g.gebRem = Math.min(g.gebRem, UNHOLD_TAUMEL); g.gebLief = true; } else if (g.gebLief) { g.gebLief = false; g.gebSperre = UNHOLD_TAUMEL_RUHE; }
+    }
     if (g.gebRem > 0) { g.gebRem -= dt; continue; }   // Bruellen/Heiligenlicht: Gegner erstarrt (klassen.js)
+    if (g.art === "unhold") { unholdSchritt(g, z, ebene, sp, d, dt); continue; }                  // unholde.js
+    if (g.art !== "ambros") { if (ahnungslos(g) ? wacheSchritt(g, z, ebene, sp, d, dt) : verliert(g, z, ebene, sp, d, dt)) continue; }      // wache.js
+    if (g.traege > 0) g.traege -= dt;                 // kommt erst langsam in Gang
+    g.blick = Math.atan2(dy, dx);
+    if (g.zustand === "jagd" && g.vorn === false && lauern(g, ebene, sp, d, dt)) continue;
     if (g.art === "zombie") { schrittZombie(g, z, ebene, sp, d, dt); if (g.boss) waechterSchritt(g, z, d, dt); }
     else if (g.art === "spinne") schrittSpinne(g, z, ebene, sp, d, dt);
     else if (g.art === "ambros") bossSchritt(g, z, ebene, sp, d, dt);
@@ -201,7 +232,7 @@ function gegnerSchritt(z, ebene, dt) {
 function schrittZombie(g, z, ebene, sp, d, dt) {
   if (g.zustand === "jagd") {
     if (d > 2) gehZu(g, ebene, sp.x, sp.y, dt, g.tempo);             // um Ecken herum (wege.js)
-    if (d < (g.reich || ZOMBIE_REICH) + sp.radius && sichtbar(ebene, g.x, g.y, sp.x, sp.y)) { g.zustand = "ank"; g.t = g.ankZeit || ZOMBIE_ANK; }
+    if (g.vorn !== false && d < (g.reich || ZOMBIE_REICH) + sp.radius && sichtbar(ebene, g.x, g.y, sp.x, sp.y)) { g.zustand = "ank"; g.t = g.ankZeit || ZOMBIE_ANK; }
   } else if (g.zustand === "ank") {
     g.t -= dt;
     if (g.t <= 0) {
@@ -222,7 +253,7 @@ function schussFrei(ebene, g, w, l) {
   for (var k = 0; k < 3; k++) {
     var ox = -s * seit[k], oy = c * seit[k];
     for (var t = 6; t <= l; t += 6)
-      if (!begehbar(ebene, Math.floor((g.x + ox + c * t) / KACHEL), Math.floor((g.y + oy + s * t) / KACHEL))) return false;
+      if (!blickFrei(ebene, Math.floor((g.x + ox + c * t) / KACHEL), Math.floor((g.y + oy + s * t) / KACHEL))) return false;
   }
   return true;
 }
@@ -267,7 +298,7 @@ function schrittSpinne(g, z, ebene, sp, d, dt) {
       return;
     }
     if (d > 4) gehZu(g, ebene, sp.x, sp.y, dt, g.tempo);
-    if (d < ZOMBIE_REICH * 0.8 && sichtbar(ebene, g.x, g.y, sp.x, sp.y)) {
+    if (g.vorn !== false && d < ZOMBIE_REICH * 0.8 && sichtbar(ebene, g.x, g.y, sp.x, sp.y)) {
       g.zustand = "ank"; g.t = SPINNE_ANK;
     }
   } else if (g.zustand === "ank") {

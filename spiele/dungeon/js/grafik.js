@@ -7,11 +7,11 @@ var ZOOM_DUNGEON = 2;        // Vergroesserung der Welt im Dungeon
 var ZOOM_DORF = 1.6;         // im Dorf etwas weiter weg, damit Haeuser ins Bild passen
 var ZOOM_KAMMER = 1.3;       // im Bosssaal weiter weg: der ganze Saal muss ins Bild (Angriffe lesbar)
 var ZOOM = ZOOM_DUNGEON;     // aktueller Wert (spiel.js stellt beim Phasenwechsel um)
-var LICHT_RADIUS = 220;      // Weltpixel um den Spieler herum
+var LICHT_RADIUS = 172;      // Weltpixel um den Spieler herum: Was weiter weg ist, sieht man nicht
 var NEBEL_ALPHA = 0.35;      // Helligkeit besuchter, aber nicht beleuchteter Felder
 // -----------------------------------------------------------------------
 
-function lichtRadius(sp) { return LICHT_RADIUS + (sp && sp.licht ? sp.licht : 0) + (sp && sp.lichtBonus ? sp.lichtBonus : 0); }   // lichtBonus: Fackelschein + Gegenstaende (fehlte zuvor)
+function lichtRadius(sp) { return (LICHT_RADIUS + (sp && sp.licht ? sp.licht : 0) + (sp && sp.lichtBonus ? sp.lichtBonus : 0)) * (sp && sp.blindT > 0 ? 1 - 0.62 * Math.min(1, sp.blindT * 1.5) : 1); }   // lichtBonus: Fackelschein + Gegenstaende (fehlte zuvor)
 
 function neuerNebel() {
   var f = [];
@@ -73,25 +73,23 @@ function zeichneAnkkuendigung(ctx, camX, camY, g) {
 
 // Fackel an einer Mauerkachel, die einen Boden unter sich hat (deterministisch).
 function fackelAn(ebene, gx, gy) {
-  return kachelAn(ebene, gx, gy) === 0 && begehbar(ebene, gx, gy + 1) &&
-         rausch(gx, gy, 9) > 0.8 && (gx % 3 !== 0);
+  return kachelAn(ebene, gx, gy) === 0 && keinFels(ebene, gx, gy + 1) && kachelAn(ebene, gx, gy + 1) !== TUER &&
+         rausch(gx, gy, 9) > (raumTypAn(ebene, gx, gy + 1) ? 0.84 : 0.92) && (gx % 3 !== 0);
 }
 
 function kachelZeichnen(ctx, ebene, gx, gy, camX, camY, alpha) {
   var k = ebene.feld[gy][gx];
-  if (ebene.geheim && !ebene.geheim.innen) {                       // Geheimraum: von aussen unsichtbar (kammer.js)
-    var gr = ebene.geheim.rahmen;
-    if ((gx + 1) * KACHEL > gr.x0 && gx * KACHEL < gr.x1 && (gy + 1) * KACHEL > gr.y0 && gy * KACHEL < gr.y1) return;
-  }
-  var info = { gx: gx, gy: gy, ebene: ebene.ebenenNr, flaeche: k === 0 && begehbar(ebene, gx, gy + 1), typ: raumTypAn(ebene, gx, gy), gesperrt: k === 2 && treppeGesperrt(ebene) };
+  if (ebene.geheim && !ebene.geheim.innen && kachelVerborgen(ebene, gx, gy)) return;      // verborgene Raeume: von aussen unsichtbar (kammer.js)
+  var info = { gx: gx, gy: gy, ebene: ebene.ebenenNr, flaeche: k === 0 && keinFels(ebene, gx, gy + 1), typ: raumTypAn(ebene, gx, gy), gesperrt: k === 2 && treppeGesperrt(ebene) };
   var sx = gx * KACHEL - camX, sy = gy * KACHEL - camY;
   ctx.save();
   ctx.globalAlpha = alpha;
+  if (k === 0 && ebene.regalFeld && ebene.regalFeld[gy * RASTER + gx]) { regalZeichnen(ctx, sx, sy, gx, gy, keinFels(ebene, gx, gy + 1)); ctx.restore(); return; }      // ortebild.js
   if (k === TUER) {                                                 // Tuer: Durchgang N-S oder O-W, Pfosten an der Wandseite
-    info.nordSued = begehbar(ebene, gx, gy - 1) && begehbar(ebene, gx, gy + 1);
-    info.wandL = !begehbar(ebene, gx - 1, gy); info.wandR = !begehbar(ebene, gx + 1, gy);
-    info.wandO = !begehbar(ebene, gx, gy - 1); info.wandU = !begehbar(ebene, gx, gy + 1);
-    SPRITES.boden.zeichnen(ctx, sx, sy, info); SPRITES.tuer.zeichnen(ctx, sx, sy, info);
+    info.nordSued = keinFels(ebene, gx, gy - 1) && keinFels(ebene, gx, gy + 1); info.tuer = tuerAn(ebene, gx, gy);
+    info.wandL = !keinFels(ebene, gx - 1, gy); info.wandR = !keinFels(ebene, gx + 1, gy);
+    info.wandO = !keinFels(ebene, gx, gy - 1); info.wandU = !keinFels(ebene, gx, gy + 1);
+    SPRITES.boden.zeichnen(ctx, sx, sy, info); SPRITES.tuer.zeichnen(ctx, sx, sy, info); tuerfluegelZeichnen(ctx, sx, sy, info);
   }
   else if (k === 0) SPRITES.wand.zeichnen(ctx, sx, sy, info);
   else if (k === 2) SPRITES.treppe.zeichnen(ctx, sx, sy, info);
@@ -139,7 +137,10 @@ function zeichne(ctx, breite, hoehe, ebene, sp, nebel, z) {
     for (gx = gx0; gx <= gx1; gx++)
       if (gx >= 0 && gy >= 0 && gx < RASTER && gy < RASTER) kachelZeichnen(ctx, ebene, gx, gy, camX, camY, 1);
 
+  spurenZeichnen(ctx, ebene, camX, camY);               // ortebild.js
   var ents = [];                                       // alles mit Tiefe: nach y sortiert zeichnen
+  for (var mo = 0; ebene.moebel && mo < ebene.moebel.length; mo++) ents.push({ y: ebene.moebel[mo].y * KACHEL + (MOEBEL_FLACH[ebene.moebel[mo].art] ? -14 : 8), f: moebelZeichnen, a: ebene.moebel[mo] });
+  for (var le = 0; ebene.leichen && le < ebene.leichen.length; le++) ents.push({ y: ebene.leichen[le].y * KACHEL - (ebene.leichen[le].pose === "bett" ? -9 : 6), f: leicheZeichnen, a: ebene.leichen[le] });
   if (z) {
     for (var i = 0; i < z.gegner.length; i++) {
       var g = z.gegner[i];
@@ -179,6 +180,7 @@ function zeichne(ctx, breite, hoehe, ebene, sp, nebel, z) {
   ctx.fillStyle = wg; ctx.fillRect(0, 0, sb, sh);
   ctx.restore();
 
+  if (z) augenZeichnen(ctx, z, sp, camX, camY, LR);
   // 3) Fackeln leuchten auch aus dem Nebel heraus (nur bereits gesehene Kacheln).
   var pal = palette(ebene.ebenenNr);
   for (gy = gy0; gy <= gy1; gy++) {
@@ -197,13 +199,13 @@ function zeichne(ctx, breite, hoehe, ebene, sp, nebel, z) {
 function gegnerZeichnen(ctx, g, camX, camY) {
   if (g.art === "ambros") { bossZeichnen(ctx, g, camX, camY); return; }
   if (g.boss) { waechterZeichnen(ctx, g, camX, camY); return; }
-  var spr = SPRITES[g.art] || SPRITES.skelett;            // zombie, spinne, skelett, schildtraeger, brecher, beschwoerer
+  var spr0 = SPRITES[g.art] || SPRITES.skelett, spr = { zeichnen: function (c, x, y, q) { inHaltung(c, q, x, y, function (a, b) { spr0.zeichnen(c, a, b, q); }); } };            // zombie, spinne, skelett, schildtraeger, brecher, beschwoerer; Haltung: ortebild.js
   if (g.elite) {                                       // Elite (raeume.js): groesser, rotes Leuchten
     var ex = g.x - camX, ey = g.y - camY;
     glut(ctx, ex, ey - 14, 46, "255,70,50", 0.35 + Math.sin(ANIM * 5) * 0.08);
     ctx.save(); ctx.translate(ex, ey); ctx.scale(1.22, 1.22); spr.zeichnen(ctx, 0, 0, g); ctx.restore();
   } else spr.zeichnen(ctx, g.x - camX, g.y - camY, g);
-  if (g.leben < g.lebenMax) {                          // Lebensbalken nur nach Treffern
+  if (g.leben < g.lebenMax && g.art !== "unhold") {    // Lebensbalken nur nach Treffern; Unholde haben ihre Leiste oben
     var bx = g.x - camX - 11, by = g.y - camY - 44;
     rc(ctx, bx - 1, by - 1, 24, 5, "rgba(0,0,0,0.7)");
     rc(ctx, bx, by, 22 * Math.max(0, g.leben / g.lebenMax), 3, "#c0392b");
@@ -211,7 +213,8 @@ function gegnerZeichnen(ctx, g, camX, camY) {
 }
 function fundZeichnen(ctx, f, camX, camY) {
   if (raumFundZeichnen(ctx, f, camX, camY)) return;     // Schluessel, Truhe, Altar (raeume.js)
-  if (f.art === "aufgabe") aufgabeZeichnen(ctx, f, camX, camY);
+  if (f.art === "ort") ortFundZeichnen(ctx, f, camX, camY);      // ortebild.js
+  else if (f.art === "aufgabe") aufgabeZeichnen(ctx, f, camX, camY);
   else if (f.art === "ambros" && f.flucht) bossZeichnen(ctx, { x: f.x, y: f.y, stufe: Math.min(3, f.stufe), verfall: f.stufe, flucht: true, pause: 0, trefferBlink: 0, verwandelT: 0 }, camX, camY);
   else if (f.art === "ambros") begegnungZeichnen(ctx, f, camX, camY);
   else if (f.art === "zauber") zauberBuchZeichnen(ctx, f, camX, camY);

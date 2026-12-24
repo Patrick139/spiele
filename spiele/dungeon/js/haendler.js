@@ -78,9 +78,9 @@ function auslageNeu(z) {
 }
 function waren(z) {
   var l = [
-    { id: "trank", name: "Heiltrank", bild: "trank", preis: preis(PREIS_TRANK), text: "Kommt an den Gurt und lässt sich überall trinken. " + z.gurt + " von " + gurtMax() + " Plätzen sind belegt.", aus: z.gurt >= gurtMax() ? "Der Gurt ist voll." : "" },
-    { id: "wachs", name: "Geweihtes Wachs", bild: "kerze", preis: preis(PREIS_WACHS), text: "Leuchtet dir beim nächsten Abstieg weiter ins Dunkel.", aus: z.wachs ? "Du hast schon eines dabei." : "" },
-    { id: "wein", name: "Gewürzwein", bild: "wein", preis: preis(PREIS_WEIN), text: "Macht dich für den nächsten Abstieg widerstandsfähiger: 3 Leben mehr.", aus: z.wein ? "Du hast schon einen getrunken." : "" }];
+    { id: "trank", name: "Heiltrank", bild: "trank", preis: preis(PREIS_TRANK), text: "Kommt an den Gurt. " + z.gurt + " von " + gurtMax() + " Plätzen sind voll.", aus: z.gurt >= gurtMax() ? "Der Gurt ist voll." : "" },
+    { id: "wachs", name: "Geweihtes Wachs", bild: "kerze", preis: preis(PREIS_WACHS), text: "Beim nächsten Abstieg siehst du weiter.", aus: z.wachs ? "Du hast schon welches dabei." : "" },
+    { id: "wein", name: "Gewürzwein", bild: "wein", preis: preis(PREIS_WEIN), text: "3 Leben mehr, für den nächsten Abstieg.", aus: z.wein ? "Du hast schon einen getrunken." : "" }];
   (z.auslage || []).forEach(function (it, i) { l.push({ id: "stueck" + i, idx: i, item: it, name: it.name, preis: preis(stueckPreis(it)) }); });
   return l;
 }

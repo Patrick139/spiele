@@ -12,7 +12,7 @@ function fxNeu(z, o) { o.t = 0; if (!z.fx) z.fx = []; z.fx.push(o); return o; }
 // Rueckgabe { ex, ey, getroffen:[g...] }. Die Treffer richtet der Aufrufer an.
 function strahlLinie(z, x, y, w, len, breite) {
   var c = Math.cos(w), s = Math.sin(w), l = 0, ebene = z.ebene;
-  while (l < len && begehbar(ebene, Math.floor((x + c * (l + 6)) / KACHEL), Math.floor((y + s * (l + 6)) / KACHEL))) l += 6;
+  while (l < len && blickFrei(ebene, Math.floor((x + c * (l + 6)) / KACHEL), Math.floor((y + s * (l + 6)) / KACHEL))) l += 6;
   var ex = x + c * l, ey = y + s * l, treffer = [];
   for (var i = 0; i < z.gegner.length; i++) {
     var g = z.gegner[i];
