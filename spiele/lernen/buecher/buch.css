@@ -23,7 +23,8 @@
 #rgMampfi { width: 84px; } #regal h2 { font-size: clamp(25px, 7vw, 36px); }
 .rg-buecher { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; width: 100%; max-width: 440px; }
 @media (min-width: 700px) and (orientation: portrait) { .rg-buecher { max-width: 640px; gap: 28px 34px; } .rg-info { font-size: 19px; } }
-@media (min-width: 700px) and (orientation: landscape) { .rg-buecher { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 980px; } }
+@media (min-width: 700px) and (orientation: landscape) { .rg-buecher { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 700px; } }
+@media (min-width: 1100px) and (orientation: landscape) { .rg-buecher { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 1220px; } }      /* sechs Bücher nebeneinander, ohne Rollen */
 .rg-buch { position: relative; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform .12s; }
 .rg-buch:active { transform: translateY(4px) scale(.98); }
 .rg-buch .blatt { display: block; height: auto; aspect-ratio: 105 / 142; border-radius: 6px 16px 16px 6px; overflow: hidden; box-shadow: inset 9px 0 0 rgba(0, 0, 0, .10), 0 8px 0 rgba(120, 80, 20, .16), 0 14px 22px rgba(120, 80, 20, .20); }
@@ -152,6 +153,12 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 .bild.los .a-kick { transform-origin: 50% 50%; animation: bKick .7s cubic-bezier(.2, .7, .4, 1) 1; } @keyframes bKick { 0% { transform: translate(-62px, 52px) rotate(-420deg); } }
 .bild.los .a-ruelps { animation: bRuelps .8s ease-out 1; } @keyframes bRuelps { 20% { transform: scale(1.12, .88); } 45% { transform: scale(.95, 1.07); } 65% { transform: scale(1.03, .97); } }
 .bild.los .a-guck { animation: bGuck .7s ease-in-out 2; } @keyframes bGuck { 30%, 45% { transform: translateX(-5px); } 70%, 85% { transform: translateX(5px); } }
+.bild.los .a-saegen { animation: bSaegen .26s ease-in-out 7; } @keyframes bSaegen { 50% { transform: translate(17px, 5px); } }
+.bild.los .a-start { transform-origin: 50% 100%; animation: bStart 1.8s cubic-bezier(.55, 0, .7, 1) 1; } @keyframes bStart { 0% { transform: translateY(112px); } 8% { transform: translate(-3px, 112px); } 16% { transform: translate(3px, 111px); } 24% { transform: translate(-3px, 109px); } 32% { transform: translate(3px, 105px); } 40% { transform: translate(-2px, 98px); } }
+.bild.los .a-roll { animation: bRoll 1.15s cubic-bezier(.2, .7, .4, 1) 1; } @keyframes bRoll { 0% { transform: translateX(-190px); } }
+.bild.los .a-flug { transform-origin: 50% 50%; animation: bFlug 1.2s ease-out 1; } @keyframes bFlug { 0% { transform: translate(-190px, 108px) rotate(-24deg); } 60% { transform: translate(-56px, -16px) rotate(-8deg); } }
+.bild.los .a-wirbel { transform-origin: 50% 50%; animation: bWirbel .62s ease-in-out 3; } @keyframes bWirbel { to { transform: rotate(360deg); } }
+.bild.los svg .a-pipe { transform-box: view-box; transform-origin: 200px 104px; animation: bPipe .95s ease-in-out 2; } @keyframes bPipe { 50% { transform: rotate(-88deg); } }       /* rollt in der Halfpipe hinüber und zurück */
 @media (prefers-reduced-motion: reduce) { .weg-klappen, .her-klappen { animation-duration: .01s; } .bild.los svg [class^="a-"] { animation-iteration-count: 1; } }
 
 /* ---- Drucken ---- */
