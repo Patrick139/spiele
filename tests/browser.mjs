@@ -359,6 +359,11 @@ const ANSPIELEN = {
       const f = () => { const i = B.blatt.querySelectorAll(".bs-text .w i"), l = [...i].find(x => x.nextElementSibling); return getComputedStyle(l).color + getComputedStyle(l.nextElementSibling).color; }, ohne = f(); document.getElementById("buSilben").click(); if (f() === ohne) aus.push("Silben werden nicht gefärbt"); document.getElementById("buSilben").click(); if (f() !== ohne) aus.push("Silbenfarben gehen nicht mehr weg");
       document.getElementById("buRegal").click(); if (!/Seite 5$/.test(document.querySelector('[data-buch="drache"] .rg-info').textContent)) aus.push("Lesezeichen fehlt im Regal"); return aus; });
     buch.forEach(t => pruefe(false, wo + ": Bücher: " + t));
+    // Knopf |◀ oben: von überall auf die erste Seite (auch mit der Taste Pos1), dort ist er weg; das Lesezeichen wandert mit
+    const anfang = await seite.evaluate(() => { const B = window.BUCH, k = document.getElementById("buAnfang"), aus = [], da = () => getComputedStyle(k).visibility === "visible", taste = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Home" }));
+      for (const [nr, los] of [[2, () => k.click()], [9, () => k.click()], [15, () => k.click()], [6, taste]]) { B.oeffne("drache", nr); if (!da()) aus.push("Knopf fehlt auf Seite " + nr); los(); if (B.nr !== 1 || da()) aus.push("von Seite " + nr + " führt er auf Seite " + B.nr + (da() ? " und bleibt stehen" : "")); }
+      B.halt(); B.regal(); if (/Seite/.test(document.querySelector('[data-buch="drache"] .rg-info').textContent)) aus.push("altes Lesezeichen bleibt im Regal"); return aus; });
+    anfang.forEach(t => pruefe(false, wo + ": Bücher, zur ersten Seite: " + t));
     // Planeten: Musik beginnt in der Kommandozentrale, läuft beim Umblättern weiter, lässt sich abschalten und schweigt auf den anderen Seiten und im Regal; jeder Planet auf der Karte sagt, wie er heißt
     const planeten = await seite.evaluate(async () => { const B = window.BUCH, M = window.MUSIK, aus = [], warte = ms => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, ms)));
       B.sperre = 0; B.oeffne("planeten", 4); if (M.name || M.lauf) aus.push("Musik spielt schon auf Seite 4"); B.zu(5); const lauf = M.lauf; if (M.name !== "karte" || !lauf || !(lauf.achtel > 0)) aus.push("auf Seite 5 spielt keine Musik"); B.zu(6); if (M.lauf !== lauf) aus.push("Musik beginnt beim Umblättern von vorn");
@@ -379,6 +384,13 @@ const ANSPIELEN = {
         for (const b of window.BUECHER) { B.oeffne(b.id, 3); for (const l of B.SPRACHEN) { B.setzeSprache(l); for (let nr = 3; nr <= 14; nr++) { B.zu(nr, true); const r = q => B.blatt.querySelector(q).getBoundingClientRect(), t = r(".bs-text"); if (t.top < r(".bild").bottom - 1 || t.bottom > r(".bs-nr").top + 1) aus.push(b.id + " (" + l + "), Seite " + nr); } } B.halt(); }
         B.setzeSprache("de"); B.regal(); return aus; });
       pruefe(!eng.length, wo + ": Bücher bei " + width + " x " + height + ": Text stößt an Bild oder Seitenzahl: " + eng.slice(0, 4).join(", ") + (eng.length > 4 ? " und " + (eng.length - 4) + " weitere" : ""));
+    }
+    // Die Knöpfe oben im Buch stehen in einer Zeile nebeneinander, auch am schmalen Handy und quer
+    for (const [width, height] of gross.width > 600 ? [[320, 568], [344, 882], [360, 640], [412, 915], [844, 390]] : []) {
+      await seite.setViewportSize({ width, height });
+      const passt = await seite.evaluate(() => { const B = window.BUCH; B.sperre = 0; B.oeffne("drache", 8); const t = [...document.querySelectorAll("#buch .leiste > :not(.bu-fort)")].map(e => e.getBoundingClientRect()); B.halt(); B.regal();
+        return t.every((r, i) => r.right <= innerWidth && r.width >= 40 && (!i || (r.left >= t[i - 1].right + 2 && Math.abs(r.top + r.bottom - t[0].top - t[0].bottom) < 8))); });
+      pruefe(passt, wo + ": Bücher bei " + width + " x " + height + ": Die Knöpfe oben stehen nicht in einer Zeile");
     }
     await seite.setViewportSize(gross);
     // Sprachen: im Regal umschalten, jede Seite jedes Buchs auf Englisch und Koreanisch messen, mitten im Buch dieselbe Seite wechseln, vorlesen, Rätsel, eine echte Aufnahme abspielen
