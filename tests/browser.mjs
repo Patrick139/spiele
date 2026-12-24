@@ -367,6 +367,16 @@ const ANSPIELEN = {
     // Mars: auf Seite 4 dieselbe Musik wie bei der Sternenkarte, in den Eishöhlen (9 und 12) eine andere, sonst Stille
     const mars = await seite.evaluate(() => { const B = window.BUCH, M = window.MUSIK, da = []; B.sperre = 0; B.oeffne("mars", 3); for (let nr = 3; nr <= 14; nr++) { B.zu(nr); da.push((M.name || "-") + (M.name && !(M.lauf && M.lauf.achtel > 0) ? " (spielt nicht)" : "")); } B.halt(); B.regal(); return da.join(" ") + (M.name || M.lauf ? ", im Regal läuft sie weiter" : ""); });
     pruefe(mars === "- karte - - - - eis - - eis - -", wo + ": Bücher, Mars: Musik auf den Seiten 3 bis 14: " + mars);
+    // Tablet hochkant und fast quadratische Fenster: Fünf Zeilen passen zwischen Bild und Seitenzahl (einmal messen, beim breiten Bildschirm)
+    const gross = seite.viewportSize();
+    for (const [width, height] of gross.width > 600 ? [[768, 1024], [820, 1180], [760, 820]] : []) {
+      await seite.setViewportSize({ width, height });
+      const eng = await seite.evaluate(() => { const B = window.BUCH, aus = []; B.sperre = 0;
+        for (const b of window.BUECHER) { B.oeffne(b.id, 3); for (const l of B.SPRACHEN) { B.setzeSprache(l); for (let nr = 3; nr <= 14; nr++) { B.zu(nr, true); const r = q => B.blatt.querySelector(q).getBoundingClientRect(), t = r(".bs-text"); if (t.top < r(".bild").bottom - 1 || t.bottom > r(".bs-nr").top + 1) aus.push(b.id + " (" + l + "), Seite " + nr); } } B.halt(); }
+        B.setzeSprache("de"); B.regal(); return aus; });
+      pruefe(!eng.length, wo + ": Bücher bei " + width + " x " + height + ": Text stößt an Bild oder Seitenzahl: " + eng.slice(0, 4).join(", ") + (eng.length > 4 ? " und " + (eng.length - 4) + " weitere" : ""));
+    }
+    await seite.setViewportSize(gross);
     // Sprachen: im Regal umschalten, jede Seite jedes Buchs auf Englisch und Koreanisch messen, mitten im Buch dieselbe Seite wechseln, vorlesen, Rätsel, eine echte Aufnahme abspielen
     const sprachen = await seite.evaluate(async () => {
       const B = window.BUCH, S = window.STIMME, aus = [], warte = ms => new Promise(ok => setTimeout(ok, ms)), flagge = l => document.querySelector('#buch [data-buchspr="' + l + '"]').click(), text = () => B.blatt.querySelector(".bs-text").textContent, echt = S.spiele;
