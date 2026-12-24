@@ -2,9 +2,12 @@
 // Aufbau eines Buchs (drache.js, schule.js …), eingetragen mit BUECHER.push({ … }):
 //   id          Kennung, nie ändern (daran hängen Lesezeichen und Sterne)
 //   titel       zwei Zeilen fürs Titelbild; farbe, farbe2: Einband
-//   bild()      Titelbild; jedes Bild ist SVG-Text, 400 x 320 (Zeichenkasten: figuren.js, tiere.js, dinge.js, weltraum.js, park.js)
+//   bild()      Titelbild; jedes Bild ist SVG-Text, 400 x 320 (Zeichenkasten: figuren.js, tiere.js, dinge.js, weltraum.js, park.js, kosmos.js)
 //   woerter     sechs Wörter [Deutsch, Englisch, Koreanisch, kleines Bild (120 x 120)], sie stehen vorne im Buch
-//   seiten      zwölf Seiten { de: [Zeilen], en: [Zeilen], ko: [Zeilen], bild(), ton }; ton: Geräusch beim Antippen des Bilds (klang.js)
+//   seiten      zwölf Seiten { de: [Zeilen], en: [Zeilen], ko: [Zeilen], bild(), ton, musik }; ton: Geräusch beim Antippen des Bilds (klang.js).
+//               Mehrere Geräusche mit | getrennt ("landung|knack|klapper") heißt: Das Bild macht bei jedem Antippen etwas anderes, dann wieder von vorn.
+//               Welche Figur sich wann bewegt, steht im Bild (Klassen wie "a-huepf||a-dreh", siehe figuren.js). musik: leise Musik, solange die Seite offen ist (musik.js)
+//   namen       (nur, wenn im Bild einzelne Dinge antippbar sind) { kennung: "Deutsch|Englisch|Koreanisch" }; im Bild tragen sie data-name und die Klasse ding
 //   raetsel     drei Fragen { seite: zum Nachschauen (1 bis 12), de, en, ko: [Frage, richtige Antwort, falsch, falsch] }; malen: Aufgabe für die Rückseite im Druck
 // Jeder Text steht in allen Sprachen (SPRACHEN). Bindestriche im deutschen und englischen Text sind Silbengrenzen; im Koreanischen ist jedes Schriftzeichen eine Silbe,
 // dort kennzeichnet * ein Lautwort (im Deutschen und Englischen sind das die Wörter in Großbuchstaben).
@@ -28,10 +31,10 @@ var BUCH = {
   // sag: was gesprochen wird (leer = nur das Geräusch); fehlt es, wird das Wort selbst gesagt. nurLaut: nur, wenn das Wort als Lautwort dasteht („im Tor“ ist kein Ausruf).
   LAUTE: {
     de: { bum: { ton: "bumm", sag: "Bumm" }, plumps: { ton: "plumps" }, knack: { ton: "knack" }, hicks: { ton: "hicks" }, boing: { ton: "boing" }, platsch: { ton: "platsch" }, haps: { ton: "haps" },
-      mampf: { ton: "mampf" }, "rülps": { ton: "ruelps" }, tor: { ton: "tor", nurLaut: true }, hui: { ton: "huii", sag: "Hui" }, ih: { ton: "schreck", sag: "Ih" }, chr: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "" }, mh: { ton: "mmm", sag: "" }, pft: { ton: "pfff", sag: "" }, ritsch: { ton: "saege" }, wusch: { ton: "rakete" }, hop: { ton: "hopp" } },
-    en: { bom: { ton: "bumm" }, bump: { ton: "plumps" }, crack: { ton: "knack" }, hic: { ton: "hicks" }, boing: { ton: "boing" }, splash: { ton: "platsch" }, gulp: { ton: "haps" }, munch: { ton: "mampf" }, burp: { ton: "ruelps" }, goal: { ton: "tor", nurLaut: true },
+      mampf: { ton: "mampf" }, "rülps": { ton: "ruelps" }, piep: { ton: "knopf" }, pling: { ton: "toast" }, klick: { ton: "klick" }, schleck: { ton: "schleck" }, tor: { ton: "tor", nurLaut: true }, hui: { ton: "huii", sag: "Hui" }, ih: { ton: "schreck", sag: "Ih" }, chr: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "" }, mh: { ton: "mmm", sag: "" }, pft: { ton: "pfff", sag: "" }, ritsch: { ton: "saege" }, wusch: { ton: "rakete" }, hop: { ton: "hopp" } },
+    en: { bom: { ton: "bumm" }, bump: { ton: "plumps" }, crack: { ton: "knack" }, hic: { ton: "hicks" }, boing: { ton: "boing" }, splash: { ton: "platsch" }, gulp: { ton: "haps" }, munch: { ton: "mampf" }, burp: { ton: "ruelps" }, bep: { ton: "knopf", sag: "Beep" }, ping: { ton: "toast" }, click: { ton: "klick" }, slurp: { ton: "schleck" }, goal: { ton: "tor", nurLaut: true },
       whe: { ton: "huii", sag: "Whee" }, ek: { ton: "schreck", sag: "Eek" }, z: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "", nurLaut: true }, pft: { ton: "pfff", sag: "" }, scratch: { ton: "saege" }, whosh: { ton: "rakete", sag: "Whoosh" }, hop: { ton: "hopp", nurLaut: true } },
-    ko: { "쿵": { ton: "bumm" }, "뻥": { ton: "bumm" }, "꽈당": { ton: "plumps" }, "빠직": { ton: "knack" }, "똑": { ton: "klopf" }, "딸꾹": { ton: "hicks" }, "깡충": { ton: "boing" }, "풍덩": { ton: "platsch" }, "꿀꺽": { ton: "haps" }, "냠냠": { ton: "mampf" }, "꺼억": { ton: "ruelps" }, "골": { ton: "tor" },
+    ko: { "쿵": { ton: "bumm" }, "뻥": { ton: "bumm" }, "꽈당": { ton: "plumps" }, "빠직": { ton: "knack" }, "똑": { ton: "klopf" }, "딸꾹": { ton: "hicks" }, "깡충": { ton: "boing" }, "풍덩": { ton: "platsch" }, "꿀꺽": { ton: "haps" }, "냠냠": { ton: "mampf" }, "꺼억": { ton: "ruelps" }, "삐": { ton: "knopf" }, "띵": { ton: "toast" }, "찰칵": { ton: "klick" }, "할짝": { ton: "schleck" }, "골": { ton: "tor" },
       "슝": { ton: "huii" }, "슈웅": { ton: "huii" }, "앗": { ton: "schreck" }, "드르렁": { ton: "schnarch" }, "쿨쿨": { ton: "schnarch" }, "음": { ton: "mmm" }, "푸슈슈": { ton: "pfff" }, "쾅": { ton: "bumm" }, "쓱싹": { ton: "saege" }, "철퍽": { ton: "platsch" }, "슈우웅": { ton: "rakete" }, "폴짝": { ton: "hopp" } }
   },
   LESUNG: { "ㅁ을": "미음을", "1학년이에요": "일 학년이에요" },                      // so spricht man es; geschrieben steht es anders
@@ -39,7 +42,7 @@ var BUCH = {
   el: function (id) { return document.getElementById(id); },
   stand: function () { return LERNEN.lies("buecher", {}); },
   merke: function (id, was) { var st = this.stand(), x; st[id] = st[id] || { n: 0, s: 1 }; for (x in was) st[id][x] = was[x]; LERNEN.schreib("buecher", st); },
-  wahl: function () { return LERNEN.lies("buecher_wahl", { silben: false, getippt: false, sprache: "" }); },
+  wahl: function () { return LERNEN.lies("buecher_wahl", { silben: false, getippt: false, sprache: "", musik: true }); },
   setzeWahl: function (k, v) { var w = this.wahl(); w[k] = v; LERNEN.schreib("buecher_wahl", w); },
   buch: function (id) { return BUECHER.filter(function (b) { return b.id === id; })[0] || null; },
   klang: function (name) { var s = KLANG[name] ? KLANG : TOENE; if (s[name]) s[name](); },
@@ -84,7 +87,12 @@ var BUCH = {
     return { text: text, ab: ab, ton: ton };
   },
   // Spricht in der Sprache der Bücher. Koreanisch kommt aus Aufnahmen: Der Dateiname ist aus dem Text gerechnet, eine Liste ist deshalb nicht nötig
-  sprich: function (text, beiWort) { return this.spr === "ko" ? STIMME.spiele(this.tonDatei(text), text, "ko", beiWort) : STIMME.sag(text, this.spr, beiWort); },
+  sprich: function (text, beiWort) {
+    var nr = ++this.sprechNr, self = this, p = this.spr === "ko" ? STIMME.spiele(this.tonDatei(text), text, "ko", beiWort) : STIMME.sag(text, this.spr, beiWort);
+    MUSIK.leiser(true); p.then(function () { if (nr === self.sprechNr) MUSIK.leiser(false); });              // die Musik tritt zurück, solange gesprochen wird
+    return p;
+  },
+  sprechNr: 0,
   tonDatei: function (text) { return "buecher/ton/" + this.kennung(text) + ".mp3"; },
   kennung: function (text) { var h = 2166136261; for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("0000000" + h.toString(16)).slice(-8); },
   // Die Aufnahmen einer Seite holen, sobald sie einen Augenblick offen ist; dann kommt der Ton beim Antippen ohne Wartezeit (sw.js behält sie, auch für später ohne Internet)
@@ -97,6 +105,7 @@ var BUCH = {
   holen: function () {
     var self = this, texte = {};
     this.teile().forEach(function (s) { texte[self.sprechtext(s).text] = 1; s.forEach(function (w) { texte[w.sag] = 1; }); });
+    Array.prototype.forEach.call(this.blatt.querySelectorAll(".ding"), function (d) { texte[self.dingName(d)] = 1; });
     Object.keys(texte).filter(Boolean).forEach(function (t) { var d = self.tonDatei(t); if (self.geholt[d]) return; self.geholt[d] = true; fetch(d).catch(function () { self.geholt[d] = false; }); });
   },
   // Alle koreanischen Texte, die gesprochen werden können (für werkzeug/ton_buecher.py und tests/pruefe.mjs)
@@ -108,6 +117,7 @@ var BUCH = {
     BUECHER.forEach(function (b) {
       nimm(b.titel.ko); b.woerter.forEach(function (x) { nimm([x[2]]); }); b.seiten.forEach(function (s) { nimm(s.ko); });
       b.raetsel.forEach(function (q) { q.ko.forEach(function (z) { nimm([z]); aus[self.ohneStriche(z)] = 1; }); });
+      Object.keys(b.namen || {}).forEach(function (x) { aus[b.namen[x].split("|")[2]] = 1; });
     });
     this.TEXTE.ko.lob.concat(this.TEXTE.ko.gruss).forEach(function (z) { aus[z] = 1; });
     return Object.keys(aus).filter(Boolean).map(function (x) { return { id: self.kennung(x), ko: x }; });
@@ -117,7 +127,7 @@ var BUCH = {
   svg: function (inhalt, blick) { return '<svg viewBox="' + (blick || "0 0 400 320") + '" preserveAspectRatio="xMidYMid ' + (blick ? "meet" : "slice") + '" aria-hidden="true">' + inhalt + "</svg>"; },
   // druck: true = Druckbogen, "regal" = Titelbild im Regal (Wörter nicht antippbar); spr: Sprache, sonst die eingestellte
   seite: function (b, nr, druck, spr) {
-    var self = this, h = "", s, i, auf, zeile;
+    var self = this, h = "", s, i, auf, zeile, zuege;
     spr = spr || this.spr; i = this.SPRACHEN.indexOf(spr); FIGUREN.spr = spr;
     auf = function (art, stil) { return '<div class="bs ' + art + " " + spr + '" lang="' + spr + '"' + (stil ? ' style="--f:' + b.farbe + ";--f2:" + b.farbe2 + '"' : "") + ">"; };
     zeile = function (z) { return self.zeileHtml(z, spr); };
@@ -129,7 +139,8 @@ var BUCH = {
         (druck || name ? '<div class="bw-name">' + this.t("gehoert", 0, spr) + " <b>" + (name ? self.sicher(name) : "") + "</b></div>" : "<div></div>") + '<div class="bs-nr">2</div></div>';
     } else if (nr >= this.ERSTE && nr < this.RAETSEL) {
       s = b.seiten[nr - this.ERSTE];
-      h = auf("bs-szene") + '<div class="bild" data-ton="' + (s.ton || "tipp") + '">' + this.svg(s.bild()) + '</div><div class="bs-text">' + s[spr].map(function (z) { return "<p>" + zeile(z) + "</p>"; }).join("") + '</div><div class="bs-nr">' + nr + "</div></div>";
+      zuege = (s.ton || "").split("|").length;
+      h = auf("bs-szene") + '<div class="bild" data-ton="' + (s.ton || "tipp") + '">' + this.svg(s.bild()) + (druck ? "" : (zuege > 1 ? '<span class="bild-zuege">' + new Array(zuege + 1).join("<i></i>") + "</span>" : "") + (s.musik ? '<button class="bild-musik" aria-label="Musik" aria-pressed="' + (this.wahl().musik !== false) + '">🎵</button>' : "")) + '</div><div class="bs-text">' + s[spr].map(function (z) { return "<p>" + zeile(z) + "</p>"; }).join("") + '</div><div class="bs-nr">' + nr + "</div></div>";
     } else if (nr === this.RAETSEL) {
       if (druck) h = auf("bs-raetsel") + "<h3>" + this.t("raetsel", 0, spr) + '</h3><div class="br-alle">' + b.raetsel.map(function (q, i) {
         var a = [[1, 2, 3], [2, 1, 3], [3, 2, 1]][(i + b.id.length) % 3];                       // feste Reihenfolge, die richtige Antwort steht nicht immer oben
@@ -146,7 +157,7 @@ var BUCH = {
   // begruessen: nur, wer von der Übersicht kommt, wird angesprochen
   regal: function (begruessen) {
     var self = this, st = this.stand(), box = this.el("rgBuecher"), m = this.el("rgMampfi");
-    TOENE.tipp(); this.liest = false; document.body.classList.remove("im-buch"); LERNEN.zeige("regal"); this.merkeOrt();
+    TOENE.tipp(); this.liest = false; document.body.classList.remove("im-buch"); LERNEN.zeige("regal"); this.merkeOrt(); MUSIK.spiele("");
     this.bogenZeigen(""); document.title = "Lernen";
     if (!m.querySelector("svg")) { MAMPFI.einsetzen(m); m.onclick = function () { MAMPFI.kitzeln(m); }; }
     MAMPFI.ruhe(m, null);
@@ -213,6 +224,7 @@ var BUCH = {
     this.el("buRaetsel").classList.toggle("weg", !this.zurueckZumRaetsel || nr === this.RAETSEL);
     if (!this.zurueckZumRaetsel && !tausch) this.merke(this.b.id, { s: nr });
     if (nr === this.RAETSEL) { this.zurueckZumRaetsel = false; this.raetsel(); } else this.vorladen();
+    this.musik();
     if (!erst) TOENE.ton(300, 0.12, "triangle", 0.03, 700);
   },
   nachher: function (e, fn) { var weg = false, f = function () { if (!weg) { weg = true; fn(); } }; e.addEventListener("animationend", function (x) { if (x.target === e) f(); }); setTimeout(f, 700); },
@@ -220,7 +232,7 @@ var BUCH = {
   vor: function () { this.blaettere(1); }, zurueck: function () { this.blaettere(-1); },
   halt: function () {
     LERNEN.gen++; STIMME.still(); this.liest = false; this.el("buHoeren").classList.remove("an"); this.el("buLupe").classList.add("weg");
-    Array.prototype.forEach.call(document.querySelectorAll("#buch .w.an, #buch .w.satz, #buch .w.jetzt"), function (w) { w.classList.remove("an", "satz", "jetzt"); });
+    Array.prototype.forEach.call(document.querySelectorAll("#buch .w.an, #buch .w.satz, #buch .w.jetzt, #buch .ding.an"), function (w) { w.classList.remove("an", "satz", "jetzt"); });
   },
   // Ein Wort antippen: hören und groß in Silben sehen
   tippWort: function (w) {
@@ -229,20 +241,37 @@ var BUCH = {
     if (!sag) { this.klang(ton); LERNEN.spaeter(function () { w.classList.remove("an"); }, 1500); return; }
     LERNEN.nachAnsage(this.sprich(sag), function () { if (ton) self.klang(ton); w.classList.remove("an"); }, 120);
   },
-  lupe: function (w) {
+  lupe: function (w, silben) {
     var l = this.el("buLupe"), box = this.el("buBuehne").getBoundingClientRect(), r = w.getBoundingClientRect(), x, self = this;
-    l.innerHTML = Array.prototype.map.call(w.querySelectorAll("i"), function (s) { return "<span>" + self.sicher(s.textContent) + "</span>"; }).join("");
+    silben = silben || Array.prototype.map.call(w.querySelectorAll("i"), function (s) { return s.textContent; });
+    l.innerHTML = silben.map(function (s) { return "<span>" + self.sicher(s) + "</span>"; }).join("");
     l.classList.remove("weg"); l.classList.toggle("ko", this.spr === "ko");
     x = Math.max(l.offsetWidth / 2 + 6, Math.min(box.width - l.offsetWidth / 2 - 6, r.left + r.width / 2 - box.left));
     l.style.left = x + "px"; l.style.top = Math.max(4, r.top - box.top - l.offsetHeight - 10) + "px";
     LERNEN.spaeter(function () { l.classList.add("weg"); }, 3000);
   },
+  // Bild antippen: Es macht, was im Text steht. Gibt es mehrere Bewegungen, kommt jedes Mal die nächste, passend dazu das Geräusch
   tippBild: function (bild) {
-    bild.classList.remove("los", "tippen"); void bild.offsetWidth; bild.classList.add("los");
-    this.klang(bild.getAttribute("data-ton"));
-    clearTimeout(bild._t); bild._t = setTimeout(function () { bild.classList.remove("los"); }, 2000);
+    var toene = bild.getAttribute("data-ton").split("|"), zug = bild._zug === undefined || bild._zug + 1 >= toene.length ? 0 : bild._zug + 1;
+    bild._zug = zug;
+    bild.classList.remove("los", "tippen");
+    Array.prototype.forEach.call(bild.querySelectorAll("[data-takt]"), function (e) { e.setAttribute("class", e.getAttribute("data-takt").split("|")[zug] || "a-ruhe"); });
+    Array.prototype.forEach.call(bild.querySelectorAll(".bild-zuege i"), function (e, i) { e.classList.toggle("an", i === zug); });
+    void bild.offsetWidth; bild.classList.add("los");
+    this.klang(toene[zug]);
+    clearTimeout(bild._t); bild._t = setTimeout(function () { bild.classList.remove("los"); }, toene.length > 1 ? 4800 : 2000);
     if (this.nr >= this.ERSTE && !this.wahl().getippt) this.setzeWahl("getippt", true);
   },
+  // Ein Ding im Bild mit eigenem Namen antippen (z. B. ein Planet auf der Sternenkarte): hören und groß in Silben sehen, wie ein Wort
+  dingName: function (d) { return this.ohneStriche(d.getAttribute("data-name").split("|")[this.SPRACHEN.indexOf(this.spr)]); },
+  tippDing: function (d) {
+    var name = d.getAttribute("data-name").split("|")[this.SPRACHEN.indexOf(this.spr)];
+    this.halt(); d.classList.add("an"); TOENE.pling(3); this.lupe(d, name.split(this.spr === "ko" ? "" : "-"));
+    LERNEN.nachAnsage(this.sprich(this.ohneStriche(name)), function () { d.classList.remove("an"); }, 300);
+  },
+  // Musik der offenen Seite; der Knopf im Bild schaltet sie aus und wieder ein (gemerkt für alle Seiten)
+  musik: function () { var s = this.b && this.nr >= this.ERSTE && this.nr < this.RAETSEL ? this.b.seiten[this.nr - this.ERSTE] : null; MUSIK.spiele(s && s.musik && this.wahl().musik !== false ? s.musik : ""); },
+  musikAnAus: function (knopf) { var an = this.wahl().musik === false; this.setzeWahl("musik", an); knopf.setAttribute("aria-pressed", an); this.musik(); },
   // Sätze der offenen Seite: Listen von Wörtern wie aus zerlege(), dazu el (das Element auf der Seite)
   teile: function () {
     var self = this, aus = [];
@@ -368,8 +397,10 @@ var BUCH = {
     // Antippen und Wischen auf der Buchseite
     buehne.addEventListener("click", function (e) {
       if (Date.now() < self.sperre) return;
-      var w = e.target.closest(".w"), bild = e.target.closest(".bild, .bw-bild");
+      var w = e.target.closest(".w"), bild = e.target.closest(".bild, .bw-bild"), ding = e.target.closest(".ding"), note = e.target.closest(".bild-musik");
+      if (note) { self.musikAnAus(note); return; }
       if (e.target.closest("button")) return;                                     // Antworten im Rätsel sind Knöpfe, keine Wörter zum Hören
+      if (ding) { self.tippDing(ding); return; }
       if (w) self.tippWort(w); else if (bild && bild.classList.contains("bw-bild")) self.tippWort(bild.parentNode.querySelector(".w")); else if (bild) self.tippBild(bild);
     });
     buehne.addEventListener("pointerdown", function (e) { self.wischen = [e.clientX, e.clientY]; });

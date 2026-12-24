@@ -313,6 +313,18 @@ const ANSPIELEN = {
             if (window._gesagt.join() !== "de:" + w.getAttribute("data-sag") || l.textContent !== w.getAttribute("data-w") || l.querySelectorAll("span").length !== w.querySelectorAll("i").length) aus.push("Wort antippen: " + w.textContent + " -> " + window._gesagt);
             if (q.left < 0 || q.right > window.innerWidth + 1 || q.top < 0) aus.push("Silbenfeld ragt hinaus: " + w.textContent);
             b.click(); if (!b.classList.contains("los")) aus.push("Bild reagiert nicht");
+            // mehrere Bewegungen: jedes Antippen bringt die nächste mit ihrem Geräusch und ihrem Punkt, danach geht es von vorn los
+            const toene = b.getAttribute("data-ton").split("|"), punkte = b.querySelectorAll(".bild-zuege i");
+            if (punkte.length !== (toene.length > 1 ? toene.length : 0)) aus.push("Punkte im Bild: " + punkte.length + " statt " + toene.length);
+            if (toene.length > 1) {
+              const klang = B.klang, gehoert = []; B.klang = t => gehoert.push(t); delete b._zug;
+              for (let z = 0; z <= toene.length; z++) {
+                const i = z % toene.length; b.click();
+                if ([...b.querySelectorAll("[data-takt]")].some(e => e.getAttribute("class") !== (e.getAttribute("data-takt").split("|")[i] || "a-ruhe")) || [...punkte].findIndex(p => p.classList.contains("an")) !== i) aus.push((z + 1) + ". Antippen zeigt nicht Bewegung " + (i + 1));
+                if (!b.getAnimations({ subtree: true }).some(a => /^b[A-Z]/.test(a.animationName))) aus.push((z + 1) + ". Antippen: nichts bewegt sich");
+              }
+              if (gehoert.join() !== toene.concat(toene[0]).join()) aus.push("Geräusche beim Antippen: " + gehoert); B.klang = klang;
+            }
             // vorlesen: alles außer den reinen Geräuschen, danach ist der Knopf wieder aus
             window._gesagt = []; document.getElementById("buHoeren").click(); for (let i = 0; i < 200 && B.liest; i++) await warte(5);
             const soll = [...s.querySelectorAll(".w")].map(x => x.getAttribute("data-sag")).filter(Boolean).join(" "), ist = window._gesagt.map(x => x.slice(3)).join(" ").replace(/[.,!?:]/g, "");
@@ -343,6 +355,14 @@ const ANSPIELEN = {
       const f = () => { const i = B.blatt.querySelectorAll(".bs-text .w i"), l = [...i].find(x => x.nextElementSibling); return getComputedStyle(l).color + getComputedStyle(l.nextElementSibling).color; }, ohne = f(); document.getElementById("buSilben").click(); if (f() === ohne) aus.push("Silben werden nicht gefärbt"); document.getElementById("buSilben").click(); if (f() !== ohne) aus.push("Silbenfarben gehen nicht mehr weg");
       document.getElementById("buRegal").click(); if (!/Seite 5$/.test(document.querySelector('[data-buch="drache"] .rg-info').textContent)) aus.push("Lesezeichen fehlt im Regal"); return aus; });
     buch.forEach(t => pruefe(false, wo + ": Bücher: " + t));
+    // Planeten: Musik beginnt in der Kommandozentrale, läuft beim Umblättern weiter, lässt sich abschalten und schweigt auf den anderen Seiten und im Regal; jeder Planet auf der Karte sagt, wie er heißt
+    const planeten = await seite.evaluate(async () => { const B = window.BUCH, M = window.MUSIK, aus = [], warte = ms => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, ms)));
+      B.sperre = 0; B.oeffne("planeten", 4); if (M.name || M.lauf) aus.push("Musik spielt schon auf Seite 4"); B.zu(5); const lauf = M.lauf; if (M.name !== "karte" || !lauf || !(lauf.achtel > 0)) aus.push("auf Seite 5 spielt keine Musik"); B.zu(6); if (M.lauf !== lauf) aus.push("Musik beginnt beim Umblättern von vorn");
+      const k = B.blatt.querySelector(".bild-musik"), los = () => B.blatt.querySelector(".bild").classList.contains("los"); k.click(); if (M.name || M.lauf || k.getAttribute("aria-pressed") !== "false" || B.wahl().musik !== false || los()) aus.push("Notenknopf schaltet die Musik nicht aus (oder tippt das Bild an)"); k.click(); if (M.name !== "karte" || k.getAttribute("aria-pressed") !== "true") aus.push("Notenknopf schaltet die Musik nicht wieder ein");
+      const dinge = [...B.blatt.querySelectorAll(".ding")], namen = []; for (const d of dinge) { window._gesagt = []; d.querySelector("circle").dispatchEvent(new MouseEvent("click", { bubbles: true })); await warte(5); const l = document.getElementById("buLupe"); namen.push(window._gesagt.join() + "/" + [...l.querySelectorAll("span")].map(x => x.textContent).join("-")); if (l.classList.contains("weg") || los()) aus.push("Planet antippen: kein Name oder das Bild bewegt sich mit"); }
+      if (dinge.length !== 9 || !namen.includes("de:Jupiter/Ju-pi-ter") || !namen.includes("de:Sonne/Son-ne") || new Set(namen).size !== 9) aus.push("Namen auf der Karte: " + namen);
+      B.zu(7); if (M.name || B.blatt.querySelector(".bild-musik")) aus.push("Musik läuft auf Seite 7 weiter"); B.zu(14); if (M.name !== "karte") aus.push("auf Seite 14 spielt keine Musik"); B.halt(); B.regal(); if (M.name || M.lauf) aus.push("Musik läuft im Regal weiter"); return aus; });
+    planeten.forEach(t => pruefe(false, wo + ": Bücher, Planeten: " + t));
     // Sprachen: im Regal umschalten, jede Seite jedes Buchs auf Englisch und Koreanisch messen, mitten im Buch dieselbe Seite wechseln, vorlesen, Rätsel, eine echte Aufnahme abspielen
     const sprachen = await seite.evaluate(async () => {
       const B = window.BUCH, S = window.STIMME, aus = [], warte = ms => new Promise(ok => setTimeout(ok, ms)), flagge = l => document.querySelector('#buch [data-buchspr="' + l + '"]').click(), text = () => B.blatt.querySelector(".bs-text").textContent, echt = S.spiele;
@@ -376,6 +396,7 @@ const ANSPIELEN = {
           s.querySelectorAll(".bs-text p, .bt").forEach(p => { const g = parseFloat(getComputedStyle(p).fontSize); if (p.getBoundingClientRect().height > 1.9 * g) aus.push(wo + ", Zeile bricht um: " + p.textContent); if (g < 24) aus.push(wo + ": Schrift kleiner als 18 Punkt"); }); });
         // Im Druck keine Maße in cqw, cqh, cqmin: Firefox setzt den Text damit falsch (Titel und Wörterseite zerfielen); .blatt legt dafür feste Millimeter fest
         for (const r of document.querySelector('link[href*="buch.css"]').sheet.cssRules) if (r.selectorText && r.selectorText !== ".blatt" && /\dcq(w|h|min)/.test(r.cssText) && document.getElementById("druck").querySelector(r.selectorText)) aus.push("Regel " + r.selectorText + " misst im Druck mit cqw, cqh oder cqmin");
+        if (document.querySelector("#druck button, #druck .bild-zuege, #druck .los")) aus.push("Knöpfe oder Punkte aus der Bildschirmansicht im Druck");
         if (getComputedStyle(document.querySelector("#druck .blatt")).containerType !== "normal") aus.push(".blatt ist im Druck noch ein Container");
         return { aus, bogen: document.querySelectorAll("#druck .a4").length, seiten: document.querySelectorAll("#druck .blatt").length, sonst: [...document.body.children].filter(e => e.id !== "druck" && e.offsetHeight).length, druck: window._druck }; });
       pruefe(d.bogen === 3 * blatt * buecher.length && d.seiten === 48 * buecher.length && !d.sonst && d.druck, wo + ": Drucken (" + art + "): " + JSON.stringify(d).slice(0, 200)); d.aus.slice(0, 5).forEach(t => pruefe(false, wo + ": Drucken (" + art + "): " + t));

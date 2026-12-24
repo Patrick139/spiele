@@ -5,6 +5,7 @@ Beide Schriften sind frei (SIL Open Font License, siehe LIZENZ.md). Vollständig
 Büchern vorkommen (Liste: werkzeug/zeichen_ko.txt; tests/pruefe.mjs meldet, wenn eines fehlt). Einrichten: pip install fonttools brotli. Die Originale laden:
   https://github.com/google/fonts/raw/main/ofl/gowundodum/GowunDodum-Regular.ttf
   https://github.com/google/fonts/raw/main/ofl/jua/Jua-Regular.ttf
+Geht das nicht, liegen dieselben Schriften in den npm-Paketen @fontsource/gowun-dodum und @fontsource/jua (files/…-korean-400-normal.woff2); das Werkzeug nimmt auch woff2.
 Aufruf im Ordner spiele/lernen/buecher:  python3 werkzeug/schrift_ko.py GowunDodum-Regular.ttf Jua-Regular.ttf
 """
 import json, os, subprocess, sys

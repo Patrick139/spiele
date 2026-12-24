@@ -74,9 +74,9 @@
     return g(h + l("M-43 1 Q0 15 43 1", "#e5484d", 7) + p("M0 9 L-15 0 Q-19 11 -14 20 Z M0 9 L15 0 Q19 11 14 20 Z", "#e5484d") + k(0, 9, 5, "#b8343a"), "translate(0 " + y + ")");
   }
   F.tuetenspitze = function (x, y, s, dreh, kl) { return setze(tuetenspitze(0), { x: x, y: y, s: s || 1, dreh: dreh, kl: kl }, 0, 0); };
-  // Rundes Fenster aus dem Schwimmreifen; inhalt: wer herausschaut
-  F.bullauge = function (x, y, R, inhalt) {
-    var m = R * 0.81, h = k(x, y, R * 0.7, "#bfe8fb") + F.kreisschnitt(x, y, R * 0.68, p("M" + n(x - R) + " " + n(y + R * 0.4) + " L" + n(x + R * 0.2) + " " + n(y - R) + " h" + n(R * 0.4) + " L" + n(x - R) + " " + n(y + R) + " Z", "#dff4fd") + (inhalt || ""));
+  // Rundes Fenster aus dem Schwimmreifen; inhalt: wer herausschaut; nurRing: ohne Glas
+  F.bullauge = function (x, y, R, inhalt, nurRing) {
+    var m = R * 0.81, h = nurRing ? "" : k(x, y, R * 0.7, "#bfe8fb") + F.kreisschnitt(x, y, R * 0.68, p("M" + n(x - R) + " " + n(y + R * 0.4) + " L" + n(x + R * 0.2) + " " + n(y - R) + " h" + n(R * 0.4) + " L" + n(x - R) + " " + n(y + R) + " Z", "#dff4fd") + (inhalt || ""));
     var ring = function (f, dy) { var a = R, i = R * 0.62; return '<path d="M' + n(x - a) + " " + n(y + dy) + " a" + n(a) + " " + n(a) + " 0 1 0 " + n(2 * a) + " 0 a" + n(a) + " " + n(a) + " 0 1 0 " + n(-2 * a) + " 0 Z M" + n(x - i) + " " + n(y + dy) + " a" + n(i) + " " + n(i) + " 0 1 1 " + n(2 * i) + " 0 a" + n(i) + " " + n(i) + " 0 1 1 " + n(-2 * i) + ' 0 Z" fill-rule="evenodd" fill="' + f + '"/>'; };
     h += ring("#e07aa6", R * 0.07) + ring("#ff9ec4", 0);
     [[20, 40, "#ffcf3d"], [62, -30, "#6ab2f2"], [100, 70, "#fff"], [140, 10, "#7bd17b"], [185, -50, "#ffcf3d"], [225, 30, "#6ab2f2"], [262, 80, "#7bd17b"], [300, -20, "#ffcf3d"], [338, 60, "#fff"]].forEach(function (q) { var w = q[0] * Math.PI / 180; h += r(-R * 0.13, -R * 0.055, R * 0.26, R * 0.11, R * 0.055, q[2], 'transform="translate(' + n(x + Math.cos(w) * m) + " " + n(y + Math.sin(w) * m) + ") rotate(" + q[1] + ')"'); });
