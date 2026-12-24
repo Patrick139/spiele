@@ -1,0 +1,132 @@
+// musik.js — leise Musik zu einzelnen Buchseiten, im Browser gerechnet (WebAudio, derselbe Ausgang wie TOENE in js/stimme.js). Kein Modul; globales Objekt MUSIK.
+// MUSIK.spiele("karte") blendet ein Stück ein und spielt es im Kreis, MUSIK.spiele("") blendet es aus; ist es dasselbe Stück wie auf der Seite davor, läuft es ohne Unterbrechung weiter.
+// MUSIK.leiser(true) macht Platz, solange die Stimme spricht, MUSIK.platzMachen() einen Augenblick lang für das Geräusch beim Antippen. Ist die Seite nicht zu sehen (Handy gesperrt, anderer Reiter), schweigt die Musik.
+//
+// „Sternenkarte“ ist ein eigenes Stück (ruhig, geheimnisvoll, wie an Bord eines Raumschiffs): 16 Takte, 76 Schläge je Minute, d-Moll mit offenen Akkorden.
+// Vier Stimmen: Fläche (lange Akkorde), Grundton, Perlen (fünf Töne im Kreis über Achteln, deshalb fällt die Betonung in jedem Takt anders) und eine langsame Glasstimme, die nur manchmal kommt.
+// Dazu ein Hauch Sternenwind und ab und zu ein Funkeln.
+// Töne als Nummern wie auf dem Klavier (MIDI): 60 = c', 62 = d', 69 = a'. Ein Akkord dauert zwei Takte, also 16 Achtel.
+
+var MUSIK = {
+  STUECKE: {
+    karte: {
+      achtel: 60 / 76 / 2, laut: 0.62,
+      // bass: Grundton; flaeche: lange Töne; perlen: fünf Töne im Kreis; glas: [Achtel im Akkord, Ton, Länge in Achteln]
+      akkorde: [
+        { bass: 38, flaeche: [53, 57, 60, 64], perlen: [62, 69, 64, 72, 65] },
+        { bass: 34, flaeche: [53, 57, 62, 64], perlen: [62, 69, 64, 70, 65] },
+        { bass: 33, flaeche: [55, 57, 60, 64], perlen: [60, 67, 64, 72, 69], glas: [[0, 81, 4], [4, 79, 2], [6, 76, 6], [12, 72, 4]] },
+        { bass: 31, flaeche: [53, 58, 60, 62], perlen: [62, 70, 65, 72, 67], glas: [[0, 74, 6], [6, 77, 2], [8, 79, 8]] },
+        { bass: 38, flaeche: [57, 62, 64, 69], perlen: [62, 69, 64, 72, 65] },
+        { bass: 36, flaeche: [55, 57, 62, 64], perlen: [60, 67, 62, 69, 64] },
+        { bass: 34, flaeche: [53, 57, 60, 62], perlen: [62, 69, 65, 72, 74], glas: [[0, 77, 4], [4, 74, 4], [8, 76, 2], [10, 77, 6]] },
+        { bass: 33, flaeche: [55, 57, 62, 64], perlen: [64, 69, 62, 67, 71], glas: [[0, 76, 8], [8, 74, 2], [10, 76, 6]] }
+      ]
+    }
+  },
+  VORAUS: 1.4,                                                                     // so viele Sekunden im Voraus wird eingeplant (Zeitgeber laufen am Handy ungenau)
+  name: "", lauf: null, sprichtGerade: false,
+
+  spiele: function (name) {
+    if (name === this.name) return;
+    this.name = name || ""; this.aus(1.4);
+    if (this.name && !(document.hidden)) this.an();
+  },
+  leiser: function (ja) {
+    this.sprichtGerade = ja; var L = this.lauf, c = TOENE.ctx;
+    if (L && c) { L.platz.gain.cancelScheduledValues(c.currentTime); L.platz.gain.setTargetAtTime(ja ? 0.3 : 1, c.currentTime, ja ? 0.12 : 0.9); }
+  },
+  // Kurz zurücktreten, wenn das Bild angetippt wird, damit man das Geräusch dazu gut hört
+  platzMachen: function () {
+    var L = this.lauf, g, t; if (!L || this.sprichtGerade) return;
+    g = L.platz.gain; t = L.c.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(0.42, t, 0.05); g.setTargetAtTime(1, t + 1.3, 0.6);
+  },
+  frequenz: function (ton) { return 440 * Math.pow(2, (ton - 69) / 12); },
+
+  an: function () {
+    var c = TOENE.ctx, S = this.STUECKE[this.name], self = this, L;
+    if (!S) return;
+    if (!c) { TOENE.start(); c = TOENE.ctx; }
+    if (!c || !c.createConvolver) return;
+    try {
+      L = this.lauf = { S: S, c: c, achtel: 0, zeit: 0, summe: c.createGain(), platz: c.createGain(), hall: c.createConvolver(), echo: c.createDelay(2), runde: c.createGain(), weit: c.createGain(), flaeche: c.createBiquadFilter(), ende: false };
+      L.summe.gain.setValueAtTime(0.0001, c.currentTime); L.summe.gain.linearRampToValueAtTime(S.laut, c.currentTime + 3);
+      L.platz.gain.value = this.sprichtGerade ? 0.3 : 1;
+      L.platz.connect(L.summe); L.summe.connect(c.destination);
+      L.hall.buffer = this.raum(c, 3.4); L.weit.gain.value = 0.62; L.hall.connect(L.weit); L.weit.connect(L.platz);
+      L.echo.delayTime.value = S.achtel * 3; L.runde.gain.value = 0.42; L.echo.connect(L.runde); L.runde.connect(L.echo); L.runde.connect(L.platz); L.runde.connect(L.hall);
+      L.flaeche.type = "lowpass"; L.flaeche.frequency.value = 1150; L.flaeche.Q.value = 0.6; L.flaeche.connect(L.platz); L.flaeche.connect(L.hall);
+      var welle = c.createOscillator(), tiefe = c.createGain(); welle.frequency.value = 0.045; tiefe.gain.value = 560; welle.connect(tiefe); tiefe.connect(L.flaeche.frequency); welle.start(); L.welle = welle;      // die Fläche wird langsam heller und dunkler
+      var wind = L.wind = c.createBufferSource(), band = c.createBiquadFilter(), zart = c.createGain(), hub = c.createGain(); wind.buffer = this.rauschen(c); wind.loop = true; band.type = "bandpass"; band.frequency.value = 2100; band.Q.value = 0.9; zart.gain.value = 0.011; hub.gain.value = 0.007;
+      wind.connect(band); band.connect(zart); zart.connect(L.platz); zart.connect(L.hall); welle.connect(hub); hub.connect(zart.gain); wind.start();
+      L.zeit = c.currentTime + 0.12;
+      this.plane(L); L.takt = setInterval(function () { self.plane(L); }, 220);
+    } catch (e) { this.lauf = null; }
+  },
+  aus: function (dauer) {
+    var L = this.lauf; if (!L) return;
+    this.lauf = null; L.ende = true; clearInterval(L.takt);
+    try { var t = L.c.currentTime; L.summe.gain.cancelScheduledValues(t); L.summe.gain.setTargetAtTime(0.0001, t, dauer / 4); L.welle.stop(t + dauer + 0.2); L.wind.stop(t + dauer + 0.2); } catch (e) {}
+    setTimeout(function () { try { L.summe.disconnect(); L.platz.disconnect(); L.hall.disconnect(); L.echo.disconnect(); L.runde.disconnect(); L.flaeche.disconnect(); } catch (e) {} }, 1000 * dauer + 400);
+  },
+  // Alles einplanen, was in den nächsten VORAUS Sekunden dran ist
+  plane: function (L) {
+    var S = L.S, i, a, nr;
+    if (L.ende) return;
+    if (L.zeit < L.c.currentTime - 0.3) L.zeit = L.c.currentTime + 0.05;                // nach einer Pause des Geräts nicht alles nachholen
+    while (L.zeit < L.c.currentTime + this.VORAUS) {
+      nr = Math.floor(L.achtel / 16) % S.akkorde.length; a = S.akkorde[nr]; i = L.achtel % 16;
+      if (i === 0) this.akkord(L, a, L.zeit, 16 * S.achtel);
+      this.perle(L, a.perlen[L.achtel % a.perlen.length], L.zeit, L.achtel);
+      (a.glas || []).forEach(function (g) { if (g[0] === i) MUSIK.glas(L, g[1], L.zeit, g[2] * S.achtel); });
+      if (L.achtel % 21 === 11) this.funkeln(L, a, L.zeit);
+      L.zeit += S.achtel; L.achtel++;
+    }
+  },
+
+  // ---------- Die vier Stimmen ----------
+  // Ein Ton: Wellenform, Anstieg, Länge, Ausklang; ziel: wohin er geht (mehrere möglich)
+  ton: function (L, typ, f, t, laut, rein, halten, raus, ziele, verstimmt) {
+    var o = L.c.createOscillator(), g = L.c.createGain();
+    o.type = typ; o.frequency.value = f; if (verstimmt) o.detune.value = verstimmt;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(laut, t + rein); g.gain.setValueAtTime(laut, t + rein + halten); g.gain.exponentialRampToValueAtTime(0.0001, t + rein + halten + raus);
+    o.connect(g); ziele.forEach(function (z) { g.connect(z); }); o.start(t); o.stop(t + rein + halten + raus + 0.05);
+    return o;
+  },
+  akkord: function (L, a, t, dauer) {
+    var self = this;
+    a.flaeche.forEach(function (n, i) { var f = self.frequenz(n); [-7, 6].forEach(function (v) { self.ton(L, "sawtooth", f, t, 0.024, 2.2, dauer - 2.2, 2.8, [L.flaeche], v + i); }); self.ton(L, "triangle", f, t, 0.03, 2.2, dauer - 2.2, 2.8, [L.flaeche], 0); });
+    this.ton(L, "sine", this.frequenz(a.bass), t, 0.055, 0.8, dauer - 0.8, 1.2, [L.platz]);
+    this.ton(L, "triangle", this.frequenz(a.bass + 12), t, 0.05, 0.9, dauer - 0.9, 1.4, [L.flaeche]);         // eine Oktave höher, damit man den Grundton auch am Handy hört
+  },
+  perle: function (L, n, t, i) {
+    var f = this.frequenz(n), betont = i % 8 === 0 ? 1.25 : i % 2 ? 0.72 : 1;
+    this.ton(L, "triangle", f, t, 0.074 * betont, 0.006, 0.02, 0.62, [L.platz, L.echo, L.hall]);
+    this.ton(L, "sawtooth", f, t, 0.02 * betont, 0.004, 0.01, 0.24, [L.flaeche], 4);
+    this.ton(L, "sine", f * 2, t, 0.026 * betont, 0.004, 0.01, 0.34, [L.platz, L.echo]);
+    this.ton(L, "sine", f * 4, t, 0.007 * betont, 0.002, 0.005, 0.12, [L.platz, L.echo]);
+  },
+  glas: function (L, n, t, dauer) {
+    var f = this.frequenz(n), c = L.c, o = this.ton(L, "sine", f, t, 0.058, 0.22, Math.max(0.05, dauer - 0.3), 1.5, [L.platz, L.hall]), v = c.createOscillator(), h = c.createGain();
+    this.ton(L, "sine", f * 2, t, 0.017, 0.3, Math.max(0.05, dauer - 0.4), 1.1, [L.platz, L.hall]); this.ton(L, "sine", f * 3, t, 0.01, 0.02, 0.05, 0.9, [L.hall]);
+    v.frequency.value = 4.6; h.gain.setValueAtTime(0, t); h.gain.linearRampToValueAtTime(f * 0.004, t + 0.9); v.connect(h); h.connect(o.frequency); v.start(t); v.stop(t + dauer + 1.6);
+  },
+  funkeln: function (L, a, t) { var self = this; [0, 2, 1, 4, 3].forEach(function (k, i) { self.ton(L, "sine", self.frequenz(a.perlen[k] + 24), t + i * 0.11, 0.02, 0.006, 0.02, 0.9, [L.hall, L.platz]); }); },
+  // Zufallsrauschen, jedes Mal gleich: für den Sternenwind (vier Sekunden im Kreis, am Übergang geglättet)
+  rauschen: function (c) {
+    var n = 4 * c.sampleRate, m = Math.floor(0.2 * c.sampleRate), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0), z = 11, i, x = [];
+    for (i = 0; i < n + m; i++) { z = (z * 16807) % 2147483647; x.push(z / 1073741823.5 - 1); }
+    for (i = 0; i < n; i++) d[i] = i < m ? x[i] * Math.sqrt(i / m) + x[n + i] * Math.sqrt(1 - i / m) : x[i];
+    return b;
+  },
+  // Hall: ausklingendes Rauschen, nach hinten dumpfer
+  raeume: {},
+  raum: function (c, dauer) {
+    var schluessel = c.sampleRate + "/" + dauer; if (this.raeume[schluessel]) return this.raeume[schluessel];
+    var n = Math.floor(c.sampleRate * dauer), b = c.createBuffer(2, n, c.sampleRate), k, i, d, y, u, z = 7;
+    for (k = 0; k < 2; k++) { d = b.getChannelData(k); y = 0; for (i = 0; i < n; i++) { u = i / n; z = (z * 16807) % 2147483647; y += (z / 1073741823.5 - 1 - y) * (0.75 - 0.62 * u); d[i] = y * Math.pow(1 - u, 2.6) * Math.min(1, i / (0.012 * c.sampleRate)); } }
+    return (this.raeume[schluessel] = b);
+  }
+};
+
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("visibilitychange", function () { if (document.hidden) MUSIK.aus(0.3); else if (MUSIK.name && !MUSIK.lauf) MUSIK.an(); });

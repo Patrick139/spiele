@@ -313,7 +313,7 @@ console.log(zehnteRegeln(lies, melde, dateien));
   const seite = lies("spiele/lernen/index.html"), folge = [...seite.matchAll(/<script src="buecher\/([^"]+)"/g)].map(x => x[1]);
   dateien.filter(d => d.startsWith(ord) && d.endsWith(".js") && !d.includes("/werkzeug/")).forEach(d => { if (!folge.includes(d.slice(ord.length))) melde(wo, "nicht in spiele/lernen/index.html eingebunden: " + d); });
   vm.runInContext(lies("spiele/lernen/js/stimme.js"), k); folge.forEach(d => vm.runInContext(lies(ord + d), k, { filename: d }));
-  vm.runInContext("this.L = BUECHER; this.B = BUCH; this.K = KLANG; this.T = TOENE; this.F = FIGUREN;", k);
+  vm.runInContext("this.L = BUECHER; this.B = BUCH; this.K = KLANG; this.T = TOENE; this.F = FIGUREN; this.MUSIK = MUSIK;", k);
   const { L, B, K, T, F } = k, ids = {}, zahl = {}, SPR = B.SPRACHEN;
   // Grenzen je Sprache: zeile = Zeichen (im Koreanischen Silben), dazu Wörter je Seite und je Satz; zeichen = was im Text nicht vorkommen darf
   const REGEL = { de: { zeile: 26, seite: 20, satz: 7, zeichen: /[^A-Za-zÄÖÜäöüß0-9 .,:!?…„“-]/, zitat: ["„", "“"] }, en: { zeile: 26, seite: 20, satz: 7, zeichen: /[^A-Za-z0-9 .,:!?…“”’-]/, zitat: ["“", "”"] }, ko: { zeile: 12, seite: 16, satz: 5, zeichen: /[^가-힣ㄱ-ㅎ0-9 .,!?…“”*]/, zitat: ["“", "”"] } };
@@ -321,14 +321,14 @@ console.log(zehnteRegeln(lies, melde, dateien));
   const getrennt = { de: {}, en: {}, ko: {} };
   // Deutsch: Jede Silbe hat genau einen Vokal oder Zwielaut (Lautwörter ohne Vokal wie „CHRRR“ ausgenommen). Englisch: jede Silbe einen Vokal, und ein Wort ohne Strich ist einsilbig
   // (stummes e am Ende zählt nicht). In beiden Sprachen ist dasselbe Wort überall gleich getrennt. Koreanisch: jedes Schriftzeichen ist eine Silbe, da ist nichts zu prüfen.
-  const FREMD = ["skate-board"];                              // englische Wörter im deutschen Text, bei denen ein Vokal stumm ist
+  const FREMD = ["skate-board", "toast"], STUMM = ["tongue"];  // englische Wörter im deutschen Text, bei denen ein Vokal stumm ist; einsilbige englische Wörter mit stummem „ue“
   const silben = (w, ort, spr) => {
     if (!w.rein) return;
     if (spr === "ko") { getrennt.ko[w.rein] = 1; return; }
     const t = w.silben.map(s => s.toLowerCase().replace(/([aeiouäöü])\1{2,}/g, "$1")), wort = t.join(""), form = t.join("-");
     if (!/[aeiouäöüy]/.test(wort) || /^i+h$/.test(wort)) return;
     const n = s => (s.match(VOKALE[spr]) || []).length;
-    if (spr === "de" ? !FREMD.includes(form) && t.some(s => n(s) !== 1) : t.some(s => !n(s)) || (t.length === 1 && n(wort.replace(/’.*$/, "").replace(/([^aeiouy])(e|es|ed)$/, "$1")) > 1)) melde(wo, ort + ": Silben prüfen: „" + form + "“");
+    if (spr === "de" ? !FREMD.includes(form) && t.some(s => n(s) !== 1) : t.some(s => !n(s)) || (t.length === 1 && !STUMM.includes(wort) && n(wort.replace(/’.*$/, "").replace(/([^aeiouy])(e|es|ed)$/, "$1")) > 1)) melde(wo, ort + ": Silben prüfen: „" + form + "“");
     if (getrennt[spr][wort] && getrennt[spr][wort] !== form) melde(wo, ort + ": „" + form + "“ ist anderswo „" + getrennt[spr][wort] + "“ getrennt"); getrennt[spr][wort] = form;
   };
   const zeile = (z, ort, spr) => {
@@ -342,6 +342,14 @@ console.log(zehnteRegeln(lies, melde, dateien));
     if (/undefined|NaN|\[object|Infinity/.test(h)) melde(wo, ort + ": Bild enthält undefined oder NaN");
     while ((m = re.exec(h))) { if (m[1]) { if (offen.pop() !== m[2]) { melde(wo, ort + ": Bild, Tag </" + m[2] + "> passt nicht"); return; } } else if (!m[4]) offen.push(m[2]); }
     if (offen.length) melde(wo, ort + ": Bild, Tag <" + offen.pop() + "> bleibt offen");
+  };
+  // Bewegungen: jede Klasse aus den Bildern steht in buch.css, und gibt es mehrere Geräusche („eins|zwei|drei“), bewegt sich bei jedem Antippen etwas
+  const css = lies(ord + "buch.css"), bekannt = {}, regel = kl => bekannt[kl] === undefined ? (bekannt[kl] = new RegExp("\\." + kl + "(?![\\w-])").test(css)) : bekannt[kl];
+  const bewegung = (h, ort, zuege) => {
+    const takte = [...h.matchAll(/data-takt="([^"]*)"/g)].map(m => m[1].split("|"));
+    new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].split(" ")).concat(takte.flat().flatMap(x => x.split(" ")))).forEach(kl => { if (kl && !["a-ruhe", "schlafi", "brot"].includes(kl) && !regel(kl)) melde(wo, ort + ": Bewegung „" + kl + "“ steht nicht in buch.css"); });
+    if (zuege === 1 ? takte.length : takte.some(x => x.length > zuege + 1 || x.slice(zuege).join(""))) melde(wo, ort + ": Bild hat andere Bewegungen als Geräusche");
+    for (let z = 0; zuege > 1 && z < zuege; z++) if (!takte.some(x => x[z] && x[z] !== "a-ruhe")) melde(wo, ort + ": beim " + (z + 1) + ". Antippen bewegt sich nichts");
   };
   SPR.forEach(spr => {
     const R = REGEL[spr], z0 = zahl[spr] = { woerter: 0, saetze: 0 }; F.spr = spr;
@@ -363,14 +371,21 @@ console.log(zehnteRegeln(lies, melde, dateien));
         if (text.split(R.zitat[0]).length !== text.split(R.zitat[1]).length) melde(wo, ort + ": Anführungszeichen nicht paarig");
         if (!/[.!?…][“”]?$/.test(text)) melde(wo, ort + ": Satzzeichen am Ende fehlt");
         const h = s.bild(); svg(h, ort); if (!/class="a-/.test(h)) melde(wo, ort + ": Beim Antippen bewegt sich nichts (keine Klasse a-…)");
+        if (spr === "de") bewegung(h, b.id + ", Seite " + (n + B.ERSTE), (s.ton || "").split("|").length);
+        if (b.id === "planeten" && (h.match(/class="brot"/g) || []).length !== Math.max(0, 10 - n)) melde(wo, ort + ": Brote im Bild: " + (h.match(/class="brot"/g) || []).length + ", es sollen " + Math.max(0, 10 - n) + " sein (auf jeder Seite eines weniger)");
         if (b.id === "schwimmbad" && !/class="schlafi"/.test(h)) melde(wo, ort + ": Schlafi fehlt; er schläft in diesem Buch auf jedem Bild");
       });
     });
   });
+  // Musik: Akkorde vollständig, Töne im Umfang, die Glasstimme bleibt in ihrem Akkord
+  Object.entries(k.MUSIK.STUECKE).forEach(([x, m]) => m.akkorde.forEach((a, i) => { const gl = a.glas || [], t = [a.bass, ...a.flaeche, ...a.perlen, ...gl.map(q => q[1])]; if (t.some(n => !(n >= 28 && n <= 96)) || a.flaeche.length < 3 || a.perlen.length !== 5 || gl.some(q => !(q[0] >= 0 && q[2] > 0 && q[0] + q[2] <= 16))) melde(wo, "Musik „" + x + "“, Akkord " + (i + 1) + " ist unvollständig oder ragt über seine zwei Takte"); }));
   L.forEach(b => {
     if (ids[b.id]) melde(wo, "Kennung doppelt: " + b.id); ids[b.id] = 1; if (!b.farbe || !b.farbe2) melde(wo, b.id + ": Farben fehlen");
     if (b.seiten.length !== 12 || b.woerter.length !== 6 || b.raetsel.length !== 3) melde(wo, b.id + ": braucht zwölf Seiten, sechs Wörter und drei Rätselfragen (sonst geht der Druck nicht auf)");
-    b.seiten.forEach((s, n) => { if (!s.ton || !(K[s.ton] || T[s.ton])) melde(wo, b.id + ", Seite " + (n + B.ERSTE) + ": Geräusch unbekannt: " + s.ton); });
+    b.seiten.forEach((s, n) => { (s.ton || "").split("|").forEach(t => { if (!t || !(K[t] || T[t])) melde(wo, b.id + ", Seite " + (n + B.ERSTE) + ": Geräusch unbekannt: " + t); }); if (s.musik && !k.MUSIK.STUECKE[s.musik]) melde(wo, b.id + ", Seite " + (n + B.ERSTE) + ": Musik unbekannt: " + s.musik); });
+    // Dinge zum Antippen: Name in jeder Sprache, richtig getrennt, und jeder kommt in einem Bild vor
+    const namen = Object.entries(b.namen || {}), bilder = b.seiten.map(s => s.bild()).join(""); namen.forEach(([x, t]) => { const q = t.split("|"); if (q.length !== SPR.length) melde(wo, b.id + ": Name unvollständig: " + x); SPR.forEach((spr, i) => silben(B.zerlege(q[i], spr)[0], b.id + ", Name " + x, spr)); if (!bilder.includes('data-name="' + t + '"')) melde(wo, b.id + ": Name kommt in keinem Bild vor: " + x); });
+    if ((bilder.match(/class="ding"/g) || []).length !== namen.length) melde(wo, b.id + ": Dinge zum Antippen und Namen passen nicht zusammen");
   });
   // Koreanisch: zu jedem Text eine Aufnahme, keine überzählige; jedes Zeichen in den mitgelieferten Schriften
   const auf = B.aufnahmen(), soll = new Set(auf.map(x => x.id + ".mp3")), hat = fs.existsSync(path.join(WURZEL, ord + "ton")) ? fs.readdirSync(path.join(WURZEL, ord + "ton")) : [];

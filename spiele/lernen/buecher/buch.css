@@ -23,8 +23,8 @@
 #rgMampfi { width: 84px; } #regal h2 { font-size: clamp(25px, 7vw, 36px); }
 .rg-buecher { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; width: 100%; max-width: 440px; }
 @media (min-width: 700px) and (orientation: portrait) { .rg-buecher { max-width: 640px; gap: 28px 34px; } .rg-info { font-size: 19px; } }
-@media (min-width: 700px) and (orientation: landscape) { .rg-buecher { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 700px; } }
-@media (min-width: 1100px) and (orientation: landscape) { .rg-buecher { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 1220px; } }      /* sechs Bücher nebeneinander, ohne Rollen */
+@media (min-width: 700px) and (orientation: landscape) { .rg-buecher { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 780px; } }
+@media (min-width: 1300px) and (orientation: landscape) { .rg-buecher { grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 1300px; } }      /* alle sieben Bücher nebeneinander, ohne Rollen */
 .rg-buch { position: relative; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform .12s; }
 .rg-buch:active { transform: translateY(4px) scale(.98); }
 .rg-buch .blatt { display: block; height: auto; aspect-ratio: 105 / 142; border-radius: 6px 16px 16px 6px; overflow: hidden; box-shadow: inset 9px 0 0 rgba(0, 0, 0, .10), 0 8px 0 rgba(120, 80, 20, .16), 0 14px 22px rgba(120, 80, 20, .20); }
@@ -159,7 +159,63 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 .bild.los .a-flug { transform-origin: 50% 50%; animation: bFlug 1.2s ease-out 1; } @keyframes bFlug { 0% { transform: translate(-190px, 108px) rotate(-24deg); } 60% { transform: translate(-56px, -16px) rotate(-8deg); } }
 .bild.los .a-wirbel { transform-origin: 50% 50%; animation: bWirbel .62s ease-in-out 3; } @keyframes bWirbel { to { transform: rotate(360deg); } }
 .bild.los svg .a-pipe { transform-box: view-box; transform-origin: 200px 104px; animation: bPipe .95s ease-in-out 2; } @keyframes bPipe { 50% { transform: rotate(-88deg); } }       /* rollt in der Halfpipe hinüber und zurück */
-@media (prefers-reduced-motion: reduce) { .weg-klappen, .her-klappen { animation-duration: .01s; } .bild.los svg [class^="a-"] { animation-iteration-count: 1; } }
+/* Zeigen und verschwinden lassen für eine Weile (FIGUREN.nur und .weg). Zusätze: d1 bis d4 = wie lange, v1 bis v12 = wie viel später (Zehntelsekunden), w1 bis w8 = der Reihe nach */
+.bild.los .a-da { animation: bDa 2.2s linear 1 both; } @keyframes bDa { 0%, 100% { opacity: 0; } 5%, 94% { opacity: 1; } }
+.bild.los .a-weg { animation: bWeg 2.2s linear 1 both; } @keyframes bWeg { 0%, 100% { opacity: 1; } 5%, 94% { opacity: 0; } }
+/* Weltraum */
+.bild.los .a-lande { animation: bLande 1.7s linear 1; } @keyframes bLande { 0% { transform: translateY(-290px) rotate(-9deg); animation-timing-function: cubic-bezier(.3, 0, .85, .7); } 50% { transform: none; } 57% { transform: scale(1.12, .82); } 68% { transform: translateY(-16px) scale(.96, 1.05); } 80% { transform: scale(1.04, .95); } }
+.bild.los .a-biss { animation: bBiss .5s ease-in-out 3; } @keyframes bBiss { 40% { transform: rotate(5deg) scale(1.03, .94) translateY(4px); } 70% { transform: rotate(-3deg) translateY(-5px); } }
+.bild.los .a-gaehn { animation: bGaehn 2.6s ease-in-out 1; } @keyframes bGaehn { 35%, 65% { transform: scale(1.05, 1.13); } }
+.bild.los .a-kuckuck { animation: bKuckuck 2.6s ease-in-out 1; } @keyframes bKuckuck { 12%, 28% { transform: translateY(175px); } 42%, 55% { transform: none; } 65%, 74% { transform: translateY(175px); } 88% { transform: translateY(-12px); } }
+.bild.los .a-da.rollstein { animation: bDa 4s linear 1 both, bRollstein 4s linear 1; } @keyframes bRollstein { 0% { transform: translateX(-40px); } 25% { transform: translate(70px, -7px); } 50% { transform: translateX(170px); } 75% { transform: translate(290px, -6px); } 100% { transform: translateX(420px); } }
+.bild.los svg .a-weite { transform-box: view-box; transform-origin: 200px 150px; animation: bWeite 2s cubic-bezier(.15, .7, .25, 1) 1; } @keyframes bWeite { 0% { transform: scale(.18); } 70% { transform: scale(1.04); } }
+.bild.los .a-knopf { animation: bKnopf .5s ease-in-out .15s 3; } @keyframes bKnopf { 40% { transform: scale(1.08, .45); } }
+.bild.los .a-druecken { animation: bDruecken .5s ease-in-out .15s 3; } @keyframes bDruecken { 40% { transform: translate(-3px, 5px) rotate(-4deg); } }
+.bild.los .a-da.aufgehen { transform-origin: 50% 50%; animation: bAufgehen 3.3s cubic-bezier(.2, .8, .3, 1) .95s 1 both; } @keyframes bAufgehen { 0% { transform: scale(.02); opacity: 0; } 12% { opacity: .3; } 16% { opacity: 1; } 20% { opacity: .35; } 30% { transform: none; opacity: 1; } 94% { opacity: 1; } 100% { opacity: 0; } }
+.bild.los .a-bahn { transform-origin: 50% 50%; animation: bBahn .55s ease-out 1 backwards; } @keyframes bBahn { 0% { transform: scale(.1); opacity: 0; } }
+.bild.los .a-pop { transform-origin: 50% 50%; animation: bPop .6s ease-out 1 backwards; } @keyframes bPop { 0% { transform: scale(0); } 60% { transform: scale(1.7); } }
+.bild.los .a-sonne { transform-origin: 50% 50%; animation: bSonne 1.2s ease-out 1; } @keyframes bSonne { 0% { transform: scale(.1); } 45% { transform: scale(1.5); } }
+.bild.los svg .a-kreisel1, .bild.los svg .a-kreisel2, .bild.los svg .a-kreisel3, .bild.los svg .a-kreisel4 { transform-box: view-box; transform-origin: 0 0; animation: bKreisel1 3.2s cubic-bezier(.45, 0, .55, 1) 1; } @keyframes bKreisel1 { to { transform: rotate(360deg); } } @keyframes bKreisel2 { to { transform: rotate(720deg); } } @keyframes bKreisel3 { to { transform: rotate(1080deg); } } @keyframes bKreisel4 { to { transform: rotate(1440deg); } }
+.bild.los svg .a-kreisel2 { animation-name: bKreisel2; } .bild.los svg .a-kreisel3 { animation-name: bKreisel3; } .bild.los svg .a-kreisel4 { animation-name: bKreisel4; } .bild.los svg .zurueck { animation-direction: reverse; }      /* hin und zurück heben sich nur bei symmetrischer Kurve auf; dann bleiben die Planeten rund */
+.bild.los svg .a-sonnendreh { transform-box: view-box; transform-origin: 0 0; animation: bSonnendreh 2.6s ease-in-out 1; } @keyframes bSonnendreh { 50% { transform: rotate(48deg) scale(1.13); } to { transform: rotate(83deg); } }
+.bild.los .a-toast { animation: bToast .95s linear 1; } @keyframes bToast { 0% { transform: none; animation-timing-function: cubic-bezier(.1, .7, .5, 1); } 45% { transform: translateY(-104px) rotate(14deg); animation-timing-function: cubic-bezier(.5, 0, .9, .4); } 82% { transform: none; } 90% { transform: translateY(-8px); } }
+.bild.los .a-ziehl { animation: bZiehl 3.4s ease-in-out 1; } @keyframes bZiehl { 50% { transform: translateX(-74px); } }
+.bild.los .a-ziehr { animation: bZiehr 3.4s ease-in-out 1; } @keyframes bZiehr { 50% { transform: translateX(66px); } }
+.bild.los .a-vorbei { animation: bVorbei 2.8s linear 1; } @keyframes bVorbei { 0% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 38% { transform: translate(430px, -14px); } 38.1% { transform: translate(-440px, 10px); animation-timing-function: cubic-bezier(.1, .5, .3, 1); } }
+.bild.los .a-fahrt { animation: bFahrt 1.9s cubic-bezier(.2, .5, .3, 1) 1; } @keyframes bFahrt { 0% { transform: translateX(190px); } 90% { transform: translateX(-4px); } }
+.bild.los .a-rad { transform-origin: 50% 50%; animation: bRad 1.9s cubic-bezier(.2, .5, .3, 1) 1; } @keyframes bRad { 0% { transform: rotate(-800deg); } }
+.bild.los .a-da.blitzlicht { animation: bBlitzlicht .8s ease-out .12s 1 both; } @keyframes bBlitzlicht { 0%, 100% { opacity: 0; } 8%, 30% { opacity: .96; } }
+.bild.los .a-foto { transform-origin: 50% 50%; animation: bFoto 1s cubic-bezier(.2, .8, .3, 1.2) .5s 1 both; } @keyframes bFoto { 0% { transform: translate(58px, 64px) scale(.1) rotate(-80deg); } }
+.bild.los svg .a-strudel { transform-box: view-box; transform-origin: 0 0; animation: bStrudel 2.4s ease-in-out 1; } @keyframes bStrudel { to { transform: rotate(-720deg); } }
+.bild.los .a-da.kreist { animation: bDa 2.6s linear 1 both, bKreist 1.3s linear 2; } @keyframes bKreist { to { stroke-dashoffset: -240px; } }
+.bild.los .lid { animation-name: bLid; animation-duration: 1.2s; animation-timing-function: step-end; } @keyframes bLid { 0%, 28%, 56%, 100% { opacity: 0; } 10%, 40% { opacity: 1; } }
+.bild.los .a-weg.lid { animation-name: bLidAuf; } @keyframes bLidAuf { 0%, 28%, 56%, 100% { opacity: 1; } 10%, 40% { opacity: 0; } }
+.bild.los .a-flucht { animation: bFlucht 2.3s ease-in-out 1; } @keyframes bFlucht { 5%, 15%, 25% { transform: translate(-4px, 3px); } 10%, 20%, 30% { transform: translate(4px, -3px); } 55%, 66% { transform: translate(-200px, 96px); } }
+.bild.los .a-gleit { animation: bGleit 1.7s cubic-bezier(.4, .1, .5, 1) 1; } @keyframes bGleit { 0% { transform: translate(120px, -40px); } 60% { transform: translate(-26px, 5px); } }
+.bild.los .a-schleck { animation: bSchleck .62s ease-in-out 3; } @keyframes bSchleck { 30% { transform: rotate(3deg) translateY(4px); } 70% { transform: rotate(-3deg) translateY(-5px); } }
+.bild.los .a-zerr { animation: bZerr 1.9s ease-in-out 1; } @keyframes bZerr { 22% { transform: translate(-13px, 5px); } 32% { transform: translate(-9px, 3px); } 50% { transform: translate(-19px, 7px); } 57% { transform: translate(4px, -1.5px); } 68% { transform: translate(-3px, 1px); } }      /* zieht genau in der Richtung der Zunge … */
+.bild.los svg .a-dehn { transform-box: view-box; transform-origin: 0 0; animation: bDehn 1.9s ease-in-out 1; } @keyframes bDehn { 22% { transform: scaleX(1.22); } 32% { transform: scaleX(1.15); } 50% { transform: scaleX(1.32); } 57% { transform: scaleX(.93); } 68% { transform: scaleX(1.05); } }      /* … und die Zunge dehnt sich im selben Takt mit */
+.bild.los .a-rolle { transform-origin: 50% 50%; animation: bRolle 1.1s ease-in-out 2; } @keyframes bRolle { 25% { transform: rotate(-15deg); } 75% { transform: rotate(15deg); } }
+.bild.los .a-schnarch { transform-origin: 50% 60%; animation: bSchnarch 1.45s ease-in-out 2; } @keyframes bSchnarch { 45% { transform: scale(1.08); } }
+.bild.los .a-wende { transform-origin: 50% 50%; animation: bWende 2.2s cubic-bezier(.5, -.2, .4, 1.15) .3s 1; } @keyframes bWende { to { transform: rotate(360deg); } }
+.bild.los .a-da.wehen { animation: bDa 1s linear 2 both, bWehen 1s linear 2; } @keyframes bWehen { 0% { transform: translateX(-70px); } 100% { transform: translateX(70px); } }
+.bild.los svg .a-galaxie { transform-box: view-box; transform-origin: 0 0; animation: bGalaxie 2.4s cubic-bezier(.15, .7, .25, 1) 1; } @keyframes bGalaxie { 0% { transform: rotate(-420deg) scale(.03); } 75% { transform: rotate(-14deg) scale(1.12); } }
+.bild.los .d1 { animation-duration: 1.1s; } .bild.los .d2 { animation-duration: 2s; } .bild.los .d3 { animation-duration: 3s; } .bild.los .d4 { animation-duration: 4.2s; }
+.bild.los .v1 { animation-delay: .12s; } .bild.los .v2 { animation-delay: .24s; } .bild.los .v3 { animation-delay: .35s; } .bild.los .v5 { animation-delay: .5s; } .bild.los .v8 { animation-delay: .8s; } .bild.los .v12 { animation-delay: 1.2s; }
+.bild.los .w1 { animation-delay: .3s; } .bild.los .w2 { animation-delay: .58s; } .bild.los .w3 { animation-delay: .86s; } .bild.los .w4 { animation-delay: 1.14s; } .bild.los .w5 { animation-delay: 1.42s; } .bild.los .w6 { animation-delay: 1.7s; } .bild.los .w7 { animation-delay: 1.98s; } .bild.los .w8 { animation-delay: 2.26s; }
+/* Klassen i-…: läuft von selbst, solange die Seite offen ist (Kommandozentrale); im Regal und im Druck steht das Bild still */
+#buBlatt svg [class^="i-"] { transform-box: fill-box; transform-origin: 50% 50%; }
+#buBlatt svg .i-orbit, #buBlatt svg .i-galaxie, #buBlatt svg .i-sonne { transform-box: view-box; transform-origin: 0 0; animation: iDreh 60s linear infinite; } #buBlatt svg .i-orbit.zurueck { animation-direction: reverse; } @keyframes iDreh { to { transform: rotate(360deg); } }
+#buBlatt svg .i-blink { animation: iBlink 1.9s ease-in-out infinite; } #buBlatt svg .i-blink + .i-blink { animation-delay: -.95s; } @keyframes iBlink { 50% { opacity: .15; } }
+#buBlatt svg .i-flacker { animation: iFlacker 5.3s linear infinite; } @keyframes iFlacker { 0%, 46%, 54%, 80%, 100% { opacity: 1; } 50%, 77% { opacity: .35; } 78.5% { opacity: .9; } }
+#buBlatt svg .i-atmen { transform-origin: 50% 100%; animation: iAtmen 3.6s ease-in-out infinite; } @keyframes iAtmen { 50% { transform: scale(1.03, 1.06); } }
+#buBlatt svg .i-strahl { animation: iStrahl 4.4s ease-in-out infinite; } @keyframes iStrahl { 50% { opacity: .62; } }
+@media (prefers-reduced-motion: reduce) { .weg-klappen, .her-klappen { animation-duration: .01s; } .bild.los svg [class^="a-"] { animation-iteration-count: 1; } #buBlatt svg [class^="i-"] { animation: none; } }
+
+/* Punkte oben im Bild: so viele verschiedene Bewegungen gibt es, der helle zeigt die letzte. Notenknopf: Musik an oder aus */
+.bild-zuege { position: absolute; left: 50%; top: 2.5%; transform: translateX(-50%); display: flex; gap: 7px; padding: 5px 8px; border-radius: 99px; background: rgba(20, 16, 50, .34); pointer-events: none; } .bild-zuege i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .5); transition: transform .2s, background .2s; } .bild-zuege i.an { background: #ffd95e; transform: scale(1.35); }
+.bild-musik { position: absolute; right: 2.5%; top: 3%; width: 44px; height: 44px; border: 0; border-radius: 50%; padding: 0; background: rgba(255, 253, 247, .9); box-shadow: 0 2px 0 rgba(20, 16, 50, .3); font-size: 21px; line-height: 1; } .bild-musik[aria-pressed="false"] { opacity: .72; } .bild-musik[aria-pressed="false"]::after { content: ""; position: absolute; left: 9px; right: 9px; top: 20px; height: 4px; border-radius: 2px; background: #e5484d; transform: rotate(-45deg); }
+.ding.an > * { animation: dingAn .5s ease-in-out 3; } @keyframes dingAn { 50% { opacity: .35; } }
 
 /* ---- Drucken ---- */
 #druck { display: none; }

@@ -2,7 +2,7 @@
 // Ein Bild ist 400 breit und 320 hoch. Jede Figur steht mit den Füßen auf dem Punkt (x, y).
 // Gemeinsame Angaben (o): x, y, s (Größe), dreh (Grad, um den Fußpunkt), spiegel (true: schaut nach links), kl (Klasse für die Bewegung
 // beim Antippen, siehe buch.css: a-huepf, a-wackel …). Die Bewegung liegt in einer eigenen äußeren Gruppe, weil CSS das Attribut
-// transform sonst überschreibt.
+// transform sonst überschreibt. Mehrere Bewegungen mit | getrennt: "a-huepf||a-dreh" hüpft beim ersten Antippen, bleibt beim zweiten ruhig und dreht sich beim dritten.
 // Mampfi sieht hier genauso aus wie in js/mampfi.js, lässt sich aber frei bewegen (Arme, Beine, Gesicht) und trägt keine Sachen aus dem Schrank.
 
 var BUECHER = [];                                           // die Bücher tragen sich hier ein (drache.js, schule.js …)
@@ -19,7 +19,12 @@ var FIGUREN = (function () {
   function r(x0, y0, b, h, ecke, f, x) { return '<rect x="' + n(x0) + '" y="' + n(y0) + '" width="' + n(b) + '" height="' + n(h) + '" rx="' + ecke + '" fill="' + f + '"' + zu(x) + "/>"; }
   function p(d, f, x) { return '<path d="' + d + '" fill="' + f + '"' + zu(x) + "/>"; }
   function l(d, farbe, dicke, x) { return '<path d="' + d + '" fill="none" stroke="' + farbe + '" stroke-width="' + dicke + '" stroke-linecap="round" stroke-linejoin="round"' + zu(x) + "/>"; }
-  function g(inhalt, trafo, kl) { return "<g" + (kl ? ' class="' + kl + '"' : "") + (trafo ? ' transform="' + trafo + '"' : "") + ">" + inhalt + "</g>"; }
+  function klasse(kl) { return kl.indexOf("|") < 0 ? ' class="' + kl + '"' : ' class="' + (kl.split("|")[0] || "a-ruhe") + '" data-takt="' + kl + '"'; }      // buch.js setzt bei jedem Antippen die nächste ein
+  function g(inhalt, trafo, kl) { return "<g" + (kl ? klasse(kl) : "") + (trafo ? ' transform="' + trafo + '"' : "") + ">" + inhalt + "</g>"; }
+  // Nur beim wie vielten Antippen zu sehen (zug 1, 2 …; davor und danach unsichtbar, auch im Druck); wie: Zusätze wie "v5" (später) oder "d3" (länger), siehe buch.css
+  function nur(inhalt, zug, wie) { var kl = new Array(zug).join("|") + "a-da" + (wie ? " " + wie : "") + "|"; return '<g opacity="0"' + klasse(kl) + ">" + inhalt + "</g>"; }
+  // Das Gegenstück: beim wie vielten Antippen verschwindet es für einen Augenblick
+  function weg(inhalt, zug, wie) { return g(inhalt, "", new Array(zug).join("|") + "a-weg" + (wie ? " " + wie : "") + "|"); }
   function rand(farbe, dicke) { return 'stroke="' + farbe + '" stroke-width="' + dicke + '" stroke-linejoin="round" stroke-linecap="round"'; }
   // Schrift in den Bildern steht in der Sprache des Buchs (FIGUREN.spr, gesetzt von buch.js). Eintrag: [Englisch, Größe, Koreanisch, Größe, tiefer]; Größe 1 = wie im Deutschen,
   // tiefer: so viel weiter unten (als Anteil der Größe), denn einzelne koreanische Buchstaben sitzen hoch über der Grundlinie
@@ -118,9 +123,26 @@ var FIGUREN = (function () {
       schmuck: function (f) { return p("M61 74 Q58 28 104 24 Q150 22 172 62 Q176 74 168 76 Q150 52 139 74 Q100 62 61 74 Z", f.horn) + l("M61 74 Q100 60 139 74", "#fff", 13) + l("M80 38 Q92 48 90 60 M108 30 Q122 42 120 58", "#8fb2f5", 6) + k(171, 80, 11, "#fff"); } }
   };
 
+  // Augen, Backen, Mund und Brauen einer Figur (in ihren eigenen Koordinaten)
+  function gesicht(art, o) {
+    var A = ARTEN[art], f = A.f, a = A.auge, bl = o.blick || [0, 0], au = o.augen || (art === "schlafi" ? "zu" : "auf"), al = au, ar = au, h = "", zus = { lid: f.k, wimpern: a.wimpern };
+    if (au === "zwinker") { al = "auf"; ar = "froh"; }
+    if (a.eins) h += auge(100, a.y, a.r, au === "zwinker" ? "froh" : au, bl, -1, zus);
+    else h += auge(a.xl, a.y, a.r, al, bl, -1, zus) + auge(a.xr, a.y, a.r, ar, bl, 1, zus);
+    if (A.brille && !o.ohneBrille) h += l("M" + (a.xl - 27) + " " + (a.y - 5) + " L" + (a.xl - 21) + " " + (a.y - 2) + " M" + (a.xr + 27) + " " + (a.y - 5) + " L" + (a.xr + 21) + " " + (a.y - 2) + " M97 " + (a.y - 3) + " Q100 " + (a.y - 8) + " 103 " + (a.y - 3), "#c94f4f", 4.5) +
+      k(a.xl, a.y, 21, "none", rand("#c94f4f", 4.5)) + k(a.xr, a.y, 21, "none", rand("#c94f4f", 4.5));
+    if (o.traenen) h += traenen(a.xl - 6, a.xr + 6, a.y + a.r - 3);
+    h += '<g opacity=".75">' + e(A.backe[0], A.backe[2], 10, 6, art === "huepfi" ? "#ff6fa5" : "#ff9bb5") + e(A.backe[1], A.backe[2], 10, 6, art === "huepfi" ? "#ff6fa5" : "#ff9bb5") + "</g>";
+    if (o.mund === "voll") h += k(A.mund[0] - 30, A.mund[1] + 6, 15, f.backe) + k(A.mund[0] + 30, A.mund[1] + 6, 15, f.backe);
+    h += mund(o.mund === undefined ? (art === "schlafi" ? "klein" : "lach") : o.mund, A.mund[0], A.mund[1], A.mund[2]);
+    if (a.eins) { if (o.brauen === "boese") h += l("M78 64 L122 70", TINTE, 6); else if (o.brauen === "sorge") h += l("M80 66 Q100 54 120 66", TINTE, 5.5); else if (o.brauen === "hoch") h += l("M78 62 Q100 48 122 62", TINTE, 5.5); }
+    else h += brauen(o.brauen, a.xl, a.xr, a.y - (19 - a.r));
+    return h;
+  }
+
   function monster(art, o) {
     o = o || {};
-    var A = ARTEN[art], f = A.f, a = A.auge, h = "", bl = o.blick || [0, 0];
+    var A = ARTEN[art], f = A.f, h = "", miene;
     var fu = A.fuss, beine = o.beine || "steh", fl = fu[0], fr = fu[1], fy = fu[2], rx = fu[3], ry = fu[4], dick = A.dick;
     var arm = function (s, hand, bieg) {
       var mx = (s[0] + hand[0]) / 2 + (bieg ? bieg[0] : 0), my = (s[1] + hand[1]) / 2 + (bieg ? bieg[1] : 0);
@@ -144,25 +166,15 @@ var FIGUREN = (function () {
     h += (o.hinten || "") + fuesse;
     if (!o.armLvorn) h += armL + (o.handL || ""); if (!o.armRvorn) h += armR + (o.handR || "");
     h += A.hinten(f, o) + A.leib(f) + (o.kleid || "");
-    // Gesicht
-    var au = o.augen || (art === "schlafi" ? "zu" : "auf"), al = au, ar = au, gesicht = "", zus = { lid: f.k, wimpern: a.wimpern };
-    if (au === "zwinker") { al = "auf"; ar = "froh"; }
-    if (a.eins) gesicht += auge(100, a.y, a.r, au === "zwinker" ? "froh" : au, bl, -1, zus);
-    else gesicht += auge(a.xl, a.y, a.r, al, bl, -1, zus) + auge(a.xr, a.y, a.r, ar, bl, 1, zus);
-    if (A.brille && !o.ohneBrille) gesicht += l("M" + (a.xl - 27) + " " + (a.y - 5) + " L" + (a.xl - 21) + " " + (a.y - 2) + " M" + (a.xr + 27) + " " + (a.y - 5) + " L" + (a.xr + 21) + " " + (a.y - 2) + " M97 " + (a.y - 3) + " Q100 " + (a.y - 8) + " 103 " + (a.y - 3), "#c94f4f", 4.5) +
-      k(a.xl, a.y, 21, "none", rand("#c94f4f", 4.5)) + k(a.xr, a.y, 21, "none", rand("#c94f4f", 4.5));
-    if (o.traenen) gesicht += traenen(a.xl - 6, a.xr + 6, a.y + a.r - 3);
-    gesicht += '<g opacity=".75">' + e(A.backe[0], A.backe[2], 10, 6, art === "huepfi" ? "#ff6fa5" : "#ff9bb5") + e(A.backe[1], A.backe[2], 10, 6, art === "huepfi" ? "#ff6fa5" : "#ff9bb5") + "</g>";
-    if (o.mund === "voll") gesicht += k(A.mund[0] - 30, A.mund[1] + 6, 15, f.backe) + k(A.mund[0] + 30, A.mund[1] + 6, 15, f.backe);
-    gesicht += mund(o.mund === undefined ? (art === "schlafi" ? "klein" : "lach") : o.mund, A.mund[0], A.mund[1], A.mund[2]);
-    if (a.eins) { if (o.brauen === "boese") gesicht += l("M78 64 L122 70", TINTE, 6); else if (o.brauen === "sorge") gesicht += l("M80 66 Q100 54 120 66", TINTE, 5.5); else if (o.brauen === "hoch") gesicht += l("M78 62 Q100 48 122 62", TINTE, 5.5); }
-    else gesicht += brauen(o.brauen, a.xl, a.xr, a.y - (19 - a.r));
-    h += gesicht + (A.vorn ? A.vorn(f, o) : "") + (A.schmuck && !o.ohneSchmuck ? A.schmuck(f) : "") + (o.kopf || "") + sitzFuss + (o.bauch || "");
+    // o.mienen: anderes Gesicht für einzelne Male Antippen, [[2, { augen, mund, brauen, blick }, "v5 d3"], …] (Zusätze wie bei nur)
+    miene = gesicht(art, o);
+    (o.mienen || []).forEach(function (m) { miene = weg(miene, m[0], m[2]) + nur(gesicht(art, m[1]), m[0], m[2]); });
+    h += miene + (A.vorn ? A.vorn(f, o) : "") + (A.schmuck && !o.ohneSchmuck ? A.schmuck(f, o) : "") + (o.kopf || "") + sitzFuss + (o.bauch || "");
     if (o.armLvorn) h += (o.handL && !o.handLoben ? o.handL : "") + armL + (o.handLoben ? o.handL : ""); if (o.armRvorn) h += (o.handR && !o.handRoben ? o.handR : "") + armR + (o.handRoben ? o.handR : "");
     h += (o.vorne || "");
     return setze((o.schatten === false ? "" : e(100, 202, 60, 7, "rgba(60,40,20,.14)")) + h, o, 100, 200);
   }
 
-  return { spr: "de", TINTE: TINTE, n: n, e: e, k: k, r: r, p: p, l: l, g: g, t: t, rand: rand, stern: stern, setze: setze, auge: auge, mund: mund, brauen: brauen, traenen: traenen, monster: monster, ARTEN: ARTEN,
+  return { spr: "de", TINTE: TINTE, n: n, e: e, k: k, r: r, p: p, l: l, g: g, nur: nur, weg: weg, t: t, rand: rand, stern: stern, setze: setze, auge: auge, mund: mund, brauen: brauen, traenen: traenen, monster: monster, ARTEN: ARTEN,
     id: function (v) { return (v || "b") + (++nr); } };
 })();
