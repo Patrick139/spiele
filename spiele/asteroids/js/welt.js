@@ -22,7 +22,7 @@
       nova: Math.max(w.novaStart, f.nova || 0), feuerT: 0, seite: 1, schub: 0, schuesse: 0, treffer: 0, ueber: 0, ziel: null, zielT: 0, trefferT: 9, trefferW: 0, raketeT: 2, ersatz: w.ersatz && !f.ersatzWeg ? 1 : 0, tot: false, ruhe: 0, ri: [0, 1] };
     V.leeren(); V.drohnenNeu();
   };
-  V.leeren = () => { V.brocken = []; V.gegner = []; V.kugeln = []; V.feind = []; V.dinge = []; V.raketen = []; V.spur = []; V.novas = []; V.spaeter = []; V.boss = null; V.frachter = null; V.strahlen = []; V.warnungen = []; V.einsammeln = false; V.harmlos = false; V.lupe = 1; V.lupeT = 0; V.dunkel = 0; V.dunkelZiel = 0; };
+  V.leeren = () => { V.brocken = []; V.gegner = []; V.kugeln = []; V.feind = []; V.dinge = []; V.raketen = []; V.spur = []; V.novas = []; V.spaeter = []; V.boss = null; V.frachter = null; V.strahlen = []; V.warnungen = []; V.einsammeln = false; V.sogT = 0; V.harmlos = false; V.lupe = 1; V.lupeT = 0; V.dunkel = 0; V.dunkelZiel = 0; };
   // Nach einem neuen Modul oder Einkauf: Zahlen neu rechnen, Gewonnenes sofort gutschreiben
   V.werteNeu = extraRumpf => {
     const s = V.s, f = V.flug, alt = s.w, w = U.werte(f.bauart, f.werft, f.module, f.schwer); s.w = w;
@@ -260,10 +260,12 @@
     const s = V.s; art = art || (s.rumpf < s.w.rumpfMax && Math.random() < 0.55 ? "reparatur" : Math.random() < 0.6 ? "ueber" : "novaladung"); const a = zuf(0, TAU); V.dinge.push({ art, x, y, vx: Math.cos(a) * 30, vy: Math.sin(a) * 30, t: 0, T: 16, r: 15, q: [0, 0, 0, 1], w: 1.6 });
   };
   function dinge(dt) {
-    const s = V.s, weit = V.einsammeln ? 9999 : s.w.magnet;
+    const s = V.s, weit = s.w.magnet; if (V.einsammeln) V.sogT += dt;
     for (const d of V.dinge) {
       d.t += dt; Q.weiter(d.q, d.art === "kristall" ? 1.2 : 0.4, d.w, 0.8, dt); const dx = s.x - d.x, dy = s.y - d.y, l = Math.hypot(dx, dy) || 1, m = d.art === "kristall" ? weit : Math.max(weit, 150);
-      if (!s.tot && l < m && d.t > 0.25) { const k = V.einsammeln ? 1500 : 900 * (1.25 - l / m); d.vx += dx / l * k * dt; d.vy += dy / l * k * dt; const b = Math.exp(-3.2 * dt); d.vx = d.vx * b + dx / l * k * dt * 0.6; d.vy = d.vy * b + dy / l * k * dt * 0.6; } else { const b = Math.exp(-1.1 * dt); d.vx *= b; d.vy *= b; }
+      // Station geschafft: Alles kommt zum Schiff, auch vom anderen Ende der Welt und wenn das Schiff davonfliegt. Der Sog wird schneller, damit es im Ausklang (2,1 s) da ist.
+      if (V.einsammeln && !s.tot && d.t > 0.25) { const v = 500 + 1200 * V.sogT, k = annaeh(8, dt); d.vx += (s.vx + dx / l * v - d.vx) * k; d.vy += (s.vy + dy / l * v - d.vy) * k; }
+      else if (!s.tot && l < m && d.t > 0.25) { const k = 900 * (1.25 - l / m); d.vx += dx / l * k * dt; d.vy += dy / l * k * dt; const b = Math.exp(-3.2 * dt); d.vx = d.vx * b + dx / l * k * dt * 0.6; d.vy = d.vy * b + dy / l * k * dt * 0.6; } else { const b = Math.exp(-1.1 * dt); d.vx *= b; d.vy *= b; }
       for (const b of V.brocken) if (b.art === 6 && Math.hypot(b.x - d.x, b.y - d.y) < 200) { d.vx += (b.x - d.x) * dt * 0.7; d.vy += (b.y - d.y) * dt * 0.7; }
       d.x += d.vx * dt; d.y += d.vy * dt;
       if (!s.tot && l < s.r + d.r + 7) { d.weg = true; aufnehmen(d); }

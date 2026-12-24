@@ -76,7 +76,12 @@ async function anspielen(seite, wo, BASIS, pruefe) {
         R.neu(sektor, stufe); Object.assign(R.lauf.module, window.STARK); V.werteNeu(0); V.unverwundbar = true; const name = window.AST.Stationen.titel(sektor, stufe);
         R.spulen(5, window.PILOT, () => R.zustand !== "flug"); R.zeichnen(1 / 60); R.spulen(9, window.PILOT, () => R.zustand !== "flug"); R.zeichnen(1 / 60);
         if (!R.spulen(400, window.PILOT, () => R.zustand !== "flug")) aus.push(name + " endet nicht (" + V.brocken.length + " Brocken, " + V.gegner.map(g => g.art) + (V.boss ? ", Boss " + V.boss.anteil().toFixed(2) : "") + ")");
-        else if (R.zustand !== "ausklang") aus.push(name + " endet als " + R.zustand); else R.spulen(1.9, window.PILOT);      // Ausklang: Kristalle fliegen zum Schiff
+        else if (R.zustand !== "ausklang") aus.push(name + " endet als " + R.zustand);
+        else {                                               // Ausklang: Was beim Ende noch herumliegt, muss beim Schiff ankommen, egal wie weit es weg ist (danach räumt die nächste Station auf)
+          R.spulen(1.9, window.PILOT); const rest = V.dinge.filter(d => d.t > 1.85).length; if (rest) aus.push(name + ": " + rest + " Kristalle oder Fundstücke kommen im Ausklang nicht an");
+          // Hinter der Kartenwahl fliegt das Schiff weiter, aber es kommt nichts mehr nach: Sonst wüchsen Punkte und Kristalle, solange man wartet
+          R.spulen(1, null, () => R.zustand === "ruhe"); const alt = V.brockenVonAussen; let neue = 0; V.brockenVonAussen = (...a) => { neue++; return alt(...a); }; R.spulen(20, null); V.brockenVonAussen = alt; if (neue) aus.push(name + ": hinter der Kartenwahl kommen " + neue + " Brocken nach");
+        }
         if (![V.s.x, V.s.y, V.punkte, V.kristalle].every(Number.isFinite)) aus.push(name + ": ungültige Zahl"); if (V.kristalle < 1) aus.push(name + ": keine Kristalle");
       }
       return aus;
