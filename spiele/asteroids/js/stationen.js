@@ -6,10 +6,11 @@
   const masseDa = () => { let m = 0; for (const b of V.brocken) if (!b.schutz && !b.komet) m += V.MASSE[b.gr]; return m; };
   const sorte = arten => V.sorte(arten);
 
-  // Brocken nachliefern, bis die Dichte erreicht ist; gibt die verbrauchte Masse zurück
+  // Brocken nachliefern, bis die Dichte erreicht ist; gibt die verbrauchte Masse zurück. Ist die Station geschafft (V.einsammeln), kommt nichts mehr nach,
+  // sonst liefen hinter der Kartenwahl Punkte und Kristalle weiter.
   function liefern(st, dt, dichte, arten, riesig) {
     dichte *= Math.pow(V.W / 1620, 2) * 1.12;                // gleiche Dichte bei jeder Weltgröße
-    st.nachT -= dt; if (st.offen <= 0 || st.nachT > 0 || masseDa() >= dichte) return; st.nachT = st.t < 1.5 ? 0.1 : 0.4;
+    st.nachT -= dt; if (V.einsammeln || st.offen <= 0 || st.nachT > 0 || masseDa() >= dichte) return; st.nachT = st.t < 1.5 ? 0.1 : 0.4;
     let gr = st.offen >= 24 && Math.random() < riesig ? 4 : st.offen >= 8 && Math.random() < 0.78 ? 3 : st.offen >= 3 ? 2 : 1; const art = sorte(arten); if (art === 3 && gr === 4) gr = 3;
     st.offen = Math.max(0, st.offen - V.MASSE[gr]); return V.brockenVonAussen(gr, art);
   }
@@ -68,7 +69,7 @@
   };
   function boss(art) {
     V.W = A.Zeichnen.weltmass(true); const st = { art: "boss", boss: art, t: 0, nachT: 1, offen: 1e9 }, w = zuf(0, TAU), d = Math.max(V.sicht.b, V.sicht.h) * 0.5 + 260; st.fortschritt = () => V.boss ? 1 - V.boss.anteil() : 1; const b = A.Bosse.neu(art, V.s.x + Math.cos(w) * Math.min(d, 1000), V.s.y + Math.sin(w) * Math.min(d, 1000)); V.nach(0.2, () => ton("bossDa"));
-    st.schritt = dt => { st.t += dt; if (art === "koloss" || art === "wurm") liefern(st, dt, art === "wurm" ? 13 : 9, V.sektor.arten, 0); if (b.weg) { st.wegT = (st.wegT || 0) + dt; V.boss = null; for (const k of V.brocken) if (!k.zuende) { k.zuende = true; V.nach(zuf(0.1, 0.9), () => { if (!k.tot) V.schade(k, 9999, null, 0, "ende"); }); } if (st.wegT > 1.5) for (const k of V.brocken.slice()) if (!k.tot) V.schade(k, 9999, null, 0, "ende"); if (st.wegT > 2.7) st.fertig = true; } }; return st;
+    st.schritt = dt => { st.t += dt; if (!b.weg && (art === "koloss" || art === "wurm")) liefern(st, dt, art === "wurm" ? 13 : 9, V.sektor.arten, 0); if (b.weg) { st.wegT = (st.wegT || 0) + dt; V.boss = null; for (const k of V.brocken) if (!k.zuende) { k.zuende = true; V.nach(zuf(0.1, 0.9), () => { if (!k.tot) V.schade(k, 9999, null, 0, "ende"); }); } if (st.wegT > 1.5) for (const k of V.brocken.slice()) if (!k.tot) V.schade(k, 9999, null, 0, "ende"); if (st.wegT > 2.7) st.fertig = true; } }; return st;
   }
 
   // sektor 0..4, stufe 0..4, runde = wie oft das Ende schon erreicht wurde (Endlosflug)
