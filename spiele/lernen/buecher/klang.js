@@ -27,7 +27,6 @@ var KLANG = {
   lauf: function () { this.mal(8, 0.12, function (v) { TOENE.ton(140, 0.05, "sine", 0.2, 90, v); }); },
   tor: function () { TOENE.rauschen(1.4, 0.22, 1100, 0.05, 0.5); [523, 659, 784, 1046].forEach(function (f, i) { TOENE.ton(f, 0.24, "triangle", 0.13, null, i * 0.1); }); },
   radau: function () { this.bumm(); this.mal(2, 0.36, function (v) { TOENE.ton(200, 0.26, "triangle", 0.14, 560, 0.18 + v); }); },
-  ruelpstor: function () { var self = this; TOENE.ruelps(); setTimeout(function () { self.tor(); }, 750); },
   // Rakete
   wackel: function () { this.mal(3, 0.28, function (v) { TOENE.ton(230, 0.14, "triangle", 0.16, 340, v); TOENE.ton(340, 0.14, "triangle", 0.12, 230, v + 0.14); }); },
   saege: function () { this.mal(4, 0.3, function (v) { TOENE.rauschen(0.14, 0.24, 2600, v, 1.6); TOENE.rauschen(0.14, 0.17, 1700, v + 0.15, 1.6); }); },
@@ -39,7 +38,6 @@ var KLANG = {
   jubel: function () { TOENE.rauschen(1.6, 0.17, 1250, 0, 0.45); this.mal(13, 0.11, function (v) { TOENE.rauschen(0.03, 0.34, 1700 + (v * 7919) % 900, 0.06 + v, 1.3); }); TOENE.ton(1100, 0.32, "sine", 0.05, 2100, 0.25); TOENE.ton(1250, 0.32, "sine", 0.05, 2300, 0.8); },
   staun: function () { [262, 330, 392].forEach(function (f) { TOENE.ton(f, 0.75, "triangle", 0.09, f * 1.28); }); },
   wirbel: function () { this.mal(3, 0.62, function (v) { TOENE.rauschen(0.3, 0.2, 950, v, 0.8); TOENE.ton(400 + v * 160, 0.36, "sine", 0.11, 940 + v * 160, v); }); },
-  hapsplumps: function () { this.haps(); var self = this; setTimeout(function () { self.plumps(); }, 420); },
   // Planeten: je Bild drei Geräusche, abgestimmt auf die Bewegungen in buch.css
   landung: function () { TOENE.rauschen(0.95, 0.5, 420, 0, 0.5); TOENE.ton(760, 0.85, "sine", 0.07, 130); TOENE.ton(110, 0.32, "sine", 0.5, 42, 0.86); TOENE.rauschen(0.28, 0.4, 230, 0.86, 0.7); TOENE.ton(620, 0.14, "triangle", 0.08, 940, 1.12); },
   klapper: function () { this.mal(12, 0.065, function (v) { TOENE.ton(1750, 0.03, "square", 0.05, 1450, v); TOENE.rauschen(0.02, 0.3, 3300, v, 2); }); TOENE.ton(520, 0.9, "sine", 0.06, 260, 0.5); },
