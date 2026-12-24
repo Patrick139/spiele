@@ -1,6 +1,6 @@
 // musik.js — leise Musik zu einzelnen Buchseiten, im Browser gerechnet (WebAudio, derselbe Ausgang wie TOENE in js/stimme.js). Kein Modul; globales Objekt MUSIK.
 // MUSIK.spiele("karte") blendet ein Stück ein und spielt es im Kreis, MUSIK.spiele("") blendet es aus; ist es dasselbe Stück wie auf der Seite davor, läuft es ohne Unterbrechung weiter.
-// MUSIK.leiser(true) macht Platz, solange die Stimme spricht. Ist die Seite nicht zu sehen (Handy gesperrt, anderer Reiter), schweigt die Musik.
+// MUSIK.leiser(true) macht Platz, solange die Stimme spricht, MUSIK.platzMachen() einen Augenblick lang für das Geräusch beim Antippen. Ist die Seite nicht zu sehen (Handy gesperrt, anderer Reiter), schweigt die Musik.
 //
 // „Sternenkarte“ ist ein eigenes Stück (ruhig, geheimnisvoll, wie an Bord eines Raumschiffs): 16 Takte, 76 Schläge je Minute, d-Moll mit offenen Akkorden.
 // Vier Stimmen: Fläche (lange Akkorde), Grundton, Perlen (fünf Töne im Kreis über Achteln, deshalb fällt die Betonung in jedem Takt anders) und eine langsame Glasstimme, die nur manchmal kommt.
@@ -35,6 +35,11 @@ var MUSIK = {
   leiser: function (ja) {
     this.sprichtGerade = ja; var L = this.lauf, c = TOENE.ctx;
     if (L && c) { L.platz.gain.cancelScheduledValues(c.currentTime); L.platz.gain.setTargetAtTime(ja ? 0.3 : 1, c.currentTime, ja ? 0.12 : 0.9); }
+  },
+  // Kurz zurücktreten, wenn das Bild angetippt wird, damit man das Geräusch dazu gut hört
+  platzMachen: function () {
+    var L = this.lauf, g, t; if (!L || this.sprichtGerade) return;
+    g = L.platz.gain; t = L.c.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(0.42, t, 0.05); g.setTargetAtTime(1, t + 1.3, 0.6);
   },
   frequenz: function (ton) { return 440 * Math.pow(2, (ton - 69) / 12); },
 

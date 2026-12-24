@@ -258,7 +258,7 @@ var BUCH = {
     Array.prototype.forEach.call(bild.querySelectorAll("[data-takt]"), function (e) { e.setAttribute("class", e.getAttribute("data-takt").split("|")[zug] || "a-ruhe"); });
     Array.prototype.forEach.call(bild.querySelectorAll(".bild-zuege i"), function (e, i) { e.classList.toggle("an", i === zug); });
     void bild.offsetWidth; bild.classList.add("los");
-    this.klang(toene[zug]);
+    MUSIK.platzMachen(); this.klang(toene[zug]);
     clearTimeout(bild._t); bild._t = setTimeout(function () { bild.classList.remove("los"); }, toene.length > 1 ? 4800 : 2000);
     if (this.nr >= this.ERSTE && !this.wahl().getippt) this.setzeWahl("getippt", true);
   },
