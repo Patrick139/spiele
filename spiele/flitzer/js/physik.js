@@ -11,6 +11,12 @@ var RENNEN = (function () {
 "use strict";
 var ST = STRECKEN, DS = ST.DS, winkel = ST.winkel;
 var DT = 1 / 120, SCHWERE = 950, PI2 = Math.PI * 2;
+// Lenken mit dem Finger: leine = so weit (in Bildpunkten) hängt der Ausgangspunkt hinter dem Finger her, tot = ab so viel Ziehen zählt es, dreh = so viel
+// wendiger als mit Tasten, folgt = so schnell stellt sich die Nase ein (je Sekunde), rand und fuehrt = unsichtbarer Randstein (ab wo, wie stark).
+// Alle Werte sind mit tests/flitzer_mensch.mjs ausprobiert: ein nachgestellter Mensch mit Reaktionszeit und zittrigem Daumen fährt damit ganze Rennen.
+var ZEIGEN = { leine: 24, tot: 6, dreh: 2.1, folgt: 18, rand: 0.4, fuehrt: 0.7 };
+// Lenken mit Tasten: an = Einschlag beim Antippen, zeit = Sekunden bis voll, spur und spurMax = Geradestellen (Stärke, Grenze), kurve = Anteil der Kurve, den das Auto selbst nimmt
+var TASTE = { an: 0.5, zeit: 0.16, spur: 3, spurMax: 0.7, kurve: 0.4 };
 var R_WAND = 15, KREIS = 13.5, ACHSE = 10.5;                    // Abstand zur Wand; ein Auto stößt mit zwei Kreisen (vorn, hinten) an
 var EXTRAS = {
   turbo: { name: "Turbo", text: "schiebt an" }, murmel: { name: "Murmel", text: "rollt dem Vordermann nach" }, kaugummi: { name: "Kaugummi", text: "klebt hinter dir" },
@@ -58,17 +64,17 @@ function neu(streckenId, fahrer, opt) {
 function auto(f, nr) {
   var fz = FAHRZEUGE.hol(f.fahrzeug);
   return { nr: nr, name: f.name, fz: fz, farbe: f.farbe, art: f.art, stufe: f.stufe || "mittel", hilfe: !!f.hilfe, eigen: f.art !== "fern", mensch: f.mensch === undefined ? f.art !== "ki" : !!f.mensch,
-    x: 0, y: 0, w: 0, vx: 0, vy: 0, z: 0, vz: 0, i: 0, k: 0, d: 0, e: 0, weg: 0, lenk: 0, tempo: 0, quer: 0,
+    x: 0, y: 0, w: 0, vx: 0, vy: 0, z: 0, vz: 0, i: 0, k: 0, d: 0, e: 0, weg: 0, lenk: 0, taste: 0, tempo: 0, quer: 0,
     roh: { lenk: 0, gas: 0, brems: 0, ziel: null, extra: false },                                        // setzt die Seite (Finger, Tasten)
     eing: { lenk: 0, gas: 0, brems: 0, ziel: null, extra: false }, extraWar: false,
     schleuder: 0, turbo: 0, kleb: 0, klein: 0, schild: 0, schutz: 0, fall: 0, nass: 0, warten: 0, dreher: 0, imFleck: null,
-    extra: null, wuerfelt: 0, extraSeit: 0, runde: 0, rundeAb: 0, zeiten: [], platz: nr + 1, fertig: 0, zeit: null, tf: 1, ki: null, hilfeKi: null, stillT: 0, stillWeg: 0, falschT: 0, raus: false, punkte: 0, netz: null, still: 0 };
+    extra: null, wuerfelt: 0, extraSeit: 0, runde: 0, rundeAb: 0, zeiten: [], platz: nr + 1, fertig: 0, zeit: null, tf: 1, ki: null, hilfeKi: null, stillT: 0, stillWeg: 0, falschT: 0, rumsT: -9, raus: false, punkte: 0, netz: null, still: 0 };
 }
 // Startaufstellung: hintereinander versetzt; reihe = Nummern der Autos von vorn nach hinten, weg = Stelle der Startlinie
 function aufstellen(R, weg, reihe) {
   reihe.forEach(function (nr, platz) {
     var a = R.autos[nr], i = weg - 5.5 - platz * 4.4, d = platz % 2 ? 32 : -32, p = R.S.punkt(i, d);
-    a.x = p.x; a.y = p.y; a.w = p.w; a.vx = a.vy = a.vz = a.z = 0; a.weg = i; a.i = ((i % R.S.n) + R.S.n) % R.S.n; a.k = Math.round(a.i) % R.S.n; a.d = d; a.e = R.S.ebene[a.k]; a.lenk = 0;
+    a.x = p.x; a.y = p.y; a.w = p.w; a.vx = a.vy = a.vz = a.z = 0; a.weg = i; a.i = ((i % R.S.n) + R.S.n) % R.S.n; a.k = Math.round(a.i) % R.S.n; a.d = d; a.e = R.S.ebene[a.k]; a.lenk = a.taste = 0;
     a.schleuder = a.turbo = a.kleb = a.klein = a.schild = a.schutz = a.fall = a.nass = a.warten = a.dreher = 0; a.raus = false; a.imFleck = null; a.stillT = 0; a.stillWeg = i; a.netz = null; a.platz = platz + 1;
     if (R.modus === "ko") { a.extra = null; a.wuerfelt = 0; }
   });
@@ -121,12 +127,34 @@ function zeitgeber(R, a, dt) {
 function steuern(R, a, dt) {
   var e = a.eing, r = a.roh;
   if (a.art === "ki" || a.fertig) KI.denke(R, a, dt);
-  else { e.lenk = r.lenk; e.gas = r.gas; e.brems = r.brems; e.ziel = r.ziel; e.extra = r.extra; if (a.hilfe) KI.helfen(R, a, dt); }
+  else { e.lenk = r.lenk; e.gas = r.gas; e.brems = r.brems; e.ziel = r.ziel; e.extra = r.extra; if (a.hilfe) KI.helfen(R, a, dt); else if (e.ziel === null) tasten(R, a, dt); else randstein(R, a); }
   if (e.extra && !a.extraWar && !a.fertig) benutze(R, a);
   a.extraWar = e.extra;
 }
+// Der Finger zieht seinen Ausgangspunkt (ox, oy) an einer kurzen Leine hinter sich her; die Richtung von dort zum Finger ist die Fahrtrichtung.
+// Ist die Leine kurz, genügt ein Zentimeter Ziehen für eine neue Richtung. Gibt die Richtung am Bildschirm zurück oder null, solange kaum gezogen wurde.
+function leine(f, x, y) {
+  f.x = x; f.y = y; var dx = x - f.ox, dy = y - f.oy, l = Math.sqrt(dx * dx + dy * dy); if (l > ZEIGEN.leine) { f.ox += dx / l * (l - ZEIGEN.leine); f.oy += dy / l * (l - ZEIGEN.leine); }
+  if (l >= ZEIGEN.tot) f.w = Math.atan2(dy, dx); return f.w === undefined ? null : f.w;
+}
+// Unsichtbarer Randstein für Finger und Steuerknüppel: Wer am Straßenrand noch weiter nach außen zeigt, wird sanft längs zur Straße gelenkt.
+// In der Mitte der Straße und beim Zurücklenken fährt das Auto genau dorthin, wohin man zeigt.
+function randstein(R, a) {
+  var S = R.S, e = a.eing, k = (a.k + Math.round(1 + Math.max(0, a.tempo) * 0.012)) % S.n, laengs = Math.atan2(S.ty[k], S.tx[k]), ab = winkel(e.ziel - laengs), rand = klemm((Math.abs(a.d) / S.breite - ZEIGEN.rand) / 0.5, 0, 1);
+  if (rand > 0 && ab * a.d > 0 && Math.abs(ab) < 1.3) e.ziel -= ab * rand * ZEIGEN.fuehrt;
+}
+// Tasten und Pfeile kennen nur ganz oder gar nicht. Antippen gibt deshalb eine kleine Korrektur, Halten schlägt nach und nach voll ein. Einen
+// Teil der Kurve nimmt das Auto von selbst mit, und losgelassen stellt es sich längs zur Straße. Enge Kurven muss man trotzdem selbst fahren.
+function tasten(R, a, dt) {
+  var e = a.eing, l = e.lenk, S = R.S, v = Math.max(0, a.tempo), k = (a.k + Math.round(2 + v * 0.015)) % S.n, ab = winkel(Math.atan2(S.ty[k], S.tx[k]) - a.w), laengs = Math.abs(ab) < 1.2;
+  var kurve = laengs ? klemm(S.kr[k] * v / (a.fz.dreh * 0.86), -1, 1) * TASTE.kurve : 0;
+  if (l) { a.taste = klemm((a.taste * l > 0 ? a.taste : l * TASTE.an) + l * dt / TASTE.zeit, -1, 1); e.lenk = klemm(kurve + a.taste, -1, 1); return; }
+  a.taste = 0; e.lenk = laengs ? klemm(kurve + klemm(ab * TASTE.spur, -TASTE.spurMax, TASTE.spurMax), -1, 1) : 0;
+}
 
-// Fahrverhalten: Tempo nach vorn nähert sich dem Soll, Querbewegung wird von der Haftung aufgezehrt. Weniger Haftung = Rutschen.
+// Fahrverhalten wie ein Spielzeugauto auf dem Teppich: Die Nase folgt dem Lenken sofort, die Fahrt folgt der Nase fast ohne zu rutschen, enge
+// Kurven kosten etwas Tempo. Haftung (griff) heißt: so oft je Sekunde wird die Querbewegung aufgezehrt. Rutschig ist es nur, wo es rutschig
+// sein soll: auf Milch, Schaum und Schnee, nass gespritzt, ein wenig auf den Fliesen im Bad.
 function fahren(R, a, dt, los) {
   var fz = a.fz, e = a.eing, S = R.S, luft = a.z > 0, hx = Math.cos(a.w), hy = Math.sin(a.w), v = a.vx * hx + a.vy * hy, q = -a.vx * hy + a.vy * hx;
   var griff = R.D.griff, tempo = 1, neben = Math.abs(a.d) > S.breite + 4;
@@ -138,16 +166,14 @@ function fahren(R, a, dt, los) {
     if (F.zaeh && fz.id === "muellauto") t = 1;
     griff *= g; tempo = Math.min(tempo, t);
   }
-  if (a.nass > 0) griff *= fz.id === "eiswagen" ? 0.8 : 0.45;
+  if (a.nass > 0) griff *= fz.id === "eiswagen" ? 0.8 : 0.3;
   if (a.kleb > 0 && fz.id !== "muellauto") tempo = Math.min(tempo, 0.34);
   var max = fz.tempo * tempo * a.tf * (a.turbo > 0 ? 1.4 : 1) * (a.klein > 0 ? 0.66 : 1);
-  // Lenken: entweder Richtung (Finger, Steuerknüppel) oder links/rechts (Tasten)
-  var ziel = 0;
-  if (e.ziel !== null) { var ab = winkel(e.ziel - a.w); ziel = klemm(ab * 2.6, -1, 1); }
-  else ziel = klemm(e.lenk, -1, 1);
-  var rate = (e.ziel !== null ? 16 : 9) * dt; a.lenk += klemm(ziel - a.lenk, -rate, rate);
+  // Lenken: Finger und Steuerknüppel zeigen eine Richtung (ziel), dorthin dreht das Auto so schnell es kann; Tasten und Computer geben einen Einschlag vor
+  var tv = Math.abs(v), dreh = fz.dreh * (0.32 + 0.68 * Math.min(1, tv / 120)) * (1 - 0.16 * Math.min(1.4, tv / 380)) * (luft ? 0.7 : 1), ab = 0;
+  if (e.ziel !== null) { ab = winkel(e.ziel - a.w); dreh *= ZEIGEN.dreh; a.lenk = klemm(ab * ZEIGEN.folgt / dreh, -1, 1); }
+  else a.lenk += klemm(klemm(e.lenk, -1, 1) - a.lenk, -24 * dt, 24 * dt);
   if (a.schleuder <= 0 && los && a.warten <= 0) {
-    var tv = Math.abs(v), dreh = fz.dreh * (0.32 + 0.68 * Math.min(1, tv / 120)) * (1 - 0.16 * Math.min(1.4, tv / 380)) * (luft ? 0.35 : 1);
     a.w += a.lenk * dreh * dt * (v < -8 && e.ziel === null ? -1 : 1);
     hx = Math.cos(a.w); hy = Math.sin(a.w); v = a.vx * hx + a.vy * hy; q = -a.vx * hy + a.vy * hx;
   }
@@ -160,7 +186,7 @@ function fahren(R, a, dt, los) {
       q *= Math.exp(-fz.griff * griff * dt);
     }
     if (a.z <= 0 && a.vz <= 0) { a.z = 0; a.vz = 0; }
-  }
+  } else q *= Math.exp(-6 * dt);                                                            // auch im Sprung lässt sich die Richtung noch etwas ändern
   a.vx = hx * v - hy * q; a.vy = hy * v + hx * q; a.tempo = v; a.quer = q;
   if (a.z > 0 || a.vz > 0) {
     a.vz -= SCHWERE * dt; a.z += a.vz * dt;
@@ -183,19 +209,19 @@ function strecke(R, a, dt) {
     var s = links ? 1 : -1, nx = -S.ty[a.k] * s, ny = S.tx[a.k] * s, tief = weit - (lim - R_WAND);
     a.x += nx * tief; a.y += ny * tief; a.d += s * tief;
     var vn = a.vx * nx + a.vy * ny;
-    if (vn < 0) {
-      a.vx -= 1.22 * vn * nx; a.vy -= 1.22 * vn * ny;
-      var br = 1 - Math.min(0.3, -vn / 1100); a.vx *= br; a.vy *= br;
-      var tw = Math.atan2(S.ty[a.k], S.tx[a.k]); if (Math.cos(a.w - tw) < 0) tw += Math.PI;                                      // Nase etwas zur Fahrbahn drehen: hilft von der Wand weg
-      if (a.schleuder <= 0) a.w += winkel(tw - a.w) * Math.min(0.5, -vn / 500);
-      if (-vn > 70) R.ev.push({ a: "rums", nr: a.nr, x: a.x - nx * R_WAND, y: a.y - ny * R_WAND, k: -vn });
+    if (vn < 0) {                                                                          // sanft berührt: an der Wand entlanggleiten; hart getroffen: ein kurzer Rückprall und Tempo weg
+      var hart = klemm((-vn - 90) / 200, 0, 1), br = 1 - Math.min(0.28, -vn / 1100); a.vx = (a.vx - (1 + 0.25 * hart) * vn * nx) * br; a.vy = (a.vy - (1 + 0.25 * hart) * vn * ny) * br;
+      var tw = Math.atan2(S.ty[a.k], S.tx[a.k]); if (Math.cos(a.w - tw) < 0) tw += Math.PI;                                      // die Nase dreht sich zur Fahrbahn, auch wenn der Finger noch in die Wand zeigt
+      if (a.schleuder <= 0) a.w += winkel(tw - a.w) * Math.min(0.5, 0.12 - vn / 500);
+      if (-vn > 70 && R.t - a.rumsT > 0.3) { a.rumsT = R.t; R.ev.push({ a: "rums", nr: a.nr, x: a.x - nx * R_WAND, y: a.y - ny * R_WAND, k: -vn }); }
     }
   }
   // Schanze: beim Überfahren der Kante abheben
   for (var r = 0; r < S.rampen.length; r++) {
     var P = S.rampen[r], v0 = umlauf(alt - P.i, n), v1 = umlauf(a.i - P.i, n);
     if (v0 < 0 && v1 >= 0 && v1 < 20 && a.z <= 0 && a.tempo > 60) {
-      a.vz = (150 + Math.min(420, a.tempo) * 0.42) * (a.fz.id === "monster" ? 1.22 : 1); a.z = 1; R.ev.push({ a: "sprung", nr: a.nr, x: a.x, y: a.y });
+      var flug = P.m ? Math.min(a.tempo * 0.62, 235) : Math.min(a.tempo * 0.45, 150);                                          // Flugweite: mit Turbo flacher statt weiter, damit man nicht erst in der nächsten Kurve landet
+      a.vz = flug / a.tempo * SCHWERE / 2 * (a.fz.id === "monster" ? 1.22 : 1); a.z = 1; R.ev.push({ a: "sprung", nr: a.nr, x: a.x, y: a.y });
     }
   }
   if (S.loch[a.k] && a.z <= 0 && a.fall <= 0) {                                    // zu langsam über der Lücke: drüben geht es weiter
@@ -226,10 +252,10 @@ function fallen(R, a, ziel, art) {
 // zurück auf die Straße setzen (nach einem Sturz oder wenn ein Auto festhängt)
 function zurueck(R, a, weg) {
   var S = R.S, p;
-  for (var v = 0; v < 40 && S.loch[(((Math.round(weg) % S.n) + S.n) % S.n)]; v++) weg += 1;
+  for (var v = 0; v < 40 && (S.loch[(((Math.round(weg) % S.n) + S.n) % S.n)] || S.pfosten.some(function (o) { return Math.abs(umlauf(weg - o.i, S.n)) < 7; })); v++) weg += 1;      // nicht in die Lücke und nicht vor einen Klotz
   p = S.punkt(weg, 0);
   a.x = p.x; a.y = p.y; a.w = p.w; a.vx = Math.cos(p.w) * 60; a.vy = Math.sin(p.w) * 60; a.z = 0; a.vz = 0; a.weg = weg; a.i = ((weg % S.n) + S.n) % S.n; a.k = Math.floor(a.i); a.d = 0; a.e = S.ebene[a.k];
-  a.fall = 0; a.schutz = 1.8; a.warten = 0.3; a.lenk = 0; a.imFleck = null; a.stillT = 0; a.stillWeg = weg; a.schleuder = 0; a.dreher = 0;
+  a.fall = 0; a.schutz = 1.8; a.warten = 0.3; a.lenk = a.taste = 0; a.imFleck = null; a.stillT = 0; a.stillWeg = weg; a.schleuder = 0; a.dreher = 0;
   R.ev.push({ a: "zurueck", nr: a.nr, x: a.x, y: a.y });
 }
 
@@ -271,10 +297,10 @@ function umgebung(R, a, dt) {
       else { a.x = ax + dx / (ab || 1) * 34; a.y = ay + dy / (ab || 1) * 34; }
     }
   }
-  if (R.D.wind) { var w = R.D.wind, wq = Math.abs(a.y - w.y) / w.halb; if (a.x < w.x && a.x > w.x - w.weit && wq < 1) a.vx -= windKraft(w, t) * w.kraft * (1 - wq * wq) / Math.sqrt(a.fz.masse) * (a.klein > 0 ? 1.5 : 1) * dt; }
+  if (R.D.wind) { var w = R.D.wind, wq = Math.abs(a.y - w.y) / w.halb; if (a.x < w.x && a.x > w.x - w.weit && wq < 1) a.x -= windKraft(w, t) * w.kraft * (1 - wq * wq) / Math.sqrt(a.fz.masse) * (a.klein > 0 ? 1.5 : 1) * dt; }
   if (R.D.sprenger) {
     var sp = R.D.sprenger; dx = a.x - sp.x; dy = a.y - sp.y; var e = Math.hypot(dx, dy);
-    if (e < sp.r && e > 60) for (k = 0; k < 2; k++) { var dw = winkel(Math.atan2(dy, dx) - t * sp.tempo - k * Math.PI); if (Math.abs(dw) < 0.13 + 6 / e) { if (a.nass <= 0) R.ev.push({ a: "nass", nr: a.nr, x: a.x, y: a.y }); a.nass = 0.7; a.vx += dx / e * 1050 * dt / Math.sqrt(a.fz.masse); a.vy += dy / e * 1050 * dt / Math.sqrt(a.fz.masse); } }
+    if (e < sp.r && e > 60) for (k = 0; k < 2; k++) { var dw = winkel(Math.atan2(dy, dx) - t * sp.tempo - k * Math.PI); if (Math.abs(dw) < 0.13 + 6 / e) { if (a.nass <= 0) R.ev.push({ a: "nass", nr: a.nr, x: a.x, y: a.y }); a.nass = 0.7; a.vx += dx / e * 1550 * dt / Math.sqrt(a.fz.masse); a.vy += dy / e * 1550 * dt / Math.sqrt(a.fz.masse); } }
   }
   for (k = R.gummis.length - 1; k >= 0; k--) {
     o = R.gummis[k]; if (t < o.ab || a.z > 14 || Math.abs(umlauf(a.i - o.i, n)) > 8 || (a.x - o.x) * (a.x - o.x) + (a.y - o.y) * (a.y - o.y) > 26 * 26) continue;
@@ -291,6 +317,8 @@ function festStoss(R, a, x, y, r, vx, vy, elast, art) {
   if (vn < 0) {
     var k = a.fz.id === "monster" && art !== "wuerfel" ? 0.35 : 1;                                       // der Monstertruck rollt fast ungebremst drüber
     a.vx -= (1 + elast) * vn * nx * k; a.vy -= (1 + elast) * vn * ny * k;
+    // fast genau von vorn: zur Seite abweisen, sonst steht das Auto davor und kommt nicht vorbei
+    var hx = Math.cos(a.w), hy = Math.sin(a.w), seite = -hx * ny + hy * nx; if (hx * nx + hy * ny < -0.75) { var ab3 = (seite === 0 ? (a.nr % 2 ? 1 : -1) : seite > 0 ? 1 : -1) * (60 - vn * 0.3); a.vx += hy * ab3; a.vy -= hx * ab3; a.x += hy * ab3 * 0.05; a.y -= hx * ab3 * 0.05; }
     if (-vn > 40) R.ev.push({ a: "bums", nr: a.nr, x: x + nx * (r - 13), y: y + ny * (r - 13), k: -vn, art: art });
   }
   return true;
@@ -466,7 +494,7 @@ function koWeiter(R, dt) {
   R.kisten.forEach(function (k) { k.bis = 0; });
 }
 
-return { neu: neu, EXTRAS: EXTRAS, STREU: STREU, rollerOrt: rollerOrt, kreiselOrt: kreiselOrt, zugOrt: zugOrt, windKraft: windKraft, dunkelheit: dunkelheit, umlauf: umlauf, klemm: klemm, zufall: zufall,
+return { neu: neu, ZEIGEN: ZEIGEN, TASTE: TASTE, leine: leine, EXTRAS: EXTRAS, STREU: STREU, rollerOrt: rollerOrt, kreiselOrt: kreiselOrt, zugOrt: zugOrt, windKraft: windKraft, dunkelheit: dunkelheit, umlauf: umlauf, klemm: klemm, zufall: zufall,
   wirke: wirke, weg: weg, kisteWeg: kisteWeg, imZiel: imZiel, rangliste: rangliste, koPruefen: koPruefen, zurueck: zurueck, treffe: treffe, benutze: benutze };
 })();
 if (typeof module !== "undefined") module.exports = RENNEN;

@@ -915,6 +915,19 @@ ANSPIELEN["spiele/snake/index.html"] = async (seite, wo) => {
   await seite.click("#bEinst"); await seite.click('#wRand [data-w="offen"]'); await seite.click("#einst [data-zurueck]"); await seite.waitForTimeout(150); pruefe(await Z(() => /ohne Mauer/.test(document.getElementById("enText").textContent)), wo + ": Snake, Option „Ohne Mauer“ wirkt nicht");
   await Z(() => { window.SNAKE.STAND.einst.voll = true; }); await seite.click("#bEndlos");                                    // mit Vollbild (nur am Handy): Das Spiel beginnt auf jeden Fall
   await seite.waitForFunction(() => window.SNAKE.Z.phase === "bereit" && window.SNAKE.Z.w.offen, null, { timeout: 4000 }).catch(() => fehler.push(wo + ": Snake startet nicht, wenn Vollbild eingeschaltet ist"));
+  // Am Handy verschwinden beim Vollbild die Leisten nacheinander, die Seite wird mehrmals höher, zuletzt nachdem der Browser „fertig“ gemeldet hat. Das Spiel
+  // muss danach auf den ersten Wisch warten, und ein echter Finger bringt es zum Laufen
+  if (gr.width < 500) {
+    const hand = await seite.context().newCDPSession(seite), finger = (type, x, y) => hand.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] }); let hoch = 0;
+    await seite.exposeFunction("hoeher", async () => { hoch++; await seite.setViewportSize({ width: gr.width, height: gr.height + 30 * hoch }); });
+    await Z(() => { const e = document.documentElement, w = ms => new Promise(f => setTimeout(f, ms)); let da = null; Object.defineProperty(document, "fullscreenElement", { get: () => da, configurable: true }); document.exitFullscreen = async () => { da = null; }; e.requestFullscreen = async () => { await window.hoeher(); da = e; (async () => { await w(50); await window.hoeher(); await w(60); await window.hoeher(); })(); }; });
+    for (const knopf of ["#bEndlos", "#bKlassisch"]) {
+      hoch = 0; await seite.setViewportSize(gr); await Z(() => { document.exitFullscreen(); window.SNAKE.insMenue(); }); await seite.waitForTimeout(300); await seite.tap(knopf); await seite.waitForTimeout(1100);
+      const steht = await Z(() => [window.SNAKE.Z.phase, window.SNAKE.Z.w.schlangen.length]); await finger("touchStart", 200, 500); for (let i = 1; i <= 5; i++) await finger("touchMove", 200 - i * 14, 500); await finger("touchEnd"); await seite.waitForTimeout(80);
+      const dann = await Z(() => window.SNAKE.Z.phase); pruefe(hoch === 3 && steht.join() === "bereit,1" && dann === "lauf", wo + ": Snake kommt nach dem Wechsel ins Vollbild nicht über den Startbildschirm (" + knopf + ": " + steht + ", nach dem Wisch " + dann + ")");
+    }
+    await seite.setViewportSize(gr);
+  }
 };
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
 for (const [breite, hoehe] of [[1280, 800], [390, 780]]) {

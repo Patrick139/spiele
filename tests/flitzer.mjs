@@ -24,7 +24,10 @@ export async function flitzerSpielen(seite, wo, pruefe) {
   const finger = (type, punkte) => hand.send("Input.dispatchTouchEvent", { type, touchPoints: punkte.map(([x, y, id]) => ({ x, y, id: id || 1 })) });
   if (gross) { await seite.keyboard.down("ArrowRight"); await seite.evaluate(() => window.FLITZER.vor(0.5)); const w = await winkel(); await seite.keyboard.up("ArrowRight"); pruefe(w.gas === 1 && w.v > 60 && w.w > 0.15, ort + ", Pfeiltasten lenken nicht: " + JSON.stringify(w)); }
   else {
-    await finger("touchStart", [[150, 560]]); await finger("touchMove", [[150, 610]]); await seite.evaluate(() => window.FLITZER.vor(0.5)); let w = await winkel(); pruefe(w.gas === 1 && w.v > 60 && w.w > 0.15, ort + ", Lenken mit dem Finger geht nicht: " + JSON.stringify(w)); await finger("touchEnd", []);
+    await finger("touchStart", [[150, 560]]); await finger("touchMove", [[150, 610]]); await seite.evaluate(() => window.FLITZER.vor(0.5)); let w = await winkel(); pruefe(w.gas === 1 && w.v > 60 && w.w > 0.15, ort + ", Lenken mit dem Finger geht nicht: " + JSON.stringify(w));
+    // kurz loslassen (umsetzen): es geht in derselben Richtung mit Gas weiter, erst danach rollt das Auto aus
+    await finger("touchEnd", []); const los = await seite.evaluate(() => { const F = window.FLITZER, a = F.S.R.autos[0]; F.vor(0.3); const r = [a.eing.gas, F.S.spieler[0].ziel !== null]; F.vor(0.4); return r.concat(a.eing.gas, F.S.spieler[0].ziel === null); });
+    pruefe(los[0] === 1 && los[1] && los[2] === 0 && los[3], ort + ", Loslassen des Fingers: " + JSON.stringify(los));
     await seite.evaluate(() => { const F = window.FLITZER; F.E.lenken = "pfeile"; dispatchEvent(new Event("resize")); F.vor(1); }); const vorher = await winkel(); await finger("touchStart", [[340, 700]]); await seite.evaluate(() => window.FLITZER.vor(0.3)); w = await winkel(); await finger("touchEnd", []);
     pruefe(Math.sin(w.w - vorher.w) > 0.08, ort + ", Pfeil rechts lenkt nicht nach rechts: " + JSON.stringify([vorher, w])); await seite.evaluate(() => { window.FLITZER.E.lenken = "finger"; dispatchEvent(new Event("resize")); });
   }

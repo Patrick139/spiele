@@ -116,19 +116,27 @@ function einpassen() {
   if (Z.phase !== "demo") { el("kreuz").classList.toggle("weg", !kreuzAn()); document.body.classList.toggle("gegenueber", gegenueber()); el("hud2").classList.toggle("weg", !gegenueber() || Z.quer); }
 }
 function feldFuer(flaeche) { var p = BILD.platz(rand()); return KERN.groesse(Math.min(p.b, p.h), Math.max(p.b, p.h), flaeche); }
+// Der Bildschirm hat eine neue Größe (gedreht, Vollbild an oder aus, Leisten eingeblendet). Im Menü beginnt die Vorführung neu, vor dem ersten
+// Wisch die Runde, damit das Feld wieder passt. Entschieden wird das erst, wenn der Zeitgeber abläuft: Beim Start im Vollbild kommt die neue
+// Größe noch im Menü an, 120 ms später wartet aber schon das Spiel auf den ersten Wisch.
 var groesseT = 0;
 function groesseNeu() {
   if (!Z.w) return;
-  var vorher = Z.quer;
-  if (Z.phase === "demo") { clearTimeout(groesseT); groesseT = setTimeout(demo, 120); einpassen(); return; }
-  einpassen(); hudBauen();
+  var vorher = Z.quer; clearTimeout(groesseT);
+  groesseT = setTimeout(function () { if (Z.phase === "demo") demo(); else if (Z.phase === "bereit" && !Z.o.W) runde(Z.o); }, 120);
+  einpassen(); if (Z.phase === "demo") return;
+  hudBauen();
   if (vorher !== Z.quer && Z.phase === "lauf" && !Z.o.netz) zaehlen(2);                       // Handy gedreht: kurz anhalten, dann weiter
 }
 window.addEventListener("resize", groesseNeu); window.addEventListener("orientationchange", function () { setTimeout(groesseNeu, 60); });
+// Vollbild an. Android blendet Adress-, Status- und Navigationsleiste nacheinander aus; gewartet wird, bis die Größe 150 ms gleich geblieben ist (höchstens 0,9 s).
 async function vollbild() {
   if (!STAND.einst.voll || !TOUCH || Z.test || document.fullscreenElement || !document.documentElement.requestFullscreen || matchMedia("(display-mode: fullscreen)").matches) return;
-  try { await Promise.race([document.documentElement.requestFullscreen({ navigationUI: "hide" }), schlafen(700)]); await schlafen(90); } catch (e) {}
+  try { await Promise.race([document.documentElement.requestFullscreen({ navigationUI: "hide" }), schlafen(700)]); } catch (e) { return; }
+  for (var ab = performance.now(), seit = ab, g = ""; performance.now() - seit < 150 && performance.now() - ab < 900;) { if (g !== innerWidth + "x" + innerHeight) { g = innerWidth + "x" + innerHeight; seit = performance.now(); } await schlafen(25); }
 }
+// Spiel aus dem Menü beginnen: Ein zweites Tippen, während das Vollbild noch aufgeht, zählt nicht
+async function beginnen(dann) { if (beginnen.an) return; beginnen.an = true; TON.start(); merken(); try { await vollbild(); } finally { beginnen.an = false; } dann(); }
 
 // ---------- Runden ----------
 function demo() {
@@ -137,7 +145,7 @@ function demo() {
   BILD.neueRunde(); einpassen();
 }
 // o: art, level | regel, ort ("ein" | "pc" | "netz"), spieler, siege, runde, netz
-async function starten(o) { TON.start(); merken(); await vollbild(); runde(o); }
+function starten(o) { return beginnen(function () { runde(o); }); }
 function runde(o) {
   Z.o = o; Z.phase = "zahl"; Z.ich = 0; Z.gast = false; Z.schlussT = 0; Z.rekordVorher = o.art === "klassisch" ? klassischRekord() : STAND.best[bestSchluessel()] || 0;
   document.body.classList.toggle("klassisch", o.art === "klassisch");
@@ -376,8 +384,8 @@ function schleife(t) {
   wahl("wRand", "rand", function (v) { el("randText").textContent = v === "zu" ? "Am Rand steht eine Mauer." : "Wer hinausfährt, kommt auf der anderen Seite wieder herein."; }); wahl("wTempo", "tempo");
   schalter("sTon", "ton", tonStellen); schalter("sMusik", "musik", tonStellen); schalter("sRuettelt", "ruettelt", tonStellen); schalter("sVoll", "voll");
   var n = el("name"); n.value = meinName() === "Du" ? "" : meinName(); n.addEventListener("input", function () { try { localStorage.setItem("sammlung_name", n.value.trim().slice(0, 12) || "Du"); } catch (e) {} });
-  el("bEinHandy").onclick = function () { TON.start(); merken(); vollbild().then(function () { duellRunde(duellOptionen("ein", STAND.einst.regel, 0)); }); };
-  el("bComputer").onclick = function () { TON.start(); merken(); vollbild().then(function () { duellRunde(duellOptionen("pc", STAND.einst.regel, +STAND.einst.bots, STAND.einst.stufe)); }); };
+  el("bEinHandy").onclick = function () { beginnen(function () { duellRunde(duellOptionen("ein", STAND.einst.regel, 0)); }); };
+  el("bComputer").onclick = function () { beginnen(function () { duellRunde(duellOptionen("pc", STAND.einst.regel, +STAND.einst.bots, STAND.einst.stufe)); }); };
   var cv = el("cv"), k = el("kreuz");
   cv.addEventListener("pointerdown", runterMitDemFinger); window.addEventListener("pointermove", fingerBewegt); window.addEventListener("pointerup", fingerWeg); window.addEventListener("pointercancel", fingerWeg);
   cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });

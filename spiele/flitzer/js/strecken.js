@@ -14,9 +14,9 @@
 //   turbo     [[Stelle, d], …]: Pfeile, die anschieben           kisten    [Stelle, …]: je eine Reihe Überraschungskisten quer über die Straße
 //   flecken   { p, d, l, b, art }: Pfützen und Matten, l und b sind halbe Länge und Breite; Wirkung siehe FLECKEN
 //   pfosten   { p, d, r, art }: feste Hindernisse auf der Straße
-//   rampen    { p, loch }: Schanze; loch = Länge der Lücke dahinter (0 = nur ein Hüpfer)
+//   rampen    { p, loch }: Schanze; loch = Länge der Lücke dahinter (0 = nur ein Hüpfer). Dahinter muss es gerade weitergehen: Man fliegt bis 235 weit, bei einem Hüpfer bis 150
 //   bruecke   [von, bis]: Dieser Teil liegt über dem anderen (die Strecke kreuzt sich)
-//   zug, roller, kreisel, wind (Ventilator bei x/y, bläst nach links), sprenger, licht: was sich im Zimmer bewegt. Alles nur eine Funktion der Rennzeit, damit es auf allen
+//   zug, roller, kreisel, wind (Ventilator bei x/y, schiebt mit bis zu kraft je Sekunde nach links), sprenger, licht: was sich im Zimmer bewegt. Alles nur eine Funktion der Rennzeit, damit es auf allen
 //             verbundenen Handys gleich läuft (siehe physik.js, Abschnitt Bewegtes)
 //   streu     { art, n, von, bis }: Dinge, die auf der Straße herumliegen und wegfliegen
 var STRECKEN = (function () {
@@ -55,7 +55,7 @@ var LISTE = [
     flecken: [{ p: 9.5, d: -20, l: 60, b: 40, art: "tinte" }, { p: 27.5, d: 34, l: 44, b: 26, art: "klebeband" }, { p: 72, d: 14, l: 70, b: 46, art: "tinte" }],
     rampen: [{ p: 88.4, loch: 120 }],
     roller: [{ art: "stift", p: 24.5, r: 15, laenge: 150, weite: 62, periode: 5.2, phase: 0 }],
-    wind: { x: 2262, y: 772, weit: 640, halb: 350, kraft: 620, periode: 6.4, an: 3.4 },
+    wind: { x: 2262, y: 772, weit: 640, halb: 350, kraft: 95, periode: 6.4, an: 3.4 },
     streu: [{ art: "klammer", n: 14, von: 30, bis: 46 }, { art: "radierer", n: 5, von: 50, bis: 58 }] },
 
   { id: "garten", name: "Garten", kurz: "Rasensprenger und Bächlein", text: "Der Wasserstrahl schiebt dich weg. Beim Bächlein über das Brett springen!",
@@ -63,7 +63,7 @@ var LISTE = [
     ecken: [[240, 1370, 180], [250, 240, 200], [2160, 230, 210], [2170, 1370, 210], [1010, 1375, 170], [1010, 1010, 160], [1740, 990, 170], [1720, 620, 170], [640, 630, 180], [630, 1375, 170]],
     turbo: [[17.5, 0], [84, 0]], kisten: [9, 32, 50, 72], pfosten: [{ p: 60.5, d: 0, r: 27, art: "topf" }],
     flecken: [{ p: 37.5, d: 0, l: 150, b: 70, art: "sand" }, { p: 65, d: -22, l: 66, b: 40, art: "pfuetze" }, { p: 92, d: 20, l: 80, b: 44, art: "pfuetze" }],
-    rampen: [{ p: 22, loch: 130 }],
+    rampen: [{ p: 20.6, loch: 130 }],
     sprenger: { x: 1180, y: 428, r: 330, tempo: 0.95 },
     kreisel: [{ art: "kaefer", p: 79, n: 3, quer: 58, laengs: 110, periode: 9 }],
     streu: [{ art: "blatt", n: 16, von: 24, bis: 44 }, { art: "kiesel", n: 12, von: 52, bis: 70 }] },
@@ -82,7 +82,7 @@ var LISTE = [
     ecken: [[1200, 220, 220], [1580, 440, 190], [2010, 220, 200], [2190, 560, 190], [1980, 860, 190], [2190, 1290, 200], [1700, 1400, 190], [1430, 1160, 190], [970, 1160, 190], [700, 1400, 190], [210, 1290, 200], [420, 860, 190], [210, 560, 190], [390, 220, 200], [820, 440, 190]],
     turbo: [[35.5, 0], [97, 0]], kisten: [7, 28, 53, 78], pfosten: [{ p: 47.5, d: 0, r: 30, art: "geschenk" }],
     flecken: [{ p: 15, d: 20, l: 70, b: 42, art: "schnee" }, { p: 41.5, d: -20, l: 70, b: 40, art: "schnee" }, { p: 71.5, d: 14, l: 80, b: 44, art: "schnee" }],
-    rampen: [{ p: 88, loch: 0 }],
+    rampen: [{ p: 91.9, loch: 0 }],
     roller: [{ art: "kugel", p: 22.5, r: 30, weite: 52, periode: 4.2, phase: 0, farbe: "#e0b23a" }, { art: "kugel", p: 64.5, r: 30, weite: 52, periode: 4.9, phase: 0.5, farbe: "#c8283c" }],
     licht: { periode: 24, ab: 11, dunkel: 7 },
     streu: [{ art: "stern", n: 14, von: 6, bis: 24 }, { art: "nuss", n: 12, von: 54, bis: 76 }] }
