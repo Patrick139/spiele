@@ -149,12 +149,12 @@
   };
 
   // ---------- Blinki, das Kind vom Mond ----------
-  // Schaut in „Mampfi baut eine Rakete“ auf der letzten Seite aus einem Krater. Seine Fühler blinken; o.glimmt: sie leuchten im Dunkeln.
+  // Schaut in „Mampfi baut eine Rakete“ auf der letzten Seite aus einem Krater. Seine Fühler blinken; o.glimmt: sie leuchten im Dunkeln ("ruhig": ohne zu blinken).
   F.ARTEN.blinki = { f: { k: "#cfdaf7", arm: "#b3c2ec", fuss: "#8f7fd1", fleck: "#b3c2ec", bauch: "#f1f5ff", backe: "#e2e9fc", horn: "#8f7fd1" },
     auge: { xl: 70, xr: 130, y: 96, r: 27 }, mund: [100, 141, 0.8], backe: [56, 144, 140], sl: [48, 146], sr: [152, 146], al: [28, 168], ar: [172, 168], dick: 17, fuss: [78, 122, 193, 18, 9],
     hinten: function (f, o) {
       var fl = o.fuehlerL || [58, 22], fr = o.fuehlerR || [142, 22], h = l("M80 74 Q" + n((80 + fl[0]) / 2 - 8) + " " + n((74 + fl[1]) / 2) + " " + fl[0] + " " + fl[1] + " M120 74 Q" + n((120 + fr[0]) / 2 + 8) + " " + n((74 + fr[1]) / 2) + " " + fr[0] + " " + fr[1], f.horn, 7);
-      if (o.glimmt) h += g(F.schein(fl[0], fl[1], 42, "#ff8fc4", 0.95), "", "i-blink") + g(F.schein(fr[0], fr[1], 42, "#ff8fc4", 0.95), "", "i-blink");
+      if (o.glimmt) h += g(F.schein(fl[0], fl[1], 42, "#ff8fc4", 0.95), "", o.glimmt === "ruhig" ? "" : "i-blink") + g(F.schein(fr[0], fr[1], 42, "#ff8fc4", 0.95), "", o.glimmt === "ruhig" ? "" : "i-blink");
       return h + g(k(fl[0], fl[1], 11.5, "#ff9ec4") + k(fl[0] - 3.5, fl[1] - 3.5, 3.6, "#ffe0ee") + k(fr[0], fr[1], 11.5, "#ff9ec4") + k(fr[0] - 3.5, fr[1] - 3.5, 3.6, "#ffe0ee"), "", o.klFuehler);
     },
     leib: function (f) { return k(70, 96, 33, f.k) + k(130, 96, 33, f.k) + p("M100 74 C142 74 162 112 162 148 C162 181 138 197 100 197 C62 197 38 181 38 148 C38 112 58 74 100 74 Z", f.k) + krater([[52, 158, 7], [150, 164, 6], [146, 134, 4]], f.fleck, "#e6edff") + e(100, 170, 34, 19, f.bauch); } };
@@ -173,6 +173,15 @@
     h += (leer ? "" : p("M56 34 L45 1 L74 24 Z M144 34 L155 1 L126 24 Z", "#ffb347")) + l("M38 63 Q100 42 162 63", "#8a9fb2", 10) + l("M40 61 Q100 41 160 61", "#e6edf3", 3) + l("M38 64 q-13 -2 -11 9 M162 64 q13 -2 11 9", "#8a9fb2", 6);
     return dreh ? g(h, "rotate(" + dreh + " 100 50)") : h;
   };
+
+  // ---------- Unterwegs: für Teil 2 und Teil 3 ----------
+  F.mit = function (a, o) { var b = {}, x; for (x in a) b[x] = a[x]; for (x in o) b[x] = o[x]; return b; };                       // Angaben a, ergänzt oder ersetzt durch o
+  F.siebmampfi = function (o) { return F.monster("mampfi", F.mit({ kopf: F.siebhelm() }, o)); };                                  // Mampfi mit Nudelsieb
+  // Mampfis Rakete wie am Ende von Teil 1: Schlafi schaut oben heraus, von den Pizza-Flügeln ist nur ein Rest übrig. wer: Gesicht im Fenster (bleibt aufrecht); unten: Dampfi macht unten den Dampf
+  F.reiserakete = function (o, wer, unten) {
+    return F.rakete(F.mit({ spitze: true, fenster: wer ? g(F.imFenster(0, -76, 35, wer), "rotate(" + n(-(o.dreh || 0) * 0.85) + " 0 -76)") : true, fluegel: [3, 3], bunt: true, schlafi: "da", dampfi: unten }, o));
+  };
+  F.handstand = function (o) { return F.mit({ armL: [16, -10], armR: [184, -10], biegL: [-22, 0], biegR: [22, 0] }, o); };        // Dampfi unter der gelandeten Rakete steht auf den Händen
 
   // ---------- Roboter auf dem Mars ----------
   // Steht mit den Rädern auf (x, y), rund 150 breit; schaut nach rechts (spiegel: nach links). klKopf, klRad: Bewegung nur des Kopfs, nur der Räder

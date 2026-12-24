@@ -297,6 +297,10 @@ const ANSPIELEN = {
     const buecher = await seite.evaluate(() => [...document.querySelectorAll("#rgBuecher .rg-buch")].map(b => b.getAttribute("data-buch")));
     pruefe(buecher.length >= 4 && await seite.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), wo + ": Bücher, Regal unvollständig oder zu breit (" + buecher + ")");
     pruefe(await seite.evaluate(() => document.fonts.check("20px Andika") && document.fonts.check("700 20px Andika")), wo + ": Bücher, Schrift Andika wird nicht geladen");
+    // Zeilen eines Blatts: Keine bricht um, und im Text bleiben rechts mindestens 2,5 % frei; auf anderen Geräten läuft die Schrift eine Spur breiter
+    await seite.evaluate(() => { window._zeilen = s => [...s.querySelectorAll(".bs-text p, .bt, .bw p")].flatMap(p => {
+      const platz = p.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(p); const voll = 100 * r.getBoundingClientRect().width / platz.width;
+      return platz.height > 1.9 * parseFloat(getComputedStyle(p).fontSize) ? ["Zeile bricht um: " + p.textContent] : p.closest(".bs-text") && voll > 97.5 ? ["Zeile ist fast zu lang (" + voll.toFixed(1) + " %): " + p.textContent] : []; }); });
     for (const id of buecher) {
       await tippe('#rgBuecher [data-buch="' + id + '"]');
       for (let nr = 1; nr <= 15; nr++) {
@@ -304,7 +308,7 @@ const ANSPIELEN = {
           const B = window.BUCH, s = B.blatt, aus = [], r = s.getBoundingClientRect(), warte = ms => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, ms)));
           if (B.nr !== nr) aus.push("steht auf Seite " + B.nr);
           if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) aus.push("Inhalt ragt über die Seite (" + s.scrollWidth + "x" + s.scrollHeight + " statt " + s.clientWidth + "x" + s.clientHeight + ")");
-          s.querySelectorAll(".bs-text p, .bt").forEach(p => { if (p.getBoundingClientRect().height > 1.9 * parseFloat(getComputedStyle(p).fontSize)) aus.push("Zeile bricht um: " + p.textContent); });
+          aus.push(...window._zeilen(s));
           const b = s.querySelector(".bild"); if (b) { const q = b.getBoundingClientRect(); if (q.width < 120 || q.height < 90 || q.left < r.left - 1 || q.right > r.right + 1) aus.push("Bild fehlt oder sitzt falsch"); }
           if (nr >= 3 && nr <= 14) {
             // letztes Wort antippen: genau dieses Wort wird gesagt, die Silben stehen darüber und ganz im Bild
@@ -364,6 +368,19 @@ const ANSPIELEN = {
       if (dinge.length !== 9 || !namen.includes("de:Jupiter/Ju-pi-ter") || !namen.includes("de:Sonne/Son-ne") || new Set(namen).size !== 9) aus.push("Namen auf der Karte: " + namen);
       B.zu(7); if (M.name || B.blatt.querySelector(".bild-musik")) aus.push("Musik läuft auf Seite 7 weiter"); B.zu(14); if (M.name !== "karte") aus.push("auf Seite 14 spielt keine Musik"); B.halt(); B.regal(); if (M.name || M.lauf) aus.push("Musik läuft im Regal weiter"); return aus; });
     planeten.forEach(t => pruefe(false, wo + ": Bücher, Planeten: " + t));
+    // Mars: auf Seite 4 dieselbe Musik wie bei der Sternenkarte, in den Eishöhlen (9 und 12) eine andere, sonst Stille
+    const mars = await seite.evaluate(() => { const B = window.BUCH, M = window.MUSIK, da = []; B.sperre = 0; B.oeffne("mars", 3); for (let nr = 3; nr <= 14; nr++) { B.zu(nr); da.push((M.name || "-") + (M.name && !(M.lauf && M.lauf.achtel > 0) ? " (spielt nicht)" : "")); } B.halt(); B.regal(); return da.join(" ") + (M.name || M.lauf ? ", im Regal läuft sie weiter" : ""); });
+    pruefe(mars === "- karte - - - - eis - - eis - -", wo + ": Bücher, Mars: Musik auf den Seiten 3 bis 14: " + mars);
+    // Tablet hochkant und fast quadratische Fenster: Fünf Zeilen passen zwischen Bild und Seitenzahl (einmal messen, beim breiten Bildschirm)
+    const gross = seite.viewportSize();
+    for (const [width, height] of gross.width > 600 ? [[768, 1024], [820, 1180], [760, 820]] : []) {
+      await seite.setViewportSize({ width, height });
+      const eng = await seite.evaluate(() => { const B = window.BUCH, aus = []; B.sperre = 0;
+        for (const b of window.BUECHER) { B.oeffne(b.id, 3); for (const l of B.SPRACHEN) { B.setzeSprache(l); for (let nr = 3; nr <= 14; nr++) { B.zu(nr, true); const r = q => B.blatt.querySelector(q).getBoundingClientRect(), t = r(".bs-text"); if (t.top < r(".bild").bottom - 1 || t.bottom > r(".bs-nr").top + 1) aus.push(b.id + " (" + l + "), Seite " + nr); } } B.halt(); }
+        B.setzeSprache("de"); B.regal(); return aus; });
+      pruefe(!eng.length, wo + ": Bücher bei " + width + " x " + height + ": Text stößt an Bild oder Seitenzahl: " + eng.slice(0, 4).join(", ") + (eng.length > 4 ? " und " + (eng.length - 4) + " weitere" : ""));
+    }
+    await seite.setViewportSize(gross);
     // Sprachen: im Regal umschalten, jede Seite jedes Buchs auf Englisch und Koreanisch messen, mitten im Buch dieselbe Seite wechseln, vorlesen, Rätsel, eine echte Aufnahme abspielen
     const sprachen = await seite.evaluate(async () => {
       const B = window.BUCH, S = window.STIMME, aus = [], warte = ms => new Promise(ok => setTimeout(ok, ms)), flagge = l => document.querySelector('#buch [data-buchspr="' + l + '"]').click(), text = () => B.blatt.querySelector(".bs-text").textContent, echt = S.spiele;
@@ -374,7 +391,7 @@ const ANSPIELEN = {
         B.oeffne(b.id, 1); B.setzeSprache(l);
         for (let nr = 1; nr <= 15; nr++) { B.zu(nr, true); const s = B.blatt, wo = b.id + " (" + l + "), Seite " + nr + ": ";
           if (B.nr !== nr || s.lang !== l || !s.classList.contains(l)) aus.push(wo + "falsche Seite oder Sprache"); if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) aus.push(wo + "Inhalt ragt über die Seite");
-          s.querySelectorAll(".bs-text p, .bt, .bw p").forEach(p => { if (p.getBoundingClientRect().height > 1.9 * parseFloat(getComputedStyle(p).fontSize)) aus.push(wo + "Zeile bricht um: " + p.textContent); }); }
+          window._zeilen(s).forEach(t => aus.push(wo + t)); }
         B.halt();
       }
       B.sperre = 0;                                                                // nach dem Wischen (Probe davor) zählt 350 ms lang kein Antippen; ein schneller Rechner ist früher hier

@@ -96,16 +96,16 @@
   F.pizzafluegel = function (x, y, s, dreh, biss, seite) { return setze(pizzafluegel(seite || 1, biss), { x: x, y: y, s: s || 1, dreh: dreh }, 74, -34); };
   // Der Zipfel von Schlafis Mütze hängt über den Rand der Tonne
   function zipfel(y) { return g(p("M-2 1 Q14 -17 32 -8 Q50 2 47 28 Q39 28 38 18 Q34 6 14 8 Z", "#5b8def") + l("M16 -8 Q27 -3 28 6", "#8fb2f5", 4) + k(43, 33, 9, "#fff") + k(41, 31, 4, "#eef3ff"), "translate(4 " + y + ")"); }
-  // Teile: spitze (spitzeKl: Bewegung nur der Spitze), fenster (true oder Inhalt), fluegel ([Biss links, Biss rechts]), bunt, schlafi ("muetze": nur der Zipfel; "da": er schaut schlafend heraus und trägt die Spitze als Hut),
+  // Teile: spitze (spitzeKl, fensterKl, fluegelKl: Bewegung nur dieses Teils), fenster (true oder Inhalt), fluegel ([Biss links, Biss rechts]), bunt, schlafi ("muetze": nur der Zipfel; "da": er schaut schlafend heraus und trägt die Spitze als Hut),
   // dampfi (Angaben für Dampfi, die kopfüber unten in der Tonne steckt und Dampf macht). hinten, vorne: Weiteres
   F.rakete = function (o) {
     var h = o.hinten || "", oben = o.schlafi === "da" ? -222 : -150, d = o.dampfi;
     if (d) { var a = { x: 0, y: -14, s: 0.62, dreh: 180, schatten: false, armL: [12, 60], armR: [188, 60] }; for (var x in d) a[x] = d[x]; h += F.monster("dampfi", a); }
-    if (o.fluegel) h += pizzafluegel(-1, o.fluegel[0]) + pizzafluegel(1, o.fluegel[1]);
+    if (o.fluegel) { var fl = pizzafluegel(-1, o.fluegel[0]) + pizzafluegel(1, o.fluegel[1]); h += o.fluegelKl ? g(fl, "", o.fluegelKl) : fl; }
     if (o.schlafi === "da") h += e(0, -147, 46, 12, "#7f93a8") + F.monster("schlafi", { x: 0, y: -112, s: 0.62, schatten: false, mund: "o", armL: null, armR: null });
     h += tonne(!o.spitze || o.spitzeKl || o.schlafi === "da", o.bunt);
     if (o.schlafi === "da") h += g(l("M-30 -150 V-138 M30 -150 V-138", "#a386f2", 15), "");
-    if (o.fenster) h += F.bullauge(0, -76, 35, o.fenster === true ? "" : o.fenster);
+    if (o.fenster) { var fe = F.bullauge(0, -76, 35, o.fenster === true ? "" : o.fenster); h += o.fensterKl ? g(fe, "", o.fensterKl) : fe; }
     if (o.spitze) h += o.spitzeKl ? g(tuetenspitze(oben), "", o.spitzeKl) : tuetenspitze(oben);
     if (o.schlafi === "muetze") h += zipfel(o.spitze ? -137 : -152);
     return setze((o.schatten ? e(0, 8, 74, 9, "rgba(60,40,20,.16)") : "") + h + (o.vorne || ""), o, 0, 0);

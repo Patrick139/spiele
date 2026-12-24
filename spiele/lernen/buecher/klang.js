@@ -27,7 +27,6 @@ var KLANG = {
   lauf: function () { this.mal(8, 0.12, function (v) { TOENE.ton(140, 0.05, "sine", 0.2, 90, v); }); },
   tor: function () { TOENE.rauschen(1.4, 0.22, 1100, 0.05, 0.5); [523, 659, 784, 1046].forEach(function (f, i) { TOENE.ton(f, 0.24, "triangle", 0.13, null, i * 0.1); }); },
   radau: function () { this.bumm(); this.mal(2, 0.36, function (v) { TOENE.ton(200, 0.26, "triangle", 0.14, 560, 0.18 + v); }); },
-  ruelpstor: function () { var self = this; TOENE.ruelps(); setTimeout(function () { self.tor(); }, 750); },
   // Rakete
   wackel: function () { this.mal(3, 0.28, function (v) { TOENE.ton(230, 0.14, "triangle", 0.16, 340, v); TOENE.ton(340, 0.14, "triangle", 0.12, 230, v + 0.14); }); },
   saege: function () { this.mal(4, 0.3, function (v) { TOENE.rauschen(0.14, 0.24, 2600, v, 1.6); TOENE.rauschen(0.14, 0.17, 1700, v + 0.15, 1.6); }); },
@@ -39,7 +38,6 @@ var KLANG = {
   jubel: function () { TOENE.rauschen(1.6, 0.17, 1250, 0, 0.45); this.mal(13, 0.11, function (v) { TOENE.rauschen(0.03, 0.34, 1700 + (v * 7919) % 900, 0.06 + v, 1.3); }); TOENE.ton(1100, 0.32, "sine", 0.05, 2100, 0.25); TOENE.ton(1250, 0.32, "sine", 0.05, 2300, 0.8); },
   staun: function () { [262, 330, 392].forEach(function (f) { TOENE.ton(f, 0.75, "triangle", 0.09, f * 1.28); }); },
   wirbel: function () { this.mal(3, 0.62, function (v) { TOENE.rauschen(0.3, 0.2, 950, v, 0.8); TOENE.ton(400 + v * 160, 0.36, "sine", 0.11, 940 + v * 160, v); }); },
-  hapsplumps: function () { this.haps(); var self = this; setTimeout(function () { self.plumps(); }, 420); },
   // Planeten: je Bild drei Geräusche, abgestimmt auf die Bewegungen in buch.css
   landung: function () { TOENE.rauschen(0.95, 0.5, 420, 0, 0.5); TOENE.ton(760, 0.85, "sine", 0.07, 130); TOENE.ton(110, 0.32, "sine", 0.5, 42, 0.86); TOENE.rauschen(0.28, 0.4, 230, 0.86, 0.7); TOENE.ton(620, 0.14, "triangle", 0.08, 940, 1.12); },
   klapper: function () { this.mal(12, 0.065, function (v) { TOENE.ton(1750, 0.03, "square", 0.05, 1450, v); TOENE.rauschen(0.02, 0.3, 3300, v, 2); }); TOENE.ton(520, 0.9, "sine", 0.06, 260, 0.5); },
@@ -66,5 +64,70 @@ var KLANG = {
   schnarchduett: function () { [0, 1.45].forEach(function (v) { TOENE.rauschen(0.8, 0.4, 170, v, 2.5); TOENE.ton(56, 0.8, "sawtooth", 0.1, 46, v); TOENE.ton(300, 0.4, "sine", 0.04, 180, v + 0.85); TOENE.rauschen(0.6, 0.26, 340, v + 0.3, 2.5); TOENE.ton(112, 0.6, "sawtooth", 0.05, 96, v + 0.3); TOENE.ton(820, 0.35, "sine", 0.035, 500, v + 1.0); }); },
   psst: function () { [0, 0.6].forEach(function (v) { TOENE.rauschen(0.45, 0.3, 5200, v, 0.9); }); },
   kekse: function () { this.mal(6, 0.1, function (v) { TOENE.rauschen(0.06, 1, 2100, v, 1.6); TOENE.ton(900, 0.05, "square", 0.06, 700, v); }); setTimeout(function () { TOENE.mampf(); }, 900); },
+  // Mars
+  // Tiefer, wackelnder Ton durch einen Tiefpass, wie TOENE.ruelps, aber so lang und so tief, wie man will: von f1 nach f2 Hertz
+  bauchton: function (f1, f2, dauer, laut, verz) {
+    var c = TOENE.ctx; if (!c) return;
+    try {
+      var t = c.currentTime + (verz || 0), o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), f = c.createBiquadFilter(), g = c.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(f1, t); o.frequency.linearRampToValueAtTime(f1 * 1.16, t + dauer * 0.3); o.frequency.linearRampToValueAtTime(f2, t + dauer);
+      lfo.frequency.setValueAtTime(25, t); lfo.frequency.linearRampToValueAtTime(15, t + dauer); lg.gain.value = f1 * 0.27; lfo.connect(lg); lg.connect(o.frequency); f.type = "lowpass"; f.frequency.setValueAtTime(780, t); f.frequency.linearRampToValueAtTime(420, t + dauer);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + 0.05); g.gain.setValueAtTime(laut * 0.85, t + dauer * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+      o.connect(f); f.connect(g); g.connect(c.destination); o.start(t); lfo.start(t); o.stop(t + dauer + 0.05); lfo.stop(t + dauer + 0.05);
+    } catch (e) {}
+  },
+  aufleucht: function () { TOENE.ton(98, 1.3, "sawtooth", 0.05, 392); TOENE.rauschen(1.1, 0.1, 1800, 0, 0.6); [392, 523, 659, 784, 1046, 1318].forEach(function (f, i) { TOENE.ton(f, 0.7, "triangle", 0.11, null, 0.35 + i * 0.13); TOENE.ton(f * 2, 0.5, "sine", 0.035, null, 0.35 + i * 0.13); }); },
+  eisglanz: function () { [2093, 2637, 3136, 2349, 3951, 3520, 2794].forEach(function (f, i) { TOENE.ton(f, 1.0, "sine", 0.085, null, i * 0.24); TOENE.ton(f * 1.507, 0.4, "sine", 0.022, null, i * 0.24); }); TOENE.ton(262, 2.0, "triangle", 0.07, null, 0.1); TOENE.ton(392, 2.0, "triangle", 0.06, null, 0.1); },
+  riesenruelps: function () { this.bauchton(104, 58, 1.55, 0.33); TOENE.rauschen(1.2, 0.16, 480, 0.1, 0.7); this.mal(5, 0.12, function (v) { TOENE.ton(230 + v * 200, 0.08, "sine", 0.1, 420 + v * 200, 1.55 + v); }); },
+  allein: function () { [[784, 0, 0.36], [659, 0.46, 0.36], [587, 0.92, 0.36], [440, 1.42, 0.8]].forEach(function (q) { TOENE.ton(q[0], q[2], "square", 0.035, q[0] * 0.965, q[1]); TOENE.ton(q[0] / 2, q[2], "triangle", 0.12, q[0] * 0.482, q[1]); }); TOENE.rauschen(2.4, 0.09, 380, 0, 0.6); },
+  marshopp: function () { TOENE.ton(150, 0.5, "triangle", 0.24, 560, 0.28); TOENE.ton(480, 1.1, "sine", 0.08, 980, 0.6); TOENE.ton(980, 1.2, "sine", 0.08, 300, 1.72); TOENE.ton(120, 0.2, "sine", 0.4, 55, 2.95); TOENE.rauschen(0.18, 0.25, 420, 2.95, 0.7); TOENE.ton(170, 0.4, "triangle", 0.2, 520, 3.2); },
+  bohr: function () { TOENE.ton(78, 2.0, "sawtooth", 0.13, 128); TOENE.ton(157, 2.0, "square", 0.03, 255); this.mal(25, 0.078, function (v) { TOENE.rauschen(0.06, 0.42, 900 + v * 500, v, 1.3); }); this.mal(5, 0.13, function (v) { TOENE.rauschen(0.05, 0.4, 1900 - v * 600, 1.95 + v, 2); }); },
+  klirr: function () { [[2637, 0], [3322, 0.1], [2093, 0.24], [3951, 0.34], [2794, 0.78], [3520, 0.9], [2349, 1.05]].forEach(function (q) { TOENE.ton(q[0], 0.55, "sine", 0.12, null, q[1]); TOENE.ton(q[0] * 2.76, 0.18, "sine", 0.035, null, q[1]); TOENE.rauschen(0.018, 0.4, 5200, q[1], 2.4); }); },
+  trippel: function () { this.mal(20, 0.075, function (v) { TOENE.ton((v / 0.075) % 2 < 0.99 ? 1180 : 1420, 0.035, "triangle", 0.17, 880, 0.12 + v); TOENE.rauschen(0.015, 0.25, 3600, 0.12 + v, 2); }); this.mal(4, 0.09, function (v) { TOENE.ton(1500 + v * 900, 0.07, "sine", 0.09, 1850 + v * 900, 1.85 + v); }); },
+  lichtan: function () { TOENE.ton(1250, 0.08, "sine", 0.1, 1800, 0.12); TOENE.ton(1050, 0.08, "sine", 0.08, 1550, 0.52); TOENE.rauschen(0.03, 0.8, 2100, 0.92, 2); [330, 440, 554, 659, 880].forEach(function (f, i) { TOENE.ton(f, 1.6, "triangle", 0.1, null, 0.98 + i * 0.05); TOENE.ton(f * 4, 0.7, "sine", 0.02, null, 1.1 + i * 0.12); }); },
+  sommer: function () { [[523, 0], [659, 0.2], [784, 0.4], [659, 0.7], [880, 0.9], [784, 1.1], [659, 1.4], [784, 1.6], [1046, 1.8]].forEach(function (q) { TOENE.ton(q[0], 0.34, "triangle", 0.16, null, q[1]); TOENE.ton(q[0] * 2, 0.2, "sine", 0.06, null, q[1]); TOENE.ton(q[0] * 3.01, 0.08, "sine", 0.025, null, q[1]); }); this.mal(21, 0.1, function (v) { TOENE.rauschen(0.03, (v / 0.1) % 2 < 0.99 ? 0.22 : 0.12, 6200, v, 1.2); }); },
+  trinkdampf: function () { this.mal(5, 0.18, function (v) { TOENE.ton(200, 0.11, "sine", 0.28, 430, v); }); TOENE.rauschen(1.3, 0.3, 3000, 0.95, 0.6); TOENE.ton(700, 1.1, "sine", 0.05, 1750, 0.95); TOENE.ton(1750, 0.4, "sine", 0.05, 1600, 2.0); },
+  marsruelps: function () { this.bauchton(66, 40, 2.0, 0.36); TOENE.rauschen(1.9, 0.62, 210, 0, 0.6); TOENE.rauschen(1.3, 0.24, 1500, 0.35, 0.5); TOENE.ton(220, 1.3, "sine", 0.1, 1300, 0.35); },
+  abend: function () { [220, 277, 330, 440, 554].forEach(function (f, i) { TOENE.ton(f, 2.6 - i * 0.2, "triangle", 0.09, null, i * 0.2); }); TOENE.rauschen(2.2, 0.08, 520, 0, 0.5); [2217, 2637, 3322].forEach(function (f, i) { TOENE.ton(f, 0.8, "sine", 0.06, null, 1.4 + i * 0.26); }); },
+  robotanz: function () { this.mal(6, 0.4, function (v) { TOENE.ton(115, 0.13, "sine", 0.42, 48, v); TOENE.rauschen(0.05, 0.3, 5200, v + 0.2, 1.4); }); [523, 659, 784, 659, 880, 784, 1046, 880, 784, 1046, 1318].forEach(function (f, i) { TOENE.ton(f, 0.13, "square", 0.05, null, i * 0.2); TOENE.ton(f / 2, 0.16, "triangle", 0.09, null, i * 0.2); }); },
+  // Kommen, gehen, staunen: für alle Bücher
+  tapp: function () { this.mal(6, 0.25, function (v) { TOENE.ton(150, 0.08, "sine", 0.32, 85, v + 0.03); TOENE.rauschen(0.05, 0.24, 520, v + 0.03, 1); }); },
+  ruf: function () { [[392, 0.2, 494, 0], [494, 0.42, 370, 0.22]].forEach(function (q) { TOENE.ton(q[0], q[1], "triangle", 0.2, q[2], q[3]); TOENE.ton(q[0] * 2, q[1], "sawtooth", 0.025, q[2] * 2, q[3]); }); },
+  schluchz: function () { [0, 0.62, 1.24].forEach(function (v) { TOENE.ton(480, 0.16, "sine", 0.12, 700, v); TOENE.ton(700, 0.34, "sine", 0.14, 330, v + 0.16); TOENE.rauschen(0.12, 0.12, 1500, v, 1); }); },
+  hieb: function () { this.mal(6, 0.4, function (v) { TOENE.rauschen(0.13, 0.36, 1500, v, 0.9); TOENE.ton(210, 0.1, "triangle", 0.24, 80, v + 0.07); }); },
+  schwert: function () { this.mal(3, 0.62, function (v) { TOENE.rauschen(0.24, 0.32, 2600, v + 0.18, 0.9); TOENE.ton(620, 0.22, "sine", 0.06, 1500, v + 0.18); }); TOENE.ton(2350, 0.7, "sine", 0.06, null, 1.72); },
+  knurr: function () { TOENE.ton(88, 0.55, "sawtooth", 0.12, 58); TOENE.ton(66, 0.75, "sawtooth", 0.12, 118, 0.52); TOENE.ton(230, 0.14, "sine", 0.18, 350, 0.38); TOENE.ton(180, 0.18, "sine", 0.18, 300, 1.05); TOENE.ton(120, 0.4, "sawtooth", 0.08, 62, 1.25); },
+  bruell: function () { TOENE.rauschen(1.3, 0.75, 230, 0, 0.8); TOENE.ton(92, 1.3, "sawtooth", 0.17, 56); TOENE.ton(139, 1.1, "sawtooth", 0.08, 78, 0.05); },
+  einatmen: function () { TOENE.rauschen(1.5, 0.22, 900, 0, 0.7); TOENE.rauschen(1.1, 0.3, 2100, 0.45, 0.7); TOENE.ton(170, 1.6, "sine", 0.09, 520); },
+  brumm: function () { [131, 156, 139, 104].forEach(function (f, i) { TOENE.ton(f, 0.19, "sawtooth", 0.1, f * 0.92, i * 0.22); TOENE.ton(f * 2, 0.19, "triangle", 0.12, f * 1.84, i * 0.22); }); },
+  schluepf: function () { [0.95, 1.85].forEach(function (v) { TOENE.rauschen(0.04, 0.6, 2600, v, 2.5); TOENE.rauschen(0.05, 0.4, 900, v + 0.03, 2); KLANG.mal(3, 0.15, function (w) { TOENE.ton(2100, 0.09, "sine", 0.1, 2800, v + 0.25 + w); }); }); this.mal(7, 0.12, function (v) { TOENE.rauschen(0.02, 0.2, 3000, v, 2); }); },
+  grummel: function () { TOENE.rauschen(2.3, 0.95, 95, 0, 0.6); TOENE.ton(52, 2.3, "sawtooth", 0.13, 42); TOENE.ton(66, 2.1, "triangle", 0.26, 50); this.mal(11, 0.19, function (v) { TOENE.rauschen(0.04, 0.24, 1700 + v * 300, v + 0.1, 2); }); },
+  hoho: function () { this.mal(4, 0.19, function (v) { TOENE.ton(205, 0.14, "triangle", 0.28, 150, v); TOENE.ton(410, 0.12, "sine", 0.08, 310, v); }); },
+  gelaechter: function () { [[950, 0], [620, 0.07], [240, 0.12]].forEach(function (q) { KLANG.mal(7, 0.17, function (v) { TOENE.ton(q[0] * (1 + v * 0.1), 0.08, q[0] < 300 ? "triangle" : "sine", q[0] < 300 ? 0.16 : 0.07, q[0] * 1.22, q[1] + v); }); }); },
+  quietsch: function () { [0, 0.8].forEach(function (v) { TOENE.ton(1050, 0.36, "sine", 0.07, 1560, v); TOENE.ton(1560, 0.36, "sine", 0.07, 980, v + 0.4); TOENE.ton(2100, 0.3, "sine", 0.02, 3100, v); }); },
+  glocke: function () { this.mal(18, 0.075, function (v) { TOENE.ton(1760, 0.1, "square", 0.035, null, v); TOENE.ton(2349, 0.13, "sine", 0.09, null, v); }); },
+  kreide: function () { this.mal(6, 0.3, function (v) { TOENE.rauschen(0.22, 0.5, 3600, v, 2.2); TOENE.rauschen(0.03, 0.4, 1400, v, 2); TOENE.ton(2500, 0.14, "sine", 0.018, 2900, v + 0.04); }); },
+  stapel: function () { this.mal(10, 0.28, function (v) { TOENE.ton(300 + v * 170, 0.11, "triangle", 0.24, 240 + v * 160, 0.62 + v); TOENE.rauschen(0.03, 0.4, 1500, 0.62 + v, 2); }); },
+  zaehl: function () { [523, 587, 659].forEach(function (f, i) { TOENE.ton(f, 0.26, "triangle", 0.19, null, 0.2 + i * 0.72); TOENE.ton(f * 2, 0.16, "sine", 0.05, null, 0.2 + i * 0.72); }); },
+  flitz: function () { [0.1, 0.95].forEach(function (v) { TOENE.rauschen(0.75, 0.5, 1300, v, 0.6); TOENE.ton(330, 0.75, "sine", 0.12, 1500, v); }); },
+  hilfe: function () { [0, 0.8].forEach(function (v) { TOENE.ton(560, 0.2, "triangle", 0.18, 880, v); TOENE.ton(880, 0.46, "triangle", 0.18, 440, v + 0.2); }); TOENE.rauschen(1.4, 0.16, 1500, 0.1, 0.5); },
+  auftauch: function () { TOENE.rauschen(0.8, 0.36, 1100, 0.1, 0.5); TOENE.ton(180, 0.85, "sine", 0.18, 640, 0.1); this.mal(5, 0.13, function (v) { TOENE.ton(760 + v * 500, 0.07, "sine", 0.1, 1250 + v * 500, 0.95 + v); }); },
+  quak: function () { this.mal(3, 0.42, function (v) { TOENE.ton(225, 0.16, "sawtooth", 0.12, 150, v); TOENE.rauschen(0.15, 0.5, 850, v, 3); }); },
+  triller: function () { this.mal(26, 0.034, function (v) { TOENE.ton(v * 1000 % 68 < 34 ? 2280 : 2460, 0.042, "sine", 0.13, null, v < 0.28 ? v : v + 0.12); }); TOENE.rauschen(0.9, 0.1, 2400, 0, 2); },
+  turnen: function () { this.mal(3, 0.8, function (v) { TOENE.ton(330, 0.3, "triangle", 0.18, 660, v + 0.02); TOENE.ton(660, 0.3, "triangle", 0.18, 330, v + 0.42); }); },
+  startschuss: function () { [0.1, 0.52].forEach(function (v) { TOENE.ton(660, 0.16, "triangle", 0.18, null, v); }); TOENE.rauschen(0.3, 0.75, 900, 0.98, 0.5); TOENE.ton(150, 0.22, "sine", 0.45, 48, 0.98); this.mal(9, 0.1, function (v) { TOENE.ton(140, 0.05, "sine", 0.18, 90, 1.25 + v); }); },
+  schnupper: function () { this.mal(4, 0.3, function (v) { TOENE.rauschen(0.14, 0.42, 2300, v, 1.1); TOENE.ton(420, 0.13, "sine", 0.05, 760, v); }); TOENE.ton(330, 0.5, "triangle", 0.14, 520, 1.35); },
+  floete: function () { [[1047, 0], [1175, 0.2], [1319, 0.4], [1568, 0.6], [1319, 1.0], [1175, 1.2], [1319, 1.4], [1047, 1.6]].forEach(function (q) { TOENE.ton(q[0], q[1] === 0.6 || q[1] === 1.6 ? 0.42 : 0.2, "sine", 0.13, q[0] * 1.012, q[1]); }); },
+  hammer: function () { this.mal(3, 0.24, function (v) { TOENE.rauschen(0.04, 0.6, 2200, v + 0.1, 1.5); TOENE.ton(620, 0.24, "triangle", 0.16, 580, v + 0.1); TOENE.ton(1480, 0.16, "sine", 0.06, null, v + 0.1); TOENE.ton(120, 0.1, "sine", 0.34, 60, v + 0.1); }); },
+  stotter: function () { [0, 0.2, 0.4, 0.62, 0.9, 1.3, 1.85].forEach(function (v, i) { TOENE.rauschen(0.13, 0.62 - i * 0.05, 330, v, 0.8); TOENE.ton(98 - i * 5, 0.12, "sawtooth", 0.13, 55, v); }); TOENE.rauschen(0.5, 0.14, 2600, 1.9, 0.7); },
+  fang: function () { TOENE.ton(420, 0.7, "sine", 0.07, 980, 0.12); TOENE.ton(260, 0.1, "square", 0.06, 620, 0.9); TOENE.rauschen(0.07, 0.6, 600, 1.02, 1.2); this.mal(4, 0.17, function (v) { TOENE.rauschen(0.08, 0.5, 700 + v * 700, 1.32 + v, 1.5); }); },
+  schluerf: function () { TOENE.ton(420, 0.7, "sine", 0.07, 980, 0.12); TOENE.rauschen(0.5, 0.36, 1500, 0.85, 1.6); TOENE.ton(320, 0.5, "sine", 0.1, 900, 0.85); this.mal(3, 0.22, function (v) { TOENE.ton(210, 0.12, "sine", 0.28, 430, 1.45 + v); }); },
+  knusper: function () { TOENE.ton(420, 0.7, "sine", 0.07, 980, 0.12); this.mal(6, 0.17, function (v) { TOENE.rauschen(0.05, 0.75, 2300 - v * 500, 0.95 + v, 2.2); TOENE.rauschen(0.05, 0.45, 900, 0.98 + v, 1.8); }); },
+  schulschluss: function () { this.glocke(); this.mal(10, 0.13, function (v) { TOENE.ton(140, 0.05, "sine", 0.24, 90, 0.25 + v); }); },
+  aufwach: function () { TOENE.rauschen(0.7, 0.3, 240, 0, 2.5); TOENE.ton(82, 0.7, "sawtooth", 0.09, 70); TOENE.ton(520, 0.18, "square", 0.05, 1300, 1.12); TOENE.ton(780, 0.3, "triangle", 0.14, 1250, 1.3); },
+  dose: function () { this.mal(8, 0.24, function (v) { TOENE.ton(540, 0.18, "triangle", 0.15, 500, 0.1 + v); TOENE.ton(1240, 0.12, "sine", 0.05, 1200, 0.1 + v); TOENE.rauschen(0.02, 0.4, 2600, 0.1 + v, 2); }); },
+  vier: function () { [523, 587, 659, 784].forEach(function (f, i) { TOENE.ton(f, 0.3, "triangle", 0.19, null, 0.36 + i * 0.56); TOENE.ton(f * 2, 0.16, "sine", 0.05, null, 0.36 + i * 0.56); }); },
+  iih: function () { TOENE.ton(700, 0.5, "triangle", 0.18, 1800); TOENE.ton(1800, 0.55, "triangle", 0.16, 1150, 0.48); this.mal(12, 0.065, function (v) { TOENE.ton(1750, 0.03, "square", 0.04, 1450, 1.0 + v); TOENE.rauschen(0.02, 0.3, 3300, 1.0 + v, 2); }); },
+  brodel: function () { this.mal(15, 0.13, function (v) { TOENE.ton(190 + (v * 7919) % 90, 0.09, "sine", 0.22, 420 + (v * 5471) % 160, v); }); TOENE.ton(700, 1.1, "sine", 0.045, 1900, 1.0); TOENE.rauschen(1.2, 0.12, 3000, 0.9, 0.6); },
   rakete: function () { TOENE.rauschen(1.9, 0.85, 320, 0, 0.5); TOENE.rauschen(1.7, 0.24, 1500, 0.12, 0.5); TOENE.ton(75, 1.8, "sawtooth", 0.1, 430, 0.04); TOENE.ton(300, 1.5, "sine", 0.06, 1500, 0.3); }
 };

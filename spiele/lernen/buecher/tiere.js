@@ -37,7 +37,7 @@
     var pose = o.pose || "steh", h = "", schw;
     var arm = function (x1, y1, hand, bieg) { var mx = (x1 + hand[0]) / 2 + (bieg ? bieg[0] : 0), my = (y1 + hand[1]) / 2 + (bieg ? bieg[1] : 0);
       return l("M" + x1 + " " + y1 + " Q" + n(mx) + " " + n(my) + " " + n(hand[0]) + " " + n(hand[1]), D.d, 30); };
-    if (pose === "guck") return F.setze(g(drachenkopf(o), "translate(130 200)") + (o.vorne || ""), o, 130, 270);
+    if (pose === "guck") return F.setze(g(F.mitMienen(drachenkopf, o), "translate(130 200)") + (o.vorne || ""), o, 130, 270);
     if (pose === "bauch") {
       schw = p("M176 206 C224 196 246 150 226 108 C222 100 212 102 212 110 C214 142 200 162 156 170 Z", D.k) + p("M220 116 L196 96 L224 70 L240 104 Z", D.zacke);
       h += e(130, 268, 118, 9, "rgba(60,40,20,.14)") + schw;
@@ -46,7 +46,7 @@
       h += p("M118 162 L130 140 L142 162 Z", D.zacke) + p("M88 172 L94 150 L110 164 Z", D.zacke) + p("M172 172 L166 150 L150 164 Z", D.zacke);
       h += g(fluegel(), "translate(74 196) rotate(-6)") + g(fluegel(), "translate(186 196) scale(-1 1) rotate(-6)");
       h += arm(66, 240, o.armL || [16, 256]) + arm(194, 240, o.armR || [244, 256]) + kralle(8, 256, 80) + kralle(252, 256, -80);
-      h += g(drachenkopf(o), "translate(130 214)");
+      h += g(F.mitMienen(drachenkopf, o), "translate(130 214)");
       return F.setze(h + (o.vorne || ""), o, 130, 270);
     }
     schw = p("M168 256 C236 268 270 236 254 192 C250 184 240 186 240 194 C242 216 222 230 172 220 Z", D.k) + p("M246 200 L224 184 L246 154 L264 186 Z", D.zacke);
@@ -58,7 +58,7 @@
     h += p("M130 122 C164 122 178 162 178 200 C178 240 158 254 130 254 C102 254 82 240 82 200 C82 162 96 122 130 122 Z", D.bauch) + l("M94 162 Q130 172 166 162 M85 192 Q130 204 175 192 M90 222 Q130 234 170 222", D.streif, 5);
     if (pose === "sitz") h += g(e(0, 0, 34, 30, D.d) + e(0, 2, 20, 18, D.bauch) + kralle(0, -34, 180), "translate(74 246)") + g(e(0, 0, 34, 30, D.d) + e(0, 2, 20, 18, D.bauch) + kralle(0, -34, 180), "translate(186 246)");
     else h += g(e(0, 0, 36, 17, D.d) + kralle(0, 4), "translate(" + (o.fussL || "88 260") + ")") + g(e(0, 0, 36, 17, D.d) + kralle(0, 4), "translate(" + (o.fussR || "172 260") + ")");
-    h += (o.bauch || "") + g(drachenkopf(o), "translate(130 " + (o.kopfY || 78) + ")" + (o.kopfDreh ? " rotate(" + o.kopfDreh + ")" : ""));
+    h += (o.bauch || "") + g(F.mitMienen(drachenkopf, o), "translate(130 " + (o.kopfY || 78) + ")" + (o.kopfDreh ? " rotate(" + o.kopfDreh + ")" : ""));
     if (o.armLvorn) h += (o.handL || "") + al; if (o.armRvorn) h += (o.handR || "") + ar;
     return F.setze(h + (o.vorne || ""), o, 130, 270);
   };
@@ -88,7 +88,7 @@
     if (o.augen === "froh") h += l("M18 28 Q22 22 26 28 M34 28 Q38 22 42 28", TINTE, 2.6); else h += k(22, 26, 3.4, TINTE) + k(38, 26, 3.4, TINTE) + k(23, 25, 1.2, "#fff") + k(39, 25, 1.2, "#fff");
     h += o.schnabel === "auf" ? p("M24 32 L36 32 L30 27 Z", "#ff9a2e") + p("M25 34 L35 34 L30 42 Z", "#e5742a") : p("M25 31 L35 31 L30 38 Z", "#ff9a2e");
     if (o.schale) h += p("M8 32 L14 38 L20 32 L26 38 L32 32 L38 38 L44 32 L52 37 C54 50 42 57 30 57 C18 57 6 48 8 32 Z", "#ffe08a", rand("#e0a91f", 2));
-    return F.setze(h, o, 30, 56);
+    return F.setze((o.hinten || "") + h + (o.vorne || ""), o, 30, 56);
   };
   // Goldenes Ei; riss: springt gerade auf
   F.ei = function (o) {
@@ -100,7 +100,7 @@
 
   // ---------- Frau Eule, die Lehrerin ----------
   F.eule = function (o) {
-    var c = "#b07a4d", d = "#96633a", hell = "#f3dfc0", h = "", b = o.blick || [0, 0];
+    var c = "#b07a4d", d = "#96633a", hell = "#f3dfc0", h = "";
     var fluegelR = o.zeigt ? g(e(0, -34, 17, 38, d), "translate(140 122) rotate(" + (o.zeigt === true ? 62 : o.zeigt) + ")") : e(150, 130, 16, 42, d, 'transform="rotate(-10 150 130)"');
     h += e(90, 206, 52, 6, "rgba(60,40,20,.14)") + l("M70 194 v8 m-8 2 l8 -2 l8 2 M110 194 v8 m-8 2 l8 -2 l8 2", "#f0962e", 6);
     h += (o.handR || "") + fluegelR;
@@ -108,13 +108,17 @@
     h += p("M90 26 C134 26 150 70 150 122 C150 172 126 198 90 198 C54 198 30 172 30 122 C30 70 46 26 90 26 Z", c);
     h += p("M90 112 C122 112 128 140 126 160 C122 184 108 192 90 192 C72 192 58 184 54 160 C52 140 58 112 90 112 Z", hell) + l("M74 134 q5 7 10 0 M96 134 q5 7 10 0 M85 150 q5 7 10 0 M66 150 q5 7 10 0 M104 150 q5 7 10 0 M76 166 q5 7 10 0 M95 166 q5 7 10 0", c, 3.5);
     h += e(30, 130, 16, 42, d, 'transform="rotate(10 30 130)"');
-    h += k(65, 78, 30, hell) + k(115, 78, 30, hell);
+    h += k(65, 78, 30, hell) + k(115, 78, 30, hell) + F.mitMienen(eulengesicht, o);
+    return F.setze(h + (o.vorne || ""), o, 90, 205);
+  };
+  function eulengesicht(o) {
+    var b = o.blick || [0, 0], h = "";
     if (o.augen === "froh") h += l("M52 84 Q65 66 78 84 M102 84 Q115 66 128 84", TINTE, 5.5); else if (o.augen === "gross") h += k(65, 78, 21, "#fff") + k(115, 78, 21, "#fff") + k(66, 79, 6, TINTE) + k(116, 79, 6, TINTE);
     else h += k(65, 78, 18, "#fff") + k(115, 78, 18, "#fff") + k(66 + b[0], 80 + b[1], 8.5, TINTE) + k(116 + b[0], 80 + b[1], 8.5, TINTE) + k(69 + b[0], 76 + b[1], 3, "#fff") + k(119 + b[0], 76 + b[1], 3, "#fff");
     h += k(65, 78, 22, "none", rand("#3f6fb5", 4.5)) + k(115, 78, 22, "none", rand("#3f6fb5", 4.5)) + l("M86 74 Q90 69 94 74", "#3f6fb5", 4.5);
     h += o.schnabel === "auf" ? p("M80 96 L100 96 L90 88 Z", "#ffb02e") + p("M82 99 L98 99 L90 112 Z", "#f0962e") : p("M80 94 L100 94 L90 110 Z", "#ffb02e");
-    return F.setze(h + (o.vorne || ""), o, 90, 205);
-  };
+    return h;
+  }
 
   // ---------- Bademeister Frosch ----------
   F.frosch = function (o) {

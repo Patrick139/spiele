@@ -56,6 +56,12 @@
     return g(w + e(x, y, b * 0.42, h * 0.4, c) + k(x + dx * 0.68, y + dy * 0.68, b * 0.07, c) + k(x + dx * 0.85, y + dy * 0.85, b * 0.045, c)) + (inhalt || "");
   };
   F.herz = function (x, y, s, kl, f) { return setze(p("M0 14 C-18 2 -20 -11 -11 -15 C-6 -17 -1 -13 0 -8 C1 -13 6 -17 11 -15 C20 -11 18 2 0 14 Z", f || "#ff5f86"), { x: x, y: y, s: s || 1, kl: kl }, 0, 0); };
+  // Konfetti beim wie vielten Antippen; saat: andere Verteilung
+  F.konfetti = function (zug, saat) {
+    var h = "", z = saat || 7, i, farben = ["#ff6b6b", "#ffcf3d", "#6ab2f2", "#7bd17b", "#b79cff", "#ff9ec4"], warte = ["", " v1", " v2", " v3", " v5", " v8"], wurf = function () { z = (z * 16807) % 2147483647; return z / 2147483647; };
+    for (i = 0; i < 26; i++) { var x = 14 + wurf() * 372, y = 60 + wurf() * 150; h += g(i % 3 ? r(x - 5, y - 3.5, 10, 7, 1.5, farben[i % 6], 'transform="rotate(' + n(wurf() * 180) + " " + n(x) + " " + n(y) + ')"') : k(x, y, 4.4, farben[i % 6]), "", "a-konfetti" + warte[i % 6]); }
+    return F.nur(h, zug, "d4");
+  };
   F.wimpel = function (x1, y1, x2, y2, tief, zahl) {                            // Wimpelkette
     var farben = ["#ff6b6b", "#ffcf3d", "#6ab2f2", "#7bd17b", "#b79cff"], h = l("M" + x1 + " " + y1 + " Q" + n((x1 + x2) / 2) + " " + n((y1 + y2) / 2 + tief * 2) + " " + x2 + " " + y2, "#8a7a63", 2.5);
     for (var i = 0; i < zahl; i++) { var u = (i + 0.5) / zahl, a = 1 - u, mx = (x1 + x2) / 2, my = (y1 + y2) / 2 + tief * 2, X = a * a * x1 + 2 * a * u * mx + u * u * x2, Y = a * a * y1 + 2 * a * u * my + u * u * y2; h += p("M" + n(X - 9) + " " + n(Y) + " H" + n(X + 9) + " L" + n(X) + " " + n(Y + 20) + " Z", farben[i % 5]); }

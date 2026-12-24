@@ -3,20 +3,14 @@
 // Auf Seite 5, 6 und 14 (musik) läuft leise Musik (musik.js) und die Karte bewegt sich von selbst; auf Seite 6 kann man jeden Planeten antippen und hört, wie er heißt (namen).
 // Jeder findet seinen Planeten: Dampfi die heiße Venus, Blinki das Auge des Jupiter, Mampfi das Eis des Saturn, Schlafi den Uranus, der auch auf der Seite liegt.
 // Zum Entdecken: Von den zehn Broten aus Teil 1 ist auf jeder Seite eines weniger da (Seite 3: zehn … Seite 12: eines, dann keines mehr; tests/pruefe.mjs zählt mit).
-// Teil 3 soll zur Milchstraße gehen; das kündigt die letzte Seite an.
+// Die letzte Seite zeigt zur Milchstraße. Teil 3 (mars.js) beginnt dort: Unterwegs geht der Rakete das Wasser aus, und so kommen alle noch einmal zum Mars und zum Roboter.
 
 (function (F) {
   "use strict";
   var e = F.e, k = F.k, r = F.r, p = F.p, l = F.l, g = F.g, n = F.n, nur = F.nur, rand = F.rand, X = F.monster, M = function (o) { return X("mampfi", o); }, T = F.TINTE, A = F.ARTEN;
 
   // ---------- Bausteine für dieses Buch ----------
-  function mit(a, o) { var b = {}, x; for (x in a) b[x] = a[x]; for (x in o) b[x] = o[x]; return b; }
-  function helm(o) { return M(mit({ kopf: F.siebhelm() }, o)); }                                                     // Mampfi mit Nudelsieb
-  // Mampfis Rakete wie am Ende von Teil 1: Schlafi schaut oben heraus, von den Pizza-Flügeln ist nur ein Rest übrig. wer: Gesicht im Fenster (bleibt aufrecht); unten: Dampfi macht unten den Dampf
-  function rakete(o, wer, unten) {
-    return F.rakete(mit({ spitze: true, fenster: wer ? g(F.imFenster(0, -76, 35, wer), "rotate(" + n(-(o.dreh || 0) * 0.85) + " 0 -76)") : true, fluegel: [3, 3], bunt: true, schlafi: "da", dampfi: unten }, o));
-  }
-  function handstand(o) { return mit({ armL: [16, -10], armR: [184, -10], biegL: [-22, 0], biegR: [22, 0] }, o); }     // Dampfi unter der gelandeten Rakete steht auf den Händen
+  var mit = F.mit, helm = F.siebmampfi, rakete = F.reiserakete, handstand = F.handstand;                             // stehen in kosmos.js, Teil 3 (mars.js) nimmt sie auch
   function gabel(x, y, dreh, drauf, f) { f = f || "#aab6c2"; return g(l("M0 34 V-26", f, 7) + l("M-9 -48 V-32 Q-9 -24 0 -24 Q9 -24 9 -32 V-48 M0 -48 V-26", f, 5) + (drauf || ""), "translate(" + x + " " + y + ") rotate(" + dreh + ")"); }
   function brot(x, y, s, dreh) { return '<g class="brot">' + F.laib(x, y, s, dreh) + "</g>"; }
   // Haufen aus zahl Broten: Mitte unten (x, y), jedes b breit

@@ -21,10 +21,16 @@ var FIGUREN = (function () {
   function l(d, farbe, dicke, x) { return '<path d="' + d + '" fill="none" stroke="' + farbe + '" stroke-width="' + dicke + '" stroke-linecap="round" stroke-linejoin="round"' + zu(x) + "/>"; }
   function klasse(kl) { return kl.indexOf("|") < 0 ? ' class="' + kl + '"' : ' class="' + (kl.split("|")[0] || "a-ruhe") + '" data-takt="' + kl + '"'; }      // buch.js setzt bei jedem Antippen die nächste ein
   function g(inhalt, trafo, kl) { return "<g" + (kl ? klasse(kl) : "") + (trafo ? ' transform="' + trafo + '"' : "") + ">" + inhalt + "</g>"; }
-  // Nur beim wie vielten Antippen zu sehen (zug 1, 2 …; davor und danach unsichtbar, auch im Druck); wie: Zusätze wie "v5" (später) oder "d3" (länger), siehe buch.css
-  function nur(inhalt, zug, wie) { var kl = new Array(zug).join("|") + "a-da" + (wie ? " " + wie : "") + "|"; return '<g opacity="0"' + klasse(kl) + ">" + inhalt + "</g>"; }
-  // Das Gegenstück: beim wie vielten Antippen verschwindet es für einen Augenblick
-  function weg(inhalt, zug, wie) { return g(inhalt, "", new Array(zug).join("|") + "a-weg" + (wie ? " " + wie : "") + "|"); }
+  // Nur beim wie vielten Antippen zu sehen (zug 1, 2 … oder eine Liste [1, 2]; davor und danach unsichtbar, auch im Druck); wie: Zusätze wie "v5" (später), "d3" (länger) oder "takt" (im Wechsel), siehe buch.css
+  function takte(was, zug) { var li = [].concat(zug), h = "", i; for (i = 1; i <= Math.max.apply(null, li); i++) h += (li.indexOf(i) < 0 ? "" : was) + "|"; return h; }
+  function nur(inhalt, zug, wie) { return '<g opacity="0"' + klasse(takte("a-da" + (wie ? " " + wie : ""), zug)) + ">" + inhalt + "</g>"; }
+  // Das Gegenstück: beim wie vielten Antippen verschwindet es für einen Augenblick. statt: Dabei ist etwas anderes zu sehen
+  function weg(inhalt, zug, wie) { return g(inhalt, "", takte("a-weg" + (wie ? " " + wie : ""), zug)); }
+  function statt(alt, neu, zug, wie) { return weg(alt, zug, wie) + nur(neu, zug, wie); }
+  // Bewegung mit eigenem Ziel (dx, dy in Bildeinheiten): "a-wurf" kommt von dort geflogen, "a-flieg" und "a-weglauf" gehen dorthin
+  function ziel(inhalt, dx, dy, kl) { return '<g style="--dx:' + n(dx) + "px;--dy:" + n(dy) + 'px"' + klasse(kl) + ">" + inhalt + "</g>"; }
+  // o.mienen für Figuren mit eigener Zeichnung (Drache, Eule, Huhn …): zeichne(o) malt den Kopf, bei einzelnen Malen Antippen mit geänderten Angaben
+  function mitMienen(zeichne, o) { var h = zeichne(o); (o.mienen || []).forEach(function (m) { var a = {}, x; for (x in o) a[x] = o[x]; for (x in m[1]) a[x] = m[1][x]; h = statt(h, zeichne(a), m[0], m[2]); }); return h; }
   function rand(farbe, dicke) { return 'stroke="' + farbe + '" stroke-width="' + dicke + '" stroke-linejoin="round" stroke-linecap="round"'; }
   // Schrift in den Bildern steht in der Sprache des Buchs (FIGUREN.spr, gesetzt von buch.js). Eintrag: [Englisch, Größe, Koreanisch, Größe, tiefer]; Größe 1 = wie im Deutschen,
   // tiefer: so viel weiter unten (als Anteil der Größe), denn einzelne koreanische Buchstaben sitzen hoch über der Grundlinie
@@ -175,6 +181,6 @@ var FIGUREN = (function () {
     return setze((o.schatten === false ? "" : e(100, 202, 60, 7, "rgba(60,40,20,.14)")) + h, o, 100, 200);
   }
 
-  return { spr: "de", TINTE: TINTE, n: n, e: e, k: k, r: r, p: p, l: l, g: g, nur: nur, weg: weg, t: t, rand: rand, stern: stern, setze: setze, auge: auge, mund: mund, brauen: brauen, traenen: traenen, monster: monster, ARTEN: ARTEN,
+  return { spr: "de", TINTE: TINTE, n: n, e: e, k: k, r: r, p: p, l: l, g: g, nur: nur, weg: weg, statt: statt, ziel: ziel, mitMienen: mitMienen, t: t, rand: rand, stern: stern, setze: setze, auge: auge, mund: mund, brauen: brauen, traenen: traenen, monster: monster, ARTEN: ARTEN,
     id: function (v) { return (v || "b") + (++nr); } };
 })();
