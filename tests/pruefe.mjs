@@ -343,13 +343,16 @@ console.log(zehnteRegeln(lies, melde, dateien));
     while ((m = re.exec(h))) { if (m[1]) { if (offen.pop() !== m[2]) { melde(wo, ort + ": Bild, Tag </" + m[2] + "> passt nicht"); return; } } else if (!m[4]) offen.push(m[2]); }
     if (offen.length) melde(wo, ort + ": Bild, Tag <" + offen.pop() + "> bleibt offen");
   };
-  // Bewegungen: jede Klasse aus den Bildern steht in buch.css, und gibt es mehrere Geräusche („eins|zwei|drei“), bewegt sich bei jedem Antippen etwas
+  // Zum Entdecken: Etwas Verstecktes ist auf jeder Seite dabei (Klasse im Bild; n zählt die Seiten ab 0). genau: so viele sind es auf dieser Seite, sonst mindestens eines
+  const SUCHE = { drache: { kl: "maus" }, schule: { kl: "schnecke" }, schwimmbad: { kl: "schlafi" }, sport: { kl: "kueken" }, planeten: { kl: "brot", genau: n => Math.max(0, 10 - n) }, mars: { kl: "wuerfel", genau: n => Math.max(0, n - 1) } };
+  // Bewegungen: jede Klasse aus den Bildern steht in buch.css, und bei jedem der drei Male Antippen („eins|zwei|drei“) bewegt sich etwas
   const css = lies(ord + "buch.css"), bekannt = {}, regel = kl => bekannt[kl] === undefined ? (bekannt[kl] = new RegExp("\\." + kl + "(?![\\w-])").test(css)) : bekannt[kl];
   const bewegung = (h, ort, zuege) => {
     const takte = [...h.matchAll(/data-takt="([^"]*)"/g)].map(m => m[1].split("|"));
-    new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].split(" ")).concat(takte.flat().flatMap(x => x.split(" ")))).forEach(kl => { if (kl && !["a-ruhe", "schlafi", "brot"].includes(kl) && !regel(kl)) melde(wo, ort + ": Bewegung „" + kl + "“ steht nicht in buch.css"); });
-    if (zuege === 1 ? takte.length : takte.some(x => x.length > zuege + 1 || x.slice(zuege).join(""))) melde(wo, ort + ": Bild hat andere Bewegungen als Geräusche");
-    for (let z = 0; zuege > 1 && z < zuege; z++) if (!takte.some(x => x[z] && x[z] !== "a-ruhe")) melde(wo, ort + ": beim " + (z + 1) + ". Antippen bewegt sich nichts");
+    new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].split(" ")).concat(takte.flat().flatMap(x => x.split(" ")))).forEach(kl => { if (kl && kl !== "a-ruhe" && !Object.values(SUCHE).some(q => q.kl === kl) && !regel(kl)) melde(wo, ort + ": Bewegung „" + kl + "“ steht nicht in buch.css"); });
+    if (zuege !== 3) melde(wo, ort + ": braucht drei Geräusche, für dreimal Antippen (ton: \"eins|zwei|drei\")");
+    if (takte.some(x => x.length > zuege + 1 || x.slice(zuege).join(""))) melde(wo, ort + ": Bild hat andere Bewegungen als Geräusche");
+    for (let z = 0; z < zuege; z++) if (!takte.some(x => x[z] && x[z] !== "a-ruhe")) melde(wo, ort + ": beim " + (z + 1) + ". Antippen bewegt sich nichts");
   };
   SPR.forEach(spr => {
     const R = REGEL[spr], z0 = zahl[spr] = { woerter: 0, saetze: 0 }; F.spr = spr;
@@ -372,8 +375,8 @@ console.log(zehnteRegeln(lies, melde, dateien));
         if (!/[.!?…][“”]?$/.test(text)) melde(wo, ort + ": Satzzeichen am Ende fehlt");
         const h = s.bild(); svg(h, ort); if (!/class="a-/.test(h)) melde(wo, ort + ": Beim Antippen bewegt sich nichts (keine Klasse a-…)");
         if (spr === "de") bewegung(h, b.id + ", Seite " + (n + B.ERSTE), (s.ton || "").split("|").length);
-        if (b.id === "planeten" && (h.match(/class="brot"/g) || []).length !== Math.max(0, 10 - n)) melde(wo, ort + ": Brote im Bild: " + (h.match(/class="brot"/g) || []).length + ", es sollen " + Math.max(0, 10 - n) + " sein (auf jeder Seite eines weniger)");
-        if (b.id === "schwimmbad" && !/class="schlafi"/.test(h)) melde(wo, ort + ": Schlafi fehlt; er schläft in diesem Buch auf jedem Bild");
+        const q = SUCHE[b.id], da = q ? h.split('class="' + q.kl + '"').length - 1 : 0;
+        if (q && (q.genau ? da !== q.genau(n) : !da)) melde(wo, ort + ": zum Entdecken: „" + q.kl + "“ ist " + da + "-mal im Bild" + (q.genau ? ", es sollen " + q.genau(n) + " sein" : ", gehört aber auf jede Seite"));
       });
     });
   });
