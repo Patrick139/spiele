@@ -1,0 +1,102 @@
+// sternkarte.mjs — prüft Mampfis Sternenkarte (spiele/lernen/buecher/karte.js) im Browser, aufgerufen aus browser.mjs. Eigener Browser, weil das 3D-Bild
+// WebGL 2 braucht und die Prüfrechner keine Grafikkarte haben (--enable-unsafe-swiftshader rechnet das Bild im Prozessor). Ohne WebGL2 läuft die Karte in browser.mjs.
+// Vom Regal auf die Karte, jeden Himmelskörper aussuchen (ist er im Bild, frei und richtig beschriftet?), Schwerkraft und Plumps-O-Mat, Flüge bis ins Buch (bleibt die
+// Rakete im Bild?), aus dem Buch auf die Karte und zurück (Knopf und Zurück-Geste), Zoom, Antippen und Drehen, drei Sprachen, fünf Bildschirmgrößen.
+export async function sternkarteSpielen({ chromium, BASIS, fehler, pruefe }) {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] });
+  for (const [breite, hoehe] of [[390, 800], [1280, 800]]) {
+    const fenster = await browser.newContext({ viewport: { width: breite, height: hoehe }, hasTouch: breite < 500, serviceWorkers: "block" }), seite = await fenster.newPage(), wo = "spiele/lernen/index.html (" + breite + " px), Sternenkarte";
+    // „GPU stall“ meldet der Browser ohne Grafikkarte bei jeder WebGL-Seite
+    seite.on("console", m => { if ((m.type() === "error" || m.type() === "warning") && !/Service Worker registration blocked|GPU stall due to ReadPixels/.test(m.text())) fehler.push(wo + ": Konsole: " + m.text()); });
+    seite.on("pageerror", e => fehler.push(wo + ": Fehler im Skript: " + e.message)); seite.on("response", r => { if (r.status() >= 400) fehler.push(wo + ": Antwort " + r.status() + ": " + r.url()); });
+    await seite.goto(BASIS + "spiele/lernen/index.html"); await seite.waitForTimeout(500);
+    try { await anspielen(seite, wo, pruefe, breite < 500); } catch (e) { fehler.push(wo + ": Anspielen abgebrochen: " + e.message.split("\n")[0]); }
+    await fenster.close();
+  }
+  await browser.close();
+}
+
+async function anspielen(seite, wo, pruefe, handy) {
+  const sagt = (ok, text) => pruefe(ok, wo + ": " + text), liste = async (fn, arg) => (await seite.evaluate(fn, arg)).forEach(t => sagt(false, t));
+  await seite.evaluate(() => document.fonts.ready);
+  // Die Uhr der Karte läuft nur auf Befehl: vor(Sekunden). Gesprochen wird nichts, aber mitgeschrieben
+  await seite.evaluate(() => {
+    window.requestAnimationFrame = () => 0; window._gesagt = []; window.STIMME.sag = (t, spr, wort) => { window._gesagt.push(spr + ":" + t); if (wort) wort(0); return Promise.resolve(); };
+    // Gezeichnet wird nur, wo eine Farbe geprüft wird (farbe): Ohne Grafikkarte dauert jedes Bild lang
+    const male = KARTE3D.bild; KARTE3D.bild = () => {}; window.vor = (sek, dt = 0.05) => { for (let t = 0; t < sek && KARTE.S.offen; t += dt) KARTE.schritt(dt); };
+    // Farbe des Bilds an einer Stelle (gleich nach dem Zeichnen gelesen, danach ist die Leinwand leer): [rot, grün, blau, deckend]
+    window.farbe = (x, y) => { const c = document.getElementById("kaBild"), gl = c.getContext("webgl2"), d = c.width / c.clientWidth, p = new Uint8Array(4); KARTE3D.bild = male; KARTE.schritt(0); KARTE3D.bild = () => {}; gl.readPixels(Math.round(x * d), Math.round(c.height - y * d), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p); return [...p]; };
+    window.kugel = a => { const S = KARTE.S, q = KARTE3D.punkt(S.wo[a].p); return { x: q[0], y: q[1], r: q[2] > 0 ? S.wo[a].r * 1.32 * Math.min(S.frei.b, S.frei.h * 1.15) / q[2] : 0 }; };
+  });
+  await seite.click("#kBuecher"); await seite.click("#rgKarte");
+  sagt(await seite.evaluate(() => KARTE.S.offen && !KARTE.S.flach && !document.getElementById("sternkarte").classList.contains("weg")), "öffnet sich vom Regal aus nicht oder nur flach");
+  if (!await seite.evaluate(() => KARTE.S.offen && !KARTE.S.flach)) return;
+  await seite.evaluate(() => vor(4.5));
+  // Übersicht: Sonne in der Mitte, Merkur bis Mars im Bild, die Rakete steht auf der Erde
+  await liste(() => { const aus = [], S = KARTE.S, so = kugel("sonne"), f = farbe(so.x, so.y); if (!(f[0] > 200 && f[1] > 130 && f[2] < 160)) aus.push("Übersicht: Die Sonne leuchtet nicht (" + f + ")");
+    ["merkur", "venus", "erde", "mars"].forEach(a => { const k = kugel(a); if (k.x < 5 || k.x > S.w - 5 || k.y < S.frei.y || k.y > S.frei.y + S.frei.h || farbe(k.x, k.y)[3] < 250) aus.push("Übersicht: " + a + " ist nicht zu sehen"); });
+    const r = document.getElementById("kaRakete"), e = kugel("erde"), q = r.style.transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px\)/); if (r.style.visibility !== "visible" || Math.abs(q[1] - e.x) > 6 || Math.abs(q[2] - (e.y - e.r)) > 6) aus.push("Übersicht: Die Rakete steht nicht auf der Erde");
+    return aus; });
+  // jeden Himmelskörper vom Pult aus: Karte, Name und Satz, Kugel frei im Bild, Gewicht und Gestalt
+  for (const art of await seite.evaluate(() => KARTE.ALLE)) {
+    await seite.click('#kaPult [data-art="' + art + '"]');
+    await liste(art => {
+      vor(3.6); const aus = [], S = KARTE.S, k = kugel(art), f = farbe(k.x, k.y), v = S.soll, karte = document.getElementById("kaKarte"), name = KARTE.NAME[art][0].replace(/-/g, "");
+      if (S.an !== art || karte.classList.contains("weg") || karte.querySelector("h2").textContent !== name) aus.push(art + ": Karte fehlt oder nennt einen anderen Namen");
+      if (window._gesagt.pop() !== "de:" + name + ". " + KARTE.SATZ[art][0].replace(/-/g, "")) aus.push(art + ": wird nicht vorgelesen");
+      if (Math.abs(k.x - v.x - v.b / 2) > 4 || Math.abs(k.y - v.y - v.h / 2) > 4 || k.r * 2 > Math.min(v.b, v.h) || k.r < 40) aus.push(art + ": steht nicht frei in der Mitte (" + [k.x, k.y, k.r].map(Math.round) + ", frei " + [v.x, v.y, v.b, v.h].map(Math.round) + ")");
+      if (f[3] < 250 || f[0] + f[1] + f[2] < 110) aus.push(art + ": Kugel fehlt im Bild (" + f + ")");
+      const g = FIGUREN.SCHWERE[art], kilo = +document.querySelector("#kaGeraet text").textContent, z = document.getElementById("kaHupf").getAttribute("transform").match(/scale\(([\d.]+) ([\d.]+)\)/).slice(1).map(Number), soll = FIGUREN.verformt(g);
+      if (kilo !== Math.round(20 * g)) aus.push(art + ": Waage zeigt " + kilo); if (Math.abs(z[0] / soll[0] - 1) > 0.08 || Math.abs(z[1] / soll[1] - 1) > 0.1) aus.push(art + ": Mampfi ist " + z + " statt " + soll);
+      document.getElementById("kaWaage").click(); vor(1.5); const an = document.getElementById("kaHupf").getAttribute("transform").match(/scale\(([\d.]+) /)[1]; if (+document.querySelector("#kaGeraet text").textContent !== 20 || Math.abs(an - 1) > 0.08) aus.push(art + ": Der Plumps-O-Mat wirkt nicht");
+      return aus;
+    }, art);
+  }
+  // Flüge: Die Rakete bleibt im Bild und landet im richtigen Buch; danach steht sie dort
+  for (const [art, buch, nr] of [["neptun", "planeten", 14], ["mars", "mars", 1], ["mond", "planeten", 1], ["erde", "rakete", 1]].slice(0, handy ? 4 : 2)) {
+    await seite.click('#kaPult [data-art="' + art + '"]'); if (await seite.evaluate(art => KARTE.S.an !== art, art)) await seite.click('#kaPult [data-art="' + art + '"]'); await seite.evaluate(() => vor(3));
+    await seite.click(art === "erde" ? "#kaKarte .ka-buch" : "#kaKarte .ka-los");
+    await liste(art => { const aus = [], S = KARTE.S, e = document.getElementById("kaRakete"); let n = 0, schlecht = 0; while (S.flug && !S.flug.ende && n++ < 400) { KARTE.schritt(0.05); if (S.flug.stufe !== "flug") continue; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (e.style.visibility !== "visible" || x < 20 || x > S.w - 20 || y < 0 || y > S.h) schlecht++; }
+      if (n < 40 || n >= 400) aus.push("Flug nach " + art + ": dauert " + n + " Bilder"); if (schlecht) aus.push("Flug nach " + art + ": Rakete ist " + schlecht + "-mal nicht im Bild"); return aus; }, art);
+    await seite.waitForFunction(() => document.body.classList.contains("im-buch"), null, { timeout: 5000, polling: 50 }).catch(() => {});
+    const da = await seite.evaluate(() => { const B = window.BUCH, aus = [document.body.classList.contains("im-buch"), B.b && B.b.id, B.nr, KARTE.S.ort]; B.halt(); B.regal(); return aus; });
+    sagt(da.join() === [true, buch, nr, art].join(), "Flug nach " + art + " endet bei " + da); await seite.click("#rgKarte"); await seite.evaluate(() => vor(2.5));
+  }
+  // Antippen im Bild, Ziehen, weit hinaus und mit dem Rad wieder hinein
+  const mars = await seite.evaluate(() => kugel("mars")); await seite.mouse.click(mars.x, mars.y); sagt(await seite.evaluate(() => KARTE.S.an) === "mars", "Antippen im Bild sucht den Mars nicht aus");
+  await seite.evaluate(() => { vor(2); KARTE.zurueck(); vor(2.5); }); const w0 = await seite.evaluate(() => KARTE.kam.w), m = await seite.evaluate(() => [KARTE.S.w / 2, KARTE.S.frei.y + KARTE.S.frei.h * 0.7]);
+  await seite.mouse.move(m[0] - 60, m[1]); await seite.mouse.down(); await seite.mouse.move(m[0] + 60, m[1], { steps: 6 }); await seite.mouse.up(); sagt(await seite.evaluate(w0 => KARTE.S.an === null && Math.abs(KARTE.kam.w - w0) > 0.4, w0), "Ziehen dreht die Karte nicht");
+  await liste(() => { const aus = []; for (let i = 0; i < 9; i++) { document.getElementById("kaWeit").click(); vor(0.8); } vor(1); if (Math.abs(KARTE.kam.D - 105) > 1) aus.push("Der Knopf − führt nicht ganz hinaus (" + KARTE.kam.D.toFixed(1) + ")");
+    const da = [...document.querySelectorAll(".ka-name.da")].map(e => [e.textContent, e.getBoundingClientRect()]), namen = da.map(x => x[0]); if (!namen.includes("Neptun") || !namen.includes("Uranus")) aus.push("ganz draußen fehlen die Namen von Uranus und Neptun: " + namen);
+    da.forEach(([a, r], i) => da.slice(i + 1).forEach(([b, q]) => { if (r.left + 3 < q.right && q.left + 3 < r.right && r.top + 3 < q.bottom && q.top + 6 < r.bottom) aus.push("Namen liegen übereinander: " + a + ", " + b); })); return aus; });
+  await seite.evaluate(() => { const p = KARTE.S.wo.jupiter.p; KARTE.kam.D = 11; KARTE.kam.w = Math.atan2(-p[2], -p[0]); vor(0.1); }); const ju = await seite.evaluate(() => kugel("jupiter")); await seite.mouse.move(ju.x, ju.y); await seite.mouse.wheel(0, -200); await seite.waitForTimeout(60);
+  sagt(await seite.evaluate(() => KARTE.S.an) === "jupiter", "Rad auf dem Jupiter zoomt nicht zu ihm");
+  // aus dem Buch auf die Karte: Planet auf der gezeichneten Karte, Knopf im Bild; zurück mit dem Knopf oben und mit der Zurück-Geste
+  await seite.evaluate(() => { KARTE.zurueck(true); BUCH.sperre = 0; BUCH.oeffne("planeten", 6); }); await seite.waitForTimeout(50);
+  await seite.evaluate(() => document.querySelector('#buBlatt .ding[data-art="saturn"] circle').dispatchEvent(new MouseEvent("click", { bubbles: true }))); sagt(await seite.evaluate(() => KARTE.S.offen && KARTE.S.an) === "saturn", "Saturn im Buch antippen öffnet die Karte nicht");
+  await seite.evaluate(() => vor(2)); await seite.click("#kaZurueck"); const buch = () => seite.evaluate(() => [KARTE.S.offen, document.body.classList.contains("im-buch"), BUCH.b.id, BUCH.nr].join()), soll = "false,true,planeten,6"; let ist = await buch(); sagt(ist === soll, "Knopf oben führt nicht ins Buch zurück: " + ist);
+  await seite.evaluate(() => { BUCH.sperre = 0; }); await seite.click("#buBlatt .bild-karte"); await seite.evaluate(() => { vor(1); KARTE.waehle("venus"); vor(2); }); await seite.goBack(); await seite.waitForTimeout(80); sagt(await seite.evaluate(() => KARTE.S.offen && KARTE.S.an === null), "Zurück-Geste führt nicht vom Planeten zur Übersicht");
+  await seite.goBack(); await seite.waitForTimeout(80); ist = await buch(); sagt(ist === soll, "Zurück-Geste führt nicht ins Buch zurück: " + ist);
+  // Sprachen und Bildschirme: Beschriftung am Pult passt, Karte und Knöpfe liegen frei und sind groß genug
+  const alt = seite.viewportSize();
+  for (const [width, height] of handy ? [[360, 640], [390, 800], [844, 390]] : [[820, 1180], [1280, 800]]) {
+    await seite.setViewportSize({ width, height });
+    await liste(async groesse => {
+      const aus = [], r = e => e.getBoundingClientRect();
+      for (const spr of BUCH.SPRACHEN) {
+        BUCH.halt(); BUCH.regal(); BUCH.setzeSprache(spr); KARTE.oeffne("regal"); await document.fonts.load("20px Jua", "달"); vor(1.5); const ort = groesse + " (" + spr + ")", pult = document.getElementById("kaPult");
+        if (document.getElementById("kaTitel").textContent !== KARTE.TEXT.frage[BUCH.SPRACHEN.indexOf(spr)].replace(/-/g, "")) aus.push(ort + ": Frage oben in der falschen Sprache");
+        [...pult.children].forEach(b => { const n = b.lastChild; if (n.scrollWidth > n.clientWidth + 1) aus.push(ort + ": Name am Pult ist abgeschnitten: " + n.textContent); });
+        for (const art of ["erde", "mars", "saturn", "neptun"]) {
+          KARTE.waehle(art); vor(0.1); document.getElementById("kaKarte").getAnimations().forEach(a => a.finish()); const k = r(document.getElementById("kaKarte")), p = r(pult), los = document.querySelector("#kaKarte .ka-los") || document.querySelector("#kaKarte .ka-buch"), l = r(los), v = KARTE.S.soll;
+          if (k.left < 0 || k.right > innerWidth || k.top < 0 || k.bottom > p.top + 1) aus.push(ort + ", " + art + ": Karte ragt hinaus oder über das Pult"); if (l.height < 44 || l.bottom > k.bottom || l.right > k.right + 1 && !document.querySelector("#kaKarte.viele")) aus.push(ort + ", " + art + ": Knopf zu klein oder abgeschnitten");
+          if (v.h < 150 || v.b < 200) aus.push(ort + ", " + art + ": zu wenig Platz für den Planeten (" + Math.round(v.b) + " x " + Math.round(v.h) + ")");
+        }
+        KARTE.zurueck(true);
+      }
+      BUCH.setzeSprache("de"); return aus;
+    }, width + " x " + height);
+  }
+  await seite.setViewportSize(alt);
+  sagt(await seite.evaluate(() => document.getElementById("kaBild").getContext("webgl2").getError()) === 0, "WebGL meldet einen Fehler");
+}
