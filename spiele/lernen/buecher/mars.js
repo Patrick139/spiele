@@ -8,10 +8,10 @@
 //   Seite 6   Am Mars ist alles nur gut ein Drittel so schwer wie auf der Erde, deshalb springt man dort viel höher.
 //   Seite 7   Die Sonde Phoenix hat 2008 in ihrem Graben helle Stückchen gefunden, so groß wie Würfel; vier Tage später waren sie weg. Daran hat man das Eis erkannt
 //             (Beine hatten sie nicht: Am Mars wird Eis zu Dampf, ohne zu schmelzen). Der europäische Rover Rosalind Franklin soll ab 2030 zwei Meter tief bohren.
-//   Seite 10  Der Schnee aus Trockeneis ist am Mars wirklich würfelförmig. Lebewesen hat dort noch niemand gefunden: Klirri ist erfunden.
+//   Seite 10  Schneeflocken aus Trockeneis müssten am Mars winzige Würfel sein; das folgt aus der Form der Kristalle. Lebewesen hat dort noch niemand gefunden: Klirri ist erfunden.
 //   Seite 11  Im Durchschnitt hat es am Mars rund 60 Grad unter null.
-//   Seite 12  Ob es unter dem Boden auch flüssiges Wasser gibt, ist offen. Wenn, dann ist es sehr salzig, sonst würde es frieren.
-//   Seite 13  Im Frühling schießt am Mars wirklich Gas aus dem Boden, wenn die Sonne das Trockeneis erwärmt.
+//   Seite 12  Ob es unter dem Boden auch flüssiges Wasser gibt, ist offen. In geringer Tiefe müsste es sehr salzig sein, sonst würde es frieren.
+//   Seite 13  Im Frühling schießt am Mars sehr wahrscheinlich Gas aus dem Boden, wenn die Sonne das Trockeneis erwärmt. Gesehen hat man die dunklen Flecken davon, nicht die Fontänen selbst.
 //   Seite 14  Am Abend wird der Marshimmel rund um die Sonne blau.
 //
 // Der Bogen zu Teil 2: Dort war der Roboter ganz allein. Dabei wohnen seine Freunde genau unter seinen Rädern.
