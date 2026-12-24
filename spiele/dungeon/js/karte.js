@@ -8,7 +8,7 @@
 // ---- Konstanten zum Nachjustieren -------------------------------------
 var KACHEL = 32;          // Kantenlaenge einer Kachel in Pixeln
 var RASTER = 50;          // Breite und Hoehe des Dungeons in Kacheln
-var EBENEN_MAX = 3;       // ab dieser Ebene fuehrt die Treppe ins Ziel
+var EBENEN_MAX = 4;       // ab dieser Ebene fuehrt die Treppe in die Kammer der Kerzen
 var MIN_RAUM = 6;         // kleinste Raumseite (inkl. Waende): Innenmass mindestens 4 x 4
 var GANG_BREITE = 2;      // Gaenge sind zwei Kacheln breit (grosse Gegner und der Waechter kommen durch)
 var TUER = 8;             // Kachelwert: Tuer in der Raumwand dort, wo ein Gang in einen Raum fuehrt

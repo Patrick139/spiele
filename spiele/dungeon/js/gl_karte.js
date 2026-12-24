@@ -10,6 +10,7 @@
     1: { boden: L.platten, wand: L.quader, glut: [1.0, 0.56, 0.24], amb: [0.052, 0.058, 0.086], spieler: [1.0, 0.74, 0.47], dunst: [0.012, 0.011, 0.014] },
     2: { boden: L.kopfstein, wand: L.bruchstein, glut: [0.50, 0.70, 1.0], amb: [0.040, 0.060, 0.098], spieler: [1.0, 0.76, 0.52], dunst: [0.008, 0.013, 0.022] },
     3: { boden: L.fliesen, wand: L.ziegel, glut: [1.0, 0.30, 0.16], amb: [0.072, 0.040, 0.052], spieler: [1.0, 0.70, 0.44], dunst: [0.020, 0.007, 0.008] },
+    4: { boden: L.schwarz, wand: L.basalt, glut: [0.34, 1.0, 0.62], amb: [0.040, 0.066, 0.062], spieler: [1.0, 0.72, 0.46], dunst: [0.006, 0.014, 0.012] },
     0: { boden: L.gras, wand: L.putz, glut: [1.0, 0.60, 0.28], amb: [0.075, 0.105, 0.185], spieler: [1.0, 0.74, 0.45], dunst: [0.030, 0.042, 0.075] }
   };
   G3.ebeneStil = nr => EBENE[nr] || EBENE[1];
@@ -65,6 +66,28 @@
     n.tuch(8, 6, (u, v) => [gx + 0.22 + u * 0.56, 1.14 - v * (0.86 + 0.14 * (1 - Math.abs(u * 2 - 1))), z + 0.05 + 0.018 * Math.sin(u * 14 + gx)], { f: "#7a1620", l: L.stoff });
     const g = { f: "#c39a45", g: 0.55, e: 0.03 }; n.kasten(gx + 0.48, 0.55, z + 0.075, gx + 0.52, 0.98, z + 0.082, g, "h"); n.kasten(gx + 0.38, 0.8, z + 0.075, gx + 0.62, 0.84, z + 0.082, g, "h");
   }
+  // Pfandgewoelbe (Ebene 4): Haken mit Ketten, an jeder ein Pfand mit Zettel
+  function pfaender(n, gx, z, nr) {
+    const E = { f: "#7d828d", g: 0.75 }; n.kasten(gx + 0.08, 1.1, z, gx + 0.92, 1.15, z + 0.05, { l: L.holz, f: [120, 95, 75] }, "uho");
+    for (let i = 0; i < 4; i++) {
+      const x = gx + 0.17 + i * 0.22, l = 0.22 + r(gx * 5 + i, nr, 21) * 0.52, y = 1.1 - l, zz = z + 0.075, a = Math.floor(r(gx * 3 + i, nr, 22) * 8), F = ["#8a3a30", "#4a5a7a", "#6a5a30", "#5a7a4a"][(gx + i) % 4];
+      for (let q = 0; q * 0.05 < l; q++) n.kapsel([x, 1.1 - q * 0.05, zz], [x, 1.1 - q * 0.05 - 0.035, zz], 0.011, 0.011, 4, E, q % 2 ? [1.2, 0.5] : [0.5, 1.2]);
+      if (a === 0) { n.kapsel([x, y - 0.06, zz], [x, y - 0.17, zz], 0.035, 0.05, 6, { f: F, l: L.stoff }); n.kugel(x, y - 0.02, zz, 0.036, 0.04, 0.036, { f: "#d8b898" }, 7); }                    // Puppe
+      else if (a === 1) for (const s of [0, 1]) { n.kugel(x + s * 0.045 - 0.02, y - 0.06 - s * 0.05, zz + 0.02, 0.024, 0.022, 0.05, { f: "#4a3220", l: L.stoff }, 6); }                              // Schuhe
+      else if (a === 2) { n.rohr([x, y - 0.12, zz], [x, y - 0.01, zz], [[0, 0], [0, 0.03], [0.3, 0.014], [0.45, 0.016], [0.6, 0.045], [1, 0.05], [1, 0]], 8, { f: "#c9a24a", g: 0.85 }); }                // Kelch
+      else if (a === 3) { n.kapsel([x, y - 0.02, zz], [x, y - 0.14, zz], 0.011, 0.011, 5, { f: "#c9a24a", g: 0.8 }); n.kasten(x, y - 0.15, zz - 0.006, x + 0.045, y - 0.11, zz + 0.006, { f: "#c9a24a", g: 0.8 }); n.rohr([x, y, zz - 0.006], [x, y, zz + 0.006], [[0, 0.035], [1, 0.035], [1, 0.02], [0, 0.02]], 9, { f: "#c9a24a", g: 0.8 }); }
+      else if (a === 4) { for (const s of [1, -1]) n.kapsel([x + s * 0.004, y - 0.01, zz], [x + s * 0.045, y - 0.18, zz], 0.02, 0.013, 5, { f: "#8a5a32", l: L.stoff }); n.kapsel([x - 0.03, y, zz + 0.01], [x + 0.03, y, zz + 0.01], 0.022, 0.022, 5, { f: F, l: L.stoff }); }      // Zopf mit Schleife
+      else if (a === 5) n.rohr([x, y - 0.05, zz - 0.01], [x, y - 0.05, zz + 0.012], [[0, 0.05], [1, 0.05], [1, 0]], 12, { f: "#d8d2c0", g: 0.6 });                                                       // Taschenuhr
+      else if (a === 6) { n.kasten(x - 0.05, y - 0.15, zz - 0.02, x + 0.05, y - 0.01, zz + 0.02, { f: F, l: L.stoff }); n.kasten(x - 0.044, y - 0.144, zz - 0.012, x + 0.054, y - 0.016, zz + 0.012, { f: "#d8c9a0" }); }
+      else n.kapsel([x, y - 0.02, zz], [x, y - 0.12, zz], 0.03, 0.02, 6, { f: "#6e4c2c", l: L.holz });
+      n.kasten(x - 0.025, y - 0.27, zz + 0.01, x + 0.03, y - 0.19, zz + 0.016, { f: "#d8c79a" }); for (let q = 0; q < 2; q++) n.kasten(x - 0.016, y - 0.25 + q * 0.026, zz + 0.016, x + 0.02, y - 0.243 + q * 0.026, zz + 0.018, { f: "#4a3420" });
+    }
+  }
+  function riss(n, x, z, w, sd) {                        // Spalt im Boden, aus dem es glueht
+    let px = x - Math.cos(w) * 0.62, pz = z - Math.sin(w) * 0.62; const ecken = [];
+    for (let i = 0; i <= 7; i++) { const b = 0.034 * Math.sin((i + 0.35) / 7.7 * Math.PI) + 0.004, q = (r(sd, i, 23) - 0.5) * 0.15; ecken.push([px - Math.sin(w) * (q - b), pz + Math.cos(w) * (q - b), px - Math.sin(w) * (q + b), pz + Math.cos(w) * (q + b)]); px += Math.cos(w) * 0.178; pz += Math.sin(w) * 0.178; }
+    for (let i = 0; i < 7; i++) { const a = ecken[i], b = ecken[i + 1]; n.flaeche([a[2], 0.014, a[3]], [b[2], 0.014, b[3]], [b[0], 0.014, b[1]], [a[0], 0.014, a[1]], { f: "#ff5c14", e: 0.8 }); n.flaeche([a[0], 0.014, a[1]], [b[0], 0.014, b[1]], [b[2], 0.014, b[3]], [a[2], 0.014, a[3]], { f: "#ff5c14", e: 0.8 }); }
+  }
   function fackel(n, x, y, z) {                          // eiserner Halter, Kopf mit Glut; Flamme zeichnet gl_effekte.js
     n.kasten(x - 0.035, y - 0.24, z - 0.12, x + 0.035, y - 0.05, z - 0.09, { f: "#2c2a2e", g: 0.5 });
     n.kapsel([x, y - 0.2, z - 0.1], [x, y - 0.1, z + 0.0], 0.014, 0.014, 6, { f: "#3a363a", g: 0.5 });
@@ -76,7 +99,7 @@
 
   // ---- Kerker-Ebene ----------------------------------------------------------------------------------
   function kerker(e, z) {
-    const st = EBENE[e.ebenenNr], n = new G3.Netz(), geh = new G3.Netz(), lichter = [], flammen = [], gr = e.geheim ? e.geheim.rahmen : null, gem = z.gemach && e.ebenenNr === 1 ? z.gemach : null;
+    const st = EBENE[e.ebenenNr], n = new G3.Netz(), geh = new G3.Netz(), lichter = [], flammen = [], risse = [], gr = e.geheim ? e.geheim.rahmen : null, gem = z.gemach && e.ebenenNr === 1 ? z.gemach : null;
     const frei = (x, y) => begehbar(e, x, y);
     const imRahmen = (x, y) => gr && (x + 0.5) * K > gr.x0 && (x + 0.5) * K < gr.x1 && (y + 0.5) * K > gr.y0 && (y + 0.5) * K < gr.y1;
     const H = WANDH;
@@ -117,7 +140,7 @@
       if (inn) return;
       if (fackelAn(e, x, y - 1)) { const fz = y + 0.17; fackel(n, x + 0.5, 0.95, y + 0.14); const g = Math.floor(r(x, y, 77) * 4); lichter.push({ x: x + 0.5, y: 1.0, z: fz, r: 5.2, i: 1.15, g: g }); flammen.push({ x: x + 0.5, y: 0.97, z: fz, s: 0.2, g: g }); return; }
       const q2 = r(x, y - 1, 11); if (q2 < 0.62 || e.feld[y][x] === TUER) return;
-      if (e.ebenenNr === 1) regal(q, x, y, y); else if (e.ebenenNr === 2) nische(q, x, y, y); else if (q2 > 0.78) behang(q, x, y);
+      if (e.ebenenNr === 1) regal(q, x, y, y); else if (e.ebenenNr === 2) nische(q, x, y, y); else if (e.ebenenNr >= 4) pfaender(q, x, y, y); else if (q2 > 0.78) behang(q, x, y);
     }
     function tuer(n, x, y) {
       const o = { l: L.holz, f: [165, 135, 110] }, ei = { f: "#35333a", g: 0.55 }, ns = frei(x, y - 1) && frei(x, y + 1), S = { l: L.fels, f: [225, 215, 205] };
@@ -144,6 +167,7 @@
         const kx = !frei(x - 1, y) ? x + 0.2 : x + 0.8; for (let i = 0; i < 3; i++) { const h = 0.1 + r(sd, i, 37) * 0.13, xx = kx + (i - 1) * 0.08 * (kx < x + 0.5 ? 1 : -1), zz = y + 0.17 + (i % 2) * 0.09; kerze(n, xx, 0, zz, h, 0.024); flammen.push({ x: xx, y: h + 0.005, z: zz, s: 0.055, g: i }); }
         lichter.push({ x: kx, y: 0.4, z: y + 0.24, r: 2.6, i: 0.5, g: Math.floor(b * 4), warm: 1 });
       }
+      if (e.ebenenNr >= 4 && typ !== "kapelle" && typ !== "schatz" && b < 0.075 && frei(x - 1, y) && frei(x + 1, y) && frei(x, y - 1) && frei(x, y + 1)) { riss(n, x + 0.5, y + 0.5, a * 6.3, sd); risse.push([x + 0.5, y + 0.5]); }
       if (typ === "schatz" && a > 0.86) for (let i = 0; i < 9; i++) n.rohr([x + 0.3 + r(sd, i, 38) * 0.4, 0.014, y + 0.3 + r(sd, i, 39) * 0.4], [x + 0.3 + r(sd, i, 38) * 0.4, 0.03, y + 0.3 + r(sd, i, 39) * 0.4], [[0, 0.03], [1, 0.03], [1, 0]], 7, { f: "#d9a93a", g: 0.8 });
     }
     // Ausstattung der Sonderraeume
@@ -157,7 +181,7 @@
     for (let i = 0; i < 6; i++) { git.kasten(t.x + 0.1 + i * 0.16 - 0.018, 0.03, t.y + 0.02, t.x + 0.1 + i * 0.16 + 0.018, 0.07, t.y + 0.98, ei); git.kasten(t.x + 0.02, 0.05, t.y + 0.1 + i * 0.16 - 0.014, t.x + 0.98, 0.08, t.y + 0.1 + i * 0.16 + 0.014, ei); }
     git.kasten(t.x + 0.4, 0.06, t.y + 0.4, t.x + 0.6, 0.15, t.y + 0.6, { f: "#a8873c", g: 0.7 }); git.kasten(t.x + 0.48, 0.15, t.y + 0.46, t.x + 0.52, 0.152, t.y + 0.54, { f: "#0c0806" });
     lichter.push({ x: t.x + 0.5, y: 0.3, z: t.y + 0.5, r: 3, i: 0.6, g: 0 });
-    return { stil: st, netz: n.fertig(), geheimNetz: geh.p.length ? geh.fertig() : null, gitter: git.fertig(), lichter: lichter, flammen: flammen, dicht: (x, y) => !frei(x, y), decke: true };
+    return { stil: st, netz: n.fertig(), geheimNetz: geh.p.length ? geh.fertig() : null, gitter: git.fertig(), lichter: lichter, flammen: flammen, risse: risse, dicht: (x, y) => !frei(x, y), decke: true };
   }
   function treppe(n, x, y, st) {
     const S = { l: L.fels, f: [235, 225, 215] }, st5 = 6;
@@ -201,7 +225,7 @@
       const y = (0.32 + i * 0.42) * s, R = (0.62 - i * 0.135) * s, h = 0.68 * s, d = 0.72 + i * 0.13, w = r(sd, i, 6) * 3, erst = n.p.length / 3, sg = 9;
       for (let k = 0; k <= sg * 2; k++) {                                                                                   // gezackter Kegel
         const a = k / (sg * 2) * TAU + w, rr = R * (k % 2 ? 1 : 0.72), c = Math.cos(a), q = Math.sin(a);
-        n.ecke(x + c * rr, y - (k % 2 ? 0.07 * s : 0), z + q * rr, c * 0.8, 0.6, q * 0.8, { f: f, s: d * (k % 2 ? 1.25 : 0.55), k: 2 }); n.ecke(x, y + h, z, c * 0.5, 0.86, q * 0.5, { f: f, s: d * 1.1, k: 2 });
+        n.ecke(x + c * rr, y - (k % 2 ? 0.07 * s : 0), z + q * rr, c * 0.8, 0.6, q * 0.8, { f: f, s: d * (k % 2 ? 1.25 : 0.55), k: 2 }); n.ecke(x, y + h, z, c * 0.5, 0.86, q * 0.5, { f: [214, 222, 234], k: 2 });      // oben liegt Schnee
       }
       for (let k = 0; k < sg * 2; k++) n.i.push(erst + k * 2, erst + k * 2 + 1, erst + k * 2 + 2);
     }
@@ -212,7 +236,7 @@
     for (let i = 0; i < 4; i++) { const a = i * 1.7 + sd; n.kapsel([x + 0.02, 0.6 * s, z], [x + Math.cos(a) * 0.32 * s, (0.95 + i * 0.06) * s, z + Math.sin(a) * 0.32 * s], 0.035 * s, 0.018 * s, 5, { f: "#43332a" }); }
     for (let i = 0; i < 46; i++) {                                                                                         // Laub: viele kleine Buescheln
       const a = r(sd, i, 8) * TAU, h = r(sd, i, 9) * 2 - 1, q = Math.sqrt(1 - h * h) * (0.55 + 0.45 * r(sd, i, 10)), px = x + Math.cos(a) * q * 0.58 * s, py = (1.32 + h * 0.42) * s, pz = z + Math.sin(a) * q * 0.58 * s, g = (0.11 + r(sd, i, 11) * 0.09) * s;
-      n.kugel(px, py, pz, g * 1.25, g * 0.8, g * 1.25, { f: F, s: 0.62 + (h + 1) * 0.28 + r(sd, i, 12) * 0.3, k: 2 }, 5);
+      const weiss = h > 0.45 && r(sd, i, 13) > 0.35; n.kugel(px, py, pz, g * 1.25, g * 0.8, g * 1.25, { f: weiss ? [206, 214, 226] : F, s: 0.62 + (h + 1) * 0.28 + r(sd, i, 12) * 0.3, k: 2 }, 5);
     }
   }
   function dach(n, x0, x1, z0, z1, y, h, f, ue) {         // Satteldach, First entlang x
@@ -289,13 +313,14 @@
   }
   function dorf(e) {
     const n = new G3.Netz(), li = [], fl = [], rauch = [], st = EBENE[0];
-    for (let y = -4; y < 54; y += 2) for (let x = -4; x < 54; x += 2) { const bz = y < 7 && y + 2 > 4 && x + 2 > 22.9 && x < 27.1; if (bz) continue; n.flaeche([x, 0, y + 2], [x + 2, 0, y + 2], [x + 2, 0, y], [x, 0, y], { l: L.gras, f: [200, 205, 190] }); }
+    for (let y = -4; y < 54; y += 2) for (let x = -4; x < 58; x += 2) { const bz = y < 7 && y + 2 > 4 && x + 2 > 22.9 && x < 27.1; if (bz || x === FLUSS_X + 1 || x === FLUSS_X + 3) continue; const b = x === FLUSS_X - 1 ? 1 : 2; n.flaeche([x, 0, y + 2], [x + b, 0, y + 2], [x + b, 0, y], [x, 0, y], { l: L.gras, f: [200, 205, 190] }); }
     n.flaeche([22, 0, 8], [28, 0, 8], [28, 0, 7], [22, 0, 7], { l: L.platten, f: [215, 205, 205] });
     for (let y = 1; y < 49; y++) for (let x = 0; x < RASTER; x++) {
       const k = e.feld[y][x], a = r(x, y, 41), sd = x * 61 + y;
+      if (x >= FLUSS_X) continue;                                                                                        // Fluss und anderes Ufer: ufer()
       if (k === 0) { if (y < 7 && x >= 15 && x <= 35) continue; const tief = Math.max(5 - x, x - 44, 7 - y, y - 43); if (a < (tief > 5 ? 0.35 : 0.8)) tanne(n, x + 0.25 + r(sd, 1, 42) * 0.5, y + 0.25 + r(sd, 2, 42) * 0.5, 1.15 + r(sd, 3, 42) * 0.75, sd); continue; }
       if (k === 5) { if (r(x, y, 4) < 0.45) tanne(n, x + 0.5, y + 0.5, 1.2 + a * 0.3, sd); else laubbaum(n, x + 0.5, y + 0.5, 1.15 + a * 0.35, sd); for (let i = 0; i < 26; i++) { const w = r(sd, i, 43) * TAU, q = 0.3 + r(sd, i, 44) * 1.3; blatt(n, x + 0.5 + Math.cos(w) * q, y + 0.5 + Math.sin(w) * q, sd + i); } continue; }
-      if (k === 1 && !e.weg[y][x]) {
+      if (k === 1 && !e.weg[y][x] && !(x >= ACKER.x && x < ACKER.x + ACKER.w && y >= ACKER.y && y < ACKER.y + ACKER.h)) {
         for (let i = 0; i < 5; i++) if (r(sd, i, 45) > 0.35) grasbueschel(n, x + r(sd, i, 46), y + r(sd, i, 47), 0.09 + r(sd, i, 48) * 0.1, sd + i);
         if (a > 0.95) stein(n, x + 0.5, y + 0.4, 0.12, sd); if (a > 0.6 && a < 0.7) blatt(n, x + a, y + r(sd, 9, 1), sd);
       }
@@ -316,9 +341,45 @@
     }
     for (const [x, z, t] of [[13.7, 14.7, 0], [8.4, 15.25, 0], [35.3, 34.25, 1], [39.6, 34.25, 0], [12.7, 35.3, 1]]) fass(n, x, z, t);
     { const sx = 40.5, sz = 17.7; n.kasten(sx - 0.32, 0, sz - 0.22, sx + 0.32, 0.1, sz + 0.22, { l: L.fels }, "u"); n.kasten(sx - 0.24, 0.1, sz - 0.16, sx + 0.24, 0.42, sz + 0.16, { l: L.fels, f: [215, 215, 225] }, "u"); n.kasten(sx - 0.3, 0.42, sz - 0.2, sx + 0.3, 0.48, sz + 0.2, { l: L.fels }); }
+    ufer(n, grasbueschel); acker(n); friedhof(n); stand(n, li, fl); winde(n);
     // Weg-Maske: weiche Raender zwischen Gras und Erde
     const B = 200, mk = new Uint8Array(B * B); for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) { let s = 0, g = 0; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const X = Math.floor((x + 0.5) / 4 + i * 0.27 + (r(x >> 2, y >> 2, 71) - 0.5) * 0.5), Y = Math.floor((y + 0.5) / 4 + j * 0.27 + (r(x >> 2, y >> 2, 72) - 0.5) * 0.5), w = 10 - i * i - j * j; if (w <= 0) continue; g += w; if (X >= 0 && Y >= 0 && X < 50 && Y < 50 && e.weg[Y][X]) s += w; } mk[y * B + x] = s / g * 255; }
     return { stil: st, netz: n.fertig(), lichter: li, flammen: fl, rauch: rauch, weg: mk, wegB: B, dicht: (x, y) => x >= 0 && y >= 0 && x < 50 && y < 50 && e.feld[y][x] === 3, dorf: true };
+  }
+  // Die Hollen: Wasser zwischen zwei Boeschungen, Steine, Schilf, am anderen Ufer der Wald
+  function ufer(n, gras) {
+    const x0 = FLUSS_X, x1 = FLUSS_X + 5; const E = { l: L.weg, f: [190, 185, 175] }; for (let y = -4; y < 54; y += 1) {
+      const a = 0.35 + r(y, 1, 61) * 0.35, b = 0.35 + r(y + 1, 1, 61) * 0.35, c = 0.3 + r(y, 2, 61) * 0.4, d = 0.3 + r(y + 1, 2, 61) * 0.4;
+      n.flaeche([x0, 0, y + 1], [x0 + b, -0.16, y + 1], [x0 + a, -0.16, y], [x0, 0, y], E); n.flaeche([x1 - d, -0.16, y + 1], [x1, 0, y + 1], [x1, 0, y], [x1 - c, -0.16, y], E);
+      n.flaeche([x0 + 0.05, -0.1, y + 1], [x1 - 0.05, -0.1, y + 1], [x1 - 0.05, -0.1, y], [x0 + 0.05, -0.1, y], { f: [46, 60, 72], g: 0.9 });
+      if (r(y, 3, 61) > 0.45) stein(n, x0 + 0.25 + r(y, 4, 61) * 0.5, y + r(y, 5, 61), 0.07 + r(y, 6, 61) * 0.13, y); if (r(y, 7, 61) > 0.7) stein(n, x0 + 1.4 + r(y, 8, 61) * 2, y + 0.5, 0.12 + r(y, 9, 61) * 0.12, y + 9);
+      if (r(y, 10, 61) > 0.5) for (let i = 0; i < 5; i++) gras(n, x0 - 0.1 + r(y, i, 62) * 0.45, y + r(y, i, 63), 0.26 + r(y, i, 64) * 0.2, y * 7 + i);
+      for (let x = x1; x < 58; x++) if (r(x, y, 65) < (x === x1 ? 0.35 : 0.75)) tanne(n, x + 0.3 + r(x, y, 66) * 0.5, y + r(x, y, 67) * 0.8, 1.2 + r(x, y, 68) * 0.8, x * 61 + y);
+    }
+  }
+  function acker(n) {                                    // Marthes Acker: Furchen, Rueben, ein Korb am Rand
+    for (let j = 0; j < ACKER.h * 2; j++) { const z = ACKER.y + 0.25 + j * 0.5; n.rohr([ACKER.x, -0.05, z], [ACKER.x + ACKER.w, -0.05, z], [[0, 0], [0.01, 0.15], [0.5, 0.17], [0.99, 0.15], [1, 0]], 9, { l: L.weg, f: [150, 118, 96] });
+      for (let i = 0; i < ACKER.w * 2; i++) { const x = ACKER.x + 0.25 + i * 0.5 + (r(i, j, 71) - 0.5) * 0.2; if (r(i, j, 72) < 0.3 || (x > 36.6 && x < 38.8 && z > 38.6 && z < 40.6)) continue; n.kugel(x, 0.1, z, 0.05, 0.05, 0.05, { f: [150, 78, 104] }, 6); for (let q = 0; q < 4; q++) { const w = q / 4 * TAU + i; n.kapsel([x, 0.13, z], [x + Math.cos(w) * 0.1, 0.24 + (q % 2) * 0.05, z + Math.sin(w) * 0.1], 0.016, 0.03, 4, { f: [74, 106, 56], k: 2 }, [1, 0.4]); } } }
+    n.rohr([36.4, 0, 40.9], [36.4, 0.28, 40.9], [[0, 0], [0, 0.18], [1, 0.25], [1, 0.22], [0.7, 0]], 12, { l: L.holz, f: [170, 135, 95] }); for (let i = 0; i < 7; i++) n.kugel(36.4 + Math.cos(i) * 0.12, 0.25, 40.9 + Math.sin(i) * 0.12, 0.07, 0.06, 0.07, { f: [150, 78, 104] }, 7);
+  }
+  function friedhof(n) {                                 // Kreuze neben der Kapelle, niedrige Mauer
+    const H = { l: L.holz, f: [165, 145, 120] }, M = { l: L.bruchstein, f: [200, 198, 196] };
+    GRAEBER.forEach((g, i) => { const h = 0.7 + r(i, 1, 81) * 0.25; n.mit(q => { q.kasten(-0.04, 0, -0.03, 0.04, h, 0.03, H, "u"); q.kasten(-0.2, h * 0.66, -0.028, 0.2, h * 0.76, 0.028, H); if (i % 2) { q.kapsel([-0.21, h * 0.7, 0], [0, h + 0.05, 0], 0.02, 0.02, 5, H); q.kapsel([0.21, h * 0.7, 0], [0, h + 0.05, 0], 0.02, 0.02, 5, H); } }, m => { G3.M.schiebe(m, g[0], 0, g[1]); G3.M.drehZ(m, (r(i, 2, 81) - 0.5) * 0.22); }); n.kugel(g[0], 0, g[1] + 0.45, 0.28, 0.1, 0.45, { l: L.gras, f: [170, 175, 155] }, 9); });
+    for (let x = 41; x < 44.6; x += 0.45) n.kasten(x, 0, 8.05, x + 0.44, 0.34 + r(x * 9 | 0, 1, 82) * 0.12, 8.3, M, "u"); for (let z = 8.1; z < 13.6; z += 0.45) n.kasten(44.45, 0, z, 44.7, 0.34 + r(z * 9 | 0, 2, 82) * 0.12, z + 0.44, M, "u");
+  }
+  function stand(n, li, fl) {                            // Walburgas Tisch: rotes Tuch, Flaschen, Kerzen, Klingen, Hut, Laterne an der Stange
+    const x0 = STAND.x + 0.1, x1 = STAND.x + STAND.w - 0.1, z0 = STAND.y + 0.15, z1 = STAND.y + 0.85, y = 0.52, H = { l: L.holz, f: [130, 100, 76] }; for (const x of [x0 + 0.06, x1 - 0.12]) for (const z of [z0 + 0.04, z1 - 0.1]) n.kasten(x, 0, z, x + 0.07, y, z + 0.07, H, "u"); n.kasten(x0, y, z0, x1, y + 0.04, z1, H);
+    n.kasten(x0 - 0.02, y + 0.04, z0 - 0.02, x1 + 0.02, y + 0.05, z1 + 0.02, { f: "#8f2c24", l: L.stoff }); n.tuch(26, 4, (u, v) => [x0 - 0.02 + u * (x1 - x0 + 0.04), y + 0.05 - v * (0.24 + 0.05 * Math.abs(Math.sin(u * 28))), z1 + 0.022 + Math.sin(u * 40) * 0.012 * v], { f: "#8f2c24", l: L.stoff }, true); n.kasten(x0 - 0.02, y - 0.1, z1 + 0.03, x1 + 0.02, y - 0.075, z1 + 0.038, { f: "#c9a24a", g: 0.4 });
+    const T = y + 0.05, flasche = (x, z, f, s) => { n.rohr([x, T, z], [x, T + 0.24 * s, z], [[0, 0], [0, 0.045 * s], [0.12, 0.075 * s], [0.38, 0.08 * s], [0.58, 0.045 * s], [0.66, 0.027 * s], [0.95, 0.03 * s], [0.95, 0]], 10, { f: f, g: 0.9, e: 0.1 }); n.kugel(x, T + 0.245 * s, z, 0.027 * s, 0.022 * s, 0.027 * s, { f: "#9a7248" }, 6); };
+    flasche(x0 + 0.2, z0 + 0.25, "#d8392b", 1); flasche(x0 + 0.38, z0 + 0.18, "#d8392b", 1); flasche(x0 + 0.33, z0 + 0.42, "#d8392b", 0.85); flasche(x0 + 0.58, z0 + 0.22, "#6a8a3a", 1.1); flasche(x0 + 0.74, z0 + 0.3, "#3a5a8a", 0.9); for (let i = 0; i < 4; i++) kerze(n, x0 + 0.98 + (i % 2) * 0.1, T, z0 + 0.18 + (i >> 1) * 0.16, 0.14 + i * 0.03, 0.022); fl.push({ x: x0 + 1.08, y: T + 0.235, z: z0 + 0.34, s: 0.06, g: 1 });
+    n.kapsel([x0 + 1.35, T + 0.02, z0 + 0.2], [x0 + 1.95, T + 0.02, z0 + 0.42], 0.022, 0.006, 6, { f: "#c8ced8", g: 0.9 }, [1, 0.35]); n.kapsel([x0 + 1.25, T + 0.02, z0 + 0.163], [x0 + 1.36, T + 0.02, z0 + 0.204], 0.018, 0.018, 6, { f: "#4a3020" }); n.kapsel([x0 + 1.4, T + 0.02, z0 + 0.48], [x0 + 1.8, T + 0.02, z0 + 0.56], 0.016, 0.016, 6, H); n.kasten(x0 + 1.76, T, z0 + 0.5, x0 + 1.9, T + 0.04, z0 + 0.66, { f: "#9aa2b0", g: 0.8 });
+    n.rohr([x0 + 2.25, T, z0 + 0.32], [x0 + 2.25, T + 0.17, z0 + 0.32], [[0, 0.17], [0.1, 0.17], [0.12, 0.1], [0.8, 0.09], [1, 0]], 13, { f: "#5a4632", l: L.stoff }); n.kasten(x0 + 2.45, T, z0 + 0.12, x0 + 2.72, T + 0.1, z0 + 0.34, H); for (let i = 0; i < 5; i++) n.kugel(x0 + 2.5 + (i % 3) * 0.07, T + 0.11, z0 + 0.18 + (i > 2 ? 0.08 : 0), 0.025, 0.02, 0.025, { f: ["#e6b844", "#7ab0ff", "#c04a5a"][i % 3], g: 0.9 }, 6);
+    n.kasten(x1 + 0.08, 0, z0 + 0.1, x1 + 0.15, 1.75, z0 + 0.17, H, "u"); n.kapsel([x1 + 0.11, 1.7, z0 + 0.13], [x1 - 0.3, 1.68, z0 + 0.3], 0.02, 0.016, 6, H); n.kasten(x1 - 0.37, 1.4, z0 + 0.24, x1 - 0.25, 1.58, z0 + 0.36, { f: "#ffce80", e: 0.92 }); n.kasten(x1 - 0.39, 1.58, z0 + 0.22, x1 - 0.23, 1.62, z0 + 0.38, { f: "#1c1a1e" }); li.push({ x: x1 - 0.3, y: 1.3, z: z1, r: 5.2, i: 1.25, g: 3 });
+    n.mit(q => G3.bauteile.BAU.kraxe(q), m => { G3.M.schiebe(m, STAND.x - 1.35, 0, STAND.y + 0.55); G3.M.drehY(m, 0.35); });
+  }
+  function winde(n) {                                    // die alte Winde am Tor
+    const x = 20.55, z = 8.35, H = { l: L.holz, f: [120, 94, 72] }; for (const s of [-1, 1]) { n.kapsel([x + s * 0.55, 0, z - 0.4], [x + s * 0.5, 1.15, z], 0.05, 0.045, 7, H); n.kapsel([x + s * 0.55, 0, z + 0.4], [x + s * 0.5, 1.15, z], 0.05, 0.045, 7, H); } n.kapsel([x - 0.72, 0.8, z], [x + 0.72, 0.8, z], 0.035, 0.035, 7, { f: "#5a5860", g: 0.6 }); n.rohr([x - 0.4, 0.8, z], [x + 0.4, 0.8, z], [[0, 0], [0, 0.24], [0.06, 0.24], [0.06, 0.16], [0.94, 0.16], [0.94, 0.24], [1, 0.24], [1, 0]], 14, H);
+    for (let i = 0; i < 9; i++) n.rohr([x - 0.32 + i * 0.075, 0.8, z], [x - 0.29 + i * 0.075, 0.8, z], [[0, 0.16], [0.5, 0.19], [1, 0.16]], 12, { f: "#a08a5c", l: L.stoff }); n.kapsel([x + 0.72, 0.8, z], [x + 0.72, 1.1, z + 0.1], 0.025, 0.025, 6, { f: "#5a5860", g: 0.6 }); n.kapsel([x + 0.72, 1.1, z + 0.1], [x + 0.9, 1.1, z + 0.1], 0.025, 0.025, 6, H); n.kapsel([x + 0.1, 0.93, z - 0.1], [x + 0.35, 1.0, z - 1.3], 0.018, 0.018, 5, { f: "#a08a5c", l: L.stoff });
   }
   function fass(n, x, z, art) {
     const o = { l: L.holz, f: [165, 130, 100] };

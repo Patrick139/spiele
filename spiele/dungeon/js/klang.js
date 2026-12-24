@@ -35,12 +35,29 @@ var EFFEKTE = {
   bruch: function (o, t) { geraeusch(o, t, 0.16, 0.4, 1800, 300, 0.8); geraeusch(o, t + 0.05, 0.22, 0.18, 3200, 900, 1.5); kick(o, t, 130, 0.22, 0.14); },   // Fass, Krug (dinge.js)
   wahl: function (o, t) { geraeusch(o, t, 0.03, 0.06, 2600, 1800, 2); },                                                                                     // Menue
   skill: function (o, t) { glocke(o, t, 88, 2.5, 0.08); glocke(o, t + 0.07, 95, 2, 0.05); },
+  muenze: function (o, t) { var m = 88 + Math.floor(Math.random() * 4); glocke(o, t, m, 1.1, 0.06); glocke(o, t + 0.05, m + 7, 0.9, 0.05); },
+  trank: function (o, t) { for (var k = 0; k < 3; k++) { var c = o.ctx, u = t + k * 0.09, s = osz(c, "sine", 260 + k * 70, u, u + 0.09), e = huelle(c, u, 0.01, 0.03, 0.25, 0.04); s.frequency.setValueAtTime(260 + k * 70, u); s.frequency.exponentialRampToValueAtTime(520 + k * 90, u + 0.08); s.connect(e); ausgang(o, e, 0.4); } glocke(o, t + 0.28, 79, 2, 0.05); },
+  meckern: function (o, t) { tierlaut(o, t, 0.5, 210, 150, 17, 0.2, 900); },                       // Bocksknecht vor dem Sprung
+  kichern: function (o, t) { for (var k = 0; k < 4; k++) tierlaut(o, t + k * 0.075, 0.06, 760 - k * 60, 620 - k * 60, 0, 0.09, 1900); },     // Zinswicht mit Beute
+  quieken: function (o, t) { tierlaut(o, t, 0.22, 640, 980, 26, 0.1, 2200); },
+  kette: function (o, t) { for (var k = 0; k < 6; k++) { geraeusch(o, t + k * 0.045 + Math.random() * 0.02, 0.05, 0.16, 5200, 2600, 4); glocke(o, t + k * 0.045, 91 + Math.floor(Math.random() * 7), 0.35, 0.03); } },
+  glocke: function (o, t) { [0, 1.5].forEach(function (d) { glocke(o, t + d, 64, 7, 0.17); glocke(o, t + d + 0.01, 71, 6, 0.08); glocke(o, t + d + 0.02, 52, 8, 0.1); }); },                                            // die kleine Glocke von Sankt Verena (enden.js)
   tod: function (o, t) { kick(o, t, 40, 0.8, 1.2); glocke(o, t + 0.1, 45, 8, 0.15); glocke(o, t + 0.15, 51, 8, 0.1); }
 };
 
+// Ein Laut aus einer Kehle: Saegezahn durch einen Bandpass, die Tonhoehe zittert (zitter = Schwingungen je s).
+function tierlaut(o, t, dauer, f0, f1, zitter, v, farbe) {
+  var c = o.ctx, s = osz(c, "sawtooth", f0, t, t + dauer + 0.05), b = c.createBiquadFilter(), e = huelle(c, t, 0.02, dauer * 0.6, v, dauer * 0.4);
+  b.type = "bandpass"; b.frequency.value = farbe; b.Q.value = 1.6;
+  s.frequency.setValueAtTime(f0, t); s.frequency.linearRampToValueAtTime(f1, t + dauer);
+  if (zitter) { var l = osz(c, "sine", zitter, t, t + dauer + 0.05), g = c.createGain(); g.gain.value = f0 * 0.16; l.connect(g); g.connect(s.frequency); }
+  s.connect(b); b.connect(e); ausgang(o, e, 0.3);
+}
+
 // Welche Musik passt zum Zustand? (reine Auswahl, keine Seiteneffekte)
 function szeneFuer(z) {
-  if (z.phase === "titel" || z.phase === "held" || z.phase === "ende") return "titel";
+  if (z.phase === "titel" || z.phase === "held") return "titel";
+  if (z.phase === "ende" || z.epilog) return "ende";
   if (z.phase === "text") return z.dialog && z.dialog.kulisse === "kammer" ? "kammer" : "titel";
   if (z.phase === "dorf") return "dorf";
   if (z.tot) return "tod";

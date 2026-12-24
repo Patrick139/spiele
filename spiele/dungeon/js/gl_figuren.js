@@ -1,5 +1,5 @@
 // gl_figuren.js — Figuren aus Grundkoerpern mit Gelenken: Helden (mit getragener Ausruestung), Gegner, Dorfbewohner,
-// Baerengestalt, Ambros in drei Stufen, dazu Truhe, Altar, Schluessel, Trank und Geschosse.
+// Baerengestalt, Ambros in drei Stufen, dazu Truhe, Altar, Schluessel, Trank und Geschosse. Weitere Figuren: gl_figuren2.js.
 // Jede Figur schaut in der Ruhe nach +z, links ist +x, Hoehe in Kacheln. Haltungen: haltung() setzt Drehungen je Gelenk.
 "use strict";
 (function () {
@@ -297,7 +297,7 @@
       gang(v, 0.6); const q = v.aus > 0 ? weich(v.aus) : 0; if (v.stab) { R[OR][0] = lerp(-0.7, -1.9, q); R[UR][0] = lerp(-0.6, -0.2, q); R[WA][0] = lerp(-0.27, -0.2, q); R[OL][0] = lerp(-0.35, -2.1, q); R[UL][0] = lerp(-1.0, -0.2, q); } else { R[OL][0] = lerp(-0.45, -2.4, q); R[OR][0] = lerp(-0.45, -2.4, q); R[OL][2] = 0.35 + 0.2 * q; R[OR][2] = -0.35 - 0.2 * q; R[UL][0] = R[UR][0] = lerp(-0.6, -0.2, q); R[RU][0] = 0.14 - 0.3 * q; }
       if (v.sturm) { R[RU][0] = 0.75; R[KO][0] = -0.5; R[OL][0] = R[OR][0] = 0.6; } R[RU][0] -= v.zuck * 0.2; sturz(v);
     },
-    npc(v) { gang(v, 0); R[RU][2] = Math.sin(v.t * 0.9 + v.id) * 0.025; R[KO][1] = Math.sin(v.t * 0.5 + v.id * 2) * 0.25; if (v.falt) { R[OL][0] = R[OR][0] = -0.45; R[OL][2] = -0.12; R[OR][2] = 0.12; R[UL][0] = R[UR][0] = -1.15; R[UL][2] = -0.75; R[UR][2] = 0.75; } if (v.hammer) { const h = Math.max(0, Math.sin(v.t * 3.2)); R[OR][0] = -1.0 - h * 1.2; R[UR][0] = -0.9; R[WA][0] = 0.4; R[RU][0] = 0.15 - h * 0.12; } if (v.stock) { R[OR][0] = -0.25; R[UR][0] = -0.5; } },
+    npc(v) { gang(v, 0); R[RU][2] = Math.sin(v.t * 0.9 + v.id) * 0.025; R[KO][1] = Math.sin(v.t * 0.5 + v.id * 2) * 0.25; if (v.falt) { R[OL][0] = R[OR][0] = -0.45; R[OL][2] = -0.12; R[OR][2] = 0.12; R[UL][0] = R[UR][0] = -1.15; R[UL][2] = -0.75; R[UR][2] = 0.75; } if (v.hammer) { const h = Math.max(0, Math.sin(v.t * 3.2)); R[OR][0] = -1.0 - h * 1.2; R[UR][0] = -0.9; R[WA][0] = 0.4; R[RU][0] = 0.15 - h * 0.12; } if (v.stock) { R[OR][0] = -0.25; R[UR][0] = -0.5; } if (v.laterne) { R[OL][0] = -0.7; R[UL][0] = -0.5; R[NE][0] = 1.15 + Math.sin(v.t * 2.2) * 0.05 + Math.sin(v.ph) * 0.1 * v.geh; } },
     spinne(v) {
       const g = 0.25 + 0.75 * v.geh, t = v.ph * 1.4 + v.t * 1.2 * (1 - v.geh); R[0][4] = Math.sin(v.t * 3 + v.id) * 0.015; R[1][0] = Math.sin(v.t * 2.4) * 0.05; for (let i = 0; i < 8; i++) { const s = i < 4 ? 1 : -1, p = t + (i % 2) * Math.PI + (i > 3 ? Math.PI : 0); R[3 + i * 2][1] = Math.sin(p) * 0.36 * g; R[3 + i * 2][2] = s * Math.max(0, Math.cos(p)) * 0.3 * g; }
       const q = v.aus > 0 ? weich(v.aus) : 0; R[0][0] = -0.5 * q; R[0][4] += 0.1 * q; for (const i of [0, 4]) { R[3 + i * 2][2] = (i < 4 ? 1 : -1) * 0.9 * q + R[3 + i * 2][2] * (1 - q); } if (v.hieb >= 0) R[0][5] = 0.25 * (1 - v.hieb);
@@ -309,4 +309,6 @@
     }
   };
   G3.haltung = function (art, v) { leer(); (HALT[art] || HALT.npc)(v); return R; };
+  // Bausteine fuer gl_figuren2.js (Dienerschaft des Pfandherrn, neue Leute, Aufgabenstuecke)
+  G3.bauteile = { BAU, HALT, BREIT, RIG, mensch, platten, R, gang, sturz, lerp, weich, G: { W, RU, KO, OL, UL, OR, UR, BL, KL: KL_, BR, KR, WA, NE, U1, U2, RO } };
 })();

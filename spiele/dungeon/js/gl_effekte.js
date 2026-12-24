@@ -6,7 +6,7 @@
   const MAXT = 1400, MAXZ = 260, MAXB = 1500;
   let pT, pZ, pB, vaT, vaZ, vaB, bT, bZ, bB; const dT = new Float32Array(MAXT * 12), dZ = new Float32Array(MAXZ * 16), dB = new Float32Array(MAXB * 8); let nT = 0, nZ = 0, nB = 0;
   const TYP = { glut: 0, flamme: 1, funke: 2, rauch: 3, blatt: 4, nebel: 5, splitter: 6, stern: 7, strahl: 8 };
-  const ZEICHEN = { kreis: 0, sektor: 1, linie: 2, ring: 3, rune: 4, blut: 5, fleck: 6, nova: 7, wirbel: 8, hieb: 9, brand: 10, ziel: 11, welle: 12, dreck: 13 };
+  const ZEICHEN = { kreis: 0, sektor: 1, linie: 2, ring: 3, rune: 4, blut: 5, fleck: 6, nova: 7, wirbel: 8, hieb: 9, brand: 10, ziel: 11, welle: 12, dreck: 13, hof: 14, pech: 15 };
   const RAUSCH = `float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); } float fb(vec2 p){ return .5*vn(p)+.3*vn(p*2.1+3.)+.2*vn(p*4.3+7.); }`;
   const VT = `in vec4 aI0,aI1,aI2; uniform mat4 uVP; uniform vec3 uRe,uOb; out vec2 vQ; out vec4 vF; flat out vec2 vA; void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vQ=q; vF=aI1; vA=aI2.xy; float c=cos(aI2.z),s=sin(aI2.z); vec2 r=vec2(q.x*c-q.y*s,q.x*s+q.y*c)*aI0.w; r.y*=aI2.w;
     vec3 ob=(aI2.x==1.||aI2.x==8.)?vec3(0,1,0):uOb; if(aI2.x==1.) r.y+=aI0.w*aI2.w*.72; gl_Position=uVP*vec4(aI0.xyz+uRe*r.x+ob*r.y,1); }`;
@@ -40,6 +40,8 @@
       if(t==10){ float e=fb(vQ*3.+vP.x*9.)*.6+r*.75; a=smoothstep(.95,.35,e)*vF.a; o=vec4(c*a,a); return; }
       if(t==11){ a=ri(r,.88,.09)*(.6+.4*step(.0,sin(w*4.+uT*2.)))+smoothstep(.15,.0,r)*.7; o=vec4(c*a*vF.a,0); return; }
       if(t==12){ float h=vP.x; if(r>1.||abs(w)>h) discard; float e=smoothstep(h,h*.6,abs(w)); for(int i=0;i<4;i++){ float k=clamp(p*1.45-float(i)*.13,0.,1.); a+=ri(r,.12+.86*k,.05+.03*k)*(1.-k)*1.5; } a+=smoothstep(p*1.4,p*.5,r)*(1.-p)*.28*(.3+n); a*=e; o=vec4(c*a*vF.a*1.15,0); return; }
+      if(t==14){ float i=vP.x; if(r>1.||r<i) discard; float k=(r-i)/(1.-i); a=.15+.2*p+.16*n+ri(r,.972,.028)*.95+ri(r,i+.02,.022)*.7+ri(k,p,.05)*.55+step(k,p)*.12; o=vec4(c*a*vF.a,a*vF.a*.4); return; }
+      if(t==15){ float e=fb(vQ*2.6+vP.x*11.+uT*.25)*.8+r*.66; float k=smoothstep(.95,.62,e); float gl=smoothstep(.78,.3,fb(vQ*5.+uT*.9)*.7+r*.45); o=vec4(vec3(.006,.004,.004)*k+c*gl*k*vF.a,k*.85*min(1.,vF.a*1.6)); return; }
       a=smoothstep(.9,.2,r+fb(vQ*3.+vP.x*7.)*.6-.2)*vF.a; o=vec4(c*a,a); }`;
   const VB = `in vec4 aI0,aI1; uniform mat4 uVP; out vec4 vF; out float vS; void main(){ vF=vec4(aI1.rgb,1); vS=aI1.a; gl_Position=uVP*vec4(aI0.xyz,1); }`;
   const FB_ = `in vec4 vF; in float vS; out vec4 o; void main(){ float k=clamp(1.-abs(vS),0.,1.); float a=k*k; o=vec4(vF.rgb*a+vec3(1.)*pow(k,8.)*dot(vF.rgb,vec3(.4)),0); }`;

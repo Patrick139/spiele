@@ -11,6 +11,7 @@ var NOVA_RADIUS = 240;       // Reichweite der Welle (px)
 var NOVA_TEMPO = 420;        // so schnell breitet sich der Ring aus (px/s)
 var NOVA_ABKLING = 1.0;      // Sperrzeit nach einem Wurf (s)
 var NOVA_BOSS_SCHADEN = 6;   // Ambros ueberlebt die Nova (seine Stufen laufen ueber Leben)
+var NOVA_GROSSE = 0.5;       // Buettel und besondere Gegner verlieren diesen Anteil ihres Lebens, alles andere faellt
 var WAECHTER_LEBEN = 10;     // Archivwaechter (Boss-Zombie); Testphase: bewusst mild
 var WAECHTER_SCHADEN = 1;    // pro Hieb und pro Stampfen
 var WAECHTER_TEMPO = 44;     // Zombie normal: 52
@@ -97,7 +98,7 @@ function zauberRechtsklick(sp, z) {
   if (!(z.zauber.nova && z.zauber.gewaehlt === "nova")) return false;
   if (sp.novaCd > 0) return true;
   if (sp.mana < NOVA_KOSTEN) {
-    popup(z, sp.x, sp.y - 40, "Zu wenig Mana", "#8a8fb8");
+    popup(z, sp.x, sp.y - 40, "Dein Mana reicht nicht", "#8a8fb8");
     sp.novaCd = 0.4;
     return true;
   }
@@ -122,7 +123,7 @@ function novaSchritt(z, sp, ebene, dt) {
     if (d - g.radius > n.r || d > NOVA_RADIUS + g.radius) continue;
     if (!sichtbar(ebene, n.x, n.y, g.x, g.y)) continue;          // Fels haelt die Welle auf
     n.getroffen[g.id] = true;
-    schadenGegner(g, g.art === "ambros" ? NOVA_BOSS_SCHADEN : g.leben, z, { durch: true });   // Zauber geht am Schild vorbei
+    schadenGegner(g, g.art === "ambros" ? NOVA_BOSS_SCHADEN : (g.elite || g.art === "buettel" ? Math.ceil(g.lebenMax * NOVA_GROSSE) : g.leben), z, { durch: true });   // Zauber geht am Schild vorbei
     traf = true;
   }
   for (i = z.pfeile.length - 1; i >= 0; i--) {                   // Pfeile und Lichtkugeln verglühen

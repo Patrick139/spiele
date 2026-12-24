@@ -1,7 +1,7 @@
 // gegner.js — Gegner: Zombie (langsam, viel Leben, Hieb mit roter
 // Ankkuendigung) und Skelettbogenschuetze (haelt Abstand, Pfeil mit
-// Ankkuendigung). Untaetig bis Sichtkontakt, dann verfolgen. Heiltrank-
-// fallensaesst und Trinken per Q. Kein Modul; globale Funktionen.
+// Ankkuendigung). Untaetig bis Sichtkontakt, dann verfolgen. Weitere Arten:
+// gegner2.js, gegner3.js. Traenke: haendler.js. Kein Modul; globale Funktionen.
 
 // ---- Konstanten zum Nachjustieren ---------------------------------------
 var SICHT = 320;            // Sichtkontakt in Pixeln (durch Wände blockiert)
@@ -15,9 +15,11 @@ var SKELETT_ANK = 0.4;          // Pfeil-Ankkuendigung
 var SKELETT_PAUSE = 0.5;        // nach jedem Schuss so lange bewegen statt zielen
 var PFEIL_TEMPO = 260;
 var KNOFF_REIBUNG = 8;          // Rueckstoß klingt exponentiell ab
-var TRANK_CHANCE = 0.45;        // Chance auf Heiltrank beim Tod
+var TRANK_CHANCE = 0.3;         // Chance auf Heiltrank beim Tod (seit es den Gurt gibt, verfaellt keiner mehr: haendler.js)
+var RUEST_REST = 0.4;           // so viel von jedem Schlag kommt durch, egal wie dick die Ruestung ist
 var TRANK_HEILUNG = 3;
-var TRANK_RADIUS = 26;          // Q wirkt in der Naehe eines Tranks
+var TRANK_RADIUS = 26;          // so nah muss ein Trank am Boden liegen
+var EBENE4_STAERKE = 4.5;       // so stark rechnet das Pfandgewoelbe (die Ebenen 1 bis 3 rechnen mit ihrer Nummer)
 var SPINNE_TEMPO = 95;          // Schnell, aber schwach: nur Nahkampf, Hieb ohne Vorwarnung
 var SPINNE_ANK = 0.35;
 // -------------------------------------------------------------------------
@@ -33,7 +35,7 @@ function gegnerBasis(x, y, art, ebeneNr) {
     blick: 0, kvx: 0, kvy: 0, tot: false, trefferBlink: 0,
     ebene: ebeneNr
   };
-  var n = ebeneNr;        // Staerke skaliert mit der Ebene
+  var n = ebeneNr > 3 ? EBENE4_STAERKE : ebeneNr;   // Staerke skaliert mit der Ebene
   if (art === "zombie") {
     g.radius = 12;
     g.leben = 4 + 2 * (n - 1);
@@ -45,7 +47,7 @@ function gegnerBasis(x, y, art, ebeneNr) {
     g.schaden = 1;
     g.tempo = SPINNE_TEMPO + 10 * (n - 1);
   } else if (NEUE_ARTEN[art]) {
-    neueArtWerte(g, art, n);                                          // gegner2.js: Schildtraeger, Brecher, Beschwoerer
+    neueArtWerte(g, art, n);                                          // gegner2.js, gegner3.js
   } else if (art === "ambros") {
     g.radius = 16; g.leben = BOSS_LEBEN; g.schaden = 2; g.tempo = 60;   // Werte: boss.js
   } else {
@@ -54,6 +56,7 @@ function gegnerBasis(x, y, art, ebeneNr) {
     g.schaden = 1 + Math.floor(n / 2);
     g.tempo = SKELETT_TEMPO + 8 * (n - 1);
   }
+  g.leben = Math.max(1, Math.round(g.leben)); g.schaden = Math.max(1, Math.round(g.schaden));
   g.lebenMax = g.leben;
   return g;
 }
@@ -75,7 +78,7 @@ function erzeugeGegner(ebene, ebeneNr, startPunkt) {
       }
       if (!ok) continue;
       var gg = gegnerBasis((gx + 0.5) * KACHEL, (gy + 0.5) * KACHEL, arten[i], ebeneNr);
-      if (eliteNoch && arten[i] !== "spinne") { eliteMachen(gg); eliteNoch = false; }      // Wache des Schluessels
+      if (eliteNoch && arten[i] !== "spinne" && arten[i] !== "wicht") { eliteMachen(gg); eliteNoch = false; }      // Wache des Schluessels
       gegner.push(gg);
     }
     if (raum.typ === "horde" && gegner.length > erste) gegner[gegner.length - 1].sichererTrank = true;
@@ -116,8 +119,10 @@ function schadenGegner(g, schaden, z, opt) {
     z.toetungen++;
     if (g.boss) waechterTod(g, z);
     if (g.art === "beschwoerer") dienerZerfallen(g, z);                // Diener zerfallen mit ihm (gegner2.js)
+    if (g.art === "wicht") wichtTod(g, z);                             // die anderen erschrecken (gegner3.js)
+    g.hoehe = 0; muenzenVomGegner(z, g);                               // Kreuzer (haendler.js)
     xpFuerKill(g, z);                                // Erfahrung (fortschritt.js)
-    if (g.elite || g.sichererTrank || Math.random() < TRANK_CHANCE)
+    if (g.elite || g.sichererTrank || Math.random() < (g.art === "wicht" ? TRANK_CHANCE * 0.3 : (g.ebene >= 2 ? TRANK_CHANCE * 0.8 : TRANK_CHANCE)))
       z.traenke.push({ x: g.x, y: g.y });
     beuteFallen(z, g.x + 8, g.y + 6, g.boss ? "boss" : (g.elite ? "elite" : "normal"));   // Gegenstand (items.js)
   }
@@ -128,13 +133,26 @@ function schadenGegner(g, schaden, z, opt) {
 // Gibt true zurueck, wenn der Treffer wirklich saß.
 function playerTreffer(sp, schaden, z, angreifer) {
   if (sp.unverw > 0 || z.tot) return false;
-  schaden = Math.max(1, schaden - (sp.armor || 0) - baerVerteidigung(sp));   // Eisenhaut / Bannhueller / Moosfell / Baerengestalt
+  schaden = Math.max(1, Math.ceil(schaden * RUEST_REST), schaden - (sp.armor || 0) - baerVerteidigung(sp));   // Eisenhaut / Bannhueller / Moosfell / Baerengestalt
   sp.leben -= schaden;
   if (angreifer && (sp.dornen || 0) > 0) schadenGegner(angreifer, sp.dornen, z, { durch: true });
   popup(z, sp.x, sp.y - 34, "-" + schaden, "#e05a5a");
   trefferFeedback(z);
   z.blutMs = 320;                                  // roter Rand im Bild (gl_welt.js)
-  if (sp.leben <= 0) { sp.leben = 0; z.tot = true; z.tode = (z.tode || 0) + 1; }
+  if (sp.leben <= 0) {
+    if (ilsesLicht(sp, z)) return true;
+    sp.leben = 0; z.tot = true; z.tode = (z.tode || 0) + 1;
+  }
+  return true;
+}
+
+// Ilses Licht (Aufgabe "licht" erledigt): faengt den Helden einmal je Abstieg auf und draengt alles Nahe zurueck.
+function ilsesLicht(sp, z) {
+  if (aufgabe("licht") !== "fertig" || z.lichtVerbraucht) return false;
+  z.lichtVerbraucht = true; sp.leben = Math.ceil(sp.lebenMax / 2); sp.unverw = 1.6;
+  for (var i = 0; i < z.gegner.length; i++) { var g = z.gegner[i], d = Math.hypot(g.x - sp.x, g.y - sp.y); if (!g.tot && g.art !== "ambros" && d < 170 && d > 1) { g.kvx += (g.x - sp.x) / d * 420; g.kvy += (g.y - sp.y) / d * 420; g.gebRem = Math.max(g.gebRem || 0, 0.8); } }
+  z.fx.push({ art: "ring", x: sp.x, y: sp.y, r0: 10, r1: 170, breite: 6, farbe: "255,236,190", t: 0, dauer: 0.7 });
+  popup(z, sp.x, sp.y - 56, "Ilses Licht hält dich", "#ffe9b0"); z.blitzMs = 0.22; sfx("nova");
   return true;
 }
 
@@ -151,6 +169,7 @@ function gegnerSchritt(z, ebene, dt) {
     var g = z.gegner[i];
     if (g.tot) continue;
     if (g.trefferBlink > 0) g.trefferBlink -= dt;
+    if (g.auftritt > 0) { g.auftritt -= dt; continue; }                 // steigt gerade aus dem Boden (boss.js rufen)
 
     // Rueckstoß (dritter Komboschlag) klingt ab
     if (g.art !== "ambros" && (g.kvx !== 0 || g.kvy !== 0)) {
@@ -173,6 +192,7 @@ function gegnerSchritt(z, ebene, dt) {
     else if (g.art === "schildtraeger") schrittSchildtraeger(g, z, ebene, sp, d, dt);
     else if (g.art === "brecher") schrittBrecher(g, z, ebene, sp, d, dt);
     else if (g.art === "beschwoerer") schrittBeschwoerer(g, z, ebene, sp, d, dt);
+    else if (SCHRITT3[g.art]) SCHRITT3[g.art](g, z, ebene, sp, d, dt);                 // gegner3.js
     else schrittSkelett(g, z, ebene, sp, d, dt);
   }
 }
@@ -233,23 +253,6 @@ function schrittSkelett(g, z, ebene, sp, d, dt) {
       g.zustand = "jagd"; g.pause = SKELETT_PAUSE;                   // nach dem Schuss kurz neu positionieren
     }
   }
-}
-
-// Q: naechsten Heiltrank trinken, wenn Leben nicht voll.
-function trinkFall(sp, z) {
-  if (sp.leben >= sp.lebenMax) return false;
-  for (var i = 0; i < z.traenke.length; i++) {
-    var t = z.traenke[i];
-    var dx = t.x - sp.x, dy = t.y - sp.y;
-    if (dx * dx + dy * dy <= TRANK_RADIUS * TRANK_RADIUS) {
-      z.traenke.splice(i, 1);
-      var heil = sp.trank || TRANK_HEILUNG;
-      sp.leben = Math.min(sp.lebenMax, sp.leben + heil);
-      popup(z, sp.x, sp.y - 34, "+" + heil, "#6fd08a");
-      return true;
-    }
-  }
-  return false;
 }
 
 // Spinne: schnell, klein, umkreist und hebt immer wieder die Beine

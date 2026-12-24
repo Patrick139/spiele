@@ -16,8 +16,8 @@ var BEUTE_GEWICHT = { truhe: [50, 40, 10], elite: [30, 50, 20], normal: [80, 18,
 
 var SLOTS = ["waffe", "kopf", "koerper", "ring", "amulett"];
 var SLOT_NAMEN = { waffe: "Waffe", kopf: "Kopf", koerper: "Körper", ring: "Ring", amulett: "Amulett" };
-var STAT_NAMEN = { schaden: "Schaden", leben: "Leben", mana: "Mana", manaReg: "Mana-Regeneration", ausdauer: "Ausdauer", tempo: "Lauftempo", vert: "Verteidigung", licht: "Lichtradius", reich: "Reichweite" };
-var STAT_EINHEIT = { manaReg: " /s", tempo: " %", licht: " px", reich: " px" };
+var STAT_NAMEN = { schaden: "Schaden", leben: "Leben", mana: "Mana", manaReg: "Mana je Sekunde", ausdauer: "Ausdauer", tempo: "Lauftempo", vert: "Verteidigung", licht: "Lichtschein", reich: "Reichweite" };
+var STAT_EINHEIT = { tempo: " %" };
 var STAT_MAX = { schaden: 12, leben: 12, mana: 80, manaReg: 8, ausdauer: 80, tempo: 20, vert: 5, licht: 200, reich: 40 };   // Obergrenzen (Pruefung beim Laden)
 var AFFIX_NAME = { leben: "der Standhaftigkeit", mana: "der Weisheit", manaReg: "des Flusses", ausdauer: "der Ausdauer", tempo: "der Eile", vert: "des Schutzes", licht: "der Helle", schaden: "der Schärfe", reich: "der Weite" };
 

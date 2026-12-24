@@ -4,8 +4,9 @@
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
 var DING_RADIUS = 7;            // px
-var DING_TRANK = 0.11;          // Chance auf einen Heiltrank
+var DING_TRANK = 0.09;          // Chance auf einen Heiltrank
 var DING_BEUTE = 0.03;          // Chance auf einen Gegenstand
+var DING_GELD = 0.3;            // Chance auf ein paar Kreuzer (haendler.js)
 // -----------------------------------------------------------------------
 
 function dingeErzeugen(ebene) {
@@ -34,6 +35,7 @@ function dingZerbrechen(z, d) {
   d.kaputt = true; sfx("bruch");
   var r = Math.random();
   if (r < DING_TRANK) z.traenke.push({ x: d.x, y: d.y });
+  else if (r < DING_TRANK + DING_BEUTE + DING_GELD && r >= DING_TRANK + DING_BEUTE) muenzenFallen(z, d.x, d.y, zufall(1, 2 + z.ebenenNr));
   else if (r < DING_TRANK + DING_BEUTE) z.beute.push({ x: d.x, y: d.y, item: itemNeu(z.ebenenNr, HELDEN[HELD].klasseId, undefined, seltenheitWuerfeln("normal")) });
 }
 function dingeSchritt(z, sp) {

@@ -49,7 +49,8 @@ function flamme(ctx, x, y, gr, seed) {
 var PALETTEN = {
   1: { boden: [40, 36, 40], wand: [96, 86, 74], oben: "#121016", glut: "255,170,90" },
   2: { boden: [36, 41, 52], wand: [80, 86, 98], oben: "#0e1118", glut: "150,190,255" },
-  3: { boden: [48, 30, 34], wand: [92, 64, 62], oben: "#160d0f", glut: "255,90,70" }
+  3: { boden: [48, 30, 34], wand: [92, 64, 62], oben: "#160d0f", glut: "255,90,70" },
+  4: { boden: [30, 34, 34], wand: [62, 68, 68], oben: "#090c0c", glut: "110,255,170" }
 };
 function palette(n) { return PALETTEN[n] || PALETTEN[1]; }
 
@@ -102,6 +103,8 @@ var SPRITES = {
         else if (info.ebene === 2) {                                                             // Knochen
           lin(ctx, sx + 6, sy + 22, sx + 20, sy + 14, "#b8b29c", 2.4); kr(ctx, sx + 22, sy + 13, 2.2, "#b8b29c");
           kr(ctx, sx + 5, sy + 23, 2, "#b8b29c");
+        } else if (info.ebene >= 4) {                                                            // gluehende Fuge
+          lin(ctx, sx + 3, sy + 8, sx + 14, sy + 17, "#ff7a2a", 1.6); lin(ctx, sx + 14, sy + 17, sx + 28, sy + 21, "#ff7a2a", 1.6); glut(ctx, sx + 15, sy + 16, 20, "255,120,40", 0.3);
         } else {                                                                                 // Wachs
           ell(ctx, sx + 16, sy + 17, 6, 3.5, "rgba(214,196,160,0.55)"); ell(ctx, sx + 22, sy + 21, 3, 2, "rgba(214,196,160,0.45)");
         }

@@ -19,6 +19,7 @@
 // Mit --sw wird die Liste in sw.js neu geschrieben und VERSION um eins erhöht (nach dem Anlegen oder Löschen von Dateien).
 import fs from "node:fs";
 import { flitzerRegeln } from "./flitzer_regeln.mjs";                          // Mini-Flitzer: Strecken, Rennen der Computer, Extras
+import { zehnteRegeln } from "./zehnte_regeln.mjs";                            // Der Zehnte: Namen der Skripte, Texte der Geschichte
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
@@ -155,6 +156,9 @@ pruefeSegeln(lies, melde);
 
 // ---------- Mini-Flitzer (steht in flitzer_regeln.mjs) ----------
 console.log(flitzerRegeln(lies, melde));
+
+// ---------- Der Zehnte (steht in zehnte_regeln.mjs) ----------
+console.log(zehnteRegeln(lies, melde, dateien));
 
 // ---------- 5. Koreanisch ----------
 {

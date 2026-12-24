@@ -45,7 +45,7 @@ function zeichneHaus(ctx, b, camX, camY) {
     lin(ctx, X + inset, ry, X + W - inset, ry, "rgba(0,0,0,0.3)", 1);
     for (var s = 0; s < W / 12; s++) lin(ctx, X + inset + s * 12 + (r % 2) * 6, ry, X + inset + s * 12 + (r % 2) * 6, ry + 9, "rgba(0,0,0,0.16)", 1);
   }
-  lin(ctx, X + 16, rt, X + W - 16, rt, "rgba(255,255,255,0.2)", 2);
+  poly(ctx, [X + 16, rt, X + W - 16, rt, X + W - 9, rt + 12, X + W * 0.7, rt + 9, X + W * 0.5, rt + 15, X + W * 0.28, rt + 8, X + 9, rt + 13], "rgba(214,224,240,0.7)");      // Schnee am First
   if (!kap) {                                            // Schornstein mit Rauch
     var cx = X + W * 0.72;
     rc(ctx, cx, rt - 14, 12, 28, "#5a5048"); rc(ctx, cx - 2, rt - 16, 16, 4, "#3a322c");

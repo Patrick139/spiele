@@ -6,7 +6,7 @@
 // Stimmung nach Szene:
 //   titel     Pads, Glocken, einsame Melodie in a-Moll (langsam)
 //   dorf      Gitarrenzupfen ueber a-Moll / G / F / E (andalusisch), Wind, leise Fl.
-//   ebene1-3  Drohnen, Wind, vereinzelte Glocken; tiefer und dissonanter mit jeder Ebene
+//   ebene1-4  Drohnen, Wind, vereinzelte Glocken; tiefer und dissonanter mit jeder Ebene, im Pfandgewoelbe Ketten und Chor
 //   waechter  Trommeln und pulsierender Bass (der Boss-Zombie)
 //   boss1-3   Trommeln, Chor, Bass; Stufe 2 mit Schlaegen, Stufe 3 mit Tritonus und hohem Geschrei
 //   kammer    leiser Chor ueber Drohne (vor dem Kampf), ende  Trost in Dur-Naehe, tod  fast Stille
@@ -15,7 +15,7 @@ var SZENEN = {};
 
 // Pegel je Szene (Bus-Verstaerkung), nach Messung (test_audio.py / musikRendern) abgeglichen:
 // Deutliche Kontrast-Staffel: ambient <= uebergang < kampf, Tod am leisesten, Bosse steigen.
-var SZENEN_PEGEL = { titel: 0.5, dorf: 2.6, ebene1: 0.3, ebene2: 0.3, ebene3: 0.3, waechter: 1.25,
+var SZENEN_PEGEL = { titel: 0.5, dorf: 2.6, ebene1: 0.3, ebene2: 0.3, ebene3: 0.3, ebene4: 0.32, waechter: 1.25,
                      boss1: 1.1, boss2: 1.35, boss3: 1.75, kammer: 0.31, ende: 0.55, tod: 0.12, gemach: 0.36, gemach2: 0.34 };
 
 function zupfLauf(o, t, dauer, wurzel, terz, v, muster) {            // Arpeggio aus Grundton, Quinte, Oktave, Terz
@@ -71,6 +71,13 @@ function ebeneBauen(bpm, wurzel, cluster, bellWk, puls) {
 SZENEN.ebene1 = ebeneBauen(40, 33, 1, 0.28, false);                  // A, Halbton darueber
 SZENEN.ebene2 = ebeneBauen(36, 29, 1, 0.34, false);                  // F
 SZENEN.ebene3 = ebeneBauen(34, 26, 6, 0.38, true);                   // D, Tritonus, Herzschlag
+var GEWOELBE = ebeneBauen(30, 23, 6, 0.2, true);                     // H, noch tiefer
+SZENEN.ebene4 = { bpm: 30, takt: function (o, t, i, d, z) {
+  GEWOELBE.takt(o, t, i, d, z);
+  if (i % 3 !== 1) { chor(o, t + d * 0.1, 47, d * 0.9, 0.035); chor(o, t + d * 0.1, 53, d * 0.9, 0.028); }                  // tiefe Stimmen, Tritonus
+  if (z() < 0.7) { var u = t + z() * d * 0.7, n = 3 + Math.floor(z() * 4); for (var k = 0; k < n; k++) { geraeusch(o, u + k * 0.09, 0.05, 0.05, 4800, 2400, 5); glocke(o, u + k * 0.09, 86 + Math.floor(z() * 9), 0.5, 0.012); } }      // irgendwo bewegt sich eine Kette
+  if (i % 4 === 2) glocke(o, t + d * 0.5, 40, 9, 0.12);
+} };
 
 // ---- Kampf: Waechter und Bosse -----------------------------------------------------------
 function trommeln(o, t, d, stufe, i) {

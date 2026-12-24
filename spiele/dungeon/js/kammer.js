@@ -1,86 +1,75 @@
-// kammer.js — Die Privatkammer des Ambros auf Ebene 1.
-// Ein Raum, der zu gut eingerichtet ist fuer einen Keller: roter Samt, Kerzen, Zuckerwerk.
-// Nichts wird gezeigt oder ausgesprochen. Der Spieler sieht Dinge und versteht, was sie bedeuten.
+// kammer.js — Das Zimmer des Ambros im Archiv (Ebene 1) und der verschlossene Raum dahinter.
+// Was man dort findet, erzaehlt von Heuchelei, abgefangener Post und davon, was das Schweigen gekostet hat.
+// Was den Kindern geschehen ist, wird auch hier nicht beschrieben (Leitlinie im Kopf von geschichte.js).
 // Kein Modul; globale Funktionen. Setzt geschichte.js (S), held.js (HELDEN), sprites.js (Zeichenhilfen) voraus.
 
 function kammerTexte(h) {
   var person = HELDEN[h].person;
   return {
     sessel: [
-      S("", "Ein Sessel aus rotem Samt, viel zu gut für einen Keller. Die Armlehnen sind blank gescheuert. Davor steht ein zweiter Stuhl, ein kleiner, auf dem ein Kind gerade so die Füße baumeln lassen könnte."),
-      S("", "Die Stühle stehen einander zugewandt. In jeder Kirche, die du kennst, schauen alle Stühle zum Altar.")
+      S("", "Ein Sessel aus rotem Samt, weicher gepolstert als jedes Bett im Dorf. Daneben steht ein Kohlenbecken, und in der Ecke liegen wollene Decken gestapelt, gut ein Dutzend."),
+      S("", "Im zweiten Hungerwinter hat er von der Kanzel um Decken für die Armen gebeten. Auf der obersten erkennst du das Muster, das die alte Agnes webt.")
     ],
     tisch: [
-      S("", "Ein Tischchen mit einer Schale Zuckerwerk, frisch, nicht älter als ein, zwei Tage. Daneben ein Krug Wein und ein einziger Becher."),
-      S("", "Auf dem Deckel der Schale steht in schöner Schrift: „Für die Braven.“ Jemand erneuert den Zucker regelmäßig. Das ist die Art Sorgfalt, die man nicht für sich selbst aufbringt.")
+      S("", "Auf dem Tisch stehen ein Krug vom guten Roten und eine Schale mit Zuckerwerk. „Für die Braven“ steht in schöner Schrift auf dem Deckel. Der Staub ringsum ist alt, und das Zuckerwerk ist frisch.")
     ],
     schrank: [
-      S("", "Ein Glasschrank, von innen mit dunklem Stoff verhängt. Der Schlüssel steckt. Er hat nie jemanden gefürchtet, der hier hereinkommen könnte."),
-      S("", "Darin, auf Samt gebettet: Haarschleifen. Ein Holzpferd, ein Schnitzmesser, ein einzelner Kinderschuh. An jedem Stück hängt ein Zettel mit Namen und Datum."),
-      S("", "Ganz hinten ein leerer Haken, daran ein Zettel: „" + person + "“. Noch nichts darunter. Du nimmst den Zettel ab und steckst ihn ein. Dir ist, als würdest du etwas aufhalten.")
+      S("", "Ein Schrank mit Glastüren, von innen verhängt. Der Schlüssel steckt. Er hat wohl nie damit gerechnet, dass hier einmal ein anderer hereinkommt."),
+      S("", "Auf dunklem Tuch liegen eine Haarschleife, ein Holzvogel, ein Schnitzmesser und ein Kamm, lauter Dinge, wie Kinder sie in den Taschen tragen. An jedem hängt ein Zettel, so wie ihn ein Pfandleiher schreibt: ein Name, ein Jahr, eine Nummer."),
+      S("", "Ganz hinten ist noch ein Haken frei, und der Zettel dazu hängt schon daran. „" + person + "“, steht darauf. Du reißt ihn ab und steckst ihn ein.")
     ],
     pult: [
-      S("Hausbuch", "Ein Schreibpult mit einem dicken Buch. Spalten: Name, Datum, Vermerk. Seine Schrift, ordentlich und klein. Die Vermerke sind kurz."),
-      S("Hausbuch", "„ist brav.“ — „weint nachts, redet noch nicht.“ — „hat der Mutter etwas gesagt. Mutter besucht, Acker am Fluss.“ — „spricht nicht mehr mit mir. Hat ein anderes Kind mitgebracht.“"),
-      S("", "Die Einträge reichen dreißig Jahre zurück. Einige der Namen kennst du von Grabsteinen.")
+      S("Hausbuch", "Auf dem Pult liegt ein dickes Buch mit drei Spalten in seiner kleinen, ordentlichen Schrift: wer, wann, und was es gekostet hat."),
+      S("Hausbuch", "„Hagen, Marthe: der Acker am Fluss.“\n„Schwester Ilse: kommt in die Küche.“\n„Der Bischof: sechs Fässer vom Roten.“\n„Brandt, der Schmied: glaubt seiner Schwester nicht. Kostet nichts.“"),
+      S("", "So geht es dreißig Jahre zurück, Seite um Seite. Bei den meisten Namen steht in der letzten Spalte dasselbe wie bei Brandt.")
     ],
     werktisch: [
-      S("", "Auf einem sauberen Tuch, ordentlich nebeneinander: ein Maßband mit Kerben. Eine kleine Waage. Eine Sanduhr. Ein Glasröhrchen mit getrockneten Kräutern. Ein Stück Kreide."),
-      S("", "Zu jedem Gegenstand ein Kärtchen mit seinem Namen und einer Zahl. Er hat gezählt und gemessen, wie ein Gelehrter, der etwas herausfinden will. Du liest kein Kärtchen zu Ende."),
-      S("", "Auf dem Tuch liegt ein Zettel in anderer Schrift, grob und schief: „Wie weit geht ein guter Mann, wenn ihn niemand aufhält?“ Darunter, in seiner Schrift: „Noch nicht am Ende.“")
+      S("", "Auf einem sauberen Tuch liegen Siegelwachs, eine kleine Lampe und ein Messer, so dünn, dass man damit jeden Brief öffnen kann, ohne dass man es ihm hinterher ansieht. Daneben steht ein Korb mit Post für das Dorf. Der oberste Brief ist sieben Jahre alt."),
+      S("", "Unter dem Korb schaut ein Zettel in einer anderen Schrift hervor, grob und schief: „Wie weit geht ein guter Mann, wenn ihn keiner aufhält?“ Darunter steht in der seinen: „Ich weiß es noch nicht.“")
     ],
-    riemen: [
-      S("", "An der Wand, auf Kniehöhe, drei Eisenringe, in den Stein getrieben. Daran hängen Lederriemen mit Schnallen. Sie sind kurz. Viel zu kurz für einen Erwachsenen."),
-      S("", "Das Leder ist glatt gerieben und an einer Stelle heller als sonst. Die Schnallen sind alle im innersten Loch ausgeleiert, dort, wo nur die allerdünnsten Handgelenke hineinpassen."),
-      S("", "Darunter liegt ein Kissen. Weich und sauber, frisch aufgeschüttelt. Jemand hat darauf geachtet, dass es nicht unbequem ist. Das ist das Schlimmste daran."),
-      S("", "Du versuchst dir vorzustellen, wer hier gesessen hat. Dann hörst du auf, es dir vorzustellen.")
+    mantel: [
+      S("", "An einem Haken hängt ein grauer Mantel. Seiner kann es nicht sein, er wäre ihm viel zu lang. Du legst die Hand auf den Stoff, und er ist warm, als hätte ihn eben erst einer ausgezogen."),
+      S("", "In der Tasche steckt ein Kärtchen: „Ich schaue wieder vorbei, wenn es so weit ist.“")
     ],
     wand: [
-      S("", "Die Wand ist mit Filz gepolstert, die Fenster zugemauert, die Tür dick wie in einem Tresor. Hier drin hört man nichts, und hier draußen hört man nichts."),
-      S("", "Der Riegel an der Tür sitzt auf der Außenseite."),
-      S("", "Das Kruzifix an der Wand hängt mit dem Gesicht zur Wand. Man hat es mit einem Tuch verhängt, ordentlich, wie man einen Spiegel verhängt, wenn jemand gestorben ist.")
+      S("", "An der Wand hängt ein Kruzifix mit dem Gesicht zur Mauer. Jemand hat ein Tuch darübergebreitet und die Falten glatt gestrichen. Wer hier am Abend saß, wollte nicht, dass ihm dabei einer zusieht.")
     ]
   };
 }
 
-// Texte der Tuer im Gemach: je nachdem, ob man Bertas Ersatzschluessel hat.
+// Texte der Tuer im Zimmer: je nachdem, ob man Bertas Ersatzschluessel hat.
 function kammerTuerSeiten(z) {
   if (z.schluessel) return [
-    S("", "Der Ersatzschlüssel passt. Das Schloss dreht sich ohne ein Geräusch, so gut ist es geölt."),
-    S("", "Dahinter ist es kalt, und es riecht stark nach Seife.")
+    S("", "Der Ersatzschlüssel passt. Das Schloss dreht sich ohne jedes Geräusch, so gut ist es geölt. Dahinter ist es kalt, und es riecht nach Wachs und altem Papier.")
   ];
   return [
-    S("", "Eine schmale Tür mit Eisenbeschlag, viel besser gepflegt als alles andere hier. Das Schloss ist neu. Der Riegel liegt außen davor, und er ist offen. Das Schloss nicht."),
-    S("", "Du rüttelst daran. Dahinter ist kein Laut. Die Tür ist so gebaut, dass man dahinter nichts hört. Ohne Schlüssel kommst du nicht weiter. Wer außer ihm hat Schlüssel zu seinen Räumen? Jemand, der sein Haus führt.")
+    S("", "Eine schmale Tür mit Eisenbeschlag, besser gepflegt als alles andere in diesem Zimmer. Das Schloss ist neu, und auf der Schwelle liegt kein Staub."),
+    S("", "Du rüttelst daran, und sie rührt sich nicht. Den Schlüssel wird er bei sich tragen. Aber in jedem Haus gibt es jemanden, der einen zweiten hat.")
   ];
 }
 
-// Texte des Geheimraums hinter der Tuer. Alles angedeutet, nichts ausgesprochen.
+// Texte des Raums hinter der Tuer.
 function geheimTexte(h) {
   var person = HELDEN[h].person;
   return {
-    bank: [
-      S("", "Eine schmale Bank aus dunklem Holz, mit weißem Leinen bezogen. An Kopf- und Fußende sitzen Lederriemen, für Arme und für Beine. Sie sind kurz, und die Löcher in den Riemen reichen bis ganz nach innen."),
-      S("", "Das Leinen ist frisch gewechselt. Am Rand der Bank sind kleine Striche ins Holz geritzt, einer neben dem anderen. Hunderte. Jemand hat gezählt. Du zählst nicht mit."),
-      S("", "Die Wände sind mit Filz gepolstert, die Decke ist niedrig. Hier kann man schreien, so laut man will. Er hat an alles gedacht.")
+    briefe: [
+      S("", "Eine Truhe, bis an den Rand voll mit Briefen. Sie sind an den Bischof gerichtet, an den Rat in Aldrich, an eine Großmutter, an einen Bruder bei den Soldaten. Viele sind in einer Kinderschrift geschrieben, mit großen, sorgfältigen Buchstaben, und abgeschickt worden ist kein einziger."),
+      S("", "Du nimmst einen heraus und liest die erste Zeile. Dann legst du ihn zurück, ganz vorsichtig, so wie man etwas zurücklegt, das noch jemandem gehört.")
     ],
-    wanne: [
-      S("", "In der Ecke steht eine Badewanne aus Zinn, groß genug für einen Erwachsenen. Daneben ein Eimer, eine Bürste, Seife, Tücher. Alles in einer geraden Reihe."),
-      S("", "Im Boden davor ein Abflussgitter. Der ganze Raum hat ein leichtes Gefälle dorthin. Er hat den Boden eigens abschleifen lassen."),
-      S("", "Am Wannenrand ein rostbrauner Schatten, den keine Bürste mehr wegbekommt. Am Abfluss hängt ein Faden, der einmal rot gewesen sein muss. Es riecht nach Seife, so stark, dass es wehtut."),
-      S("", "Danach wurde immer alles gewaschen. Das war ihm wichtig. Sauberkeit ist der Anfang von Anstand.")
+    spiegel: [
+      S("", "Ein hoher Spiegel, von einem Tuch verdeckt. Du ziehst es herunter und siehst das Zimmer, die Truhe und die Tür hinter dir. Dich selbst siehst du nicht gleich. Erst nach einem Atemzug stehst auch du im Glas, und neben dir steht noch einer, der einen grauen Mantel trägt und dir freundlich zunickt."),
+      S("", "Als du dich umdrehst, ist da niemand. Das Tuch hängst du trotzdem wieder über den Spiegel.")
     ],
     schrank: [
-      S("", "Ein Glasschrank, größer und ordentlicher als der oben. Dahinter weiße Ministrantengewänder in Kindergröße, sorgfältig gefaltet, eins neben dem anderen. An jedem hängt ein Zettel mit Name und Jahr. Manche sind neu. Manche so alt, dass das Weiß vergilbt ist."),
-      S("", "In der Schublade darunter: Tücher, eine Schüssel, ein Kamm, Haarbänder. Alles, was man braucht, um ein Kind danach wieder so herzurichten, dass niemand etwas bemerkt. Du gehst nicht weiter durch die Schublade."),
-      S("", "Das letzte Gewand in der Reihe hat genau die Größe von " + person + ". Der Zettel daran ist leer. Noch.")
+      S("", "Ein zweiter Schrank, größer als der vordere. Darin hängen Chorhemden, wie sie die Ministranten tragen, und an jedem steckt ein Zettel mit einem Namen und einem Jahr. Es sind einunddreißig Jahre und sehr viel mehr Namen."),
+      S("", "Der älteste Zettel ist schon ganz vergilbt. „Berta Amsel“, steht darauf. Du nimmst ihn ab."),
+      S("", "Das letzte Hemd in der Reihe ist neu, und sein Zettel ist noch leer. Es hätte genau die Größe von " + person + ".")
     ],
     kratzer: [
-      S("", "In die Wand neben der Bank sind Striche gekratzt, in Fünfergruppen, tief genug, dass jemand lange daran gearbeitet haben muss. Dazwischen einzelne Buchstaben, kindlich, schief."),
-      S("", "Ein Name, mit etwas Hartem eingeritzt: MARGIT. Unter dem Namen ein Strich, und ganz klein darüber: „Ich hab es meiner Mutter gesagt.“")
+      S("", "Neben dem Schrank hat jemand mit etwas Hartem Buchstaben in die Wand geritzt, schief und tief. MARGIT, steht da. Und darunter, viel kleiner: Ich hab es gesagt.")
     ],
     tuerzu: [
-      S("", "Die Tür zurück. Sie ist schwer. Du willst hier nicht länger sein, als du musst.")
+      S("", "Die Tür, durch die du gekommen bist. Du hast es auf einmal eilig.")
     ]
   };
 }
@@ -93,12 +82,13 @@ function kammerGesehen(z, f) {
   var key = (f.geheim ? "g_" : "") + (f.sorte === "tuerzu" ? "tuer" : f.sorte);
   z.beweise[key] = true;
   if (z.beweiseAlt) delete z.beweiseAlt[key];                  // in diesem Abstieg (erneut) gesehen: zaehlt wieder
+  if (key === "g_schrank" && aufgabe("berta") !== "fertig") z.aufgaben.berta = "fund";      // Bertas Name haengt dort (dorfleute.js)
   spielSpeichern();
 }
 function kammerHinweis(z, f) {
-  if (f.sorte === "tuer") return z.schluessel ? "E  —  Tür aufschließen" : "E  —  Ansehen";
-  if (f.sorte === "tuerzu") return "E  —  Zurückgehen";
-  return "E  —  Ansehen";
+  if (f.sorte === "tuer") return z.schluessel ? "E  —  Die Tür aufschließen" : "E  —  Die Tür ansehen";
+  if (f.sorte === "tuerzu") return "E  —  Zurück ins Zimmer";
+  return "E  —  " + { sessel: "Den Sessel ansehen", tisch: "Den Tisch ansehen", schrank: "In den Schrank schauen", pult: "Im Hausbuch lesen", werktisch: "Den Arbeitstisch ansehen", mantel: "Den Mantel ansehen", wand: "Unter das Tuch schauen", briefe: "In die Truhe schauen", spiegel: "Den Spiegel aufdecken", kratzer: "Die Schrift lesen" }[f.sorte];
 }
 // Wird nach dem Gespraech gerufen: Tuer auf = in den Geheimraum und zurueck.
 function kammerFertig(z, f) {
@@ -145,7 +135,7 @@ function geheimErzeugen(ebene, h, tuerPos) {
   }
   return liste;
 }
-var GEHEIM_PLAETZE = [["wanne", 0, 0], ["schrank", 1, 0], ["bank", 0.5, 0.5], ["kratzer", 1, 0.75], ["tuerzu", 0.5, 1]];
+var GEHEIM_PLAETZE = [["spiegel", 0, 0], ["schrank", 1, 0], ["briefe", 0.5, 0.5], ["kratzer", 1, 0.75], ["tuerzu", 0.5, 1]];
 
 // Steht der Spieler im Geheimraum? Setzt ebene.geheim.innen (grafik.js und klang.js lesen es).
 function imGeheim(ebene, sp) {
@@ -159,7 +149,7 @@ function imGeheim(ebene, sp) {
 // Platzbelegung in Bruchteilen der Rauminnenflaeche (x, y), je Gegenstand.
 var KAMMER_PLAETZE = [
   ["tuer", 0.85, 0.55], ["sessel", 0.15, 0.25], ["tisch", 0.85, 0.25], ["schrank", 0.15, 0.85],
-  ["pult", 0.85, 0.85], ["werktisch", 0.5, 0.85], ["wand", 0.5, 0.2], ["riemen", 0.15, 0.55]
+  ["pult", 0.85, 0.85], ["werktisch", 0.5, 0.85], ["wand", 0.5, 0.2], ["mantel", 0.15, 0.55]
 ];
 
 // Waehlt den groessten freien Raum und stellt die Dinge hinein. Gibt die Liste der Fundstuecke zurueck.
@@ -222,10 +212,10 @@ function kammerZeichnen(ctx, f, camX, camY) {
   schatten(ctx, sx, sy, 13);
   if (!g) glut(ctx, sx, sy - 10, 26, "255,220,140", 0.22 + Math.sin(ANIM * 3) * 0.06);
   switch (f.sorte) {
-    case "sessel":                                                   // roter Samt, Goldkante; kleiner Stuhl davor
-      rc(ctx, sx - 9, sy - 18, 18, 14, "#7a1a26"); rc(ctx, sx - 11, sy - 12, 4, 10, "#5e1220"); rc(ctx, sx + 7, sy - 12, 4, 10, "#5e1220");
-      rc(ctx, sx - 9, sy - 18, 18, 2, "#c9a24a"); rc(ctx, sx - 8, sy - 4, 16, 3, "#3a0c14");
-      rc(ctx, sx + 13, sy - 9, 7, 2, "#8a6b3a"); rc(ctx, sx + 14, sy - 9, 1.5, 9, "#8a6b3a"); rc(ctx, sx + 18, sy - 9, 1.5, 9, "#8a6b3a");
+    case "sessel":                                                   // roter Samt, Goldkante; daneben ein Stapel Decken
+      rc(ctx, sx - 13, sy - 22, 18, 18, "#7a1a26"); rc(ctx, sx - 15, sy - 13, 4, 11, "#5e1220"); rc(ctx, sx + 3, sy - 13, 4, 11, "#5e1220");
+      rc(ctx, sx - 13, sy - 22, 18, 2, "#c9a24a"); rc(ctx, sx - 12, sy - 4, 16, 3, "#3a0c14");
+      for (var dk = 0; dk < 4; dk++) rc(ctx, sx + 9, sy - 3 - dk * 3.2, 11 - dk % 2, 3, ["#8a7a5e", "#6b5a72", "#7a4a4a", "#9a8a6a"][dk]);
       break;
     case "tisch":                                                    // Tischchen, Schale Zucker, Becher, Kerze
       rc(ctx, sx - 10, sy - 14, 20, 3, "#6b4a2a"); rc(ctx, sx - 8, sy - 11, 2, 11, "#4a3220"); rc(ctx, sx + 6, sy - 11, 2, 11, "#4a3220");
@@ -250,21 +240,17 @@ function kammerZeichnen(ctx, f, camX, camY) {
       for (var q = 0; q < 3; q++) { lin(ctx, sx - 5, sy - 13.6 + q * 1.4, sx - 1, sy - 12.2 + q * 1.4, "rgba(60,40,20,0.6)", 0.7); lin(ctx, sx + 1, sy - 12.2 + q * 1.4, sx + 5, sy - 13.6 + q * 1.4, "rgba(60,40,20,0.6)", 0.7); }
       kammerKerze(ctx, sx - 12, sy - 6, 2);
       break;
-    case "werktisch":                                                // Tuch mit Messband, Waage, Sanduhr, Glasroehrchen
+    case "werktisch":                                                // Tuch mit Siegelwachs, duennem Messer, Lampe; Korb voller Briefe
       rc(ctx, sx - 13, sy - 12, 26, 4, "#5a4026"); rc(ctx, sx - 11, sy - 8, 2, 8, "#3a2a1c"); rc(ctx, sx + 9, sy - 8, 2, 8, "#3a2a1c");
       rc(ctx, sx - 12, sy - 13, 24, 1.6, "#e8e2d0");
-      lin(ctx, sx - 11, sy - 15, sx - 4, sy - 15, "#d8c9a0", 1.4);
-      lin(ctx, sx - 1, sy - 21, sx - 1, sy - 14, "#a89a70", 1); lin(ctx, sx - 5, sy - 19, sx + 3, sy - 19, "#a89a70", 1);
-      poly(ctx, [sx + 4, sy - 14, sx + 9, sy - 14, sx + 6.5, sy - 18, sx + 9, sy - 22, sx + 4, sy - 22, sx + 6.5, sy - 18], "rgba(230,220,200,0.6)");
+      lin(ctx, sx - 11, sy - 15, sx - 4, sy - 15, "#cfd4de", 1.2); rc(ctx, sx - 3, sy - 16, 3, 3, "#a02a24"); kammerKerze(ctx, sx + 3, sy - 13, 3);
+      rc(ctx, sx + 6, sy - 19, 8, 6, "#8a6b3a"); for (var bk = 0; bk < 3; bk++) rc(ctx, sx + 6.6 + bk * 2.2, sy - 22 - bk % 2, 2.6, 4, "#e2d4ac");
       break;
-    case "riemen":                                                   // Eisenringe in Kniehoehe, kurze Lederriemen, Kissen
-      rc(ctx, sx - 12, sy - 24, 24, 22, "#2e2a28");
-      for (var m = 0; m < 3; m++) {
-        var rx = sx - 8 + m * 8;
-        ctx.strokeStyle = "#7a7a82"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(rx, sy - 16, 2.2, 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
-        lin(ctx, rx, sy - 14, rx + (m - 1) * 1.2, sy - 7, "#6a4428", 2); rc(ctx, rx - 1.6 + (m - 1) * 1.2, sy - 8, 3.2, 2, "#b8a060");
-      }
-      ell(ctx, sx, sy - 3, 10, 3.6, "#c8bca4"); ell(ctx, sx, sy - 4, 7.5, 2.4, "#ddd2ba");
+    case "mantel":                                                   // langer grauer Mantel am Haken
+      rc(ctx, sx - 7, sy - 36, 14, 2.4, "#4a3626"); kr(ctx, sx, sy - 33, 1.4, "#c9a24a");
+      poly(ctx, [sx - 4, sy - 32, sx + 4, sy - 32, sx + 9, sy - 2, sx - 9, sy - 2], "#6e7078"); poly(ctx, [sx - 4, sy - 32, sx, sy - 24, sx + 4, sy - 32], "#54565e");
+      lin(ctx, sx, sy - 24, sx, sy - 3, "#4c4e56", 1.2); lin(ctx, sx - 5, sy - 29, sx - 10, sy - 14, "#62646c", 3); lin(ctx, sx + 5, sy - 29, sx + 10, sy - 14, "#62646c", 3);
+      for (var kn = 0; kn < 4; kn++) kr(ctx, sx + 1.8, sy - 21 + kn * 4.4, 0.8, "#c8ccd6");
       break;
     case "tuer":                                                     // schmale, gepflegte Tuer mit Eisenbeschlag und neuem Schloss
       rc(ctx, sx - 9, sy - 34, 18, 32, "#2a2018"); rc(ctx, sx - 7, sy - 32, 14, 30, "#4a3624");
@@ -274,26 +260,23 @@ function kammerZeichnen(ctx, f, camX, camY) {
     case "tuerzu":                                                   // Tuer im Geheimraum
       rc(ctx, sx - 9, sy - 34, 18, 32, "#2a2018"); rc(ctx, sx - 7, sy - 32, 14, 30, "#3e2e20"); kr(ctx, sx + 4, sy - 17, 1.4, "#c9a24a");
       break;
-    case "wanne":                                                    // Zinnwanne in der Ecke, Abflussgitter davor, rostbrauner Rand
-      ell(ctx, sx + 2, sy - 8, 17, 8, "#9a9a9a"); ell(ctx, sx + 2, sy - 9, 14, 5.6, "#5a5a60");
-      rc(ctx, sx - 14, sy - 10, 6, 4, "rgba(100,30,20,0.55)");
-      ell(ctx, sx - 6, sy + 2, 5, 2.4, "#222"); lin(ctx, sx - 9, sy + 2, sx - 3, sy + 2, "#555", 0.8); lin(ctx, sx - 6, sy + 0.5, sx - 6, sy + 3.5, "#555", 0.8);
-      kr(ctx, sx - 6, sy + 3.4, 1.2, "rgba(140,30,24,0.8)");
-      rc(ctx, sx + 14, sy - 6, 5, 6, "#6a5a4a");
+    case "spiegel":                                                  // hoher Spiegel, halb unter einem Tuch
+      rc(ctx, sx - 10, sy - 38, 20, 36, "#6a4a22"); rc(ctx, sx - 8, sy - 36, 16, 32, "#2a3646"); poly(ctx, [sx - 8, sy - 10, sx + 2, sy - 36, sx + 6, sy - 36, sx - 8, sy - 2], "rgba(190,215,240,0.28)");
+      poly(ctx, [sx - 12, sy - 39, sx + 12, sy - 39, sx + 11, sy - 18, sx + 4, sy - 23, sx - 3, sy - 17, sx - 11, sy - 24], "#7a7468"); lin(ctx, sx - 4, sy - 38, sx - 3, sy - 18, "rgba(0,0,0,0.25)", 1); lin(ctx, sx + 5, sy - 38, sx + 4, sy - 24, "rgba(0,0,0,0.25)", 1);
       break;
-    case "bank":                                                     // schmale Bank, weisses Leinen, Riemen an Kopf- und Fussende
-      rc(ctx, sx - 18, sy - 12, 36, 7, "#4a3626"); rc(ctx, sx - 17, sy - 14, 34, 4, "#e8e2d2");
-      rc(ctx, sx - 16, sy - 5, 3, 5, "#2e2418"); rc(ctx, sx + 13, sy - 5, 3, 5, "#2e2418");
-      for (var bq = 0; bq < 4; bq++) { var bx = [-14, -9, 9, 14][bq]; rc(ctx, sx + bx - 1, sy - 14, 2, 8, "#6a4428"); rc(ctx, sx + bx - 1.5, sy - 12, 3, 1.6, "#b8a060"); }
+    case "briefe":                                                   // offene Truhe, randvoll mit Briefen
+      rc(ctx, sx - 15, sy - 13, 30, 13, "#4a3220"); rc(ctx, sx - 15, sy - 13, 30, 2, "#6b4a2a"); rc(ctx, sx - 15, sy - 6, 30, 1.6, "#2a2a30");
+      poly(ctx, [sx - 15, sy - 13, sx + 15, sy - 13, sx + 13, sy - 26, sx - 13, sy - 26], "#3a2618");
+      for (var br = 0; br < 11; br++) { ctx.save(); ctx.translate(sx - 12 + br * 2.4, sy - 14 - (br * 7 % 5)); ctx.rotate(((br * 5) % 7 - 3) * 0.12); rc(ctx, -3, -3, 6.4, 4.4, br % 3 ? "#e2d4ac" : "#cfc098"); kr(ctx, 0, -0.8, 0.9, "#a02a24"); ctx.restore(); }
       break;
-    case "kratzer":                                                  // Wand mit eingekratzten Strichen
-      rc(ctx, sx - 12, sy - 32, 24, 30, "#2e2a28");
-      for (var kq = 0; kq < 12; kq++) lin(ctx, sx - 9 + (kq % 6) * 3.4, sy - 28 + Math.floor(kq / 6) * 5, sx - 9 + (kq % 6) * 3.4, sy - 24 + Math.floor(kq / 6) * 5, "rgba(190,180,160,0.55)", 0.8);
-      lin(ctx, sx - 8, sy - 14, sx + 6, sy - 15, "rgba(200,190,170,0.5)", 0.9);
+    case "kratzer":                                                  // Buchstaben, in die Wand geritzt
+      rc(ctx, sx - 13, sy - 32, 26, 30, "#2e2a28"); rc(ctx, sx - 13, sy - 32, 26, 1.6, "rgba(255,255,255,0.08)");
+      ctx.save(); ctx.fillStyle = "rgba(205,195,172,0.8)"; ctx.textAlign = "center"; ctx.translate(sx, sy - 20); ctx.rotate(-0.07); ctx.font = "bold 7px Georgia, serif"; ctx.fillText("MARGIT", 0, 0); ctx.restore();
+      for (var kq = 0; kq < 4; kq++) lin(ctx, sx - 8 + kq * 4.4, sy - 11 + kq % 2, sx - 5 + kq * 4.4, sy - 10.6 - kq % 2, "rgba(190,180,160,0.5)", 0.8);
       break;
-    default:                                                         // wand: Filz, Riegel aussen, verhaengtes Kruzifix
-      rc(ctx, sx - 12, sy - 32, 24, 30, "#3a3430"); for (var k = 0; k < 4; k++) rc(ctx, sx - 12, sy - 30 + k * 7, 24, 1, "rgba(0,0,0,0.25)");
-      rc(ctx, sx - 2, sy - 28, 4, 16, "#2a2a2e"); rc(ctx, sx - 6, sy - 24, 12, 4, "#2a2a2e");
-      rc(ctx, sx - 12, sy - 12, 24, 4, "#6a6a72"); kr(ctx, sx + 10, sy - 10, 1.6, "#c9a24a");
+    default:                                                         // wand: verhaengtes Kruzifix
+      rc(ctx, sx - 12, sy - 34, 24, 32, "#3a3430"); rc(ctx, sx - 12, sy - 34, 24, 1.6, "rgba(255,255,255,0.1)");
+      poly(ctx, [sx - 9, sy - 26, sx - 3, sy - 32, sx + 3, sy - 32, sx + 9, sy - 26, sx + 8, sy - 18, sx + 4, sy - 20, sx + 3, sy - 6, sx - 3, sy - 6, sx - 4, sy - 20, sx - 8, sy - 18], "#8a8272");
+      lin(ctx, sx - 1, sy - 31, sx - 2, sy - 7, "rgba(0,0,0,0.25)", 1); lin(ctx, sx - 7, sy - 25, sx - 3, sy - 20, "rgba(0,0,0,0.22)", 1); lin(ctx, sx + 7, sy - 25, sx + 3, sy - 20, "rgba(0,0,0,0.22)", 1);
   }
 }
