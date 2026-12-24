@@ -64,7 +64,7 @@ function spielstandLesen(h) {
   function zahl(x, max) { return typeof x === "number" && isFinite(x) ? Math.max(0, Math.min(max, Math.floor(x))) : 0; }
   function liste(x) { return Array.isArray(x) ? x : []; }
   function objekt(x) { return x && typeof x === "object" && !Array.isArray(x) ? x : {}; }
-  var r = standNeu(), erlaubt = KAMMER_DINGE_OBEN.concat(KAMMER_DINGE_GEHEIM), b = objekt(roh.beweise), zb = objekt(roh.zauber), a = objekt(roh.aufgaben);
+  var r = standNeu(), erlaubt = KAMMER_DINGE_OBEN.concat(KAMMER_DINGE_GEHEIM, KAMMER_DINGE_KELLER), b = objekt(roh.beweise), zb = objekt(roh.zauber), a = objekt(roh.aufgaben);
   r.held = roh.held; r.zeit = typeof roh.zeit === "number" ? roh.zeit : 0; r.tode = zahl(roh.tode, 9999);
   r.wahlen = liste(roh.wahlen).filter(function (w) { return GUELTIGE_FLAGS.indexOf(w) >= 0; }).slice(0, 50);
   r.ambrosGesprochen = roh.ambrosGesprochen === true; r.verfolgung = roh.verfolgung === true; r.schluessel = roh.schluessel === true;
@@ -73,7 +73,7 @@ function spielstandLesen(h) {
   for (var k in b) { var neu2 = ALTE_BEWEISE[k] || k; if (b[k] === true && erlaubt.indexOf(neu2) >= 0) r.beweise[neu2] = true; }
   AUFGABEN_FOLGE.forEach(function (id) { if (AUFGABEN_STAENDE.indexOf(a[id]) >= 0) r.aufgaben[id] = a[id]; });
   if (r.schluessel && !r.aufgaben.berta) r.aufgaben.berta = r.beweise.g_schrank ? "fund" : "offen";      // Staende aus der Zeit vor den Nebenaufgaben
-  Object.keys(objekt(roh.bekannt)).slice(0, 40).forEach(function (n) { if (/^[a-z0-9_]{2,20}$/.test(n) && roh.bekannt[n] === true) r.bekannt[n] = true; });
+  Object.keys(objekt(roh.bekannt)).slice(0, 80).forEach(function (n) { if (/^[a-z0-9_]{2,20}$/.test(n) && roh.bekannt[n] === true) r.bekannt[n] = true; });
   r.lichter = liste(roh.lichter).filter(function (n, i, l) { return n >= 1 && n <= EBENEN_MAX && n === Math.floor(n) && l.indexOf(n) === i; });
   r.tiefste = zahl(roh.tiefste, EBENEN_MAX); r.geld = zahl(roh.geld, 9999); r.kerben = zahl(roh.kerben, KERBEN_MAX);
   r.gurt = zahl(roh.gurt, r.aufgaben.kraxe === "fertig" ? GURT_GROSS : GURT_PLAETZE); r.wachs = roh.wachs === true; r.wein = roh.wein === true;

@@ -11,20 +11,20 @@
 // Kein Modul; globale Funktionen. Nutzt gegner.js (gegnerBasis, bewegeGegner), kampf.js, aufgaben.js (zeugenZahl).
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
-var BOSS_LEBEN = 320;                       // Grundwert in der Kammer
-var BOSS_JE_ZEUGE = 20, BOSS_JE_KERBE = 20, BOSS_GEGENHOLZ = 30;
+var BOSS_LEBEN = 520;                       // Grundwert in der Kammer
+var BOSS_JE_ZEUGE = 30, BOSS_JE_KERBE = 30, BOSS_GEGENHOLZ = 50;
 var BOSS_PAUSE_CD = [0, 1.2, 0.75, 0.4];    // s Bewegung zwischen zwei Angriffen je Stufe (dazu kommt die Ankuendigung selbst)
-var BOSS_HIEB = [0, 2, 3, 4];               // Schaden seiner schweren Angriffe je Stufe (Schlag, Ansturm, Beben, Ketten)
-var BOSS_KUGEL = [0, 1, 2, 3];              // Schaden einer Lichtkugel je Stufe
+var BOSS_HIEB = [0, 3, 4, 5];               // Schaden seiner schweren Angriffe je Stufe (Schlag, Ansturm, Beben, Ketten)
+var BOSS_KUGEL = [0, 2, 2, 3];              // Schaden einer Lichtkugel je Stufe
 var BOSS_ABSTAND = [0, 190, 125, 100];      // bevorzugter Abstand zum Spieler je Stufe (px)
-var ORB_TEMPO = 190;                        // Lichtkugeln (px/s)
+var ORB_TEMPO = 175;                        // Lichtkugeln (px/s)
 var BOSS_RUF_CD = 16;                       // Abstand der Beschwoerung (s)
 var BOSS_DIENER_MAX = 3;                    // so viele Diener gleichzeitig
 // Groesse gegenueber einem Menschen: Begegnung an Treppe 1-4, Verfolger 1-4, Kammer Stufe 1-3
 var AMBROS_MASS = { treppe: [0, 1.2, 1.65, 2.2, 2.9], flucht: [0, 1.2, 1.6, 2.05, 2.55], kammer: [0, 1.0, 2.2, 3.8] };
 // -----------------------------------------------------------------------
 
-function bossLeben() { return Math.max(150, BOSS_LEBEN - BOSS_JE_ZEUGE * zeugenZahl() + BOSS_JE_KERBE * (zustand.kerben || 0) - (aufgabe("gegenholz") === "fertig" ? BOSS_GEGENHOLZ : 0)); }
+function bossLeben() { return Math.max(240, BOSS_LEBEN - BOSS_JE_ZEUGE * zeugenZahl() + BOSS_JE_KERBE * (zustand.kerben || 0) - (aufgabe("gegenholz") === "fertig" ? BOSS_GEGENHOLZ : 0)); }
 function bossDrittel(g, stufe) { return Math.ceil(g.lebenMax * (3 - stufe) / 3); }      // bis hierher faellt sein Leben in dieser Stufe
 
 function erzeugeBoss(x, y) {
@@ -44,11 +44,21 @@ function rufen(z, x, y, art, n, rMin, rMax) {
     var m = gegnerBasis(gx, gy, art, z.ebenenNr); m.zustand = "jagd"; m.auftritt = 0.6; z.gegner.push(m); break;
   }
 }
+// Was er im Kampf sagt (stimmen.js): erst die Stimme des Pfarrers, zuletzt die des Pfandherrn. Selten genug, dass es wirkt.
+var BOSS_SPRUCH_CD = 9, BOSS_SPRUCH_CHANCE = 0.35;
+function bossIstPfandherr(g) { return g.stufe >= 3 && (!g.flucht || g.verfall >= 4); }
+function bossSagt(g, name) { g.spruchT = BOSS_SPRUCH_CD; sprechen(name, { x: g.x, y: g.y, laut: 1.2 }); }
+function bossRedet(g) {
+  if (g.spruchT > 0 || Math.random() > BOSS_SPRUCH_CHANCE) return;
+  var l = bossIstPfandherr(g) ? ["pfand_name", "pfand_knie", "pfand_lacht"] : (g.stufe >= 2 ? ["ambros_k2", "ambros_k3", "ambros_lacht"] : ["ambros_k2", "ambros_lacht"]);
+  l = l.filter(function (n) { return n !== g.letzterSpruch; }); g.letzterSpruch = l[Math.floor(Math.random() * l.length)]; bossSagt(g, g.letzterSpruch);
+}
+function bossLacht(z) { var b = bossVon(z); if (b && b.aktiv && !b.tot) bossSagt(b, bossIstPfandherr(b) ? "pfand_lacht" : "ambros_lacht"); }
 function ambrosWeg(z) { z.funde = z.funde.filter(function (f) { return f.art !== "ambros" || f.flucht; }); }
 function machtprobe(z, f) {
   var nr = f.stufe, sp = z.spieler;
   ambrosWeg(z);
-  z.finsterT = 1.5; z.schuettelMs = 200 + nr * 140; sfx("wandlung");
+  z.finsterT = 1.5; z.schuettelMs = 200 + nr * 140; sfx("wandlung"); if (nr >= 3) sprechen(nr === 4 ? "pfand_lacht" : "ambros_lacht", { x: f.x, y: f.y, laut: 1.2 });
   if (nr === 1) rufen(z, f.x, f.y, "skelett", 2, 60, 130);
   else if (nr === 2) { gefahr(z, { typ: "kreis", x: f.x, y: f.y, r: 104, dauer: 1.0, schaden: 1 }); rufen(z, f.x, f.y, "skelett", 3, 60, 140); }
   else if (nr === 3) { gefahr(z, { typ: "kreis", x: f.x, y: f.y, r: 200, innen: 96, dauer: 1.2, schaden: 2 }); rufen(z, f.x, f.y, "wicht", 5, 50, 130); }
@@ -59,7 +69,7 @@ function machtprobe(z, f) {
 }
 
 // ---- Verfolgung: Ambros nach dem Schlag, auf jeder Ebene groesser und weniger menschlich ----------
-var VERFOLGER_LEBEN = [0, 50, 90, 135, 190];  // je Ebene mehr Leben
+var VERFOLGER_LEBEN = [0, 95, 165, 240, 320];  // je Ebene mehr Leben
 var VERFOLGER_FLUCHT_ANTEIL = 0.4;          // bei so viel Restleben flieht er in die naechste Ebene
 var XP_VERFOLGER = 25;                      // Erfahrung je Ebene bei seiner Flucht
 
@@ -68,7 +78,7 @@ function erzeugeVerfolger(x, y, n) {
   var g = gegnerBasis(x, y, "ambros", 3);
   g.zustand = "boss"; g.flucht = true; g.verfall = n; g.stufe = Math.min(3, n);
   g.lebenMax = VERFOLGER_LEBEN[n]; g.leben = g.lebenMax; g.mindest = Math.ceil(g.lebenMax * VERFOLGER_FLUCHT_ANTEIL);
-  g.tempo = 60 + 8 * (n - 1);
+  g.tempo = 52 + 6 * (n - 1);
   g.radius = 11;                              // schmal genug fuer die Gaenge (die Endgestalt in der Kammer braucht das nicht)
   g.aktiv = true; g.sperre = false; g.cd = 1.4; g.pause = 0; g.letzter = ""; g.ruf = 6; g.sturm = null;
   return g;
@@ -76,14 +86,14 @@ function erzeugeVerfolger(x, y, n) {
 function verfolgerStart(z, fund) {
   var i = z.funde.indexOf(fund);
   if (i >= 0) z.funde.splice(i, 1);
-  z.gegner.push(erzeugeVerfolger(fund.x, fund.y, fund.stufe));
+  var g = erzeugeVerfolger(fund.x, fund.y, fund.stufe); z.gegner.push(g); bossSagt(g, ["", "ambros_k1", "ambros_k2", "ambros_k3", "pfand_auf"][g.verfall]);
 }
 // Restleben erreicht: er flieht. Gespraech, dann ist er weg, seine Diener fallen, es gibt Erfahrung.
 function verfolgerFlieht(g, z) {
   var n = g.verfall;
   g.sperre = true; g.sturm = null; z.gefahren = []; z.pfeile = [];
   dialogStart(verfolgerFlucht(n, HELD), null, function () {
-    xpGeben(z, XP_VERFOLGER * n, g.x, g.y - 44); muenzenFallen(z, g.x, g.y, 10 * n);
+    sprechen(n >= 4 ? "pfand_lacht" : "ambros_flieh", { x: g.x, y: g.y, laut: 1.2 }); xpGeben(z, XP_VERFOLGER * n, g.x, g.y - 44); muenzenFallen(z, g.x, g.y, 10 * n);
     var i = z.gegner.indexOf(g);
     if (i >= 0) z.gegner.splice(i, 1);
     for (var k = 0; k < z.gegner.length; k++) if (z.gegner[k].keinXp) z.gegner[k].tot = true;
@@ -96,7 +106,7 @@ function bossVon(z) {
   return null;
 }
 function bossName(g) { return g.flucht ? ["", "Pfarrer Ambros Wendel", "Ambros Wendel", "Was von Ambros Wendel übrig ist", FINSTER][g.verfall] : (g.stufe === 1 ? "Pfarrer Ambros Wendel" : (g.stufe === 2 ? "Ambros Wendel" : FINSTER)); }
-function bossStart(z) { var b = bossVon(z); if (b) { b.aktiv = true; b.cd = 1.8; } }
+function bossStart(z) { var b = bossVon(z); if (b) { b.aktiv = true; b.cd = 1.8; bossSagt(b, "ambros_k1"); } }
 
 function gefahr(z, o) { o.t = o.dauer; o.flash = 0; z.gefahren.push(o); }
 
@@ -206,7 +216,7 @@ function bossAngriff(g, z, sp, d) {
     var frei = opts.filter(function (o) { return o !== g.letzter; });
     wahl = (frei.length ? frei : opts)[Math.floor(Math.random() * (frei.length ? frei.length : opts.length))];
   }
-  g.letzter = wahl; g.cd = BOSS_PAUSE_CD[g.stufe];
+  g.letzter = wahl; g.cd = BOSS_PAUSE_CD[g.stufe]; bossRedet(g);
   if (wahl === "segen") angriffSegen(g, z);
   else if (wahl === "schlag") angriffSchlag(g, z);
   else if (wahl === "ring") angriffRing(g, z);
@@ -225,7 +235,7 @@ function bossWandlung(g, z) {
   for (var i = 0; i < z.kerzen.length; i++) z.kerzen[i].stufe = g.stufe;
   g.verwandelT = 1;
   dialogStart(phaseSeiten(g.stufe), null, function () {
-    g.sperre = false; g.cd = 1.4; g.ruf = Math.min(g.ruf, 3);
+    g.sperre = false; g.cd = 1.4; g.ruf = Math.min(g.ruf, 3); bossSagt(g, g.stufe >= 3 ? "pfand_lacht" : "ambros_k3");
     if (g.stufe >= 3 && z.kerben > 0) { rufen(z, g.x, g.y, "wicht", Math.min(6, 2 * z.kerben), 60, 150); g.ruf = BOSS_RUF_CD; }   // offene Kerben: Zinswichte treiben sie ein
   });
 }
@@ -236,7 +246,7 @@ function bossSchritt(g, z, ebene, sp, d, dt) {
   if (g.verwandelT > 0) g.verwandelT -= dt;
   if (g.flucht) { if (g.leben <= g.mindest) { verfolgerFlieht(g, z); return; } }
   else if (g.stufe < 3 && g.leben <= g.mindest) { bossWandlung(g, z); return; }
-  g.ruf -= dt;
+  g.ruf -= dt; if (g.spruchT > 0) g.spruchT -= dt;
 
   if (g.sturm) {                                       // Ansturm: gerade Linie, ein Treffer
     var s = g.sturm;
@@ -249,7 +259,7 @@ function bossSchritt(g, z, ebene, sp, d, dt) {
   }
   if (g.pause > 0) { g.pause -= dt; return; }          // steht still, solange Ankuendigungen laufen
 
-  var halten = BOSS_ABSTAND[g.stufe], tempo = g.tempo + (g.stufe - 1) * 16;
+  var halten = BOSS_ABSTAND[g.stufe], tempo = g.tempo + (g.stufe - 1) * 13;
   var vx = Math.cos(g.blick), vy = Math.sin(g.blick);
   if (g.flucht) {                                      // Verfolger: um Ecken herum (wege.js), zurueckweichen ohne Wand
     if (d > halten + 25) gehZu(g, ebene, sp.x, sp.y, dt, tempo);
@@ -267,7 +277,7 @@ function bossPruefeEnde(z) {
   if (!z.ebene.kammer || z.ziel) return;
   var b = bossVon(z);
   if (!b || !b.tot) return;
-  z.ziel = true; z.gefahren = []; z.pfeile = [];
+  z.ziel = true; z.gefahren = []; z.pfeile = []; sprechen("pfand_tot", { x: b.x, y: b.y, laut: 1.2, still: true });
   for (var i = 0; i < z.gegner.length; i++) z.gegner[i].tot = true;   // Diener fallen mit ihm
   for (var k = 0; k < z.kerzen.length; k++) z.kerzen[k].stufe = 1;     // in den Glaesern wird es wieder hell
   dialogStart(kammerSieg(HELD), null, endeZeigen);

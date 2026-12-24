@@ -30,16 +30,18 @@ CANVAS.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 // ---- Konstanten zum Nachjustieren ---------------------------------------
 var KOMBO_REICHWEITE = 58;    // Schlagreichweite in Pixeln (ab Spielermitte)
 var KOMBO_BOGEN = 1.1;        // halber Oeffnungswinkel des Trefferbogens (rad)
-var KOMBO_SCHLAGDAUER = 0.12; // Schwung so lange sichtbar
-var KOMBO_PAUSE = 0.2;        // Abstand zwischen den Schlaegen
-var KOMBO_ENDE = 0.22;        // zusaetzliche Pause nach dem dritten Schlag
+var KOMBO_SCHLAGDAUER = 0.16; // Schwung so lange sichtbar
+var KOMBO_PAUSE = 0.42;       // Abstand zwischen den Schlaegen: ein Hieb hat Gewicht
+var KOMBO_ENDE = 0.36;        // zusaetzliche Pause nach dem dritten Schlag
+var KOMBO_BREMSE = 0.42;      // so viel vom Lauftempo bleibt, waehrend man zuschlaegt
+var HIEB_LAERM = 150;         // px: so weit hoert man einen Kampf (wache.js)
 var AXT_TEMPO = 430;          // Wurfaxt in Pixel pro Sekunde
 var AXT_FLUG = 0.6;           // Hinflug, dann Rueckkehr zum Werfer
 var AXT_ABKLING = 1.5;        // Wurfabklingzeit
-var DODGE_TEMPO = 430, DODGE_DAUER = 0.18;
+var DODGE_TEMPO = 390, DODGE_DAUER = 0.18;
 var DODGE_UNVERW = 0.2;       // Unverwundbarkeit nach dem Ausweichen
-var DODGE_ABKLING = 0.5, DODGE_KRAFT = 25;
-var AUSDAUER_REGEN = 20;      // Ausdauer pro Sekunde (nach kurzer Pause)
+var DODGE_ABKLING = 0.85, DODGE_KRAFT = 30;
+var AUSDAUER_REGEN = 16;      // Ausdauer pro Sekunde (nach kurzer Pause)
 var HITSTOP_MS = 40;          // Trefferpause: Simulation kurz einfrieren
 var SCHUETTEL_MS = 90;        // Bildwackeln nach einem Treffer
 // -------------------------------------------------------------------------
@@ -55,6 +57,10 @@ function kampfZuruecksetzen(sp) {
 function trefferFeedback(z) { z.hitstopMs = HITSTOP_MS; z.schuettelMs = SCHUETTEL_MS; }
 
 function popup(z, x, y, txt, farbe) {
+  for (var i = 0; String(txt).length > 5 && i < z.popups.length; i++) {  // denselben Satz nicht zweimal uebereinander
+    var p = z.popups[i];
+    if (p.txt === txt && Math.hypot(p.x - x, p.y - y) < 96) { p.x = x; p.y = y; p.t = 0.9; return; }
+  }
   z.popups.push({ x: x, y: y, txt: txt, farbe: farbe, t: 0.9 });
 }
 
@@ -90,7 +96,7 @@ function schlageZu(sp, z, nr) {
       g.kvy += Math.sin(w) * 300;
     }
   }
-  if (traf) trefferFeedback(z);
+  if (traf) { trefferFeedback(z); laerm(z, sp.x, sp.y, HIEB_LAERM); }
 }
 
 // Wurfaxt: Hinflug, dann Rueckkehr; trifft jeden Gegner auf dem Hinweg UND auf dem Rueckweg einmal.
@@ -109,7 +115,7 @@ function axtSchritt(z, sp, ebene, dt) {
     if (d < 14) { z.axt = null; return; }
   }
   a.x += vx * dt; a.y += vy * dt;
-  if (!begehbar(ebene, Math.floor(a.x / KACHEL), Math.floor(a.y / KACHEL)))
+  if (!blickFrei(ebene, Math.floor(a.x / KACHEL), Math.floor(a.y / KACHEL)))
     a.t = Math.max(a.t, AXT_FLUG);   // gegen Wand: sofort umkehren
   for (var i = 0; i < z.gegner.length; i++) {
     var g = z.gegner[i];
@@ -129,7 +135,7 @@ function pfeileSchritt(z, sp, ebene, dt) {
   for (var i = z.pfeile.length - 1; i >= 0; i--) {
     var p = z.pfeile[i];
     p.x += p.vx * dt; p.y += p.vy * dt;
-    if (!begehbar(ebene, Math.floor(p.x / KACHEL), Math.floor(p.y / KACHEL))) {
+    if (!blickFrei(ebene, Math.floor(p.x / KACHEL), Math.floor(p.y / KACHEL))) {
       z.pfeile.splice(i, 1);
       continue;
     }
@@ -150,7 +156,7 @@ function pfeileSchritt(z, sp, ebene, dt) {
       continue;
     }
     var dx = p.x - sp.x, dy = p.y - sp.y;
-    if (!p.passed && dx * dx + dy * dy < (sp.radius + 3) * (sp.radius + 3)) {
+    if (!p.passed && dx * dx + dy * dy < Math.pow(sp.radius + 3 + (p.r || 0), 2)) {
       // Ausweichen (unverwundbar) laesst den Pfeil durchfliegen — er trifft
       // danach nicht erneut.
       if (playerTreffer(sp, p.schaden, z)) z.pfeile.splice(i, 1);
@@ -251,6 +257,7 @@ function zeichneKampf(ctx, camX, camY, z) {
   for (var i = 0; i < z.pfeile.length; i++) {
     var p = z.pfeile[i];
     if (p.orb) orbZeichnen(ctx, p.x - camX, p.y - camY);
+    else if (ortGeschoss(ctx, p, camX, camY)) continue;   // Fass, Schreibfeder (ortebild.js)
     else if (p.blitz || p.blatt) {                     // Klassen-Geschosse (klassen.js)
       var w = Math.atan2(p.vy, p.vx), px = p.x - camX, py = p.y - camY;
       ctx.save(); ctx.translate(px, py); ctx.rotate(w);

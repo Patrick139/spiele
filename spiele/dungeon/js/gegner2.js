@@ -7,25 +7,27 @@
 // ---- Konstanten zum Nachjustieren -------------------------------------
 var SCHILD_BOGEN = 1.05;       // halber Winkel, in dem das Schild blockt (rad, ca. 60 Grad)
 var SCHILD_DREH = 1.5;         // wie schnell das Schild dem Spieler folgt (rad/s) -> Umlaufen lohnt sich
-var SCHILD_BRUCH = 1.8;        // s ungeschuetzt nach einem Schildbruch (3. Komboschlag, Wuchtschlag)
-var BRECHER_ANK = 0.9;         // s Telegraph vor dem Sturm
+var SCHILD_BRUCH = 2.4;        // s ungeschuetzt nach einem Schildbruch (3. Komboschlag, Wuchtschlag)
+var BRECHER_ANK = 1.05;        // s Telegraph vor dem Sturm
 var BRECHER_SPRUNG = 360;      // Sturmgeschwindigkeit (px/s)
 var BRECHER_STRECKE = 330;     // laengster Sturm (px)
 var BRECHER_BENOMMEN = 2.0;    // s benommen nach dem Wandtreffer (doppelter Schaden)
 var BRECHER_ABKLING = 2.4;     // s zwischen zwei Stuermen
-var BESCHW_RUF_ZEIT = 1.0;     // s Beschwoerung (Kreis am Boden)
-var BESCHW_ABKLING = 7.5;      // s zwischen zwei Rufen
-var BESCHW_MAX_DIENER = 4;     // gleichzeitig lebende Diener je Beschwoerer
-var NEUE_ARTEN = { schildtraeger: 1, brecher: 1, beschwoerer: 1, bock: 1, pechbock: 1, wicht: 1, buettel: 1 };   // die letzten vier: gegner3.js
+var BESCHW_RUF_ZEIT = 1.4;     // s Beschwoerung (Kreis am Boden)
+var BESCHW_ABKLING = 9;        // s zwischen zwei Rufen
+var BESCHW_MAX_DIENER = 3;     // gleichzeitig lebende Diener je Beschwoerer
+var NEUE_ARTEN = { schildtraeger: 1, brecher: 1, beschwoerer: 1, bock: 1, pechbock: 1, wicht: 1, buettel: 1, spiegelbild: 1, unhold: 1 };   // bock bis buettel: gegner3.js, spiegelbild: orte.js, unhold: unholde.js
 // -----------------------------------------------------------------------
 
 function winkelDiff(a, b) { var w = a - b; while (w > Math.PI) w -= TAU; while (w < -Math.PI) w += TAU; return w; }
 
 // Werte der neuen Arten (gegner.js gegnerBasis ruft; n = Ebene).
 function neueArtWerte(g, art, n) {
-  if (art === "schildtraeger") { g.radius = 12; g.leben = 4 + 2 * (n - 1); g.schaden = 1 + Math.ceil(n / 2); g.tempo = 54 + 6 * (n - 1); g.reich = 40; g.schildW = 0; g.schildDown = 0; }
-  else if (art === "brecher") { g.radius = 14; g.leben = 7 + 3 * (n - 1); g.schaden = 2 + n; g.tempo = 44 + 4 * (n - 1); g.reich = 46; g.sturmCd = 1.5; }
-  else if (art === "beschwoerer") { g.radius = 10; g.leben = 3 + (n - 1); g.schaden = 1; g.tempo = 62; g.rufT = 2.5 + Math.random() * 2; }
+  if (art === "schildtraeger") { g.radius = 12; g.leben = 4 + 2 * (n - 1); g.schaden = 1 + Math.ceil(n / 2); g.tempo = 43 + 4 * (n - 1); g.reich = 40; g.schildW = 0; g.schildDown = 0; }
+  else if (art === "brecher") { g.radius = 14; g.leben = 7 + 3 * (n - 1); g.schaden = 2 + n; g.tempo = 37 + 3 * (n - 1); g.reich = 46; g.sturmCd = 1.5; }
+  else if (art === "beschwoerer") { g.radius = 10; g.leben = 3 + (n - 1); g.schaden = 1; g.tempo = 48; g.rufT = 2.5 + Math.random() * 2; }
+  else if (art === "spiegelbild") { var hs = zustand.spieler; g.radius = 10; g.leben = Math.round(hs.lebenMax * 1.7 + 6); g.schaden = 2 + n * 0.5; g.tempo = hs.tempo * 0.86; }      // orte.js
+  else if (art === "unhold") { g.radius = 15; g.leben = 50; g.schaden = 4; g.tempo = 70; }                                                              // Werte: unholde.js
   else art3Werte(g, art, n);
 }
 
@@ -61,7 +63,7 @@ function schrittBrecher(g, z, ebene, sp, d, dt) {
   if (g.zustand === "jagd") {
     if (d > 2) gehZu(g, ebene, sp.x, sp.y, dt, g.tempo);
     var sicht = sichtbar(ebene, g.x, g.y, sp.x, sp.y);
-    if (d < g.reich + sp.radius && sicht) { g.zustand = "ank"; g.t = 0.6; g.nah = true; }                      // nah: normaler Schlag
+    if (g.vorn !== false && d < g.reich + sp.radius && sicht) { g.zustand = "ank"; g.t = 0.6; g.nah = true; }                      // nah: normaler Schlag
     else if (d > 90 && d < 320 && g.sturmCd <= 0 && breitSichtbar(ebene, g.x, g.y, sp.x, sp.y, 8)) {
       g.zustand = "ank"; g.t = BRECHER_ANK; g.nah = false; g.zielW = g.blick;
     }
@@ -135,13 +137,13 @@ function grundArt(nr) { return Math.random() < 0.35 + 0.1 * Math.min(2, nr - 1) 
 function mehrere(art, a, b) { var l = []; for (var n = zufall(a, b); n > 0; n--) l.push(art); return l; }
 function grundTrupp(nr, a, b) { var l = []; for (var n = zufall(a, b); n > 0; n--) l.push(grundArt(nr)); return l; }
 var TRUPPS = [
-  [[60, function (n) { return grundTrupp(n, 2, 4); }], [28, function (n) { return ["schildtraeger"].concat(grundTrupp(n, 1, 3)); }], [12, function () { return mehrere("spinne", 3, 4); }]],
-  [[26, function (n) { return grundTrupp(n, 3, 4); }], [24, function () { return mehrere("bock", 2, 2).concat(Math.random() < 0.4 ? ["pechbock"] : []); }], [18, function (n) { return ["brecher"].concat(grundTrupp(n, 1, 2)); }],
-   [16, function () { return ["schildtraeger", "skelett", "skelett"]; }], [10, function () { return mehrere("spinne", 4, 5); }], [6, function (n) { return ["pechbock"].concat(grundTrupp(n, 2, 2)); }]],
-  [[14, function (n) { return grundTrupp(n, 4, 5); }], [22, function () { return mehrere("wicht", 5, 7); }], [18, function (n) { return ["bock", "bock", "pechbock"].concat(grundTrupp(n, 0, 1)); }], [16, function (n) { return ["beschwoerer", "schildtraeger"].concat(grundTrupp(n, 2, 3)); }],
-   [16, function () { return ["brecher", "bock", "bock"]; }], [14, function () { return ["pechbock", "zombie", "zombie", "skelett", "skelett"]; }]],
-  [[8, function (n) { return grundTrupp(n, 5, 6); }], [20, function () { return mehrere("wicht", 6, 9); }], [20, function () { return mehrere("bock", 3, 3).concat(mehrere("pechbock", 1, 2)); }], [20, function () { return ["buettel"].concat(mehrere("wicht", 3, 4)); }],
-   [16, function () { return ["beschwoerer", "schildtraeger", "schildtraeger", "bock"]; }], [16, function () { return ["brecher", "brecher", "pechbock", "bock"]; }]]
+  [[46, function (n) { return grundTrupp(n, 1, 2); }], [24, function (n) { return ["schildtraeger"].concat(grundTrupp(n, 0, 1)); }], [14, function () { return mehrere("spinne", 2, 3); }], [16, function () { return []; }]],
+  [[24, function (n) { return grundTrupp(n, 2, 3); }], [20, function () { return mehrere("bock", 1, 2); }], [16, function () { return ["brecher"]; }], [14, function () { return ["schildtraeger", "skelett"]; }], [10, function () { return mehrere("spinne", 3, 3); }],
+   [8, function (n) { return ["pechbock"].concat(grundTrupp(n, 1, 1)); }], [8, function () { return []; }]],
+  [[14, function (n) { return grundTrupp(n, 3, 3); }], [20, function () { return mehrere("wicht", 4, 5); }], [16, function () { return ["bock", "pechbock"]; }], [15, function () { return ["beschwoerer", "schildtraeger"]; }], [15, function () { return ["brecher", "bock"]; }],
+   [12, function () { return ["pechbock", "zombie", "skelett"]; }], [8, function () { return []; }]],
+  [[8, function (n) { return grundTrupp(n, 3, 4); }], [18, function () { return mehrere("wicht", 5, 6); }], [18, function () { return ["bock", "bock", "pechbock"]; }], [18, function () { return ["buettel", "wicht", "wicht"]; }], [16, function () { return ["beschwoerer", "schildtraeger", "bock"]; }],
+   [14, function () { return ["brecher", "pechbock", "bock"]; }], [8, function () { return []; }]]
 ];
 function trupp(nr) {
   var l = TRUPPS[nr - 1], sum = 0, i; for (i = 0; i < l.length; i++) sum += l[i][0];
@@ -150,13 +152,15 @@ function trupp(nr) {
 }
 function raumBesatzung(raum, nr) {
   nr = Math.max(1, Math.min(4, nr));
-  if (raum.typ === "horde") {                                      // Lager: Masse, je Ebene eine andere
+  if (raum.typ === "horde") {                                      // der grosse Saal: viele, aber sie liegen, stehen und fressen, und nicht alle merken einen zugleich
     if (nr === 1) return grundTrupp(1, HORDE_MIN - 1, HORDE_MAX - 1).concat(["schildtraeger"]);
-    if (nr === 2) return Math.random() < 0.5 ? mehrere("bock", 3, 4).concat(["pechbock"], grundTrupp(2, 1, 2)) : grundTrupp(2, HORDE_MIN - 1, HORDE_MAX - 1).concat(["brecher"]);
-    if (nr === 3) return Math.random() < 0.5 ? mehrere("wicht", 9, 11).concat(["pechbock", "bock"]) : grundTrupp(3, 6, 7).concat(["beschwoerer", "bock"]);
-    return Math.random() < 0.5 ? mehrere("bock", 5, 6).concat(["pechbock", "pechbock"]) : mehrere("wicht", 8, 10).concat(["buettel", "pechbock"]);
+    if (nr === 2) return Math.random() < 0.5 ? mehrere("bock", 2, 2).concat(["pechbock"], grundTrupp(2, 1, 2)) : grundTrupp(2, HORDE_MIN - 1, HORDE_MAX - 1).concat(["brecher"]);
+    if (nr === 3) return Math.random() < 0.5 ? mehrere("wicht", 6, 7).concat(["pechbock"]) : grundTrupp(3, 4, 4).concat(["beschwoerer", "bock"]);
+    return Math.random() < 0.5 ? mehrere("bock", 3, 4).concat(["pechbock"]) : mehrere("wicht", 5, 6).concat(["buettel"]);
   }
-  if (raum.typ === "schatz") return [["schildtraeger", "skelett", grundArt(1)], ["brecher", "schildtraeger", grundArt(2), grundArt(2)], ["beschwoerer", "bock", "bock", "brecher"], ["buettel", "pechbock", "bock", "bock"]][nr - 1];
-  if (raum.typ === "schluessel") return [["schildtraeger", grundArt(1), grundArt(1)], [Math.random() < 0.5 ? "brecher" : "bock", "bock", grundArt(2)], ["beschwoerer", "schildtraeger", "bock", "bock"], ["buettel", "wicht", "wicht", "wicht", "wicht"]][nr - 1];     // das Erste wird Elite (gegner.js)
+  if (raum.typ === "zelle") return Math.random() < 0.5 ? [grundArt(nr)] : [];
+  if (raum.typ === "treppe") return [["zombie"], ["skelett", "zombie"], ["schildtraeger", "skelett"], ["buettel"]][nr - 1];
+  if (raum.typ === "schatz") return [["schildtraeger", "skelett"], ["brecher", "schildtraeger"], ["beschwoerer", "bock", "brecher"], ["buettel", "pechbock", "bock"]][nr - 1];
+  if (raum.typ === "schluessel") return [["schildtraeger", grundArt(1)], [Math.random() < 0.5 ? "brecher" : "bock", "bock"], ["beschwoerer", "schildtraeger", "bock"], ["buettel", "wicht", "wicht", "wicht"]][nr - 1];     // das Erste wird Elite (gegner.js)
   return trupp(nr);
 }

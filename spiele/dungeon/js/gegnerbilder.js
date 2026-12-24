@@ -91,20 +91,20 @@ function zeichneAnkNeu(ctx, camX, camY, g) {
   }
 }
 
-// ---- Tuer (karte.js TUER; hier statt in raeume.js, weil SPRITES erst nach raeume.js geladen wird): Rahmen in der Wandoeffnung, Tuerfluegel offen an die Wand geschwenkt ------------
+// ---- Tuer (karte.js TUER; hier statt in raeume.js, weil SPRITES erst nach raeume.js geladen wird): Rahmen in der Wandoeffnung; den Fluegel malt ortebild.js ------------
 SPRITES.tuer = {
   groesse: { b: KACHEL, h: KACHEL }, anker: { ax: 0, ay: 0 },
   zeichnen: function (ctx, sx, sy, info) {
-    var holz = "#4a3320", hell = "#6a4a2e", eisen = "#2a2a30", K = KACHEL;
+    var holz = "#4a3320", hell = "#6a4a2e", K = KACHEL;
     if (info.nordSued) {                                           // Wand verlaeuft O-W, Durchgang N-S
       rc(ctx, sx, sy + 10, K, 12, "rgba(0,0,0,0.22)"); rc(ctx, sx, sy + 10, K, 1, "rgba(255,255,255,0.12)");   // Schwelle
-      if (info.wandL) { rc(ctx, sx, sy + 4, 6, 24, holz); rc(ctx, sx, sy + 4, 6, 2, hell); rc(ctx, sx + 6, sy + 6, 3, 18, "#7a5232"); rc(ctx, sx + 6, sy + 12, 3, 2, eisen); }
-      if (info.wandR) { rc(ctx, sx + K - 6, sy + 4, 6, 24, holz); rc(ctx, sx + K - 6, sy + 4, 6, 2, hell); rc(ctx, sx + K - 9, sy + 6, 3, 18, "#7a5232"); rc(ctx, sx + K - 9, sy + 12, 3, 2, eisen); }
+      if (info.wandL) { rc(ctx, sx, sy + 4, 6, 24, holz); rc(ctx, sx, sy + 4, 6, 2, hell); }
+      if (info.wandR) { rc(ctx, sx + K - 6, sy + 4, 6, 24, holz); rc(ctx, sx + K - 6, sy + 4, 6, 2, hell); }
       rc(ctx, sx, sy + 3, K, 3, holz);                              // Sturz
     } else {                                                        // Wand verlaeuft N-S, Durchgang O-W
       rc(ctx, sx + 10, sy, 12, K, "rgba(0,0,0,0.22)"); rc(ctx, sx + 10, sy, 1, K, "rgba(255,255,255,0.12)");
-      if (info.wandO) { rc(ctx, sx + 4, sy, 24, 6, holz); rc(ctx, sx + 4, sy, 2, 6, hell); rc(ctx, sx + 6, sy + 6, 18, 3, "#7a5232"); rc(ctx, sx + 12, sy + 6, 2, 3, eisen); }
-      if (info.wandU) { rc(ctx, sx + 4, sy + K - 6, 24, 6, holz); rc(ctx, sx + 4, sy + K - 6, 2, 6, hell); rc(ctx, sx + 6, sy + K - 9, 18, 3, "#7a5232"); rc(ctx, sx + 12, sy + K - 9, 2, 3, eisen); }
+      if (info.wandO) { rc(ctx, sx + 4, sy, 24, 6, holz); rc(ctx, sx + 4, sy, 2, 6, hell); }
+      if (info.wandU) { rc(ctx, sx + 4, sy + K - 6, 24, 6, holz); rc(ctx, sx + 4, sy + K - 6, 2, 6, hell); }
       rc(ctx, sx + 3, sy, 3, K, holz);
     }
   }

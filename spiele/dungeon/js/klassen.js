@@ -19,43 +19,43 @@ var KLASSEN_BAUM = {
   krieger: {
     name: "Krieger", zweige: ["Klinge", "Eisenherz", "Kriegsschrei"], farben: ["#c8a860", "#9a8a6a", "#c86a4a"],
     skills: [
-      { id: "wuchtschlag", name: "Wuchtschlag", zweig: 0, tier: 0, max: 3, aktiv: true, kosten: 25, abkling: 2.0, text: "Ein schwerer Schlag, der weit zurückwirft und Schilde zerbricht. 3 Schaden, je Rang 1 mehr." },
-      { id: "wirbelklinge", name: "Wirbelklinge", zweig: 0, tier: 1, max: 3, aktiv: true, kosten: 30, abkling: 3.5, text: "Du drehst dich mit der Klinge im Kreis und triffst alle Gegner in Reichweite." },
-      { id: "letzterwille", name: "Letzter Wille", zweig: 0, tier: 2, max: 3, aktiv: false, text: "Solange du weniger als die Hälfte deines Lebens hast, schlägst du härter zu: 1 Schaden mehr je Rang." },
+      { id: "wuchtschlag", name: "Wuchtschlag", zweig: 0, tier: 0, max: 3, aktiv: true, kosten: 25, abkling: 2.0, text: "Ein schwerer Schlag. Er wirft weit zurück und zerbricht Schilde. 3 Schaden, je Rang 1 mehr." },
+      { id: "wirbelklinge", name: "Wirbelklinge", zweig: 0, tier: 1, max: 3, aktiv: true, kosten: 30, abkling: 3.5, text: "Du drehst dich einmal im Kreis und triffst alle ringsum." },
+      { id: "letzterwille", name: "Letzter Wille", zweig: 0, tier: 2, max: 3, aktiv: false, text: "Hast du weniger als die Hälfte deines Lebens, machst du 1 Schaden mehr je Rang." },
       { id: "panzerfell", name: "Panzerfell", zweig: 1, tier: 0, max: 3, aktiv: false, text: "2 Leben mehr je Rang." },
-      { id: "eisenhaut", name: "Eisenhaut", zweig: 1, tier: 1, max: 3, aktiv: false, text: "Jeder Treffer gegen dich richtet je Rang 1 Schaden weniger an. Ein Rest kommt immer durch." },
-      { id: "unaufhaltsam", name: "Unaufhaltsam", zweig: 1, tier: 2, max: 3, aktiv: false, text: "Je Rang läufst du 3 % schneller und hast 15 Ausdauer mehr." },
-      { id: "bruellen", name: "Brüllen", zweig: 2, tier: 0, max: 3, aktiv: true, kosten: 20, abkling: 6.0, text: "Ein Schrei, der alle Gegner ringsum erstarren lässt, mit jedem Rang länger." },
-      { id: "kriegsdorn", name: "Kriegsdorn", zweig: 2, tier: 1, max: 3, aktiv: false, text: "Wer dich schlägt, nimmt selbst Schaden: 1 je Rang." },
-      { id: "todesstoss", name: "Todesstoß", zweig: 2, tier: 2, max: 3, aktiv: true, kosten: 40, abkling: 8.0, text: "Ein einziger vernichtender Hieb gegen alle vor dir. 6 Schaden, je Rang 1 mehr." }
+      { id: "eisenhaut", name: "Eisenhaut", zweig: 1, tier: 1, max: 3, aktiv: false, text: "Jeder Treffer gegen dich macht je Rang 1 Schaden weniger, aber nie null." },
+      { id: "unaufhaltsam", name: "Unaufhaltsam", zweig: 1, tier: 2, max: 3, aktiv: false, text: "3 % schneller und 15 Ausdauer mehr je Rang." },
+      { id: "bruellen", name: "Brüllen", zweig: 2, tier: 0, max: 3, aktiv: true, kosten: 20, abkling: 6.0, text: "Du brüllst, und alle ringsum bleiben kurz stehen, je Rang länger." },
+      { id: "kriegsdorn", name: "Kriegsdorn", zweig: 2, tier: 1, max: 3, aktiv: false, text: "Wer dich trifft, bekommt 1 Schaden je Rang zurück." },
+      { id: "todesstoss", name: "Todesstoß", zweig: 2, tier: 2, max: 3, aktiv: true, kosten: 40, abkling: 8.0, text: "Ein schwerer Hieb gegen alle vor dir. 6 Schaden, je Rang 1 mehr." }
     ]
   },
   druide: {
     name: "Druide", zweige: ["Wurzeln", "Kräuter", "Gestalt"], farben: ["#6a8a4a", "#8ab06a", "#b08a4a"],
     skills: [
-      { id: "dornenwerk", name: "Dornenwerk", zweig: 0, tier: 0, max: 3, aktiv: false, text: "Wer dich schlägt, sticht sich an Dornen: 1 Schaden je Rang." },
-      { id: "wurzelklinge", name: "Wurzelklinge", zweig: 0, tier: 1, max: 3, aktiv: true, kosten: 22, abkling: 3.0, text: "Wurzeln brechen vor dir aus dem Boden und werfen die Gegner zurück. 2 Schaden, je Rang 1 mehr." },
+      { id: "dornenwerk", name: "Dornenwerk", zweig: 0, tier: 0, max: 3, aktiv: false, text: "Wer dich trifft, bekommt 1 Schaden je Rang zurück." },
+      { id: "wurzelklinge", name: "Wurzelklinge", zweig: 0, tier: 1, max: 3, aktiv: true, kosten: 22, abkling: 3.0, text: "Vor dir brechen Wurzeln aus dem Boden und werfen die Gegner zurück. 2 Schaden, je Rang 1 mehr." },
       { id: "eichenherz", name: "Eichenherz", zweig: 0, tier: 2, max: 3, aktiv: false, text: "2 Leben mehr je Rang." },
-      { id: "heilkraut", name: "Heilkraut", zweig: 1, tier: 0, max: 3, aktiv: true, kosten: 25, abkling: 5.0, text: "Ein Kraut aus deiner Tasche heilt 2 Leben, je Rang 1 mehr." },
-      { id: "blaetterwurf", name: "Blätterwurf", zweig: 1, tier: 1, max: 3, aktiv: true, kosten: 20, abkling: 1.5, text: "Drei Blätter mit scharfen Rändern fliegen nach vorn. Je Blatt 1 Schaden, mit den Rängen mehr." },
-      { id: "waldgeist", name: "Waldgeist", zweig: 1, tier: 2, max: 3, aktiv: false, text: "Je Rang läufst du 3 % schneller und hast 10 Ausdauer mehr." },
-      { id: "baerenschlag", name: "Bärengestalt", zweig: 2, tier: 0, max: 3, aktiv: true, kosten: 30, abkling: 14.0, text: "Du wirst für 8 Sekunden zum Bären, je Rang 1 Sekunde länger. Deine Hiebe richten 3 Schaden mehr an und reichen weiter, und dich trifft jeder Schlag schwächer. Zaubern können Bären nicht." },
-      { id: "mossfell", name: "Moosfell", zweig: 2, tier: 1, max: 3, aktiv: false, text: "Jeder Treffer gegen dich richtet je Rang 1 Schaden weniger an. Ein Rest kommt immer durch." },
-      { id: "wolfsprung", name: "Wolfsprung", zweig: 2, tier: 2, max: 3, aktiv: true, kosten: 20, abkling: 3.0, text: "Ein Satz zum Zielpunkt, je Rang weiter. Im Flug bist du unverwundbar und triffst alles auf dem Weg, und die Landung lässt die Gegner erstarren." }
+      { id: "heilkraut", name: "Heilkraut", zweig: 1, tier: 0, max: 3, aktiv: true, kosten: 25, abkling: 5.0, text: "Heilt 2 Leben, je Rang 1 mehr." },
+      { id: "blaetterwurf", name: "Blätterwurf", zweig: 1, tier: 1, max: 3, aktiv: true, kosten: 20, abkling: 1.5, text: "Drei scharfe Blätter fliegen nach vorn. 1 Schaden je Blatt, mit den Rängen mehr." },
+      { id: "waldgeist", name: "Waldgeist", zweig: 1, tier: 2, max: 3, aktiv: false, text: "3 % schneller und 10 Ausdauer mehr je Rang." },
+      { id: "baerenschlag", name: "Bärengestalt", zweig: 2, tier: 0, max: 3, aktiv: true, kosten: 30, abkling: 14.0, text: "Du wirst für 8 Sekunden zum Bären, je Rang 1 Sekunde länger. Du machst 3 Schaden mehr, triffst weiter und hältst mehr aus. Zaubern kannst du als Bär nicht." },
+      { id: "mossfell", name: "Moosfell", zweig: 2, tier: 1, max: 3, aktiv: false, text: "Jeder Treffer gegen dich macht je Rang 1 Schaden weniger, aber nie null." },
+      { id: "wolfsprung", name: "Wolfsprung", zweig: 2, tier: 2, max: 3, aktiv: true, kosten: 20, abkling: 3.0, text: "Ein Sprung zum Zielpunkt, je Rang weiter. Im Sprung trifft dich nichts. Wo du landest, bleiben die Gegner kurz stehen." }
     ]
   },
   zauberer: {
     name: "Zauberer", zweige: ["Arkan", "Licht", "Beschwörung"], farben: ["#8a7ab8", "#e8d080", "#6aa8b8"],
     skills: [
-      { id: "blitzstrahl", name: "Blitzstrahl", zweig: 0, tier: 0, max: 3, aktiv: true, kosten: 18, abkling: 0.8, text: "Ein Strahl bis zur nächsten Wand, der alles auf seiner Linie trifft. 2 Schaden, je Rang 1 mehr." },
-      { id: "arkanwell", name: "Arkanwelle", zweig: 0, tier: 1, max: 3, aktiv: true, kosten: 35, abkling: 4.0, text: "Eine Druckwelle nach vorn, die alles zurückwirft. 3 Schaden, je Rang 1 mehr." },
-      { id: "bannhueller", name: "Bannhülle", zweig: 0, tier: 2, max: 3, aktiv: false, text: "Jeder Treffer gegen dich richtet je Rang 1 Schaden weniger an. Ein Rest kommt immer durch." },
-      { id: "fackelschein", name: "Fackelschein", zweig: 1, tier: 0, max: 3, aktiv: false, text: "Dein Licht reicht mit jedem Rang weiter ins Dunkel." },
-      { id: "lambertsegen", name: "Lambertsegen", zweig: 1, tier: 1, max: 3, aktiv: true, kosten: 30, abkling: 6.0, text: "Ein Segenswort heilt 1 Leben, je Rang 1 mehr." },
+      { id: "blitzstrahl", name: "Blitzstrahl", zweig: 0, tier: 0, max: 3, aktiv: true, kosten: 18, abkling: 0.8, text: "Ein Strahl bis zur nächsten Wand. Er trifft alles auf dem Weg. 2 Schaden, je Rang 1 mehr." },
+      { id: "arkanwell", name: "Arkanwelle", zweig: 0, tier: 1, max: 3, aktiv: true, kosten: 35, abkling: 4.0, text: "Eine Welle nach vorn, die alles zurückwirft. 3 Schaden, je Rang 1 mehr." },
+      { id: "bannhueller", name: "Bannhülle", zweig: 0, tier: 2, max: 3, aktiv: false, text: "Jeder Treffer gegen dich macht je Rang 1 Schaden weniger, aber nie null." },
+      { id: "fackelschein", name: "Fackelschein", zweig: 1, tier: 0, max: 3, aktiv: false, text: "Du siehst im Dunkeln weiter, mit jedem Rang mehr." },
+      { id: "lambertsegen", name: "Lambertsegen", zweig: 1, tier: 1, max: 3, aktiv: true, kosten: 30, abkling: 6.0, text: "Heilt 1 Leben, je Rang 1 mehr." },
       { id: "geistkontakt", name: "Geistkontakt", zweig: 1, tier: 2, max: 3, aktiv: false, text: "15 Mana mehr je Rang." },
-      { id: "heiligenlicht", name: "Heiligenlicht", zweig: 2, tier: 0, max: 3, aktiv: true, kosten: 28, abkling: 5.0, text: "Ein Lichtkranz um dich: 2 Schaden je Rang an allem, was nahe ist. Die Getroffenen erstarren, nur Spinnen nicht." },
-      { id: "sperrkreis", name: "Sperrkreis", zweig: 2, tier: 1, max: 3, aktiv: true, kosten: 25, abkling: 3.5, text: "Ein Kreis aus Runen am Zielpunkt. Dreieinhalb Sekunden lang brennt er jeden, der darin steht, und drängt ihn hinaus." },
-      { id: "sturmkontakt", name: "Sturmruf", zweig: 2, tier: 2, max: 3, aktiv: true, kosten: 40, abkling: 7.0, text: "Du rufst den Sturm: Blitze treffen alle Gegner in Sicht und halten sie kurz auf. 4 Schaden, je Rang 1 mehr." }
+      { id: "heiligenlicht", name: "Heiligenlicht", zweig: 2, tier: 0, max: 3, aktiv: true, kosten: 28, abkling: 5.0, text: "Licht rings um dich. 2 Schaden je Rang an allem, was nah ist. Die Getroffenen bleiben kurz stehen, nur Spinnen nicht." },
+      { id: "sperrkreis", name: "Sperrkreis", zweig: 2, tier: 1, max: 3, aktiv: true, kosten: 25, abkling: 3.5, text: "Ein Kreis aus Runen am Zielpunkt. Er brennt dreieinhalb Sekunden lang und drängt jeden hinaus." },
+      { id: "sturmkontakt", name: "Sturmruf", zweig: 2, tier: 2, max: 3, aktiv: true, kosten: 40, abkling: 7.0, text: "Blitze treffen alle Gegner, die du siehst, und halten sie kurz auf. 4 Schaden, je Rang 1 mehr." }
     ]
   }
 };
@@ -181,17 +181,17 @@ function skillRechtsklick(sp, z) {
   if (!d || !d.aktiv || sp.skills.stufen[id] < 1) return false;
   if ((sp.skillCd[id] || 0) > 0) return true;
   if (baerAktiv(sp) && (id === "heilkraut" || id === "blaetterwurf")) {   // Baeren zaubern nicht
-    popup(z, sp.x, sp.y - 40, "Bären zaubern nicht", "#8a8fb8"); sp.skillCd[id] = 0.4; return true;
+    popup(z, sp.x, sp.y - 40, "Als Bär geht das nicht", "#8a8fb8"); sp.skillCd[id] = 0.4; return true;
   }
   // Kosten pruefen: Kampfschlaege kosten Ausdauer, Zauber/Heilung Mana
   var res = skillRes(d);
   if ((id === "heilkraut" || id === "lambertsegen") && sp.leben >= sp.lebenMax) {   // nichts zu heilen: nichts verbrauchen
-    popup(z, sp.x, sp.y - 40, "Dir fehlt gerade nichts", "#8a8fb8");
+    popup(z, sp.x, sp.y - 40, "Du bist nicht verletzt", "#8a8fb8");
     sp.skillCd[id] = 0.4;
     return true;
   }
   if (sp[res] < d.kosten) {
-    popup(z, sp.x, sp.y - 40, res === "mana" ? "Dein Mana reicht nicht" : "Du bist außer Atem", "#8a8fb8");
+    popup(z, sp.x, sp.y - 40, res === "mana" ? "Zu wenig Mana" : "Du bist außer Atem", "#8a8fb8");
     sp.skillCd[id] = 0.4;
     return true;
   }

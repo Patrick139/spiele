@@ -138,21 +138,21 @@ var SPRITES = {
       var wank = Math.sin(t * 4) * 1.4 * lauf, l = Math.sin(t * 6) * 2.2 * lauf;
       var ox = cx * 3, hoch = (g.zustand === "ank" || g.zustand === "stampf") ? -9 : 0;
       schatten(ctx, sx, sy, 13);
-      rc(ctx, sx - 6, sy - 11 + l * 0.4, 5, 11, "#2a3326"); rc(ctx, sx + 1, sy - 11 - l * 0.4, 5, 11, "#323d2c");
+      rc(ctx, sx - 6, sy - 11 + l * 0.4, 5, 11, "#26231f"); rc(ctx, sx + 1, sy - 11 - l * 0.4, 5, 11, "#2e2a25");
       poly(ctx, [sx - 9 + ox, sy - 12, sx + 9 + ox, sy - 12, sx + 7 + ox * 1.4, sy - 27 + wank, sx - 7 + ox * 1.4, sy - 27 + wank],
-           blink ? "#f2f2e6" : "#58704a");
+           blink ? "#f2f2e6" : "#5a5348");
       if (!blink) {
-        poly(ctx, [sx - 9 + ox, sy - 12, sx - 3 + ox, sy - 12, sx - 5 + ox, sy - 19, sx - 8 + ox, sy - 17], "#3a4a31");   // Fetzen
+        poly(ctx, [sx - 9 + ox, sy - 12, sx - 3 + ox, sy - 12, sx - 5 + ox, sy - 19, sx - 8 + ox, sy - 17], "#3b362f");   // Fetzen
         ell(ctx, sx + 3 + ox, sy - 19, 3, 2, "rgba(120,20,20,0.7)");                                                      // Wunde
       }
       for (var s = -1; s <= 1; s += 2) {                // Arme nach vorn, im Hieb erhoben
         var hx = sx + s * 8 + ox + cx * 13, hy = sy - 24 + cy * 8 + hoch;
-        lin(ctx, sx + s * 7 + ox, sy - 25 + wank, hx, hy, blink ? "#f2f2e6" : "#6a8656", 4);
-        kr(ctx, hx, hy, 2.4, "#8aa874");
+        lin(ctx, sx + s * 7 + ox, sy - 25 + wank, hx, hy, blink ? "#f2f2e6" : "#777064", 4);
+        kr(ctx, hx, hy, 2.4, "#959082");
       }
-      kr(ctx, sx + ox * 1.6, sy - 31 + wank, 6.5, blink ? "#ffffff" : "#8aa874");
+      kr(ctx, sx + ox * 1.6, sy - 31 + wank, 6.5, blink ? "#ffffff" : "#959082");
       rc(ctx, sx - 3 + ox * 1.6, sy - 28 + wank, 6, 3, "#1a1a12");                                                   // offener Kiefer
-      kr(ctx, sx - 2.6 + ox * 1.6, sy - 32.5 + wank, 1.5, "#e9ff7a"); kr(ctx, sx + 2.6 + ox * 1.6, sy - 32.5 + wank, 1.5, "#e9ff7a");
+      kr(ctx, sx - 2.6 + ox * 1.6, sy - 32.5 + wank, 1.5, "#ffcf7a"); kr(ctx, sx + 2.6 + ox * 1.6, sy - 32.5 + wank, 1.5, "#ffcf7a");
     }
   },
   skelett: {

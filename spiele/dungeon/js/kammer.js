@@ -1,38 +1,43 @@
-// kammer.js — Das Zimmer des Ambros im Archiv (Ebene 1) und der verschlossene Raum dahinter.
-// Was man dort findet, erzaehlt von Heuchelei, abgefangener Post und davon, was das Schweigen gekostet hat.
-// Was den Kindern geschehen ist, wird auch hier nicht beschrieben (Leitlinie im Kopf von geschichte.js).
+// kammer.js — Das Zimmer des Ambros im Archiv (Ebene 1), der verschlossene Raum dahinter und der Keller darunter.
+// Das Zimmer erzaehlt von Heuchelei und abgefangener Post, der hintere Raum davon, was das Schweigen gekostet hat, der Keller davon, was er
+// mit den Erwachsenen gemacht hat, die zu viel gefragt haben. Was den Kindern geschehen ist, wird nicht beschrieben (Leitlinie im Kopf von
+// geschichte.js). Nichts davon wird gestrichen oder abgeschwaecht, ohne vorher zu fragen.
 // Kein Modul; globale Funktionen. Setzt geschichte.js (S), held.js (HELDEN), sprites.js (Zeichenhilfen) voraus.
 
 function kammerTexte(h) {
   var person = HELDEN[h].person;
   return {
     sessel: [
-      S("", "Ein Sessel aus rotem Samt, weicher gepolstert als jedes Bett im Dorf. Daneben steht ein Kohlenbecken, und in der Ecke liegen wollene Decken gestapelt, gut ein Dutzend."),
-      S("", "Im zweiten Hungerwinter hat er von der Kanzel um Decken für die Armen gebeten. Auf der obersten erkennst du das Muster, das die alte Agnes webt.")
+      S("", "Ein Sessel aus rotem Samt, weicher als jedes Bett im Dorf. Daneben steht ein Kohlenbecken, und in der Ecke liegt ein Stapel Wolldecken."),
+      S("", "Im zweiten Hungerwinter hat er von der Kanzel um Decken für die Armen gebeten. Die oberste hat die alte Agnes gewebt. Du kennst ihr Muster.")
     ],
     tisch: [
-      S("", "Auf dem Tisch stehen ein Krug vom guten Roten und eine Schale mit Zuckerwerk. „Für die Braven“ steht in schöner Schrift auf dem Deckel. Der Staub ringsum ist alt, und das Zuckerwerk ist frisch.")
+      S("", "Ein Krug vom guten Roten und eine Schale mit Zuckerwerk. „Für die Braven“ steht auf dem Deckel. Der Staub ringsum ist alt. Das Zuckerwerk ist frisch.")
     ],
     schrank: [
-      S("", "Ein Schrank mit Glastüren, von innen verhängt. Der Schlüssel steckt. Er hat wohl nie damit gerechnet, dass hier einmal ein anderer hereinkommt."),
-      S("", "Auf dunklem Tuch liegen eine Haarschleife, ein Holzvogel, ein Schnitzmesser und ein Kamm, lauter Dinge, wie Kinder sie in den Taschen tragen. An jedem hängt ein Zettel, so wie ihn ein Pfandleiher schreibt: ein Name, ein Jahr, eine Nummer."),
-      S("", "Ganz hinten ist noch ein Haken frei, und der Zettel dazu hängt schon daran. „" + person + "“, steht darauf. Du reißt ihn ab und steckst ihn ein.")
+      S("", "Ein Schrank mit Glastüren, von innen verhängt. Der Schlüssel steckt. Er hat nicht damit gerechnet, dass hier jemand hereinkommt."),
+      S("", "Auf dunklem Tuch liegen eine Haarschleife, ein Holzvogel, ein Schnitzmesser und ein Kamm. Lauter Sachen, wie Kinder sie in der Tasche haben. An jeder hängt ein Zettel: ein Name, ein Jahr, eine Nummer."),
+      S("", "Ganz hinten ist ein Haken frei. Der Zettel dazu hängt schon da: „" + person + "“. Du reißt ihn ab und steckst ihn ein.")
     ],
     pult: [
-      S("Hausbuch", "Auf dem Pult liegt ein dickes Buch mit drei Spalten in seiner kleinen, ordentlichen Schrift: wer, wann, und was es gekostet hat."),
+      S("Hausbuch", "Ein dickes Buch, drei Spalten, seine kleine ordentliche Schrift: wer, wann, und was es gekostet hat."),
       S("Hausbuch", "„Hagen, Marthe: der Acker am Fluss.“\n„Schwester Ilse: kommt in die Küche.“\n„Der Bischof: sechs Fässer vom Roten.“\n„Brandt, der Schmied: glaubt seiner Schwester nicht. Kostet nichts.“"),
-      S("", "So geht es dreißig Jahre zurück, Seite um Seite. Bei den meisten Namen steht in der letzten Spalte dasselbe wie bei Brandt.")
+      S("", "So geht das dreißig Jahre zurück. Bei den meisten Namen steht hinten dasselbe wie bei Brandt.")
     ],
     werktisch: [
-      S("", "Auf einem sauberen Tuch liegen Siegelwachs, eine kleine Lampe und ein Messer, so dünn, dass man damit jeden Brief öffnen kann, ohne dass man es ihm hinterher ansieht. Daneben steht ein Korb mit Post für das Dorf. Der oberste Brief ist sieben Jahre alt."),
-      S("", "Unter dem Korb schaut ein Zettel in einer anderen Schrift hervor, grob und schief: „Wie weit geht ein guter Mann, wenn ihn keiner aufhält?“ Darunter steht in der seinen: „Ich weiß es noch nicht.“")
+      S("", "Siegelwachs, eine kleine Lampe und ein Messer, so dünn, dass man damit jeden Brief aufbekommt und keiner es merkt. Daneben steht ein Korb mit Post für das Dorf. Der oberste Brief ist sieben Jahre alt."),
+      S("", "Unter dem Korb liegt ein Zettel in einer groben, schiefen Schrift: „Wie weit geht ein guter Mann, wenn ihn keiner aufhält?“ Darunter steht in seiner: „Ich weiß es noch nicht.“")
     ],
     mantel: [
-      S("", "An einem Haken hängt ein grauer Mantel. Seiner kann es nicht sein, er wäre ihm viel zu lang. Du legst die Hand auf den Stoff, und er ist warm, als hätte ihn eben erst einer ausgezogen."),
+      S("", "Am Haken hängt ein grauer Mantel. Seiner kann es nicht sein, er wäre ihm viel zu lang. Du fasst ihn an. Er ist warm."),
       S("", "In der Tasche steckt ein Kärtchen: „Ich schaue wieder vorbei, wenn es so weit ist.“")
     ],
     wand: [
-      S("", "An der Wand hängt ein Kruzifix mit dem Gesicht zur Mauer. Jemand hat ein Tuch darübergebreitet und die Falten glatt gestrichen. Wer hier am Abend saß, wollte nicht, dass ihm dabei einer zusieht.")
+      S("", "Das Kruzifix hängt mit dem Gesicht zur Wand, und jemand hat ein Tuch darübergehängt. Wer hier am Abend gesessen ist, wollte keinen Zuschauer.")
+    ],
+    klappe: [
+      S("", "Mitten im Teppich ist eine Falte. Darunter ist eine Klappe im Boden, schwere Eiche, mit einem Eisenring. Der Riegel ist oben."),
+      S("", "Du ziehst ihn zurück und hebst sie an. Eine Leiter geht hinunter. Es riecht nach Seife und nach nassem Stein.")
     ]
   };
 }
@@ -40,11 +45,11 @@ function kammerTexte(h) {
 // Texte der Tuer im Zimmer: je nachdem, ob man Bertas Ersatzschluessel hat.
 function kammerTuerSeiten(z) {
   if (z.schluessel) return [
-    S("", "Der Ersatzschlüssel passt. Das Schloss dreht sich ohne jedes Geräusch, so gut ist es geölt. Dahinter ist es kalt, und es riecht nach Wachs und altem Papier.")
+    S("", "Der Ersatzschlüssel passt. Das Schloss geht ohne einen Laut auf, so gut ist es geölt. Dahinter ist es kalt und riecht nach Wachs.")
   ];
   return [
-    S("", "Eine schmale Tür mit Eisenbeschlag, besser gepflegt als alles andere in diesem Zimmer. Das Schloss ist neu, und auf der Schwelle liegt kein Staub."),
-    S("", "Du rüttelst daran, und sie rührt sich nicht. Den Schlüssel wird er bei sich tragen. Aber in jedem Haus gibt es jemanden, der einen zweiten hat.")
+    S("", "Eine schmale Tür mit Eisenbeschlag, besser gepflegt als alles andere hier. Das Schloss ist neu. Auf der Schwelle liegt kein Staub."),
+    S("", "Sie ist zu. Den Schlüssel trägt er sicher bei sich. Aber in jedem Haus gibt es jemanden, der einen zweiten hat.")
   ];
 }
 
@@ -53,23 +58,44 @@ function geheimTexte(h) {
   var person = HELDEN[h].person;
   return {
     briefe: [
-      S("", "Eine Truhe, bis an den Rand voll mit Briefen. Sie sind an den Bischof gerichtet, an den Rat in Aldrich, an eine Großmutter, an einen Bruder bei den Soldaten. Viele sind in einer Kinderschrift geschrieben, mit großen, sorgfältigen Buchstaben, und abgeschickt worden ist kein einziger."),
-      S("", "Du nimmst einen heraus und liest die erste Zeile. Dann legst du ihn zurück, ganz vorsichtig, so wie man etwas zurücklegt, das noch jemandem gehört.")
+      S("", "Eine Truhe voller Briefe. An den Bischof, an den Rat in Aldrich, an eine Großmutter, an einen Bruder bei den Soldaten. Viele sind in Kinderschrift, mit großen, sorgfältigen Buchstaben. Abgeschickt worden ist keiner."),
+      S("", "Du nimmst einen heraus und liest die erste Zeile. Dann legst du ihn wieder zurück.")
     ],
     spiegel: [
-      S("", "Ein hoher Spiegel, von einem Tuch verdeckt. Du ziehst es herunter und siehst das Zimmer, die Truhe und die Tür hinter dir. Dich selbst siehst du nicht gleich. Erst nach einem Atemzug stehst auch du im Glas, und neben dir steht noch einer, der einen grauen Mantel trägt und dir freundlich zunickt."),
-      S("", "Als du dich umdrehst, ist da niemand. Das Tuch hängst du trotzdem wieder über den Spiegel.")
+      S("", "Ein hoher Spiegel, mit einem Tuch verhängt. Du ziehst es weg. Du siehst das Zimmer, die Truhe und die Tür. Dich selbst siehst du erst nach einem Atemzug. Und neben dir steht einer im grauen Mantel und nickt dir zu."),
+      S("", "Du drehst dich um. Da ist keiner. Das Tuch hängst du wieder über den Spiegel.")
     ],
     schrank: [
-      S("", "Ein zweiter Schrank, größer als der vordere. Darin hängen Chorhemden, wie sie die Ministranten tragen, und an jedem steckt ein Zettel mit einem Namen und einem Jahr. Es sind einunddreißig Jahre und sehr viel mehr Namen."),
-      S("", "Der älteste Zettel ist schon ganz vergilbt. „Berta Amsel“, steht darauf. Du nimmst ihn ab."),
-      S("", "Das letzte Hemd in der Reihe ist neu, und sein Zettel ist noch leer. Es hätte genau die Größe von " + person + ".")
+      S("", "Noch ein Schrank, größer als der vordere. Darin hängen Chorhemden, wie sie die Ministranten tragen. An jedem steckt ein Zettel mit einem Namen und einem Jahr. Es sind einunddreißig Jahre und viel mehr Namen."),
+      S("", "Der älteste Zettel ist ganz vergilbt: „Berta Amsel“. Du nimmst ihn ab."),
+      S("", "Das letzte Hemd ist neu, und der Zettel daran ist noch leer. Es hätte genau die Größe von " + person + ".")
     ],
     kratzer: [
-      S("", "Neben dem Schrank hat jemand mit etwas Hartem Buchstaben in die Wand geritzt, schief und tief. MARGIT, steht da. Und darunter, viel kleiner: Ich hab es gesagt.")
+      S("", "Neben dem Schrank hat jemand Buchstaben in die Wand geritzt, schief und tief. MARGIT, steht da. Und darunter, viel kleiner: Ich hab es gesagt.")
     ],
     tuerzu: [
-      S("", "Die Tür, durch die du gekommen bist. Du hast es auf einmal eilig.")
+      S("", "Die Tür, durch die du gekommen bist. Auf einmal hast du es eilig.")
+    ]
+  };
+}
+
+// Der Keller unter dem Teppich: Hier hat er Leute gehabt, die geredet haben, den Boten, einen Fuhrmann, einen mit einem Ehering.
+// Alle drei sind Erwachsene, und das erkennt man an den Sachen, ohne dass es einer sagt.
+function kellerTexte() {
+  return {
+    riemen: [
+      S("", "An der Wand hängen Lederriemen, so breit wie ein Sattelgurt und frisch gefettet. In einer Schnalle steckt ein Ehering. Jemand hat ihn blank geputzt.")
+    ],
+    bank: [
+      S("", "Eine Bank aus Eiche. An beiden Enden sitzt eine Winde, wie an einem Brunnen. Am Kopfende hängt ein Zettel in seiner ordentlichen Schrift: „Der Bote. Hat beim Wein geredet.“"),
+      S("", "Am Fußende sind zwei Kreidestriche. Neben dem ersten steht „am Abend“, neben dem zweiten „am Morgen“. Dazwischen passt deine Hand.")
+    ],
+    wanne: [
+      S("", "Die Wanne ist bis zum Rand voll. Das Wasser ist schwarz und eiskalt. Davor stehen die Stiefel eines Fuhrmanns, ordentlich nebeneinander."),
+      S("", "Auf dem Schemel liegt das Gebetbuch vom Pfarrer, aufgeschlagen beim Miserere. Am Rand hat er angestrichen, wie weit er jedes Mal gekommen ist. Der letzte Strich steht hinter dem Amen.")
+    ],
+    loch: [
+      S("", "In der Decke ist ein Loch, so groß wie ein Daumen. Du hörst oben die Kohlen knistern. Da steht sein Sessel.")
     ]
   };
 }
@@ -79,104 +105,108 @@ function kammerSeiten(z, f) { return typeof f.text === "function" ? f.text(z) : 
 // Gesehenes merken (Grundlage der Konfrontation mit Ambros) und sichern.
 function kammerGesehen(z, f) {
   if (!z.beweise) z.beweise = {};
-  var key = (f.geheim ? "g_" : "") + (f.sorte === "tuerzu" ? "tuer" : f.sorte);
+  if (f.sorte === "leiter") return;
+  var key = (f.raum === "keller" ? "k_" : (f.geheim ? "g_" : "")) + (f.sorte === "tuerzu" ? "tuer" : f.sorte);
   z.beweise[key] = true;
   if (z.beweiseAlt) delete z.beweiseAlt[key];                  // in diesem Abstieg (erneut) gesehen: zaehlt wieder
   if (key === "g_schrank" && aufgabe("berta") !== "fertig") z.aufgaben.berta = "fund";      // Bertas Name haengt dort (dorfleute.js)
+  if (f.raum === "keller") { var k = z.ebene.geheim.keller; k.gesehen[f.sorte] = 1; if (Object.keys(k.gesehen).length >= 3 && !k.zu && !kennt("klappe")) { k.zu = 1; k.zuT = 1.2; } }
   spielSpeichern();
 }
+var KAMMER_HINWEIS = { sessel: "Den Sessel ansehen", tisch: "Den Tisch ansehen", schrank: "In den Schrank schauen", pult: "Im Hausbuch lesen", werktisch: "Den Arbeitstisch ansehen", mantel: "Den Mantel ansehen", wand: "Unter das Tuch schauen",
+  klappe: "Den Teppich zurückschlagen", briefe: "In die Truhe schauen", spiegel: "Den Spiegel aufdecken", kratzer: "Die Schrift lesen", riemen: "Die Riemen ansehen", bank: "Die Bank ansehen", wanne: "In die Wanne schauen", loch: "Das Loch in der Decke ansehen", leiter: "Hinaufsteigen" };
 function kammerHinweis(z, f) {
   if (f.sorte === "tuer") return z.schluessel ? "E  —  Die Tür aufschließen" : "E  —  Die Tür ansehen";
   if (f.sorte === "tuerzu") return "E  —  Zurück ins Zimmer";
-  return "E  —  " + { sessel: "Den Sessel ansehen", tisch: "Den Tisch ansehen", schrank: "In den Schrank schauen", pult: "Im Hausbuch lesen", werktisch: "Den Arbeitstisch ansehen", mantel: "Den Mantel ansehen", wand: "Unter das Tuch schauen", briefe: "In die Truhe schauen", spiegel: "Den Spiegel aufdecken", kratzer: "Die Schrift lesen" }[f.sorte];
+  if (f.sorte === "klappe" && z.beweise && z.beweise.klappe) return "E  —  In den Keller steigen";
+  return "E  —  " + KAMMER_HINWEIS[f.sorte];
 }
-// Wird nach dem Gespraech gerufen: Tuer auf = in den Geheimraum und zurueck.
+// Wird nach dem Gespraech gerufen: Tuer auf = in den Geheimraum und zurueck, Klappe = in den Keller.
 function kammerFertig(z, f) {
   var g = z.ebene.geheim;
   if (!g) return null;
-  if (f.sorte === "tuer" && z.schluessel) return function () { kammerWechsel(z, g.einX, g.einY); };
-  if (f.sorte === "tuerzu") return function () { kammerWechsel(z, g.ausX, g.ausY); };
+  if (f.sorte === "tuer" && z.schluessel && g.hinten) return function () { kammerWechsel(z, g.hinten.einX, g.hinten.einY); };
+  if (f.sorte === "tuerzu") return function () { kammerWechsel(z, g.hinten.ausX, g.hinten.ausY); };
+  if (f.sorte === "klappe" && g.keller) return function () { sfx("tuerauf"); kammerWechsel(z, g.keller.einX, g.keller.einY); };
+  if (f.sorte === "leiter") return function () { if (g.keller.zu === 2) return; kammerWechsel(z, g.keller.ausX, g.keller.ausY); };
   return null;
 }
 function kammerWechsel(z, x, y) {
   z.spieler.x = x; z.spieler.y = y; z.blendeT = 0.7; z.hitstopMs = 0;
 }
-
-// Ein freies, ringsum 1 Kachel Fels umgebenes Rechteck suchen (nicht an Raeume oder Gaenge angeschlossen).
-function geheimPlatz(ebene) {
-  var groessen = [[8, 7], [7, 7], [7, 6], [6, 6]], gi, x, y, xx, yy;
-  for (gi = 0; gi < groessen.length; gi++) {
-    var w = groessen[gi][0], h = groessen[gi][1], treffer = [];
-    for (y = 1; y + h + 1 < RASTER; y++) for (x = 1; x + w + 1 < RASTER; x++) {
-      var frei = true;
-      for (yy = y - 1; yy <= y + h && frei; yy++) for (xx = x - 1; xx <= x + w; xx++) if (ebene.feld[yy][xx] !== 0) { frei = false; break; }
-      if (frei) treffer.push({ x: x, y: y, w: w, h: h });
-    }
-    if (treffer.length) return treffer[zufall(0, treffer.length - 1)];
-  }
-  return null;
+// Die Leiter: Einmal ist die Klappe zu, wenn man hinaufwill. Er war da.
+function leiterSeiten(z) {
+  var k = z.ebene.geheim.keller;
+  if (k.zu === 1) { k.zu = 2; return [S("", "Die Klappe ist zu. Oben geht jemand langsam durch das Zimmer. Dann ist es still, direkt über dir.")]; }
+  if (k.zu === 2) { k.zu = 3; merken("klappe"); return [S("", "Der Riegel ist wieder offen. Oben ist keiner."), S("", "Neben der Klappe liegt ein Zettel in seiner ordentlichen Schrift: „Das nächste Mal klopf bitte an.“")]; }
+  return [S("", "Du steigst hinauf und legst die Klappe leise wieder zu.")];
 }
-function geheimErzeugen(ebene, h, tuerPos) {
-  var p = geheimPlatz(ebene);
-  if (!p) return [];
-  var ix0 = p.x + 1, iy0 = p.y + 1, nx = p.w - 2, ny = p.h - 2, xx, yy, liste = [];
-  for (yy = iy0; yy < iy0 + ny; yy++) for (xx = ix0; xx < ix0 + nx; xx++) ebene.feld[yy][xx] = 1;
-  var tx = GEHEIM_PLAETZE;
-  var texte = geheimTexte(h), i;
-  var tuerTile = { x: ix0 + Math.round(0.5 * (nx - 1)), y: iy0 + ny - 1 };
-  ebene.geheim = {
-    rahmen: { x0: (p.x - 1) * KACHEL, y0: (p.y - 1) * KACHEL, x1: (p.x + p.w + 1) * KACHEL, y1: (p.y + p.h + 1) * KACHEL },
-    einX: (tuerTile.x + 0.5) * KACHEL, einY: (tuerTile.y - 0.5) * KACHEL,
-    ausX: tuerPos.x, ausY: tuerPos.y + 18, innen: false
-  };
-  for (i = 0; i < tx.length; i++) {
-    var q = tx[i], gx = ix0 + Math.round(q[1] * (nx - 1)), gy = iy0 + Math.round(q[2] * (ny - 1));
-    liste.push({ x: (gx + 0.5) * KACHEL, y: (gy + 0.5) * KACHEL, art: "kammer", sorte: q[0], text: texte[q[0]], gelesen: false, geheim: true });
+// Laeuft mit (spiel.js): Schritte ueber einem, dann faellt der Riegel.
+function kellerSchritt(z, dt) {
+  var k = z.ebene.geheim && z.ebene.geheim.keller; if (!k || !(k.zuT > 0) || z.ebene.geheim.wo !== k) return;
+  var v = k.zuT; k.zuT -= dt; if (v > 1 && k.zuT <= 1) sfx("schritte"); if (k.zuT <= 0) { sfx("tuerzu"); popup(z, z.spieler.x, z.spieler.y - 46, "Über dir ist jemand", "#c9b8d8"); z.finsterT = 1.4; }
+}
+
+// Ein verborgener Raum (karte.js hat ihn schon ausgegraben und freigehalten): Gegenstaende hinein, Rahmen merken.
+function verborgenEinrichten(ebene, p, name, plaetze, texte, ein, aus) {
+  var ix0 = p.x + 1, iy0 = p.y + 1, nx = p.w - 2, ny = p.h - 2, liste = [], i;
+  var r = { name: name, rahmen: { x0: (p.x - 1) * KACHEL, y0: (p.y - 1) * KACHEL, x1: (p.x + p.w + 1) * KACHEL, y1: (p.y + p.h + 1) * KACHEL }, einX: (ix0 + Math.round(ein[0] * (nx - 1)) + 0.5) * KACHEL, einY: (iy0 + Math.round(ein[1] * (ny - 1)) + 0.5) * KACHEL, ausX: aus.x, ausY: aus.y + 22, gesehen: {} };
+  for (i = 0; i < plaetze.length; i++) {
+    var q = plaetze[i], gx = ix0 + Math.round(q[1] * (nx - 1)), gy = iy0 + Math.round(q[2] * (ny - 1));
+    liste.push({ x: (gx + 0.5) * KACHEL, y: (gy + 0.5) * KACHEL, art: "kammer", sorte: q[0], text: q[0] === "leiter" ? leiterSeiten : texte[q[0]], gelesen: false, geheim: true, raum: name });
   }
-  return liste;
+  if (!ebene.geheim) ebene.geheim = { raeume: [], innen: false, wo: null, rahmen: r.rahmen };
+  ebene.geheim.raeume.push(r); ebene.geheim[name] = r; return liste;
 }
 var GEHEIM_PLAETZE = [["spiegel", 0, 0], ["schrank", 1, 0], ["briefe", 0.5, 0.5], ["kratzer", 1, 0.75], ["tuerzu", 0.5, 1]];
+var KELLER_PLAETZE = [["riemen", 0, 0], ["bank", 0.33, 0.5], ["wanne", 1, 0], ["loch", 0.7, 0.5], ["leiter", 0.5, 1]];
 
-// Steht der Spieler im Geheimraum? Setzt ebene.geheim.innen (grafik.js und klang.js lesen es).
+// Steht der Spieler in einem der verborgenen Raeume? Setzt ebene.geheim.innen und .wo (grafik.js und klang.js lesen es).
 function imGeheim(ebene, sp) {
   var g = ebene && ebene.geheim;
   if (!g || !sp) return false;
-  var r = g.rahmen;
-  g.innen = sp.x > r.x0 && sp.x < r.x1 && sp.y > r.y0 && sp.y < r.y1;
+  g.wo = null;
+  for (var i = 0; i < g.raeume.length; i++) { var r = g.raeume[i].rahmen; if (sp.x > r.x0 && sp.x < r.x1 && sp.y > r.y0 && sp.y < r.y1) { g.wo = g.raeume[i]; g.rahmen = r; } }
+  g.innen = !!g.wo;
   return g.innen;
+}
+function kachelVerborgen(ebene, gx, gy) {                       // gehoert die Kachel (oder ihre Mauer) zu einem verborgenen Raum?
+  var l = ebene.geheim ? ebene.geheim.raeume : null; if (!l) return false;
+  for (var i = 0; i < l.length; i++) { var r = l[i].rahmen; if ((gx + 1) * KACHEL > r.x0 && gx * KACHEL < r.x1 && (gy + 1) * KACHEL > r.y0 && gy * KACHEL < r.y1) return true; }
+  return false;
 }
 
 // Platzbelegung in Bruchteilen der Rauminnenflaeche (x, y), je Gegenstand.
 var KAMMER_PLAETZE = [
-  ["tuer", 0.85, 0.55], ["sessel", 0.15, 0.25], ["tisch", 0.85, 0.25], ["schrank", 0.15, 0.85],
-  ["pult", 0.85, 0.85], ["werktisch", 0.5, 0.85], ["wand", 0.5, 0.2], ["mantel", 0.15, 0.55]
+  ["tuer", 0.85, 0.55], ["sessel", 0.15, 0.25], ["tisch", 0.85, 0.2], ["schrank", 0.15, 0.85],
+  ["pult", 0.85, 0.9], ["werktisch", 0.5, 0.95], ["wand", 0.5, 0], ["mantel", 0.1, 0.55], ["klappe", 0.45, 0.45]
 ];
 
-// Waehlt den groessten freien Raum und stellt die Dinge hinein. Gibt die Liste der Fundstuecke zurueck.
-function kammerErzeugen(ebene, freieRaeume, h) {
-  if (!freieRaeume.length) return [];
-  var raum = freieRaeume[0], i;
-  for (i = 1; i < freieRaeume.length; i++) if (freieRaeume[i].w * freieRaeume[i].h > raum.w * raum.h) raum = freieRaeume[i];
+// Stellt die Dinge in sein Zimmer (karte.js: Raum "gemach"). Gibt die Liste der Fundstuecke zurueck.
+function kammerErzeugen(ebene, h) {
+  var raum = ebene.raeume.filter(function (r) { return r.typ === "gemach"; })[0], i; if (!raum) return [];
   var ix0 = raum.x + 1, iy0 = raum.y + 1, nx = raum.w - 2, ny = raum.h - 2;
   var texte = kammerTexte(h), liste = [], belegt = {};
   liste.push({ x: (ix0 + nx / 2) * KACHEL, y: (iy0 + ny / 2) * KACHEL - 4000, art: "teppich", nx: nx, ny: ny, text: null, gelesen: true });
   for (i = 0; i < KAMMER_PLAETZE.length; i++) {
     var p = KAMMER_PLAETZE[i], tx = ix0 + Math.round(p[1] * (nx - 1)), ty = iy0 + Math.round(p[2] * (ny - 1));
-    var frei = false;                                                // Platz belegt? dann ein freies Nachbarfeld im Raum nehmen
-    for (var v = 0; v < 9 && !frei; v++) {
-      var ordnung = [4, 1, 3, 5, 7, 0, 2, 6, 8][v];
+    var frei = false;                                                // Platz belegt oder vor einer Tuer? dann ein freies Nachbarfeld im Raum nehmen
+    for (var v = 0; v < 18 && !frei; v++) {
+      var ordnung = [4, 1, 3, 5, 7, 0, 2, 6, 8][v % 9];
       var ax = tx + (ordnung % 3) - 1, ay = ty + Math.floor(ordnung / 3) - 1;
       if (ax < ix0 || ay < iy0 || ax >= ix0 + nx || ay >= iy0 + ny) continue;
-      if (!belegt[ax + "," + ay] && begehbar(ebene, ax, ay)) { tx = ax; ty = ay; frei = true; }
+      if (!belegt[ax + "," + ay] && begehbar(ebene, ax, ay) && (v >= 9 || !vorTuer(ebene, ax, ay))) { tx = ax; ty = ay; frei = true; }
     }
     if (!frei) continue;
     belegt[tx + "," + ty] = true;
     liste.push({ x: (tx + 0.5) * KACHEL, y: (ty + 0.5) * KACHEL, art: "kammer", sorte: p[0], gelesen: false,
                  text: p[0] === "tuer" ? kammerTuerSeiten : texte[p[0]] });
   }
-  var tuerFund = null;
-  for (i = 0; i < liste.length; i++) if (liste[i].sorte === "tuer") tuerFund = liste[i];
-  if (tuerFund) liste = liste.concat(geheimErzeugen(ebene, h, tuerFund));
+  function fund(s) { return liste.filter(function (f) { return f.sorte === s; })[0]; }
+  ebene.verborgen.forEach(function (r) {
+    if (r.typ === "geheim" && fund("tuer")) liste = liste.concat(verborgenEinrichten(ebene, r, "hinten", GEHEIM_PLAETZE, geheimTexte(h), [0.5, 0.75], fund("tuer")));
+    if (r.typ === "keller" && fund("klappe")) liste = liste.concat(verborgenEinrichten(ebene, r, "keller", KELLER_PLAETZE, kellerTexte(), [0.5, 0.75], fund("klappe")));
+  });
   zustand.imGemach = false;
   zustand.gemach = { x0: ix0 * KACHEL, y0: iy0 * KACHEL, x1: (ix0 + nx) * KACHEL, y1: (iy0 + ny) * KACHEL };   // Bereich fuer die Musik
   return liste;
@@ -273,6 +303,32 @@ function kammerZeichnen(ctx, f, camX, camY) {
       rc(ctx, sx - 13, sy - 32, 26, 30, "#2e2a28"); rc(ctx, sx - 13, sy - 32, 26, 1.6, "rgba(255,255,255,0.08)");
       ctx.save(); ctx.fillStyle = "rgba(205,195,172,0.8)"; ctx.textAlign = "center"; ctx.translate(sx, sy - 20); ctx.rotate(-0.07); ctx.font = "bold 7px Georgia, serif"; ctx.fillText("MARGIT", 0, 0); ctx.restore();
       for (var kq = 0; kq < 4; kq++) lin(ctx, sx - 8 + kq * 4.4, sy - 11 + kq % 2, sx - 5 + kq * 4.4, sy - 10.6 - kq % 2, "rgba(190,180,160,0.5)", 0.8);
+      break;
+    case "klappe":                                                   // Falte im Teppich, darunter Klappe mit Eisenring
+      poly(ctx, [sx - 14, sy - 9, sx + 14, sy - 9, sx + 16, sy + 5, sx - 16, sy + 5], "#2e2016"); for (var pl = 0; pl < 4; pl++) lin(ctx, sx - 13 + pl * 8.4, sy - 9, sx - 15 + pl * 9.6, sy + 5, "#1a110b", 1);
+      rc(ctx, sx - 14, sy - 4, 28, 2, "#4a4a52"); ctx.strokeStyle = "#8a8f9a"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(sx, sy + 0.5, 3, 0, TAU); ctx.stroke();
+      poly(ctx, [sx - 18, sy - 10, sx + 18, sy - 10, sx + 13, sy - 15, sx - 11, sy - 14], "#6e222b"); lin(ctx, sx - 17, sy - 10, sx + 17, sy - 10, "#a8873c", 1.2);
+      break;
+    case "riemen":                                                   // breite Riemen an der Wand, in einer Schnalle ein Ring
+      rc(ctx, sx - 14, sy - 35, 28, 2.4, "#4a3626");
+      for (var ri = 0; ri < 4; ri++) { rc(ctx, sx - 12 + ri * 6.6, sy - 33, 4, 20 + (ri % 2) * 5, ["#5a3420", "#4a2a1a", "#603a24", "#4e2e1c"][ri]); ctx.strokeStyle = "#a8acb6"; ctx.lineWidth = 1; ctx.strokeRect(sx - 12.8 + ri * 6.6, sy - 14 + (ri % 2) * 5, 5.6, 4); }
+      ctx.strokeStyle = "#ffd75a"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(sx + 3.2, sy - 12, 1.9, 0, TAU); ctx.stroke(); if (!g) glut(ctx, sx + 3.2, sy - 12, 10, "255,215,90", 0.5);
+      break;
+    case "bank":                                                     // Eichenbank, an beiden Enden eine Winde, Kreidestriche am Fussende
+      rc(ctx, sx - 17, sy - 13, 34, 5, "#6b4a2a"); rc(ctx, sx - 17, sy - 8, 34, 2, "#4a3220"); rc(ctx, sx - 14, sy - 6, 3, 7, "#3a2618"); rc(ctx, sx + 11, sy - 6, 3, 7, "#3a2618");
+      for (var wi = -1; wi <= 1; wi += 2) { kr(ctx, sx + wi * 18, sy - 12, 4, "#4a3220"); kr(ctx, sx + wi * 18, sy - 12, 1.6, "#8a8f9a"); lin(ctx, sx + wi * 18, sy - 12, sx + wi * 22, sy - 19, "#8a8f9a", 1.6); lin(ctx, sx + wi * 15, sy - 13, sx + wi * 7, sy - 14, "#b8a888", 1.2); }
+      rc(ctx, sx + 6, sy - 13, 1, 5, "#e8e8e8"); rc(ctx, sx + 9.6, sy - 13, 1, 5, "#e8e8e8"); rc(ctx, sx - 15, sy - 21, 6, 7, "#e2d4ac");
+      break;
+    case "wanne":                                                    // Zinnwanne, schwarzes Wasser; davor Stiefel, daneben Schemel mit Buch
+      ell(ctx, sx - 1, sy - 6, 16, 7, "#5e646e"); rc(ctx, sx - 17, sy - 15, 32, 9, "#6c727c"); ell(ctx, sx - 1, sy - 15, 16, 6, "#8a909a"); ell(ctx, sx - 1, sy - 15, 13.6, 4.6, "#0a0c10"); lin(ctx, sx - 8, sy - 16, sx - 1, sy - 17, "rgba(180,200,220,0.35)", 1);
+      for (var st = 0; st < 2; st++) { rc(ctx, sx - 6 + st * 6, sy - 3, 4, 7, "#3a261a"); rc(ctx, sx - 6 + st * 6, sy + 2, 6, 3, "#2c1c12"); }
+      rc(ctx, sx + 15, sy - 6, 9, 2.4, "#6b4a2a"); rc(ctx, sx + 16, sy - 4, 1.6, 6, "#4a3220"); rc(ctx, sx + 21, sy - 4, 1.6, 6, "#4a3220"); poly(ctx, [sx + 15, sy - 8, sx + 19.5, sy - 7, sx + 24, sy - 8, sx + 23.4, sy - 10.4, sx + 19.5, sy - 9.6, sx + 15.6, sy - 10.4], "#d8c9a0");
+      break;
+    case "loch":                                                     // Lichtstrahl durch ein Loch in der Decke
+      poly(ctx, [sx - 1, sy - 44, sx + 1, sy - 44, sx + 6, sy, sx - 6, sy], "rgba(255,190,110,0.22)"); ell(ctx, sx, sy, 6, 2.6, "rgba(255,190,110,0.4)"); kr(ctx, sx, sy - 44, 1.6, "#ffc27a");
+      break;
+    case "leiter":                                                   // Leiter hinauf zur Klappe
+      rc(ctx, sx - 7, sy - 42, 2.4, 42, "#6b4a2a"); rc(ctx, sx + 5, sy - 42, 2.4, 42, "#6b4a2a"); for (var sr = 0; sr < 7; sr++) rc(ctx, sx - 6, sy - 38 + sr * 6, 12, 2, "#8a6238");
       break;
     default:                                                         // wand: verhaengtes Kruzifix
       rc(ctx, sx - 12, sy - 34, 24, 32, "#3a3430"); rc(ctx, sx - 12, sy - 34, 24, 1.6, "rgba(255,255,255,0.1)");

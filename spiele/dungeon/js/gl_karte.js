@@ -63,7 +63,7 @@
   }
   function behang(n, gx, z) {                            // Wandteppich in der Sakristei (Ebene 3)
     n.rohr([gx + 0.16, 1.14, z + 0.07], [gx + 0.84, 1.14, z + 0.07], [[0, 0.02], [1, 0.02]], 6, { f: "#8a6a2c", g: 0.6 });
-    n.tuch(8, 6, (u, v) => [gx + 0.22 + u * 0.56, 1.14 - v * (0.86 + 0.14 * (1 - Math.abs(u * 2 - 1))), z + 0.05 + 0.018 * Math.sin(u * 14 + gx)], { f: "#7a1620", l: L.stoff });
+    n.tuch(8, 6, (u, v) => [gx + 0.78 - u * 0.56, 1.14 - v * (0.86 + 0.14 * (1 - Math.abs(u * 2 - 1))), z + 0.05 + 0.018 * Math.sin(u * 14 + gx)], { f: "#7a1620", l: L.stoff });
     const g = { f: "#c39a45", g: 0.55, e: 0.03 }; n.kasten(gx + 0.48, 0.55, z + 0.075, gx + 0.52, 0.98, z + 0.082, g, "h"); n.kasten(gx + 0.38, 0.8, z + 0.075, gx + 0.62, 0.84, z + 0.082, g, "h");
   }
   // Pfandgewoelbe (Ebene 4): Haken mit Ketten, an jeder ein Pfand mit Zettel
@@ -99,9 +99,9 @@
 
   // ---- Kerker-Ebene ----------------------------------------------------------------------------------
   function kerker(e, z) {
-    const st = EBENE[e.ebenenNr], n = new G3.Netz(), geh = new G3.Netz(), lichter = [], flammen = [], risse = [], gr = e.geheim ? e.geheim.rahmen : null, gem = z.gemach && e.ebenenNr === 1 ? z.gemach : null;
-    const frei = (x, y) => begehbar(e, x, y);
-    const imRahmen = (x, y) => gr && (x + 0.5) * K > gr.x0 && (x + 0.5) * K < gr.x1 && (y + 0.5) * K > gr.y0 && (y + 0.5) * K < gr.y1;
+    const st = EBENE[e.ebenenNr], n = new G3.Netz(), geh = new G3.Netz(), lichter = [], flammen = [], risse = [], gem = z.gemach && e.ebenenNr === 1 ? z.gemach : null;
+    const frei = (x, y) => keinFels(e, x, y);                                                     // Geometrie: Tueren und Moebel gehoeren zum Raum
+    const imRahmen = (x, y) => kachelVerborgen(e, x, y), regalAn = (x, y) => !!(e.regalFeld && e.regalFeld[y * RASTER + x]);
     const H = WANDH;
     for (let y = 0; y < RASTER; y++) for (let x = 0; x < RASTER; x++) {
       const k = e.feld[y][x], inn = imRahmen(x, y), q = inn ? geh : n;
@@ -109,13 +109,14 @@
         let nah = false; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (frei(x + i, y + j)) nah = true;
         if (!nah) continue;
         const niedrig = frei(x, y - 1) || frei(x - 1, y - 1) || frei(x + 1, y - 1), sued = frei(x, y + 1) || frei(x - 1, y + 1) && !frei(x - 1, y) || frei(x + 1, y + 1) && !frei(x + 1, y);
-        q.flaeche([x, H, y + 1], [x + 1, H, y + 1], [x + 1, H, y], [x, H, y], { l: L.fels, f: [96, 92, 96], k: niedrig && !sued ? 1 : 0 });
+        const rg = regalAn(x, y);
+        q.flaeche([x, H, y + 1], [x + 1, H, y + 1], [x + 1, H, y], [x, H, y], rg ? { l: L.holz, f: [120, 92, 70], k: 1 } : { l: L.fels, f: [96, 92, 96], k: niedrig && !sued ? 1 : 0 });
         continue;
       }
       const typ = raumTypAn(e, x, y), imGem = gem && (x + 0.5) * K > gem.x0 && (x + 0.5) * K < gem.x1 && (y + 0.5) * K > gem.y0 && (y + 0.5) * K < gem.y1;
       if (k === 2) treppe(n, x, y, st);
       else {                                              // Boden: leicht verschiedene Toene, damit keine Wiederholung auffaellt
-        const h = 0.86 + r(x, y, 1) * 0.28, la = typ === "kapelle" ? L.kapelle : (inn ? L.holz : st.boden), f = [Math.min(255, 235 * h), Math.min(255, 232 * h), Math.min(255, 228 * h)];
+        const h = 0.86 + r(x, y, 1) * 0.28, la = typ === "kapelle" ? L.kapelle : (typ === "geheim" ? L.holz : st.boden), f = [Math.min(255, 235 * h), Math.min(255, 232 * h), Math.min(255, 228 * h)];
         q.flaeche([x, 0, y + 1], [x + 1, 0, y + 1], [x + 1, 0, y], [x, 0, y], { l: la, f: f, g: typ === "kapelle" ? 0.35 : 0.12 });
         if (typ === "schatz" || imGem) {
           const l = frei(x - 1, y) && k !== TUER ? 0 : 0.14, rr = frei(x + 1, y) ? 0 : 0.14, o = frei(x, y - 1) ? 0 : 0.14, u = frei(x, y + 1) ? 0 : 0.14;
@@ -124,10 +125,11 @@
       }
       // Mauern um die Kachel
       if (k !== 2 || true) {
-        if (!frei(x, y - 1)) { wand(q, x, y, x + 1, y, 0, 1, H, st.wand, 0); schmuck(q, x, y, inn); }
-        if (!frei(x, y + 1)) wand(q, x + 1, y + 1, x, y + 1, 0, -1, H, st.wand, frei(x, y + 2) ? 0 : 1);
-        if (!frei(x - 1, y)) wand(q, x, y + 1, x, y, 1, 0, H, st.wand, 0);
-        if (!frei(x + 1, y)) wand(q, x + 1, y, x + 1, y + 1, -1, 0, H, st.wand, 0);
+        const wl = (a, b) => regalAn(a, b) ? L.holz : st.wand, nied = (a, b) => regalAn(a, b) ? 1 : 0;
+        if (!frei(x, y - 1)) { wand(q, x, y, x + 1, y, 0, 1, H, wl(x, y - 1), nied(x, y - 1)); schmuck(q, x, y, inn); }
+        if (!frei(x, y + 1)) wand(q, x + 1, y + 1, x, y + 1, 0, -1, H, wl(x, y + 1), regalAn(x, y + 1) || !frei(x, y + 2) ? 1 : 0);
+        if (!frei(x - 1, y)) wand(q, x, y + 1, x, y, 1, 0, H, wl(x - 1, y), nied(x - 1, y));
+        if (!frei(x + 1, y)) wand(q, x + 1, y, x + 1, y + 1, -1, 0, H, wl(x + 1, y), nied(x + 1, y));
         // Pfeiler an Mauerecken, die in den Raum ragen
         for (const [i, j] of [[-1, -1], [1, -1]]) if (frei(x + i, y) && frei(x, y + j) && !frei(x + i, y + j)) {
           const px = x + (i > 0 ? 1 : 0), pz = y; q.kasten(px - 0.09, 0, pz - 0.09, px + 0.09, H + 0.03, pz + 0.09, { l: L.fels, f: [235, 225, 215] }, "u"); q.kasten(px - 0.13, 0, pz - 0.13, px + 0.13, 0.2, pz + 0.13, { l: L.fels, f: [215, 205, 195] }, "u"); q.kasten(px - 0.13, H - 0.14, pz - 0.13, px + 0.13, H + 0.05, pz + 0.13, { l: L.fels, f: [205, 195, 185] });
@@ -138,23 +140,24 @@
     }
     function schmuck(q, x, y, inn) {
       if (inn) return;
+      if (regalAn(x, y - 1)) { regal(q, x, y, y, 1); return; }
       if (fackelAn(e, x, y - 1)) { const fz = y + 0.17; fackel(n, x + 0.5, 0.95, y + 0.14); const g = Math.floor(r(x, y, 77) * 4); lichter.push({ x: x + 0.5, y: 1.0, z: fz, r: 5.2, i: 1.15, g: g }); flammen.push({ x: x + 0.5, y: 0.97, z: fz, s: 0.2, g: g }); return; }
       const q2 = r(x, y - 1, 11); if (q2 < 0.62 || e.feld[y][x] === TUER) return;
       if (e.ebenenNr === 1) regal(q, x, y, y); else if (e.ebenenNr === 2) nische(q, x, y, y); else if (e.ebenenNr >= 4) pfaender(q, x, y, y); else if (q2 > 0.78) behang(q, x, y);
     }
     function tuer(n, x, y) {
-      const o = { l: L.holz, f: [165, 135, 110] }, ei = { f: "#35333a", g: 0.55 }, ns = frei(x, y - 1) && frei(x, y + 1), S = { l: L.fels, f: [225, 215, 205] };
+      const ns = frei(x, y - 1) && frei(x, y + 1), S = { l: L.fels, f: [225, 215, 205] };
       const fluegel = (vx, vz, w) => n.mit(q => { q.kasten(0, 0.02, -0.03, 0.82, 1.06, 0.03, o); for (const h of [0.22, 0.82]) q.kasten(0, h, -0.042, 0.74, h + 0.06, 0.042, ei); q.kugel(0.7, 0.55, 0.05, 0.035, 0.035, 0.02, { f: "#a8873c", g: 0.7 }, 6); }, m => { G3.M.schiebe(m, vx, 0, vz); G3.M.drehY(m, w); });
       if (ns) {
         const wl = !frei(x - 1, y), wr = !frei(x + 1, y);
         n.kasten(x, H - 0.2, y + 0.32, x + 1, H + 0.04, y + 0.68, S);
-        if (wl) { n.kasten(x, 0, y + 0.3, x + 0.14, H - 0.18, y + 0.7, S, "ul"); fluegel(x + 0.16, y + 0.62, -1.75); }
-        if (wr) { n.kasten(x + 0.86, 0, y + 0.3, x + 1, H - 0.18, y + 0.7, S, "ur"); fluegel(x + 0.84, y + 0.62, -1.4); }
+        if (wl) n.kasten(x, 0, y + 0.3, x + 0.14, H - 0.18, y + 0.7, S, "ul");                      // nur der Rahmen: Der Fluegel bewegt sich (gl_welt.js tueren)
+        if (wr) n.kasten(x + 0.86, 0, y + 0.3, x + 1, H - 0.18, y + 0.7, S, "ur");
       } else {
         const wo = !frei(x, y - 1), wu = !frei(x, y + 1);
         n.kasten(x + 0.32, H - 0.2, y, x + 0.68, H + 0.04, y + 1, S);
-        if (wo) { n.kasten(x + 0.3, 0, y, x + 0.7, H - 0.18, y + 0.14, S, "uh"); fluegel(x + 0.62, y + 0.17, -0.12); }
-        if (wu) { n.kasten(x + 0.3, 0, y + 0.86, x + 0.7, H - 0.18, y + 1, S, "uv"); fluegel(x + 0.62, y + 0.83, 0.12); }
+        if (wo) n.kasten(x + 0.3, 0, y, x + 0.7, H - 0.18, y + 0.14, S, "uh");
+        if (wu) n.kasten(x + 0.3, 0, y + 0.86, x + 0.7, H - 0.18, y + 1, S, "uv");
       }
     }
     function kleinkram(n, x, y, typ, imGem) {
@@ -181,7 +184,7 @@
     for (let i = 0; i < 6; i++) { git.kasten(t.x + 0.1 + i * 0.16 - 0.018, 0.03, t.y + 0.02, t.x + 0.1 + i * 0.16 + 0.018, 0.07, t.y + 0.98, ei); git.kasten(t.x + 0.02, 0.05, t.y + 0.1 + i * 0.16 - 0.014, t.x + 0.98, 0.08, t.y + 0.1 + i * 0.16 + 0.014, ei); }
     git.kasten(t.x + 0.4, 0.06, t.y + 0.4, t.x + 0.6, 0.15, t.y + 0.6, { f: "#a8873c", g: 0.7 }); git.kasten(t.x + 0.48, 0.15, t.y + 0.46, t.x + 0.52, 0.152, t.y + 0.54, { f: "#0c0806" });
     lichter.push({ x: t.x + 0.5, y: 0.3, z: t.y + 0.5, r: 3, i: 0.6, g: 0 });
-    return { stil: st, netz: n.fertig(), geheimNetz: geh.p.length ? geh.fertig() : null, gitter: git.fertig(), lichter: lichter, flammen: flammen, risse: risse, dicht: (x, y) => !frei(x, y), decke: true };
+    return { stil: st, netz: n.fertig(), geheimNetz: geh.p.length ? geh.fertig() : null, gitter: git.fertig(), moebel: G3.moebelNetz(e, lichter, flammen), moebelStand: e.moebelStand || 0, tuerStand: e.tuerStand || 0, lichter: lichter, flammen: flammen, risse: risse, dicht: (x, y) => !blickFrei(e, x, y), fest: (x, y) => !frei(x, y), decke: true };
   }
   function treppe(n, x, y, st) {
     const S = { l: L.fels, f: [235, 225, 215] }, st5 = 6;
@@ -410,24 +413,36 @@
     return max;
   }
   G3.strahl = strahl;
-  function lichtkarte(k) {
-    const d = new Float32Array(LB * LB * 4), v = k.versatz || 0, S = LB / RASTER, W = 180, p = new Float32Array(W);
-    for (const l of k.lichter) {
-      const lx = l.x + v, lz = l.z + v; for (let i = 0; i < W; i++) p[i] = strahl(k.dicht, lx, lz, (i + 0.5) / W * TAU, l.r);
-      const x0 = Math.max(0, Math.floor((lx - l.r) * S)), x1 = Math.min(LB - 1, Math.ceil((lx + l.r) * S)), z0 = Math.max(0, Math.floor((lz - l.r) * S)), z1 = Math.min(LB - 1, Math.ceil((lz + l.r) * S));
-      for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
-        const dx = (x + 0.5) / S - lx, dz = (z + 0.5) / S - lz, q = Math.hypot(dx, dz); if (q >= l.r) continue;
-        let a = Math.atan2(dz, dx) / TAU; if (a < 0) a += 1; const f = a * W - 0.5, i0 = (Math.floor(f) + W) % W, w = f - Math.floor(f), s = p[i0] * (1 - w) + p[(i0 + 1) % W] * w;
-        const sicht = Math.max(0, Math.min(1, (s - q + 0.35) / 0.35)); if (!sicht) continue;
-        const h = l.y, g = 1 - q / l.r, i = l.i * g * g * (0.35 + 0.65 * h / Math.hypot(q, h)) * 1.3 * sicht; d[(z * LB + x) * 4 + l.g] += i;
-      }
+  const STRAHLEN = 180;
+  function strahlen(k, l) { const v = k.versatz || 0, p = new Float32Array(STRAHLEN); for (let i = 0; i < STRAHLEN; i++) p[i] = strahl(k.dicht, l.x + v, l.z + v, (i + 0.5) / STRAHLEN * TAU, l.r); return p; }
+  function beitrag(d, k, l, p, vz) {                      // Licht l mit den Strahlen p in die Karte d legen (vz 1) oder wieder herausnehmen (-1)
+    const v = k.versatz || 0, S = LB / RASTER, W = STRAHLEN, lx = l.x + v, lz = l.z + v, x0 = Math.max(0, Math.floor((lx - l.r) * S)), x1 = Math.min(LB - 1, Math.ceil((lx + l.r) * S)), z0 = Math.max(0, Math.floor((lz - l.r) * S)), z1 = Math.min(LB - 1, Math.ceil((lz + l.r) * S));
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+      const dx = (x + 0.5) / S - lx, dz = (z + 0.5) / S - lz, q = Math.hypot(dx, dz); if (q >= l.r) continue;
+      let a = Math.atan2(dz, dx) / TAU; if (a < 0) a += 1; const f = a * W - 0.5, i0 = (Math.floor(f) + W) % W, w = f - Math.floor(f), s = p[i0] * (1 - w) + p[(i0 + 1) % W] * w;
+      const sicht = Math.max(0, Math.min(1, (s - q + 0.35) / 0.35)); if (!sicht) continue;
+      const h = l.y, g = 1 - q / l.r, i = l.i * g * g * (0.35 + 0.65 * h / Math.hypot(q, h)) * 1.3 * sicht; d[(z * LB + x) * 4 + l.g] += i * vz;
     }
-    const u = new Uint8Array(LB * LB * 4); for (let i = 0; i < u.length; i++) u[i] = Math.min(255, Math.sqrt(d[i] / 2) * 255);
+    return [x0, z0, x1, z1];
+  }
+  const lichtByte = w => Math.min(255, Math.sqrt(Math.max(0, w) / 2) * 255);
+  function lichtkarte(k) {
+    const d = k.lichtD = new Float32Array(LB * LB * 4); for (const l of k.lichter) { l.p = strahlen(k, l); beitrag(d, k, l, l.p, 1); }
+    const u = new Uint8Array(LB * LB * 4); for (let i = 0; i < u.length; i++) u[i] = lichtByte(d[i]);
     const gl = G3.gl; return G3.textur(LB, LB, { innen: gl.RGBA8, format: gl.RGBA, typ: gl.UNSIGNED_BYTE, daten: u });
   }
+  // Eine Tuer ist auf- oder zugegangen: nur die Lichter in ihrer Naehe neu rechnen
+  G3.lichtNeu = function (k, tueren) {
+    let r = null; for (const l of k.lichter) {
+      if (!tueren.some(t => Math.hypot(t.x + 0.5 - l.x, t.y + 0.5 - l.z) < l.r + 0.8)) continue; const p = strahlen(k, l); let anders = false; for (let i = 0; i < STRAHLEN; i++) if (Math.abs(p[i] - l.p[i]) > 0.02) { anders = true; break; } if (!anders) continue;
+      beitrag(k.lichtD, k, l, l.p, -1); const q = beitrag(k.lichtD, k, l, p, 1); l.p = p; r = r ? [Math.min(r[0], q[0]), Math.min(r[1], q[1]), Math.max(r[2], q[2]), Math.max(r[3], q[3])] : q;
+    }
+    if (!r) return; const b = r[2] - r[0] + 1, h = r[3] - r[1] + 1, u = new Uint8Array(b * h * 4); for (let z = 0; z < h; z++) for (let x = 0; x < b * 4; x++) u[z * b * 4 + x] = lichtByte(k.lichtD[((z + r[1]) * LB + r[0]) * 4 + x]);
+    const gl = G3.gl; gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, k.licht); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, r[0], r[1], b, h, gl.RGBA, gl.UNSIGNED_BYTE, u);
+  };
   // Verschattung in Mauernaehe: weichgezeichnete Karte der dichten Kacheln (4 Punkte je Kachel)
   function verschattung(k) {
-    const B = 200, a = new Float32Array(B * B), b = new Float32Array(B * B), v = k.versatz || 0; for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) a[y * B + x] = k.dicht(Math.floor((x + 0.5) / 4) - v, Math.floor((y + 0.5) / 4) - v) ? 1 : 0;
+    const B = 200, a = new Float32Array(B * B), b = new Float32Array(B * B), v = k.versatz || 0; for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) a[y * B + x] = (k.fest || k.dicht)(Math.floor((x + 0.5) / 4) - v, Math.floor((y + 0.5) / 4) - v) ? 1 : 0;
     for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) { let s = 0; for (let i = -2; i <= 2; i++) s += a[y * B + Math.max(0, Math.min(B - 1, x + i))]; b[y * B + x] = s / 5; }
     const u = new Uint8Array(B * B * 2); for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) { let s = 0; for (let i = -2; i <= 2; i++) s += b[Math.max(0, Math.min(B - 1, y + i)) * B + x]; u[(y * B + x) * 2] = s / 5 * 255; u[(y * B + x) * 2 + 1] = k.weg ? k.weg[y * B + x] : 0; }
     const gl = G3.gl; return G3.textur(B, B, { innen: gl.RG8, format: gl.RG, typ: gl.UNSIGNED_BYTE, daten: u });
@@ -437,5 +452,5 @@
     const k = art === "dorf" ? dorf(e) : (art === "buehne" ? buehne() : (e.kammer ? saal() : kerker(e, z)));
     k.art = art; k.ebene = e; k.licht = lichtkarte(k); k.schatten = verschattung(k); return k;
   };
-  G3.karteWeg = function (k) { if (!k) return; const gl = G3.gl; G3.weg(k.netz); G3.weg(k.geheimNetz); G3.weg(k.gitter); gl.deleteTexture(k.licht); gl.deleteTexture(k.schatten); };
+  G3.karteWeg = function (k) { if (!k) return; const gl = G3.gl; G3.weg(k.netz); G3.weg(k.geheimNetz); G3.weg(k.moebel); G3.weg(k.gitter); gl.deleteTexture(k.licht); gl.deleteTexture(k.schatten); };
 })();

@@ -8,6 +8,7 @@
 //   dorf      Gitarrenzupfen ueber a-Moll / G / F / E (andalusisch), Wind, leise Fl.
 //   ebene1-4  Drohnen, Wind, vereinzelte Glocken; tiefer und dissonanter mit jeder Ebene, im Pfandgewoelbe Ketten und Chor
 //   waechter  Trommeln und pulsierender Bass (der Boss-Zombie)
+//   unhold    die Einzelgaenger jeder Ebene: ein langsamer, schwerer Schritt, tiefe Reibung, kaum Melodie
 //   boss1-3   Trommeln, Chor, Bass; Stufe 2 mit Schlaegen, Stufe 3 mit Tritonus und hohem Geschrei
 //   kammer    leiser Chor ueber Drohne (vor dem Kampf), ende  Trost in Dur-Naehe, tod  fast Stille
 
@@ -15,7 +16,7 @@ var SZENEN = {};
 
 // Pegel je Szene (Bus-Verstaerkung), nach Messung (test_audio.py / musikRendern) abgeglichen:
 // Deutliche Kontrast-Staffel: ambient <= uebergang < kampf, Tod am leisesten, Bosse steigen.
-var SZENEN_PEGEL = { titel: 0.5, dorf: 2.6, ebene1: 0.3, ebene2: 0.3, ebene3: 0.3, ebene4: 0.32, waechter: 1.25,
+var SZENEN_PEGEL = { titel: 0.5, dorf: 2.6, ebene1: 0.3, ebene2: 0.3, ebene3: 0.3, ebene4: 0.32, waechter: 1.25, unhold: 1.05,
                      boss1: 1.1, boss2: 1.35, boss3: 1.75, kammer: 0.31, ende: 0.55, tod: 0.12, gemach: 0.36, gemach2: 0.34 };
 
 function zupfLauf(o, t, dauer, wurzel, terz, v, muster) {            // Arpeggio aus Grundton, Quinte, Oktave, Terz
@@ -106,6 +107,13 @@ SZENEN.waechter = { bpm: 96, takt: function (o, t, i, d, z) {
   kick(o, t, 52, 0.36); kick(o, t + 2 * b, 52, 0.3); kick(o, t + 3 * b, 70, 0.2, 0.3);
   for (var k = 0; k < 8; k++) bass(o, t + k * d / 8, 33 + (i % 2 && k === 7 ? 1 : 0), d / 8 * 0.7, 0.2, 280, 0.01);
   if (i % 4 === 0) pad(o, t, 57, d * 2, 0.06, 900);
+} };
+SZENEN.unhold = { bpm: 66, takt: function (o, t, i, d, z) {                                   // langsam wie jemand, der sich nicht beeilen muss
+  var b = d / 4;
+  kick(o, t, 44, 0.5, 0.5); kick(o, t + b * 0.36, 40, 0.3, 0.4); kick(o, t + 2 * b, 44, 0.42, 0.5); if (i % 2) kick(o, t + 3.5 * b, 38, 0.3, 0.5);
+  bass(o, t, 28, d + 0.4, 0.26, 170, 0.4); bass(o, t, 29 + (i % 4 === 3 ? 1 : 0), d + 0.4, 0.13, 150, 0.8);          // kleine Sekunde: reibt sich
+  if (i % 2 === 0) pad(o, t + b, 63 - (i % 4), d * 1.6, 0.035, 900);
+  if (i % 4 === 2) chor(o, t, 52, d * 1.5, 0.045); if (z() < 0.4) glocke(o, t + b * 3, 58, 2.6, 0.045);
 } };
 SZENEN.boss1 = kampfBauen(108, 1, 33);
 SZENEN.boss2 = kampfBauen(120, 2, 33);

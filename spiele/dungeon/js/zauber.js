@@ -5,16 +5,20 @@
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
 var MANA_MAX = 100;          // Standard-Mana (Helden setzen eigene Werte, held.js)
-var MANA_REGEN = 5;          // Mana pro Sekunde
-var NOVA_KOSTEN = 50;        // Mana pro Wurf der Nova
-var NOVA_RADIUS = 240;       // Reichweite der Welle (px)
-var NOVA_TEMPO = 420;        // so schnell breitet sich der Ring aus (px/s)
-var NOVA_ABKLING = 1.0;      // Sperrzeit nach einem Wurf (s)
-var NOVA_BOSS_SCHADEN = 6;   // Ambros ueberlebt die Nova (seine Stufen laufen ueber Leben)
-var NOVA_GROSSE = 0.5;       // Buettel und besondere Gegner verlieren diesen Anteil ihres Lebens, alles andere faellt
-var WAECHTER_LEBEN = 10;     // Archivwaechter (Boss-Zombie); Testphase: bewusst mild
-var WAECHTER_SCHADEN = 1;    // pro Hieb und pro Stampfen
-var WAECHTER_TEMPO = 44;     // Zombie normal: 52
+var MANA_REGEN = 2.6;        // Mana pro Sekunde
+// Die Nova raeumt nichts ab. Sie verschafft einem Luft, wenn man umringt ist: Alles fliegt zurueck und taumelt kurz.
+// Dafuer hoert man sie weit.
+var NOVA_KOSTEN = 45;        // Mana pro Wurf der Nova
+var NOVA_RADIUS = 150;       // Reichweite der Welle (px)
+var NOVA_TEMPO = 380;        // so schnell breitet sich der Ring aus (px/s)
+var NOVA_ABKLING = 9;        // Sperrzeit nach einem Wurf (s)
+var NOVA_SCHADEN = 1;        // an allem, was sie trifft, dazu 0,5 je Ebene unter der ersten
+var NOVA_STOSS = 430, NOVA_STOSS_SCHWER = 170;   // Wucht; Buettel, Brecher und besondere Gegner bewegt sie kaum
+var NOVA_TAUMEL = 0.9;       // s, die sie danach brauchen
+var NOVA_LAERM = 420;        // px: so weit wacht alles auf
+var WAECHTER_LEBEN = 28;     // Archivwaechter (Boss-Zombie)
+var WAECHTER_SCHADEN = 3;    // pro Hieb und pro Stampfen
+var WAECHTER_TEMPO = 36;     // Zombie normal: 41
 var WAECHTER_REICH = 54;     // Hiebreichweite (Zombie normal: 44)
 var WAECHTER_ANK = 1.0;      // Vorwarnung Hieb in s (Zombie normal: 0,5)
 var WAECHTER_STAMPF_CD = 7;  // Abstand der Stampfer in s
@@ -31,7 +35,7 @@ function erzeugeWaechter(ebene) {
     var g = gegnerBasis((gx + 0.5) * KACHEL, (gy + 0.5) * KACHEL, "zombie", 1);
     g.boss = true; g.leben = g.lebenMax = WAECHTER_LEBEN; g.radius = 15;   // passt durch die zwei Kacheln breiten Gaenge (Wegfindung laeuft ueber Kachelmitten: 16 px Wandabstand)
     g.schaden = WAECHTER_SCHADEN;
-    g.tempo = WAECHTER_TEMPO; g.reich = WAECHTER_REICH; g.ankZeit = WAECHTER_ANK; g.stampfCd = WAECHTER_STAMPF_CD;
+    g.tempo = WAECHTER_TEMPO; g.reich = WAECHTER_REICH; g.ankZeit = WAECHTER_ANK; g.stampfCd = WAECHTER_STAMPF_CD; g.haltung = "steht";
     return g;
   }
   return null;
@@ -98,20 +102,20 @@ function zauberRechtsklick(sp, z) {
   if (!(z.zauber.nova && z.zauber.gewaehlt === "nova")) return false;
   if (sp.novaCd > 0) return true;
   if (sp.mana < NOVA_KOSTEN) {
-    popup(z, sp.x, sp.y - 40, "Dein Mana reicht nicht", "#8a8fb8");
+    popup(z, sp.x, sp.y - 40, "Zu wenig Mana", "#8a8fb8");
     sp.novaCd = 0.4;
     return true;
   }
   sp.mana -= NOVA_KOSTEN; sp.novaCd = NOVA_ABKLING;
   z.nova = { x: sp.x, y: sp.y - 8, r: 0, getroffen: {} };
-  z.schuettelMs = 160;
+  z.schuettelMs = 160; laerm(z, sp.x, sp.y, NOVA_LAERM);
   return true;
 }
 
-// Mana laden, Ring wachsen lassen: alles, was der Ring erreicht (und sieht), stirbt.
+// Mana laden, Ring wachsen lassen: Was der Ring erreicht (und sieht), fliegt zurueck.
 function novaSchritt(z, sp, ebene, dt) {
   if (sp.novaCd > 0) sp.novaCd -= dt;
-  if (sp.mana < sp.manaMax) sp.mana = Math.min(sp.manaMax, sp.mana + (MANA_REGEN + (sp.itemManaReg || 0)) * dt);
+  if (sp.mana < sp.manaMax) sp.mana = Math.min(sp.manaMax, sp.mana + (MANA_REGEN + (sp.held.manaReg || 0) + (sp.itemManaReg || 0)) * dt);
   var n = z.nova;
   if (!n) return;
   n.r += NOVA_TEMPO * dt;
@@ -123,7 +127,12 @@ function novaSchritt(z, sp, ebene, dt) {
     if (d - g.radius > n.r || d > NOVA_RADIUS + g.radius) continue;
     if (!sichtbar(ebene, n.x, n.y, g.x, g.y)) continue;          // Fels haelt die Welle auf
     n.getroffen[g.id] = true;
-    schadenGegner(g, g.art === "ambros" ? NOVA_BOSS_SCHADEN : (g.elite || g.art === "buettel" ? Math.ceil(g.lebenMax * NOVA_GROSSE) : g.leben), z, { durch: true });   // Zauber geht am Schild vorbei
+    schadenGegner(g, NOVA_SCHADEN + 0.5 * (z.ebenenNr - 1), z, { durch: true });   // Zauber geht am Schild vorbei
+    if (g.art !== "ambros" && !g.tot && d > 1) {
+      var schwer = g.elite || g.boss || g.art === "buettel" || g.art === "brecher" || g.art === "unhold", wucht = schwer ? NOVA_STOSS_SCHWER : NOVA_STOSS;
+      g.kvx += dx / d * wucht; g.kvy += dy / d * wucht;
+      if (g.art !== "unhold") { g.gebRem = Math.max(g.gebRem || 0, schwer ? NOVA_TAUMEL * 0.5 : NOVA_TAUMEL); if (g.zustand === "ank") g.zustand = "jagd"; }
+    }
     traf = true;
   }
   for (i = z.pfeile.length - 1; i >= 0; i--) {                   // Pfeile und Lichtkugeln verglühen

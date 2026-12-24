@@ -45,6 +45,71 @@ var EFFEKTE = {
   tod: function (o, t) { kick(o, t, 40, 0.8, 1.2); glocke(o, t + 0.1, 45, 8, 0.15); glocke(o, t + 0.15, 51, 8, 0.1); }
 };
 
+// ---- Geraeusche im Gewoelbe: Tueren, was dahinter ist, was die Gegner von sich geben ---------------------------------------
+function holz(o, t, f, v, d) { kick(o, t, f, v, d || 0.16); geraeusch(o, t, 0.07, v * 0.7, f * 9, f * 4, 1.4); }
+function knarren(o, t, dauer, f0, f1, v) {                       // Holz auf Holz: viele kleine Rucke, die Tonhoehe wandert
+  var n = Math.floor(dauer * 34); for (var k = 0; k < n; k++) { var u = t + dauer * k / n + Math.random() * 0.012, f = f0 + (f1 - f0) * k / n; tierlaut(o, u, 0.03, f, f * 0.94, 0, v * (0.5 + Math.random() * 0.7), f * 5.5); }
+}
+function knurren(o, t, dauer, f0, f1, v, farbe, zitter) { tierlaut(o, t, dauer, f0, f1, zitter || 23, v, farbe || 420); geraeusch(o, t, dauer, v * 0.7, farbe || 420, (farbe || 420) * 0.6, 1.3, dauer * 0.25); }
+var GERAEUSCHE = {
+  tuerauf: function (o, t) { holz(o, t, 95, 0.3); knarren(o, t + 0.05, 0.75, 170, 300, 0.12); },
+  tuereisen: function (o, t) { geraeusch(o, t, 0.12, 0.4, 2600, 1400, 5); knarren(o, t + 0.1, 1.5, 70, 128, 0.2); kick(o, t + 1.5, 44, 0.5, 0.6); },
+  tuerzu: function (o, t) { knarren(o, t, 0.24, 260, 190, 0.07); holz(o, t + 0.27, 78, 0.6, 0.3); },
+  tuerbruch: function (o, t) { kick(o, t, 48, 0.9, 0.7); for (var k = 0; k < 7; k++) geraeusch(o, t + k * 0.05 * Math.random() * 2, 0.14, 0.4, 900 + Math.random() * 1700, 300, 1.2); },
+  pochen: function (o, t) { [0, 0.21, 0.44].forEach(function (d) { holz(o, t + d, 72 + Math.random() * 10, 0.55, 0.22); }); },
+  klopfen: function (o, t) { [0, 0.42, 0.84].forEach(function (d) { holz(o, t + d, 120, 0.4, 0.12); }); },
+  kratzen: function (o, t) { for (var k = 0; k < 4; k++) geraeusch(o, t + k * 0.19 + Math.random() * 0.05, 0.13, 0.13, 3600, 2100, 5, 0.03); },
+  schlurfen: function (o, t) { [0, 0.75].forEach(function (d) { geraeusch(o, t + d, 0.42, 0.13, 900, 380, 1.1, 0.12); kick(o, t + d + 0.38, 62, 0.16, 0.12); }); knurren(o, t + 0.5, 0.8, 74, 60, 0.07, 340); },
+  knochen: function (o, t) { for (var k = 0; k < 6; k++) { var u = t + k * 0.11 + Math.random() * 0.07; geraeusch(o, u, 0.03, 0.16, 2300 + Math.random() * 1500, 1700, 7); kick(o, u, 320 + Math.random() * 160, 0.05, 0.04); } },
+  krabbeln: function (o, t) { for (var k = 0; k < 20; k++) geraeusch(o, t + k * 0.043 + Math.random() * 0.02, 0.016, 0.1, 5200, 3600, 6); },
+  schritte: function (o, t) { [0, 0.62, 1.24].forEach(function (d) { kick(o, t + d, 70, 0.26, 0.12); geraeusch(o, t + d, 0.05, 0.1, 3800, 2300, 6); }); },
+  schnaufen: function (o, t) { [0, 0.95].forEach(function (d) { geraeusch(o, t + d, 0.6, 0.2, 320, 640, 1.2, 0.3); }); knurren(o, t + 0.1, 1.2, 46, 40, 0.13, 240, 14); },
+  murmeln: function (o, t) { for (var k = 0; k < 9; k++) tierlaut(o, t + k * 0.17 + Math.random() * 0.05, 0.12, 96 + Math.random() * 14, 90, 0, 0.09, [520, 380, 700, 300][k % 4]); },
+  schnauben: function (o, t) { geraeusch(o, t, 0.3, 0.26, 700, 260, 1.4, 0.05); tierlaut(o, t + 0.36, 0.34, 172, 128, 19, 0.11, 760); },
+  schmatzen: function (o, t) { for (var k = 0; k < 5; k++) { var u = t + k * 0.23 + Math.random() * 0.08; geraeusch(o, u, 0.07, 0.24, 1300, 420, 2.2, 0.02); geraeusch(o, u + 0.09, 0.05, 0.14, 500, 1500, 3, 0.02); } },
+  schnarchen: function (o, t) { tierlaut(o, t, 1.1, 52, 44, 27, 0.18, 300); geraeusch(o, t + 1.5, 0.9, 0.08, 420, 700, 1.3, 0.4); },
+  steinbruch: function (o, t) { for (var k = 0; k < 8; k++) geraeusch(o, t + k * 0.07 * (0.6 + Math.random()), 0.12, 0.3, 700 + Math.random() * 900, 200, 1.1); kick(o, t + 0.1, 42, 0.6, 0.6); },
+  federn: function (o, t) { for (var k = 0; k < 13; k++) geraeusch(o, t + k * 0.12 + Math.random() * 0.06, 0.05 + Math.random() * 0.06, 0.07, 5200, 3400, 4, 0.015); },
+  beten: function (o, t) { [0, 0.02, 0.05].forEach(function (d, i) { for (var k = 0; k < 8; k++) tierlaut(o, t + d + k * 0.24, 0.2, [98, 82, 123][i], [97, 81, 121][i], 0, 0.05, [520, 340, 640, 420][k % 4]); }); },
+  summen: function (o, t) { [57, 60, 59, 55].forEach(function (m, k) { tierlaut(o, t + k * 0.62, 0.6, ton(m - 12), ton(m - 12) * 0.985, 5, 0.12, 300); }); },
+  schaufel: function (o, t) { geraeusch(o, t, 0.22, 0.34, 2400, 900, 1.6, 0.04); geraeusch(o, t + 0.75, 0.4, 0.22, 700, 260, 1, 0.05); },
+  orgel: function (o, t) { [[45, 57, 60, 64], [44, 56, 59, 65]].forEach(function (a, i) { a.forEach(function (m) { [1, 2, 3].forEach(function (h) { var c = o.ctx, u = t + i * 1.5, e = huelle(c, u, 0.08, 1.4, 0.05 / h, 0.25); osz(c, "triangle", ton(m) * h, u, u + 1.8).connect(e); ausgang(o, e, 0.8); }); }); }); },
+  glockeTief: function (o, t) { glocke(o, t, 40, 9, 0.42); glocke(o, t + 0.01, 47, 7, 0.16); kick(o, t, 40, 0.8, 1.4); },
+  fassroll: function (o, t) { for (var k = 0; k < 9; k++) kick(o, t + k * 0.075, 58 + (k % 2) * 12, 0.3, 0.1); geraeusch(o, t, 0.8, 0.2, 300, 200, 1); },
+  spiegel: function (o, t) { for (var k = 0; k < 14; k++) glocke(o, t + Math.random() * 0.5, 92 + Math.floor(Math.random() * 16), 0.5, 0.05); geraeusch(o, t, 0.2, 0.4, 5200, 3000, 1.5); },
+  tropfen: function (o, t) { var c = o.ctx, f = 900 + Math.random() * 500, s = osz(c, "sine", f, t, t + 0.12), e = huelle(c, t, 0.002, 0.004, 0.12, 0.1); s.frequency.exponentialRampToValueAtTime(f * 1.9, t + 0.08); s.connect(e); ausgang(o, e, 1); },
+  fernschlag: function (o, t) { kick(o, t, 36, 0.7, 1.1); geraeusch(o, t, 0.5, 0.1, 200, 90, 1); },
+  wind: function (o, t) { geraeusch(o, t, 3.4, 0.12, 240, 420, 3, 1.3); geraeusch(o, t + 0.8, 2.6, 0.06, 620, 380, 6, 1); },
+  herz: function (o, t) { kick(o, t, 46, 0.5, 0.2); kick(o, t + 0.2, 42, 0.34, 0.22); },
+  schritt: function (o, t) { kick(o, t, 84 + Math.random() * 12, 0.11, 0.07); geraeusch(o, t, 0.05, 0.05, 1500 + Math.random() * 700, 700, 1.4); },
+  ruf_zombie: function (o, t) { knurren(o, t, 0.95, 96, 66, 0.26, 460); }, ruf_skelett: function (o, t) { GERAEUSCHE.knochen(o, t); tierlaut(o, t + 0.1, 0.4, 250, 180, 31, 0.08, 1500); },
+  ruf_spinne: function (o, t) { geraeusch(o, t, 0.42, 0.26, 6200, 3000, 3, 0.03); }, ruf_schildtraeger: function (o, t) { geraeusch(o, t, 0.06, 0.3, 3000, 1500, 6); knurren(o, t + 0.1, 0.55, 118, 92, 0.2, 520); },
+  ruf_brecher: function (o, t) { knurren(o, t, 1.3, 64, 41, 0.4, 330, 17); }, ruf_beschwoerer: function (o, t) { [52, 58].forEach(function (m) { chor(o, t, m, 0.7, 0.1); }); },
+  ruf_bock: function (o, t) { tierlaut(o, t, 0.62, 205, 142, 16, 0.22, 850); }, ruf_pechbock: function (o, t) { tierlaut(o, t, 0.55, 176, 128, 14, 0.2, 760); }, ruf_wicht: function (o, t) { EFFEKTE.kichern(o, t); },
+  ruf_buettel: function (o, t) { EFFEKTE.kette(o, t); knurren(o, t + 0.1, 1.1, 58, 44, 0.32, 300, 13); }, ruf_spiegelbild: function (o, t) { geraeusch(o, t, 0.8, 0.2, 900, 2600, 3, 0.3); }
+};
+Object.keys(GERAEUSCHE).forEach(function (n) { EFFEKTE[n] = GERAEUSCHE[n]; });
+
+// Ausgang fuer etwas, das an einem Ort in der Welt klingt: leiser mit der Entfernung, von links oder rechts, dumpf, wenn Fels oder Tueren
+// dazwischen sind. null = zu weit weg.
+var HOERWEIT = 560;
+function ortAusgang(x, y, laut, dumpf, wort) {
+  var sp = zustand.spieler, c = AUDIO.g.ctx, dx = x - sp.x, dy = y - sp.y, d = Math.hypot(dx, dy); if (d > HOERWEIT) return null;
+  var wand = dumpf || (d > 30 && zustand.ebene.feld && !sichtbar(zustand.ebene, sp.x, sp.y, x, y)), v = (laut || 1) * Math.pow(1 - d / HOERWEIT, 1.4) * (wand ? 0.72 : 1), g = c.createGain(), n = c.createGain(), ende = g, p = null;
+  g.gain.value = v; n.gain.value = v * (wand && !wort ? 1.3 : 0.9);
+  if (c.createStereoPanner) { p = c.createStereoPanner(); var s = DREI_D ? dx * -Math.sin(sp.blick) + dy * Math.cos(sp.blick) : dx; p.pan.value = Math.max(-0.85, Math.min(0.85, s / 230)); g.connect(p); ende = p; }
+  if (wand) { var f = tiefpass(c, wort ? STIMME_TUER : 520, 0.6), f2 = tiefpass(c, wort ? STIMME_TUER * 0.8 : 700, 0.6); ende.connect(f); f.connect(AUDIO.g.sfx); n.connect(f2); f2.connect(AUDIO.g.hall); }
+  else { ende.connect(AUDIO.g.sfx); n.connect(AUDIO.g.hall); }
+  return { ctx: c, t: g, n: n, g: AUDIO.g };
+}
+function sfxOrt(name, x, y, laut) {
+  AUDIO.zaehler[name] = (AUDIO.zaehler[name] || 0) + 1;
+  if (!AUDIO.g || !AUDIO.an || !zustand.spieler || !EFFEKTE[name]) return;
+  try { var o = ortAusgang(x, y, laut); if (o) EFFEKTE[name](o, AUDIO.g.ctx.currentTime + 0.005); } catch (e) { AUDIO.fehler = (AUDIO.fehler || 0) + 1; AUDIO.letzterFehler = name + ": " + e.message; }
+}
+// Durch die Tuer, vor der man steht
+function sfxHinter(name) { var sp = zustand.spieler, t = tuerNah(zustand, sp); if (!t) return; AUDIO.zaehler[name] = (AUDIO.zaehler[name] || 0) + 1; if (!AUDIO.g || !AUDIO.an || !EFFEKTE[name]) return; try { var o = ortAusgang(tuerX(t), tuerY(t), 1, true); if (o) EFFEKTE[name](o, AUDIO.g.ctx.currentTime + 0.005); } catch (e) { AUDIO.fehler = (AUDIO.fehler || 0) + 1; AUDIO.letzterFehler = name + ": " + e.message; } }
+
 // Ein Laut aus einer Kehle: Saegezahn durch einen Bandpass, die Tonhoehe zittert (zitter = Schwingungen je s).
 function tierlaut(o, t, dauer, f0, f1, zitter, v, farbe) {
   var c = o.ctx, s = osz(c, "sawtooth", f0, t, t + dauer + 0.05), b = c.createBiquadFilter(), e = huelle(c, t, 0.02, dauer * 0.6, v, dauer * 0.4);
@@ -69,7 +134,9 @@ function szeneFuer(z) {
   var vb = bossVon(z);                                  // Verfolger (Ambros auf Ebene 1-3): Kampfmusik seiner Stufe
   if (vb && vb.flucht && vb.aktiv && !vb.tot) return "boss" + vb.stufe;
   var w = waechterVon(z);
-  if (w && !w.tot && w.zustand !== "idle") return "waechter";
+  if (w && !w.tot && !ahnungslos(w)) return "waechter";
+  var u = unholdVon(z);
+  if (u && !u.tot && u.gesagt && unholdWach(u)) return "unhold";
   if (z.ebene && z.ebene.geheim && imGeheim(z.ebene, z.spieler)) return "gemach2";   // Geheimraum hinter der Tuer
   if (imGemach(z)) return "gemach";                    // Privatkammer des Ambros: ruhig und fremd (kammer.js)
   return "ebene" + z.ebenenNr;

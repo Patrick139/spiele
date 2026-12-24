@@ -119,7 +119,8 @@ function kampfZuruecksetzenEbene(ebeneNr) {
   }
   zustand.banner = { titel: EBENEN_NAMEN[ebeneNr - 1][0], sub: EBENEN_NAMEN[ebeneNr - 1][1], t: 4.2, dauer: 4.2,
                      ziel: zustand.ebene.schloss && treppeGesperrt(zustand.ebene) ? "Das Gitter vor der Treppe ist zu. Irgendwo liegt der Schlüssel." : null };
-  zustand.blendeT = 0.7;
+  zustand.blendeT = 0.7; zustand.untertitel = null; zustand.tuerFallT = undefined;
+  stimmungNeu(zustand);                                  // Geraeusche, Stimmen (stimmung.js)
 }
 
 // Zwei Pfarrbuchseiten je Ebene, in verschiedenen Raeumen (weder Start noch Treppe).
@@ -128,7 +129,7 @@ function erzeugeFunde(ebene, ebeneNr) {
   for (var i = 0; i < ebene.raeume.length; i++) {
     var r = ebene.raeume[i], cx = r.cx, cy = r.cy;
     if ((cx === ebene.start.x && cy === ebene.start.y) || (Math.abs(cx - ebene.treppe.x) < 3 && Math.abs(cy - ebene.treppe.y) < 3)) continue;
-    if (begehbar(ebene, cx, cy) && (!r.typ || r.typ === "normal")) kandidaten.push(r);   // Sonderraeume (raeume.js) bleiben frei
+    if (begehbar(ebene, cx, cy) && (r.typ === "normal" || r.typ === "zelle" || r.typ === "horde")) kandidaten.push(r);   // Raeume mit eigener Rolle bleiben frei
   }
   var funde = [], seiten = FUNDE[ebeneNr - 1];
   for (var k = 0; k < seiten.length && kandidaten.length; k++) {
@@ -136,7 +137,8 @@ function erzeugeFunde(ebene, ebeneNr) {
     funde.push({ x: (raum.cx + 0.5) * KACHEL, y: (raum.cy + 0.5) * KACHEL, text: seiten[k], gelesen: false });
   }
   funde = funde.concat(raumFunde(ebene));                // Schluessel, Truhe, Altar (raeume.js)
-  if (ebeneNr === 1) funde = funde.concat(kammerErzeugen(ebene, kandidaten, HELD));   // seine Privatkammer (kammer.js)
+  if (ebeneNr === 1) funde = funde.concat(kammerErzeugen(ebene, HELD));               // sein Zimmer, der Raum dahinter, der Keller (kammer.js)
+  funde = funde.concat(ebene.ortFunde || []);                                         // was man in den besonderen Raeumen ansehen kann (orte.js)
   funde = funde.concat(aufgabenFunde(ebene, ebeneNr, funde));                         // was fuer Nebenaufgaben hier liegt (aufgaben.js)
   if (ebeneNr <= EBENEN_MAX) {                           // Ambros steht neben der Treppe (Begegnung oder, nach dem Angriff, Kampf)
     var t = ebene.treppe, cand = [[-1, 0], [1, 0], [0, -1], [0, 1]];
@@ -252,18 +254,22 @@ function dungeonSchritt() {
   var fund = null, fundAbstand = 40 * 40;                 // der naechste in Reichweite gewinnt
   for (var i = 0; i < z.funde.length; i++) {
     if (z.funde[i].art === "ambros" && z.funde[i].gelesen) continue;   // gesprochen: Treppe wieder frei
-    if (z.funde[i].art === "teppich") continue;                        // Schmuck, nicht ansprechbar
+    if (z.funde[i].art === "teppich" || (z.funde[i].geheim && !(z.ebene.geheim && z.ebene.geheim.innen))) continue;       // Schmuck, nicht ansprechbar
     if (z.funde[i].verbraucht) continue;                               // Schluessel genommen, Truhe offen, Altar benutzt (raeume.js)
     var dx = z.funde[i].x - sp.x, dy = z.funde[i].y - sp.y;
     if (dx * dx + dy * dy < fundAbstand) { fundAbstand = dx * dx + dy * dy; fund = z.funde[i]; }
   }
+  var tuer = fund && !(fund.gelesen && fund.art !== "kammer") ? null : tuerNah(z, sp); if (tuer && (tuerZu(tuer) || !fund)) fund = null; else tuer = null;      // Tueren (tueren.js)
   if (fund && (fund.art === "schluessel" || fund.art === "truhe" || fund.art === "altar")) z.hinweis = raumHinweis(z, fund);
-  else if (fund) z.hinweis = fund.art === "kammer" ? kammerHinweis(z, fund) : "E  —  " + (fund.art === "ambros" ? (fund.flucht ? "Ihm entgegentreten" : (fund.stufe >= 4 ? "Vor ihn hintreten" : "Hochwürden ansprechen")) :
+  else if (tuer) z.hinweis = tuerHinweis(z, tuer);
+  else if (fund) z.hinweis = fund.art === "ort" ? "E  —  " + fund.hinweis : fund.art === "kammer" ? kammerHinweis(z, fund) : "E  —  " + (fund.art === "ambros" ? (fund.flucht ? "Ihm entgegentreten" : (fund.stufe >= 4 ? "Vor ihn hintreten" : "Hochwürden ansprechen")) :
     (fund.art === "zauber" ? "Das Buch aufheben" : (fund.art === "aufgabe" ? AUFGABEN[fund.sorte].hinweis : "Im Pfarrbuch lesen")));
   else if (sp.aufTreppe && treppeGesperrt(z.ebene)) z.hinweis = "Das Gitter ist zu. In einem der Räume liegt der Schlüssel.";
   else if (sp.aufTreppe) z.hinweis = z.ebenenNr >= EBENEN_MAX ? "E  —  Hinunter in die Kammer" : "E  —  Hinab";
   else z.hinweis = "";
   if (FL.e) {
+    if (tuer) { tuerNutzen(z, tuer); return; }
+    if (fund && fund.art === "ort") { fund.tun(z, fund); return; }
     if (fund && (fund.art === "schluessel" || fund.art === "truhe" || fund.art === "altar")) { raumNutzen(z, fund); return; }
     if (fund && fund.art === "aufgabe") { dialogStart(aufgabenText(fund.sorte), null, null); return; }
     if (fund) {
@@ -290,6 +296,8 @@ function dungeonSchritt() {
   kampfSchritt(sp, z.ebene, z, SCHRITT);
   novaSchritt(z, sp, z.ebene, SCHRITT);
   gegnerSchritt(z, z.ebene, SCHRITT);
+  tuerenSchritt(z, SCHRITT); orteSchritt(z, SCHRITT); kellerSchritt(z, SCHRITT); stimmungSchritt(z, SCHRITT);      // tueren.js, orte.js, kammer.js, stimmung.js
+  if (z.untertitel && (z.untertitel.t -= SCHRITT) <= 0) z.untertitel = null;
   dingeSchritt(z, sp);                                   // Faesser und Kruege (dinge.js)
   beuteSchritt(z, sp);                                   // Gegenstaende aufheben (itemgrafik.js)
   muenzenSchritt(z, sp, SCHRITT);                        // Kreuzer einsammeln (haendler.js)

@@ -9,7 +9,7 @@
 // Bilder: gl_figuren.js / gl_welt.js (3D), gegnerbilder2.js (klassische Ansicht).
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
-var BOCK_ANK = 0.62;          // s geduckt vor dem Sprung
+var BOCK_ANK = 0.72;          // s geduckt vor dem Sprung
 var BOCK_FLUG = 0.42;         // s in der Luft
 var BOCK_R = 44;              // px: Einschlag des Sprungs
 var BOCK_ERHOLUNG = 0.8;      // s nach der Landung ohne Deckung
@@ -17,16 +17,16 @@ var BOCK_KREIS = 128;         // px: Abstand beim Umkreisen
 var PECH_ANK = 0.7, PECH_FLUG = 0.75, PECH_R = 40;
 var FEUER_ZEIT = 3.4, FEUER_TAKT = 0.65;      // wie lange es brennt, wie oft es brennt
 var WICHT_ANGST = 1.3;        // s Schreck, wenn neben ihm einer faellt (plus Zufall)
-var KETTE_ANK = 0.85, KETTE_LANG = 272, KETTE_TEMPO = 900, KETTE_ZUG = 390;
-var STAMPF_ANK = 0.62, STAMPF_R = 74;
+var KETTE_ANK = 0.95, KETTE_LANG = 256, KETTE_TEMPO = 820, KETTE_ZUG = 350;
+var STAMPF_ANK = 0.72, STAMPF_R = 74;
 // -----------------------------------------------------------------------
 
 // Werte je Art; n = Staerke der Ebene (gegner.js gegnerBasis rundet am Ende).
 function art3Werte(g, art, n) {
-  if (art === "bock") { g.radius = 12; g.leben = 3 + 2 * (n - 1); g.schaden = 1 + n * 0.7; g.tempo = 88 + 7 * (n - 1); g.reich = 44; g.sprungCd = 0.8 + Math.random() * 1.6; g.seite = Math.random() < 0.5 ? 1 : -1; }
-  else if (art === "pechbock") { g.radius = 12; g.leben = 2 + 1.6 * (n - 1); g.schaden = 1 + n * 0.5; g.tempo = 74 + 5 * (n - 1); g.wurfCd = 1 + Math.random(); }
-  else if (art === "wicht") { g.radius = 7; g.leben = Math.max(1, n); g.schaden = n >= 3 ? 2 : 1; g.tempo = 122 + 5 * (n - 1); g.angst = 0; }
-  else { g.radius = 15; g.leben = 8 + 4 * (n - 1); g.schaden = 1 + n * 0.6; g.tempo = 46 + 3 * (n - 1); g.reich = 62; g.ketteCd = 1.2; }    // buettel
+  if (art === "bock") { g.radius = 12; g.leben = 3 + 2 * (n - 1); g.schaden = 1 + n * 0.7; g.tempo = 70 + 5 * (n - 1); g.reich = 44; g.sprungCd = 0.8 + Math.random() * 1.6; g.seite = Math.random() < 0.5 ? 1 : -1; }
+  else if (art === "pechbock") { g.radius = 12; g.leben = 2 + 1.6 * (n - 1); g.schaden = 1 + n * 0.5; g.tempo = 57 + 4 * (n - 1); g.wurfCd = 1 + Math.random(); }
+  else if (art === "wicht") { g.radius = 7; g.leben = Math.max(1, n); g.schaden = n >= 3 ? 2 : 1; g.tempo = 98 + 4 * (n - 1); g.angst = 0; }
+  else { g.radius = 15; g.leben = 8 + 4 * (n - 1); g.schaden = 1 + n * 0.6; g.tempo = 41 + 2 * (n - 1); g.reich = 62; g.ketteCd = 1.2; }    // buettel
 }
 
 // ---- Bocksknecht ------------------------------------------------------------------------------------------
@@ -136,7 +136,7 @@ function schrittBuettel(g, z, ebene, sp, d, dt) {
     if (laengs > 0 && laengs < g.kl + 8 && quer < sp.radius + 9) {
       if (playerTreffer(sp, 1, z, g)) { g.zustand = "ziehen"; g.t = 0.9; g.kl = d; return; }
     }
-    if (g.kl >= KETTE_LANG || !begehbar(ebene, Math.floor(kx / KACHEL), Math.floor(ky / KACHEL))) {                                                    // daneben: Kette zurueckholen, ungeschuetzt
+    if (g.kl >= KETTE_LANG || !blickFrei(ebene, Math.floor(kx / KACHEL), Math.floor(ky / KACHEL))) {                                                    // daneben: Kette zurueckholen, ungeschuetzt
       g.zustand = "benommen"; g.t = 1.5; g.benommen = true; g.ketteCd = 3; sfx("kette"); popup(z, g.x, g.y - 46, "Daneben!", "#ffd75a");
     }
   } else if (g.zustand === "ziehen") {
@@ -149,4 +149,4 @@ function schrittBuettel(g, z, ebene, sp, d, dt) {
   else if (g.zustand === "benommen") { g.t -= dt; if (g.t <= 0) { g.benommen = false; g.zustand = "jagd"; } }
 }
 
-var SCHRITT3 = { bock: schrittBock, pechbock: schrittPechbock, wicht: schrittWicht, buettel: schrittBuettel };
+var SCHRITT3 = { bock: schrittBock, pechbock: schrittPechbock, wicht: schrittWicht, buettel: schrittBuettel, spiegelbild: function () { schrittSpiegelbild.apply(null, arguments); } };

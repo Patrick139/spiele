@@ -10,12 +10,12 @@
 // ebene = Gewoelbe, in dem das Fundstueck liegt; zeuge = wer danach redet; ep = Erfahrung bei Abgabe
 var AUFGABEN = {
   briefe:    { titel: "Die Briefe der Schwester", wer: "Brandt",   ebene: 1, zeuge: "brandt",   ep: 30, hinweis: "Das Bündel ansehen" },
-  tafel:     { titel: "Ein Name für ein Kreuz",   wer: "Agnes",    ebene: 2, zeuge: "agnes",    ep: 40, hinweis: "Das Brett umdrehen" },
+  tafel:     { titel: "Die Tafel vom Grab",       wer: "Agnes",    ebene: 2, zeuge: "agnes",    ep: 40, hinweis: "Das Brett umdrehen" },
   kater:     { titel: "Muckerl, Milch",           wer: "Tilda",    ebene: 2,                    ep: 25, hinweis: "Den Kater ansprechen" },
   licht:     { titel: "Licht für drei Altäre",    wer: "Ilse",               zeuge: "ilse",     ep: 50 },
-  kraxe:     { titel: "Das Siegel mit der Distel", wer: "Walburga", ebene: 3, zeuge: "walburga", ep: 50, hinweis: "Die Kraxe ansehen" },
-  acker:     { titel: "Was auf dem Blatt steht",  wer: "Marthe",   ebene: 3, zeuge: "marthe",   ep: 50, hinweis: "Die Lade öffnen" },
-  berta:     { titel: "Ob es ordentlich ist",     wer: "Berta",              zeuge: "berta",    ep: 50 },
+  kraxe:     { titel: "Walburgas Kraxe",         wer: "Walburga", ebene: 3, zeuge: "walburga", ep: 50, hinweis: "Die Kraxe ansehen" },
+  acker:     { titel: "Das Blatt über den Acker", wer: "Marthe",   ebene: 3, zeuge: "marthe",   ep: 50, hinweis: "Die Lade öffnen" },
+  berta:     { titel: "Die verschlossene Tür",    wer: "Berta",              zeuge: "berta",    ep: 50 },
   gegenholz: { titel: "Das Kerbholz von Hollenfurt", wer: "Walburga", ebene: 4,                 ep: 60, hinweis: "Das Kerbholz ansehen" }
 };
 var AUFGABEN_FOLGE = ["briefe", "tafel", "kater", "licht", "kraxe", "acker", "berta", "gegenholz"];
@@ -56,8 +56,8 @@ function aufgabeLohn(id) {
   if (id === "tafel") { lohnStueck(besonderesStueck("amulett", "amulett", "Rosenkranz der Agnes", "#a8643c", { leben: 2, manaReg: 1 })); text = "Du trägst jetzt den Rosenkranz der Agnes."; }
   else if (id === "kater") { lohnStueck(besonderesStueck("ring", "ring", "Tildas Lochstein", "#b8b0a0", { tempo: 4, licht: 30 })); text = "Du trägst jetzt Tildas Lochstein."; }
   else if (id === "briefe") { itemWirkungNeu(z.spieler); text = "Die Waffe ist geschärft, und die Winde läuft."; }
-  else if (id === "licht") text = "Ilses Licht begleitet dich.";
-  else if (id === "kraxe") text = "Sechs Flaschen am Gurt, und Walburga rechnet dir weniger.";
+  else if (id === "licht") text = "Du hast jetzt Ilses Licht.";
+  else if (id === "kraxe") text = "Sechs Flaschen am Gurt, und bei Walburga zahlst du weniger.";
   else if (id === "berta") text = "Bertas Schlüsselbund öffnet jedes Gitter.";
   else text = "Erledigt: " + AUFGABEN[id].titel;
   if (window.UI) UI.meldung(text);
@@ -89,7 +89,7 @@ function aufgabenFunde(ebene, nr, belegt) {
 // Freie Kachel in einem Raum, weit genug von anderen Fundstuecken, nicht im Zimmer des Pfarrers.
 function fundPlatz(ebene, belegt) {
   var g = zustand.gemach, raeume = ebene.raeume.filter(function (r) {
-    if (r.typ === "start" || r.typ === "treppe" || r.typ === "kapelle" || r.typ === "schluessel") return false;
+    if (["start", "treppe", "kapelle", "schluessel", "unhold", "ort", "gemach"].indexOf(r.typ) >= 0) return false;
     var cx = (r.cx + 0.5) * KACHEL, cy = (r.cy + 0.5) * KACHEL;
     return !(g && ebene.ebenenNr === 1 && cx > g.x0 && cx < g.x1 && cy > g.y0 && cy < g.y1);
   });
@@ -112,81 +112,81 @@ function fundNehmen(id, stand) {
 function fundWeg(id) { zustand.funde = zustand.funde.filter(function (f) { return !(f.art === "aufgabe" && f.sorte === id); }); }
 
 function aufgabenText(id) {
-  if (id === "briefe") return [mitTun(S("", "Unter einem Stapel alter Zinsregister liegt ein Bündel Briefe, mit einem Strick verschnürt. Sie sind an Brandt gerichtet, den Schmied in Hollenfurt, in einer großen, schiefen Schrift. Aufgemacht hat man sie alle. Hinuntergetragen hat man ihm keinen."), fundNehmen("briefe"))];
-  if (id === "tafel") return [mitTun(S("", "Zwischen Schienbeinen und Schädeln lehnt ein schmales Brett an der Wand, mit der Schrift nach hinten, wie ein Kind, das man in die Ecke gestellt hat. Du drehst es um und wischst den Staub weg. Margit Hagen, steht da, und im Eck sitzt ein Vogel."), fundNehmen("tafel"))];
-  if (id === "acker") return [mitTun(S("", "In einer Lade voller Taufscheine und Schenkungen liegt ein Blatt mit dem Siegel der Abtei. Es geht darin um einen Acker am Fluss. Unterschrieben hat Marthe Hagen mit drei Kreuzen, und daneben ist das Papier gewellt, als wäre es dort einmal nass geworden."), fundNehmen("acker"))];
+  if (id === "briefe") return [mitTun(S("", "Unter alten Rechnungen liegt ein Bündel Briefe, mit einem Strick zusammengebunden. Sie sind an Brandt, den Schmied. Die Schrift ist groß und schief. Alle sind aufgemacht worden. Gebracht hat sie ihm keiner."), fundNehmen("briefe"))];
+  if (id === "tafel") return [mitTun(S("", "Zwischen den Knochen lehnt ein schmales Brett, mit der Schrift zur Wand. Du drehst es um. Margit Hagen, steht da. Im Eck ist ein Vogel."), fundNehmen("tafel"))];
+  if (id === "acker") return [mitTun(S("", "In der Lade liegen Taufscheine und Schenkungen. Auf einem Blatt geht es um einen Acker am Fluss. Unterschrieben ist es mit drei Kreuzen. Daneben ist das Papier gewellt, als wäre es dort einmal nass geworden."), fundNehmen("acker"))];
   var s;
   if (id === "kater") {
-    s = S("", "Auf einem Stapel Schenkelknochen sitzt ein grauer Kater mit einem halben Ohr und putzt sich, als hätte man das Beinhaus für ihn gebaut.");
-    var weg = "Er springt herunter, so würdevoll es ihm bei seinem Umfang möglich ist, und an der Treppe dreht er sich noch einmal um, ob du ihm auch nachschaust. Dann ist er fort, hinauf, der Milch nach.";
+    s = S("", "Auf einem Haufen Knochen sitzt ein grauer Kater mit einem halben Ohr und putzt sich.");
+    var weg = "Dann springt er herunter und läuft zur Treppe. Dort dreht er sich noch einmal um. Und dann ist er weg, hinauf, zur Milch.";
     s.wahl = [
-      { text: "„Muckerl, Milch.“", antwort: [mitTun(S("", "Der Kater hält mit der Pfote vor dem Gesicht inne und sieht dich lange an. " + weg), fundNehmen("kater"))] },
+      { text: "„Muckerl, Milch.“", antwort: [mitTun(S("", "Der Kater hört auf, sich zu putzen, und schaut dich an. " + weg), fundNehmen("kater"))] },
       { text: "(Du hebst ihn am Bauch hoch.)", antwort: [
-        S("", "Er beißt dich in den Daumen. Danach ist die Stimmung verdorben, und er rührt sich nicht mehr vom Fleck, bis dir einfällt, was Tilda gesagt hat."),
-        mitTun(S("", "„Muckerl, Milch“, sagst du schließlich. " + weg), fundNehmen("kater"))] }];
+        S("", "Er beißt dich in den Daumen. Dann setzt er sich wieder hin und rührt sich nicht. Was hat Tilda gesagt?"),
+        mitTun(S("", "„Muckerl, Milch“, sagst du. Er schaut dich an. " + weg), fundNehmen("kater"))] }];
     return [s];
   }
   if (id === "kraxe") {
-    s = S("", "Zwischen Messgewändern und leeren Weihrauchfässern steht eine Rückentrage, hoch bepackt und mit Öltuch verschnürt. Auf dem Knoten sitzt ein Siegel aus rotem Wachs, darin eine Distel. Es ist unversehrt.");
+    s = S("", "Zwischen den Messgewändern steht eine Rückentrage, hoch bepackt und mit Öltuch zugedeckt. Auf dem Knoten sitzt ein Siegel aus rotem Wachs mit einer Distel. Es ist ganz.");
     s.wahl = [
-      { text: "(Du nimmst sie mit, so wie sie ist.)", antwort: [mitTun(S("", "Sie ist schwerer, als sie aussieht, und bei jedem Schritt klirrt etwas darin. Du schleppst sie bis zum alten Aufzugschacht und bindest sie an das Seil, an dem die Mönche früher ihre Körbe hinaufgezogen haben. Oben wird jemand sie finden."), fundNehmen("kraxe"))] },
+      { text: "(Du nimmst sie mit, so wie sie ist.)", antwort: [mitTun(S("", "Sie ist schwer, und bei jedem Schritt klirrt etwas. Du schleppst sie zum alten Aufzugschacht und bindest sie ans Seil. Oben wird sie schon jemand finden."), fundNehmen("kraxe"))] },
       { text: "(Du brichst das Siegel auf.)", antwort: [
-        S("", "Das Wachs bricht mit einem kleinen, trockenen Laut. Unter dem Öltuch liegen Flaschen und ein Beutel mit Kreuzern. Du greifst tiefer, und ganz unten, in ein Tuch geschlagen, findest du ein Paar gestrickte Schuhe, so klein, dass sie beide auf deine Handfläche passen. Getragen hat sie nie jemand."),
-        mitTun(S("", "Die Flaschen und das Geld steckst du ein. Die Schuhe legst du zurück und bindest das Öltuch wieder zu, so gut es geht. Das Siegel lässt sich nicht mehr flicken."), function () {
+        S("", "Unter dem Öltuch sind Flaschen und ein Beutel mit Kreuzern. Du greifst tiefer. Ganz unten liegt ein Paar gestrickte Schuhe, in ein Tuch gewickelt. Sie sind so klein, dass beide auf deine Hand passen. Getragen hat sie nie jemand."),
+        mitTun(S("", "Die Flaschen und das Geld steckst du ein. Die Schuhe legst du zurück. Das Siegel lässt sich nicht mehr flicken."), function () {
           fundNehmen("kraxe", "erbrochen")(); zustand.gurt = Math.min(gurtMax(), zustand.gurt + 3); geldGeben(zustand, 45); })] },
-      { text: "(Du lässt sie vorerst stehen.)", antwort: [S("", "Die Distel sieht dir nach.")] }];
+      { text: "(Du lässt sie stehen.)", antwort: [S("", "Du kannst sie später noch holen.")] }];
     return [s];
   }
-  s = S("", "Für jedes Mal, da im Dorf einer weggesehen hat, ist eine Kerbe hineingeschnitten. Die älteste ist dreihundert Jahre alt, und die neueste wohl eine Woche.");
+  s = S("", "Für jedes Mal, wenn im Dorf einer weggesehen hat, ist eine Kerbe darin. Die ältesten sind schwarz. Die neueste ist noch hell.");
   s.wahl = [
-    { text: "(Du brichst es übers Knie.)", antwort: [mitTun(S("", "Es wehrt sich, als wäre es lebendig, und dann bricht es doch, mit einem Knall, der durch alle Gewölbe läuft. Irgendwo tief unter dir schreit etwas auf, dem schon sehr lange nichts mehr wehgetan hat."), function () { fundNehmen("gegenholz", "fertig")(); sfx("wandlung"); zustand.schuettelMs = 500; xpGeben(zustand, AUFGABEN.gegenholz.ep); })] },
-    { text: "(Du lässt es hängen.)", antwort: [S("", "Du nimmst die Hand wieder weg. Langsam dreht sich das Holz an seiner Kette zurück, bis die hellen Kerben wieder zu dir schauen.")] }];
-  return [S("", "An der längsten von allen Ketten hängt ein Kerbholz, so dick wie dein Arm. Die ältesten Einschnitte sind schwarz, die jüngsten noch hell, und in die Rinde ist ein Zeichen gebrannt, das du kennst. Es steht auch auf dem Ortsstein von Hollenfurt."), s];
+    { text: "(Du brichst es übers Knie.)", antwort: [mitTun(S("", "Es ist zäh. Dann bricht es, so laut, dass es durch alle Gewölbe hallt. Tief unter dir schreit etwas."), function () { fundNehmen("gegenholz", "fertig")(); sfx("wandlung"); zustand.schuettelMs = 500; xpGeben(zustand, AUFGABEN.gegenholz.ep); })] },
+    { text: "(Du lässt es hängen.)", antwort: [S("", "Du lässt es los. Es dreht sich an seiner Kette langsam wieder zu dir.")] }];
+  return [S("", "An der längsten Kette hängt ein Kerbholz, so dick wie dein Arm. Unten ist ein Zeichen eingebrannt. Es ist dasselbe wie auf dem Ortsstein von Hollenfurt."), s];
 }
 
 // ---- Ilses Licht auf den Altaeren (raeume.js raumNutzen fragt) --------------------------------------------------------
 function altarBrauchtLicht(nr) { return aufgabe("licht") === "offen" && zustand.lichter.indexOf(nr) < 0; }
 function altarLicht(z, f, nr) {
   z.lichter.push(nr); f.licht = true; spielSpeichern();
-  popup(z, f.x, f.y - 50, z.lichter.length >= 3 ? "Ilses Licht brennt auf drei Altären" : "Ilses Licht brennt (" + z.lichter.length + " von 3)", "#ffe9b0");
+  popup(z, f.x, f.y - 50, z.lichter.length >= 3 ? "Drei Altäre brennen wieder" : "Der Altar brennt wieder (" + z.lichter.length + " von 3)", "#ffe9b0");
 }
 
-// ---- Das Aufgabenbuch: ganze Saetze zum Stand der Dinge ---------------------------------------------------------------------
+// ---- Das Aufgabenbuch: was zu tun ist ----------------------------------------------------------------------------------------
 function hauptText() {
   var z = zustand, H = HELDEN[HELD], t = z.tiefste || 0;
-  if (z.verfolgung) return "Ambros ist vor dir geflohen, und an jeder Treppe wartet er auf einen Kampf. Ganz unten, in der Kammer der Kerzen, ist " + H.person + ".";
-  return (t === 0 ? "Du suchst " + je(HELD, "deine Tochter Elsa", "deinen Bruder Jonas", "Lene, die du aufgezogen hast") + ". Das Tor der Abtei steht offen, die Treppe führt hinunter ins Archiv." :
+  if (z.verfolgung) return "Ambros ist vor dir geflohen. An jeder Treppe wartet er auf dich. " + H.person + " ist ganz unten, in der Kammer der Kerzen.";
+  return (t === 0 ? "Du suchst " + je(HELD, "deine Tochter Elsa", "deinen Bruder Jonas", "Lene, die du aufgezogen hast") + ". Das Tor der Abtei ist offen. Die Treppe führt hinunter ins Archiv." :
     "Du suchst " + H.person + ". Weiter als bis " + ["ins Archiv", "ins Beinhaus", "in die Sakristei", "ins Pfandgewölbe"][t - 1] + " bist du noch nicht gekommen.") +
-    " In jedem Gewölbe hat jemand den Schlüssel zur nächsten Treppe versteckt.";
+    " Vor jeder Treppe ist ein Gitter. Der Schlüssel dafür liegt irgendwo in demselben Gewölbe.";
 }
 function buchText(id) {
   var st = aufgabe(id), n = zustand.lichter.length, tafel = aufgabe("tafel") === "fertig";
   return ({
-    briefe: { offen: "Brandt glaubt, dass seine Schwester Gerlind ihm geschrieben hat und dass die Briefe nie bei ihm angekommen sind. Sie sollen im Archiv liegen.",
-      fund: "Du hast elf Briefe von Gerlind bei dir. Brandt wartet in der Schmiede darauf.",
-      fertig: "Brandt hat seine Briefe. Mit der Winde lässt er dich hinunter, so tief du schon gewesen bist, und am Brunnen will er reden." },
-    tafel: { offen: "Mutter Agnes möchte den Namen der Margit Hagen wieder auf deren Grab sehen. Die Tafel liegt irgendwo im Beinhaus.",
-      fund: "Die Tafel ist aus Birnbaum und hat einen Vogel im Eck. Bring sie der alten Agnes.",
-      fertig: "Auf Margit Hagens Kreuz steht wieder ein Name. Agnes will am Brunnen erzählen, was das Mädchen ihr hat sagen wollen." },
-    kater: { offen: "Tildas Kater Muckerl ist durch das Tor hinein und traut sich nicht mehr heraus. Er hört nur auf „Muckerl, Milch“. Vermutlich ist er dort, wo die meisten Knochen liegen.",
-      fund: "Muckerl ist auf dem Heimweg. Schau bei Tilda vorbei.",
+    briefe: { offen: "Brandts Schwester Gerlind hat ihm geschrieben, aber die Briefe sind nie angekommen. Sie sollen im Archiv liegen.",
+      fund: "Du hast die elf Briefe von Gerlind. Bring sie Brandt in die Schmiede.",
+      fertig: "Brandt hat seine Briefe. Mit der Winde lässt er dich jetzt hinunter, so tief, wie du schon warst. Am Brunnen will er auch reden." },
+    tafel: { offen: "Agnes möchte, dass auf dem Grab der Margit Hagen wieder ein Name steht. Die Tafel liegt irgendwo im Beinhaus.",
+      fund: "Du hast die Tafel gefunden. Bring sie der alten Agnes.",
+      fertig: "Auf Margits Kreuz steht wieder ihr Name. Agnes will am Brunnen erzählen, was das Mädchen ihr sagen wollte." },
+    kater: { offen: "Tildas Kater Muckerl ist durch das Tor hinein. Er hört nur auf „Muckerl, Milch“. Wahrscheinlich ist er dort, wo die Knochen liegen.",
+      fund: "Muckerl ist auf dem Heimweg. Geh zu Tilda.",
       fertig: "Muckerl sitzt wieder vor seiner Schüssel." },
-    licht: { offen: n >= 3 ? "Drei Altäre brennen wieder. Schwester Ilse bei der Kapelle weiß es vermutlich schon." :
-        "Schwester Ilse hat dir ein Licht mitgegeben. In drei der alten Gewölbe sollst du damit den Altar anzünden. " + (n === 0 ? "Bis jetzt brennt noch keiner." : (n === 1 ? "Einer brennt schon." : "Zwei brennen schon.")),
-      fertig: "Ilses Licht gehört dir und hält dich einmal in jedem Abstieg am Leben. Am Brunnen will sie vorlesen, was sie aufgeschrieben hat." },
-    kraxe: { offen: "Walburgas zweite Kraxe steht unten in der Sakristei. Sie möchte sie wiederhaben, und das Siegel mit der Distel soll ganz bleiben.",
-      fund: "Die Kraxe ist oben, und das Siegel ist ganz. Walburga steht beim Brunnen.",
-      erbrochen: "Du hast Walburgas Siegel erbrochen. Sie wird es sehen, sobald du mit ihr sprichst.",
-      veruntreut: "Walburga verkauft dir noch etwas, aber sie schreibt dir nichts mehr an. Am Brunnen reden wird sie auch nicht.",
-      fertig: "Walburga rechnet dir nur noch, was sie selber zahlt. Am Brunnen will sie von den fünf Briefen in der Lade des Bischofs erzählen." },
-    acker: { offen: "Marthe Hagen möchte wissen, was sie vor fünfzehn Jahren unterschrieben hat. Das Blatt liegt in der Sakristei.",
-      fund: "Du hast das Blatt über den Acker am Fluss. Marthe kann es nicht lesen, du musst es ihr vorlesen.",
-      behalten: tafel ? "Marthe behält den Acker, und zum Brunnen kommt sie trotzdem." : "Marthe behält den Acker. Ob sie reden kann, weiß sie noch nicht. Solange auf dem Kreuz ihrer Tochter kein Name steht, fällt es ihr schwer.",
+    licht: { offen: n >= 3 ? "Auf drei Altären brennt wieder Licht. Geh zu Schwester Ilse bei der Kapelle." :
+        "Schwester Ilse hat dir ein Licht mitgegeben. Zünde damit drei Altäre an, in jedem Gewölbe steht einer. " + (n === 0 ? "Bis jetzt brennt noch keiner." : (n === 1 ? "Einer brennt schon." : "Zwei brennen schon.")),
+      fertig: "Ilses Licht gehört dir. Einmal in jedem Abstieg rettet es dir das Leben. Ilse will am Brunnen vorlesen, was sie aufgeschrieben hat." },
+    kraxe: { offen: "Walburgas zweite Kraxe steht in der Sakristei. Sie will sie zurück, und das Siegel mit der Distel soll ganz bleiben.",
+      fund: "Die Kraxe ist oben, und das Siegel ist ganz. Geh zu Walburga beim Brunnen.",
+      erbrochen: "Du hast Walburgas Siegel aufgebrochen. Sie wird es merken, sobald du mit ihr redest.",
+      veruntreut: "Walburga verkauft dir noch etwas, aber sie schreibt nichts mehr an. Am Brunnen redet sie auch nicht.",
+      fertig: "Walburga verlangt von dir nur noch, was sie selber zahlt. Am Brunnen will sie von den fünf Briefen in der Lade des Bischofs erzählen." },
+    acker: { offen: "Marthe Hagen will wissen, was sie vor fünfzehn Jahren unterschrieben hat. Das Blatt liegt in der Sakristei.",
+      fund: "Du hast das Blatt über den Acker. Marthe kann nicht lesen. Lies es ihr vor.",
+      behalten: tafel ? "Marthe behält den Acker. Zum Brunnen kommt sie trotzdem." : "Marthe behält den Acker. Ob sie reden kann, weiß sie noch nicht. Auf dem Kreuz ihrer Tochter steht kein Name. Mit dem Namen ginge es vielleicht.",
       fertig: "Marthe hat das Blatt zerrissen. Sie kommt zum Brunnen." },
-    berta: { offen: "Berta hat dir den Ersatzschlüssel gegeben. Im Archiv, im Zimmer des Pfarrers, gibt es eine verschlossene Tür. Sie will wissen, ob es dahinter ordentlich ist.",
-      fund: "Im Schrank hinter der Tür hängt ein alter Zettel mit Bertas eigenem Namen. Sie sollte ihn sehen.",
-      fertig: "Berta hat dir den ganzen Schlüsselbund gegeben. Kein Gitter in der Abtei hält dich mehr auf, und zum Brunnen will sie auch kommen." },
-    gegenholz: { offen: "Zu jedem Kerbholz gehört ein zweites, sonst gilt es nicht. Das von Hollenfurt muss irgendwo ganz unten hängen, und Walburga meint, man solle es zerbrechen.",
-      fertig: "Das Kerbholz von Hollenfurt ist zerbrochen. Der Pfandherr hat nichts mehr, womit er rechnen kann." }
+    berta: { offen: "Berta hat dir den Ersatzschlüssel gegeben. Im Zimmer des Pfarrers unten im Archiv ist eine Tür zugesperrt. Berta will wissen, ob es dahinter ordentlich ist.",
+      fund: "Im Schrank hinter der Tür hing ein Zettel mit Bertas eigenem Namen. Zeig ihn ihr.",
+      fertig: "Berta hat dir den ganzen Schlüsselbund gegeben. Damit geht jedes Gitter auf. Zum Brunnen kommt sie auch." },
+    gegenholz: { offen: "Irgendwo ganz unten hängt das Kerbholz von Hollenfurt. Walburga sagt, du sollst es zerbrechen.",
+      fertig: "Das Kerbholz von Hollenfurt ist zerbrochen. Der Pfandherr kann vom Dorf nichts mehr verlangen." }
   }[id] || {})[st] || "";
 }

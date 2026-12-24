@@ -30,8 +30,8 @@ function stehtAuch(d, wer, bx, by) {                       // eigener Platz und 
 var DORF_DINGE = [
   { id: "kirche", art: "tuer", name: "Kirchentür", x: 37.5, y: 15.4, hinweis: "In die Kirche schauen", weg: function () { return !zustand.verfolgung; },
     dialog: function () { return [
-      S("", "Die Kirchentür hängt schief in den Angeln, so wie du sie hinterlassen hast. Drinnen ist es kalt, und mitten im Gang liegt sein Hirtenstab."),
-      S("", "Hinter dem Altar steht die Falltür noch offen. Ein warmer Luftzug kommt herauf und bewegt die Altardecke. Du kannst auch durch das Tor der Abtei hinunter, es führt an denselben Ort.")]; } },
+      S("", "Die Kirchentür hängt schief, so wie du sie aufgebrochen hast. Drinnen ist es kalt. Mitten im Gang liegt sein Hirtenstab."),
+      S("", "Hinter dem Altar steht die Falltür noch offen. Von unten kommt warme Luft. Durch das Tor der Abtei kommst du an denselben Ort.")]; } },
   { id: "ambros", art: "ambros", name: "Pfarrer Ambros", x: 22.1, y: 10.5, hinweis: "Hochwürden Ambros ansprechen", weg: function () { return zustand.verfolgung || !!zustand.epilog; },
     dialog: function (h) { return ambrosDorf(h); } },
   stehtAuch({ id: "berta", art: "berta", name: "Berta", x: 28.5, y: 12.5, hinweis: "Mit Berta reden" }, "berta", 24.2, 25.2),
@@ -48,8 +48,8 @@ var DORF_DINGE = [
     dialog: function (h) { return kerzenText(h, zustand.tode || 0); } },
   { id: "grab", art: "grab", name: "Ein Kreuz", x: 42.7, y: 15.6, hinweis: "Das Kreuz ansehen",
     dialog: function () { return [aufgabe("tafel") === "fertig" ?
-      S("", "„Margit Hagen“ steht auf dem Kreuz, und im Eck der Tafel sitzt ein Rotkehlchen. Darunter liegen frische Tannenzweige. Jemand hat ringsum den Schnee weggekehrt.") :
-      S("", "Ein Holzkreuz, ganz am Rand, ein gutes Stück von den anderen entfernt. Einen Namen trägt es nicht. Nur die beiden Nagellöcher sind noch da, wo einmal eine Tafel gehangen ist.")]; } },
+      S("", "Auf dem Kreuz steht „Margit Hagen“. Im Eck der Tafel sitzt ein Rotkehlchen. Jemand hat den Schnee weggekehrt und frische Zweige hingelegt.") :
+      S("", "Ein Holzkreuz, ganz am Rand, weit weg von den anderen. Es steht kein Name darauf. Nur zwei Nagellöcher sind da, wo einmal eine Tafel war.")]; } },
   { id: "haus", art: "tuer", name: "Dein Haus", x: 10.5, y: 36.5, hinweis: "Zum eigenen Haus gehen",
     dialog: function (h) { return HAUS_TEXTE[h]; } }
 ];
@@ -123,7 +123,7 @@ function utzSchritt(sp, dt) {
 // Am Tor: ohne Winde geht es zu Fuss ins Archiv, mit Winde darf man waehlen (Aufgabe "briefe").
 function abstiegWaehlen(z) {
   if (aufgabe("briefe") !== "fertig" || z.tiefste < 2) return false;
-  var s = S("", "Aus dem alten Torbau hängt das Seil der Winde in den Schacht hinunter. Brandt hat sich die Ärmel aufgekrempelt und schaut dich fragend an."), wahl = [];
+  var s = S("", "Im alten Torbau hängt das Seil der Winde in den Schacht hinunter. Brandt krempelt die Ärmel auf. „Wie tief?“"), wahl = [];
   for (var n = z.tiefste; n >= 1; n--) wahl.push({ text: EBENEN_NAMEN[n - 1][0], antwort: [], statt: (function (nr) { return function () { neuesSpiel(nr); }; })(n) });
   wahl.push({ text: "(Du bleibst noch oben.)", antwort: [] });
   s.wahl = wahl; dialogStart([s], null, null);

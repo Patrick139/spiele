@@ -2,7 +2,7 @@
 // Prinzip: Ist der Weg zum Ziel frei (Sichtlinie mit Koerperbreite), geht der Gegner geradeaus.
 // Sonst sucht er einen Weg ueber das Kachelraster (Breitensuche, Diagonalen ohne Ecken-Schneiden),
 // glaettet ihn und folgt ihm. Haengt er trotz freier Sicht fest, zwingt er sich kurz auf den Weg.
-// Kein Modul; globale Funktionen. Setzt karte.js (begehbar, stoesstAn) und gegner.js (sichtbar) voraus.
+// Kein Modul; globale Funktionen. Setzt karte.js (begehbar, stoesstAn), tueren.js und gegner.js (sichtbar) voraus.
 
 var WEG_NEU = 0.45;          // Weg hoechstens alle 0,45 s neu berechnen (je Gegner leicht versetzt)
 var WEG_ZIEL_NAH = 6;        // Wegpunkt gilt als erreicht bei so vielen Pixeln
@@ -18,12 +18,25 @@ function breitSichtbar(ebene, x1, y1, x2, y2, r) {
   return sichtbar(ebene, x1 + nx, y1 + ny, x2 + nx, y2 + ny) && sichtbar(ebene, x1 - nx, y1 - ny, x2 - nx, y2 - ny);
 }
 
-// Breitensuche von (vx, vy) nach (zx, zy) in Pixeln. Gibt Wegpunkte (Pixel, Kachelmitten) ohne den
+// Dasselbe zum Laufen: Moebel und geschlossene Tueren zaehlen als Hindernis.
+function laufFrei(ebene, x1, y1, x2, y2) {
+  var dx = x2 - x1, dy = y2 - y1, d = Math.sqrt(dx * dx + dy * dy), n = Math.ceil(d / (KACHEL / 2));
+  for (var i = 1; i <= n; i++) if (!begehbar(ebene, Math.floor((x1 + dx * i / n) / KACHEL), Math.floor((y1 + dy * i / n) / KACHEL))) return false;
+  return true;
+}
+function breitLaufFrei(ebene, x1, y1, x2, y2, r) {
+  if (!laufFrei(ebene, x1, y1, x2, y2)) return false;
+  var dx = x2 - x1, dy = y2 - y1, l = Math.sqrt(dx * dx + dy * dy); if (l < 1 || !r) return true;
+  var nx = -dy / l * r, ny = dx / l * r;
+  return laufFrei(ebene, x1 + nx, y1 + ny, x2 + nx, y2 + ny) && laufFrei(ebene, x1 - nx, y1 - ny, x2 - nx, y2 - ny);
+}
+
+// Breitensuche von (vx, vy) nach (zx, zy) in Pixeln, auch durch geschlossene Tueren (die muss er dann aufmachen: tueren.js). Gibt Wegpunkte (Pixel, Kachelmitten) ohne den
 // Startpunkt zurueck, oder null, wenn kein Weg existiert. r = Koerperradius fuer die Glaettung.
 function wegSuchen(ebene, vx, vy, zx, zy, r) {
   var sx = Math.floor(vx / KACHEL), sy = Math.floor(vy / KACHEL), tx = Math.floor(zx / KACHEL), ty = Math.floor(zy / KACHEL);
   if (sx < 0 || sy < 0 || sx >= RASTER || sy >= RASTER || tx < 0 || ty < 0 || tx >= RASTER || ty >= RASTER) return null;
-  if (!begehbar(ebene, tx, ty)) return null;
+  if (!begehbarMitTuer(ebene, tx, ty)) return null;
   if (sx === tx && sy === ty) return [{ x: zx, y: zy }];
   var vor = new Int32Array(RASTER * RASTER).fill(-2), start = sy * RASTER + sx, ziel = ty * RASTER + tx;
   var warte = [start], kopf = 0;
@@ -35,7 +48,7 @@ function wegSuchen(ebene, vx, vy, zx, zy, r) {
       var nx = cx + N[k][0], ny = cy + N[k][1];
       if (nx < 0 || ny < 0 || nx >= RASTER || ny >= RASTER) continue;
       var id = ny * RASTER + nx;
-      if (vor[id] !== -2 || !begehbar(ebene, nx, ny)) continue;
+      if (vor[id] !== -2 || !begehbarMitTuer(ebene, nx, ny)) continue;
       if (k >= 4 && (!begehbar(ebene, cx + N[k][0], cy) || !begehbar(ebene, cx, cy + N[k][1]))) continue;   // keine Ecken schneiden
       vor[id] = cur; warte.push(id);
     }
@@ -49,7 +62,7 @@ function wegSuchen(ebene, vx, vy, zx, zy, r) {
   var glatt = [], ax = vx, ay = vy, i = 0;
   while (i < kette.length) {
     var j = kette.length - 1;
-    while (j > i && !breitSichtbar(ebene, ax, ay, kette[j].x, kette[j].y, r)) j--;
+    while (j > i && !breitLaufFrei(ebene, ax, ay, kette[j].x, kette[j].y, r)) j--;
     glatt.push(kette[j]); ax = kette[j].x; ay = kette[j].y; i = j + 1;
   }
   return glatt;
@@ -58,7 +71,8 @@ function wegSuchen(ebene, vx, vy, zx, zy, r) {
 // Ein Schritt zum Ziel: geradeaus, wenn frei; sonst ueber den Weg. Gibt true zurueck, wenn er sich bewegt hat.
 function gehZu(g, ebene, tx, ty, dt, tempo) {
   var x0 = g.x, y0 = g.y, dx, dy, l, ziel = null;
-  var direkt = !(g.zwingWeg > 0) && breitSichtbar(ebene, g.x, g.y, tx, ty, g.radius * 0.8);
+  var direkt = !(g.zwingWeg > 0) && breitLaufFrei(ebene, g.x, g.y, tx, ty, g.radius * 0.8);
+  if (g.traege > 0) tempo *= 0.55;                                 // eben erst aufgeschreckt (wache.js)
   if (g.zwingWeg > 0) g.zwingWeg -= dt;
   if (direkt) {
     g.weg = null; ziel = { x: tx, y: ty };
@@ -74,6 +88,7 @@ function gehZu(g, ebene, tx, ty, dt, tempo) {
   if (!ziel) { g.haengtT = 0; return false; }
   dx = ziel.x - g.x; dy = ziel.y - g.y; l = Math.sqrt(dx * dx + dy * dy);
   if (l < 1) return false;
+  if (gegnerAnTuer(g, ebene, dx, dy, dt)) { g.haengtT = 0; return false; }      // tueren.js: er macht sie erst auf
   bewegeGegner(g, ebene, dx / l * tempo * dt, dy / l * tempo * dt);
   // Haengt er? (soll laufen, kommt aber kaum voran)
   var bewegt = Math.hypot(g.x - x0, g.y - y0);

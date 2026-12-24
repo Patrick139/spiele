@@ -3,7 +3,8 @@
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
 var SPIELER_RADIUS = 10;   // Trefferradius in Pixeln (Fußpunkt-Kreis)
-var SPIELER_TEMPO = 150;   // Bewegung in Pixel pro Sekunde
+var SPIELER_TEMPO = 110;   // Bewegung in Pixel pro Sekunde: im Gewoelbe geht man, man rennt nicht
+var DORF_TEMPO = 1.35;     // im Dorf geht es sich leichter
 var SPIELER_LEBEN = 6;     // Trefferpunkte (Herzen im HUD)
 var SPIELER_AUSDAUER = 100; // Ausdauer: Ausweichen kostet (siehe kampf.js)
 // -----------------------------------------------------------------------
@@ -92,7 +93,7 @@ window.addEventListener("keyup", function (e) {
 // Ausweichschritt und Ausdauer gehoeren zu kampf.js (kampfSchritt).
 function spielerSchritt(sp, ebene, dt) {
   var vx = 0, vy = 0;
-  var tempo = (sp.tempo || SPIELER_TEMPO) * (sp.formTempo || 1);   // formTempo: Baerengestalt (baer.js)
+  var tempo = (sp.tempo || SPIELER_TEMPO) * (sp.formTempo || 1) * (zustand.phase === "dorf" ? DORF_TEMPO : 1) * (sp.schlagAktiv > 0 || (sp.kombo > 0 && sp.komboT > 0) ? KOMBO_BREMSE : 1);   // formTempo: Baerengestalt (baer.js)
   var eing = STEU.bewegung();                // Tastatur, Finger oder Controller (steuerung.js); Diagonale schon ausgeglichen
   vx = eing.x * tempo; vy = eing.y * tempo;
   sp.geht = (vx !== 0 || vy !== 0);          // fuer die Laufanimation

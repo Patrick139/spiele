@@ -12,11 +12,10 @@ var DING_GELD = 0.3;            // Chance auf ein paar Kreuzer (haendler.js)
 function dingeErzeugen(ebene) {
   var liste = [], arten = ["fass", "kiste", "krug", "krug", "fass"];
   for (var i = 0; i < ebene.raeume.length; i++) {
-    var r = ebene.raeume[i], n = { kapelle: 0, treppe: 1, schluessel: 1, horde: 5 }[r.typ];
+    var r = ebene.raeume[i], n = { kapelle: 0, treppe: 1, schluessel: 1, horde: 5, unhold: 0, ort: 0, gemach: 0, zelle: 1, start: 2 }[r.typ];
     if (n === undefined) n = zufall(2, 4);
-    if (zustand.gemach && ebene.ebenenNr === 1 && (r.cx + 0.5) * KACHEL > zustand.gemach.x0 && (r.cx + 0.5) * KACHEL < zustand.gemach.x1 && (r.cy + 0.5) * KACHEL > zustand.gemach.y0 && (r.cy + 0.5) * KACHEL < zustand.gemach.y1) continue;   // Ambros' Zimmer bleibt, wie es ist
     for (var v = 0; v < 40 && n > 0; v++) {
-      var x = zufall(r.x + 1, r.x + r.w - 2), y = zufall(r.y + 1, r.y + r.h - 2), wl = !begehbar(ebene, x - 1, y), wr = !begehbar(ebene, x + 1, y), wo = !begehbar(ebene, x, y - 1), wu = !begehbar(ebene, x, y + 1);
+      var x = zufall(r.x + 1, r.x + r.w - 2), y = zufall(r.y + 1, r.y + r.h - 2), wl = !keinFels(ebene, x - 1, y), wr = !keinFels(ebene, x + 1, y), wo = !keinFels(ebene, x, y - 1), wu = !keinFels(ebene, x, y + 1);
       if (kachelAn(ebene, x, y) !== 1 || !(wl || wr || wo || wu)) continue;
       var tuerNah = false; for (var j = -2; j <= 2; j++) for (var k = -2; k <= 2; k++) if (kachelAn(ebene, x + k, y + j) === TUER) tuerNah = true;
       if (tuerNah || (x === ebene.start.x && y === ebene.start.y)) continue;
@@ -32,7 +31,7 @@ function dingeErzeugen(ebene) {
   return liste;
 }
 function dingZerbrechen(z, d) {
-  d.kaputt = true; sfx("bruch");
+  d.kaputt = true; sfx("bruch"); laerm(z, d.x, d.y, 165);
   var r = Math.random();
   if (r < DING_TRANK) z.traenke.push({ x: d.x, y: d.y });
   else if (r < DING_TRANK + DING_BEUTE + DING_GELD && r >= DING_TRANK + DING_BEUTE) muenzenFallen(z, d.x, d.y, zufall(1, 2 + z.ebenenNr));

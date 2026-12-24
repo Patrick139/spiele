@@ -113,10 +113,13 @@
   // ---- Gegner und Leute ---------------------------------------------------------------------------------------------------
   const BAU = {
     zombie(n, o) {
-      o = o || {}; mensch(n, Object.assign({ haut: "#7f9a68", hemd: "#5a4a3a", aermel: "#7f9a68", unterarm: "#76905f", hose: "#3a4030", barfuss: true, haar: "#2a2a20", frisur: "glatze", guertel: "#33281c", gesicht: { auge: "#e9ff7a", leucht: 0.75, mund: "#1a0e0a" } }, o));
+      o = o || {}; mensch(n, Object.assign({ haut: "#8b8c78", hemd: "#4c4034", aermel: "#8b8c78", unterarm: "#7c7d69", hose: "#34342c", barfuss: true, haar: "#2a2a20", frisur: "glatze", guertel: "#33281c", gesicht: { auge: "#e9ff7a", leucht: 0.75, mund: "#1a0e0a" } }, o));
       n.kasten(-0.03, 1.04, 0.09, 0.03, 1.078, 0.118, { f: "#180c0a", k: KO }); for (let i = 0; i < 4; i++) n.kasten(-0.022 + i * 0.013, 1.066, 0.114, -0.015 + i * 0.013, 1.078, 0.121, { f: "#d8d0a8", k: KO });
       for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, x = Math.cos(a) * 0.14, z = Math.sin(a) * 0.1; n.dreieck([x - 0.04, 0.6, z], [x + 0.04, 0.6, z], [x, 0.44 - (i % 3) * 0.03, z * 1.2], { f: "#4a3c2e", l: S }); n.dreieck([x + 0.04, 0.6, z], [x - 0.04, 0.6, z], [x, 0.44 - (i % 3) * 0.03, z * 1.2], { f: "#4a3c2e", l: S }); }
       n.kugel(0.07, 0.8, 0.105, 0.045, 0.05, 0.02, { f: "#6a1414", g: 0.7, k: RU }, 8); for (let i = 0; i < 3; i++) n.kapsel([0.035, 0.77 + i * 0.035, 0.118], [0.105, 0.775 + i * 0.035, 0.108], 0.008, 0.008, 5, { f: "#cfc6a4", k: RU }); n.kugel(-0.05, 1.21, 0.045, 0.035, 0.025, 0.035, { f: "#5c1a16", g: 0.6, k: KO }, 7);
+    },
+    moench(n) {                                            // ein Bruder des Klosters, laengst tot, noch in der Kutte
+      BAU.zombie(n, { hemd: "#3f3226", aermel: "#3f3226", hand: "#7c7d69", unterarm: "#3f3226", robe: "#3a2e23", robeU: 0.05, guertel: "#a8987a" }); kapuzeAllein(n, "#35291f"); n.kapsel([0.04, 0.64, 0.12], [0.06, 0.3, 0.17], 0.012, 0.01, 5, { f: "#a8987a", l: S, k: RU });
     },
     waechter(n) {
       BAU.zombie(n, { haut: "#6b5a8c", unterarm: "#5f4f80", aermel: "#6b5a8c", hemd: "#2c2440", hose: "#1f1a2c", breit: 1.2, dick: 1.22, gesicht: { auge: "#ff4a3a", leucht: 1, mund: "#1a0e0a" } }); platten(n, 1.2, "#4a4460", false);
@@ -308,7 +311,7 @@
       if (v.hieb >= 0) { const q = Math.sin(v.hieb * Math.PI), a = v.nr === 2 ? 3 : 5; R[0][0] = -0.55 * q; R[0][4] += 0.16 * q; R[a][0] = lerp(-1.9, 0.2, v.hieb); R[a][1] = (a === 5 ? 1 : -1) * 0.6 * q; R[2][0] = -0.2 * q; if (v.nr === 3) { R[3][0] = R[5][0] = lerp(-2.1, 0.1, v.hieb); } } if (v.sprung > 0) { R[3][0] = R[5][0] = -1.3; R[7][0] = R[9][0] = 1.0; } if (v.zauber > 0) { const q = Math.sin(v.zauber * Math.PI); R[0][0] = -0.8 * q; R[0][4] += 0.25 * q; R[2][0] = -0.6 * q; }
     }
   };
-  G3.haltung = function (art, v) { leer(); (HALT[art] || HALT.npc)(v); return R; };
+  G3.haltung = function (art, v) { leer(); (HALT[art] || HALT.npc)(v); return v.pose ? G3.pose(v) : R; };      // Posen vor dem Kampf: gl_moebel.js
   // Bausteine fuer gl_figuren2.js (Dienerschaft des Pfandherrn, neue Leute, Aufgabenstuecke)
   G3.bauteile = { BAU, HALT, BREIT, RIG, mensch, platten, R, gang, sturz, lerp, weich, G: { W, RU, KO, OL, UL, OR, UR, BL, KL: KL_, BR, KR, WA, NE, U1, U2, RO } };
 })();
