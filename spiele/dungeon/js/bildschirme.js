@@ -1,5 +1,5 @@
 // bildschirme.js — Erzaehltext: eine Seitenfolge mit Schreibmaschine (dialogStart/dialogSchritt).
-//   zustand.dialog = { seiten:[{wer,text,wahl?,tun?}], i, n (sichtbare Zeichen), kulisse, fertig }
+//   zustand.dialog = { seiten:[{wer,text,wahl?,tun?,teile?}], i, n (sichtbare Zeichen), kulisse, fertig }
 // kulisse = "prolog" | "kammer" -> Vollbild; null -> Kasten ueber dem Spielbild. Anzeige: oberflaeche.js.
 //
 // Eine Seite darf tun haben: laeuft genau einmal, wenn die Seite aufgeschlagen wird (geschichte.js mitTun).
@@ -8,11 +8,34 @@
 //   fertig  laeuft nach dem Gespraech, zusaetzlich          statt   laeuft nach dem Gespraech anstelle des Vorgesehenen
 //   schluss die noch folgenden Seiten entfallen
 // Eine leere Antwort am Ende schliesst das Gespraech.
+//
+// Geschrieben wird in kurzen Seiten, gezeigt in grossen: seitenBuendeln legt zusammen, was gemeinsam ins Fenster passt (teile). So muss
+// niemand alle zwei Saetze weitertippen. Eine neue Seite beginnt vor allem, wo etwas geschieht (tun), nach einer Frage und bei neu: true.
 
-var TEXT_TEMPO = 70;   // Zeichen pro Sekunde
+var TEXT_TEMPO = 110;  // Zeichen pro Sekunde
+function seitePlatz() { var h = window.innerHeight; return h < 400 ? 400 : (h < 560 ? 480 : 560); }      // so viele Zeichen passen auf eine Seite
+var WAHL_PLATZ = 62;   // so viele Zeichen weniger je Antwort, die darunter steht
+
+function seiteAus(teile) {                                                  // mehrere kurze Seiten als eine grosse
+  var a = teile[0], z = teile[teile.length - 1]; if (teile.length === 1) return a;
+  return { wer: a.wer, text: teile.map(function (t) { return t.text; }).join("\n"), tun: a.tun, neu: a.neu, wahl: z.wahl, teile: teile };
+}
+function seitenBuendeln(roh) {
+  var aus = [], platz = seitePlatz();
+  roh.forEach(function (s) {
+    var v = aus[aus.length - 1], teile = v && (v.teile || [v]), voll = platz - (s.wahl ? s.wahl.length * WAHL_PLATZ : 0), l = teile && teile[teile.length - 1];
+    if (!v || v.wahl || s.tun || s.neu) { aus.push(s); return; }
+    if (v.text.length + s.text.length <= voll) { aus[aus.length - 1] = seiteAus(teile.concat([s])); return; }
+    // passt nicht mehr: Was der Erzaehler zuletzt gesagt hat, leitet das Naechste ein und geht mit auf die neue Seite
+    if (teile.length > 1 && !l.wer && s.wer && l.text.length + s.text.length <= voll) { aus[aus.length - 1] = seiteAus(teile.slice(0, -1)); aus.push(seiteAus([l, s])); return; }
+    aus.push(s);
+  });
+  return aus;
+}
+function seitenLose(l) { return l.reduce(function (a, s) { return a.concat(s.teile || [s]); }, []); }        // wieder in einzelne Seiten zerlegt
 
 function dialogStart(seiten, kulisse, fertig) {
-  var d = zustand.dialog = { seiten: seiten.slice(), i: 0, n: 0, kulisse: kulisse || null, fertig: fertig || null, seiteT: 0 };
+  var d = zustand.dialog = { seiten: seitenBuendeln(seiten), i: 0, n: 0, kulisse: kulisse || null, fertig: fertig || null, seiteT: 0 };
   dialogSeite(d);
 }
 
@@ -32,7 +55,7 @@ function dialogWaehle(d, w) {
   if (w.statt) d.fertig = w.statt;
   else if (w.fertig) d.fertig = vorher ? function () { w.fertig(); vorher(); } : w.fertig;
   if (w.schluss) d.seiten.length = d.i + 1;
-  d.seiten.splice.apply(d.seiten, [d.i + 1, 0].concat(antwort));
+  d.seiten = d.seiten.slice(0, d.i + 1).concat(seitenBuendeln(antwort.concat(seitenLose(d.seiten.slice(d.i + 1)))));
   d.i++; dialogSeite(d);
 }
 
@@ -48,14 +71,21 @@ function dialogSchritt(d, dt, weiter) {
   d.i++; dialogSeite(d);
 }
 
+// Ueberspringen: bis zur naechsten Frage oder bis zum Ende. Was auf den Seiten dazwischen geschieht (tun), geschieht trotzdem.
+function dialogUeberspringen(d) {
+  while (zustand.dialog === d && !d.seiten[d.i].wahl) { d.i++; dialogSeite(d); }
+  if (zustand.dialog === d) d.n = d.seiten[d.i].text.length;
+}
+
 var SPRECHER_FARBEN = {};                      // die Leute im Dorf: jede Stimme hat ihre Farbe
 SPRECHER_FARBEN[AGNES] = "#dcb98c"; SPRECHER_FARBEN[BRANDT] = "#e39a63"; SPRECHER_FARBEN[ILSE] = "#cfd8ea";
 SPRECHER_FARBEN[TILDA] = "#a9d68d"; SPRECHER_FARBEN[BERTA] = "#e2a9b4"; SPRECHER_FARBEN[WALBURGA] = "#e8c04f";
 SPRECHER_FARBEN[MARTHE] = "#9cb8c4"; SPRECHER_FARBEN[UTZ] = "#b7b087";
+SPRECHER_FARBEN.Hausbuch = "#c9b27a"; FUNDE.forEach(function (l) { l.forEach(function (f) { if (f.seiten[0].wer) SPRECHER_FARBEN[f.seiten[0].wer] = "#c9b27a"; }); });      // was auf Papier steht
 function sprecherFarbe(wer) {
   if (wer === "") return "#d8cfa8";
   if (wer === PFANDHERR) return "#e8e4d8";          // freundlich, hell: das macht es schlimmer
   if (wer === FINSTER) return "#d9473a";
   if (wer === SCHATTEN) return "#a7a2bb";
-  return SPRECHER_FARBEN[wer] || (wer.indexOf("Pfarrbuch") === 0 || wer === "Hausbuch" ? "#c9b27a" : "#ebd98c");
+  return SPRECHER_FARBEN[wer] || "#ebd98c";
 }

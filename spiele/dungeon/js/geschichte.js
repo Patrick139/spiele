@@ -1,4 +1,4 @@
-// geschichte.js — Grundlage der Geschichte: Namen der Orte, Vorgeschichte, Pfarrbuch, Zauberbuch, Haus und Kerze.
+// geschichte.js — Grundlage der Geschichte: Namen der Orte, Vorgeschichte, was unten zu lesen ist, Zauberbuch, Haus und Kerze.
 // Die Gespraeche stehen in eigenen Dateien: dorfleute.js (Dorf), ambros.js (der Pfarrer), enden.js (Ausgang),
 // kammer.js (sein Zimmer und der Keller darunter), orte.js / unholde.js / stimmung.js (die Raeume unten), aufgaben.js
 // (Aufgabenbuch). Sprecher "" = Erzaehler. Helden: 0 Garrick, 1 Mara, 2 Anselm.
@@ -37,6 +37,7 @@ var FINSTER = "Der Pfandherr";             // was unten aus ihm geworden ist
 
 function S(wer, text) { return { wer: wer, text: text }; }
 function je(h, a, b, c) { return [a, b, c][h]; }                    // Wortlaut je Held
+function neueSeite(seite) { seite.neu = true; return seite; }       // faengt immer ein eigenes Textfenster an (bildschirme.js seitenBuendeln)
 function mitTun(seite, fn) { seite.tun = fn; return seite; }        // fn laeuft einmal, wenn die Seite aufgeschlagen wird (bildschirme.js)
 
 var EBENEN_NAMEN = [
@@ -45,6 +46,7 @@ var EBENEN_NAMEN = [
   ["Die Sakristei", "Den Schlüssel zu dieser Tür hatte immer nur er."],
   ["Das Pfandgewölbe", "Was hier hängt, hat keiner mehr abgeholt."]
 ];
+var EBENEN_IN = ["ins Archiv", "ins Beinhaus", "in die Sakristei", "ins Pfandgewölbe"];        // wohin?
 var KAMMER_NAME = ["Die Kammer der Kerzen", "Neun Gläser. Unter jedem steht ein Name."];
 
 // ---- Vorgeschichte ---------------------------------------------------------------------------------
@@ -85,16 +87,31 @@ function kerzenText(h, tode) {
           S("", "Du wärmst dir die Hände am Glas. Dann gehst du weiter.")];
 }
 
-// ---- Das Pfarrbuch des Ambros Wendel: zwei Seiten je Ebene, in Zeitfolge ----------------------------------
+// ---- Was herumliegt: Zettel, Briefe, Listen, Schilder ------------------------------------------------------
+// Je Ebene ein Vorrat; bei jedem Abstieg liegen zwei davon da, und was gelesen ist, kommt nicht wieder (spiel.js erzeugeFunde).
+// Jeder Fund ist kurz und anders als der vorige: anderer Schreiber, anderes Papier. form = Modell (buch, zettel, schild).
+function fundText(id, form, hinweis, titel, text, danach) { return { id: id, form: form, hinweis: hinweis, seiten: [S(titel, text)].concat(danach ? [S("", danach)] : []) }; }
 var FUNDE = [
-  [ [S("Pfarrbuch, im ersten Jahr", "„Den ganzen Tag das alte Archiv gekehrt. Hier hat dreihundert Jahre lang keiner etwas weggeworfen. Vierzehn Kinder getauft, drei Alte begraben. Am Abend stand ein Korb Äpfel vor meiner Tür, ich weiß nicht, von wem. Ich bin sechsundzwanzig, und zum ersten Mal gehöre ich irgendwohin.“")],
-    [S("Pfarrbuch, im siebten Jahr", "„Im untersten Keller lag hinter einem kaputten Fass ein Vertrag. Unterschrieben haben ihn zwei: der erste Abt, und einer, der sich nur Pfandherr nennt. Ihm gehört der Zehnte, und er allein bestimmt, was das ist. Abt Severin kennt das Papier. Gelesen hat er es nie, sagt er. Ich habe es wieder zugedeckt. Ich hätte es verbrennen sollen.“")] ],
-  [ [S("Pfarrbuch, im neunten Jahr", "„Der zweite Hungerwinter. Unser Brot reicht noch bis Donnerstag. In der Nacht bin ich hinuntergegangen und habe mich vor den Vertrag gesetzt. Gesagt habe ich nichts. Am Morgen stand in der Sakristei ein Mann im grauen Mantel. Er redete vom Wetter und gab mir die Hand. Sie war sehr warm. Am Dienstag kam Korn aus Aldrich, das niemand bestellt hatte. Ich habe den Leuten gesagt, es kommt von Gott.“")],
-    [S("Pfarrbuch, im sechzehnten Jahr", "„Die Margit Hagen ist tot. Sie haben sie aus dem Fluss gezogen. Ich habe die Grabrede gehalten, es war meine beste. Danach ist ihre Mutter zum Abt gegangen, wegen mir. Jetzt gehört ihr der Acker am Fluss, und Severin sagt, die Sache ist erledigt. Es war so einfach, dass ich nicht schlafen konnte. In der letzten Bank saß der Mann im grauen Mantel und hat mir zugenickt.“")] ],
-  [ [S("Pfarrbuch, im vierundzwanzigsten Jahr", "„Abt Severin ist gestorben. Der Rat hat mich zum Verwalter der Abtei gewählt, einstimmig. Es wollte sonst keiner. Früher habe ich jeden Abend aufgeschrieben, was ich getan habe. Jetzt schreibe ich nur noch das Gute auf. Die Seiten werden trotzdem voll.“")],
-    [S("Pfarrbuch, im neunundzwanzigsten Jahr", "„In Aldrich fangen sie an zu reden. Die Schwester vom Schmied hat dort jemanden gefunden, der ihr zuhört. Ich lasse mir die Post jetzt zuerst bringen. Berta fragt nicht, wofür ich das dünne Messer brauche. Noch etwas: Im Archiv stoße ich mir neuerdings den Kopf an den Balken. Früher bin ich darunter durchgegangen.“")] ],
-  [ [S("Pfarrbuch, im einunddreißigsten Jahr", "„Heute habe ich den Vertrag zum ersten Mal ganz gelesen, auch das, was unten klein dabeisteht. Der Zehnte gehört dem Herrn des Hauses. Das bin seit Severins Tod ich. Sollen sie in Aldrich ruhig ihren Richter holen. Am Martinstag lese ich neun Namen vor. Dann kann mir keiner mehr etwas, und die Kinder erzählen niemandem mehr etwas. Der Mann im Mantel hat mir die Feder gehalten.“")],
-    [S("Pfarrbuch, ohne Jahr", "Auf der letzten Seite ist jeder Buchstabe so groß wie deine Hand: „die Feder ist zu klein. im Spiegel steht einer den ich nicht kenne. er sagt es tut nicht weh. wer hat mir damals die Äpfel vor die Tür gestellt“")] ]
+  [ fundText("klopfen", "schild", "Das Schild lesen", "Ein Schild vor dem Weinkeller", "„Wer Wein holen will, klopft dreimal und wartet. Wer nicht wartet, bleibt unten. Der Kellermeister“", "Darunter hat jemand mit Kohle geschrieben: „Ich hab gewartet.“"),
+    fundText("aepfel", "buch", "In dem Buch lesen", "Tagebuch des Pfarrers, im ersten Jahr", "„Den ganzen Tag das alte Archiv gekehrt. Am Abend stand ein Korb Äpfel vor meiner Tür, ich weiß nicht, von wem. Ich bin sechsundzwanzig, und zum ersten Mal gehöre ich irgendwohin.“"),
+    fundText("faesser", "zettel", "Den Lieferschein lesen", "Ein Lieferschein", "„Für die Abtei: zwölf Fässer, leer. Mit Deckeln, die nur von außen aufgehen. Bezahlt vom Herrn Pfarrer, im Voraus.“", "„Nur von außen“ ist zweimal unterstrichen."),
+    fundText("abschreiber", "zettel", "Das angefangene Blatt lesen", "Ein Blatt vom Schreibpult", "„Vierzig Jahre schreibe ich hier ab, was man mir hinlegt. Gestern war es eine Liste mit den Toten vom nächsten Monat. Ich bin der dritte von oben.“"),
+    fundText("vertrag", "zettel", "Den alten Vertrag lesen", "Ein Vertrag, dreihundert Jahre alt", "„Die Abtei bekommt Brot, solang sie steht. Dafür gehört der Zehnte dem Pfandherrn. Was der Zehnte ist, bestimmt der Herr des Hauses.“", "Zwei haben unterschrieben, der erste Abt und noch einer. Bei dem zweiten ist die Tinte noch nass.") ],
+  [ fundText("graeberliste", "schild", "Die Tafel des Totengräbers lesen", "Die Tafel des Totengräbers", "„Montag eins. Mittwoch eins. Freitag keins bestellt, trotzdem eins gegraben. Man weiß ja nie.“"),
+    fundText("schaedelnamen", "schild", "Die Namen auf den Schädeln lesen", "", "Auf jedem Schädel steht mit Tinte ein Name, und woran er gestorben ist. Johann, am Fieber. Peter, am Fieber. Ursula, am Reden."),
+    fundText("hungerwinter", "buch", "In dem Buch lesen", "Tagebuch des Pfarrers, im neunten Jahr", "„Unser Brot reicht noch bis Donnerstag. Heute früh stand in der Sakristei ein Mann im grauen Mantel. Er redete vom Wetter und gab mir die Hand. Sie war sehr warm. Am Dienstag kam Korn aus Aldrich, das niemand bestellt hatte. Den Leuten habe ich gesagt, es kommt von Gott.“"),
+    fundText("grabrede", "zettel", "Den Zettel lesen", "Ein Zettel in der Schrift des Pfarrers", "„Grabrede für die Margit Hagen. Langsam anfangen. Nach ‚so jung‘ eine Pause. Dabei die Mutter anschauen. Nicht zu lang.“", "Am Rand steht: „War gut. Alle haben geweint.“"),
+    fundText("abtbrief", "zettel", "Den Brief lesen", "Ein Brief von Abt Severin", "„Lieber Ambros, die Sache mit der Hagen ist erledigt. Die Mutter nimmt den Acker. Ich möchte davon nichts mehr hören, auch nicht in der Beichte.“") ],
+  [ fundText("waesche", "zettel", "Den Zettel am Gewand lesen", "Ein Zettel für die Wäsche", "„Bitte bis Sonntag. Die Flecken an den Ärmeln gehen nicht mehr heraus, sagt Berta. Dann eben ein neues. Und größer als das letzte.“"),
+    fundText("ratssitzung", "zettel", "Das Protokoll lesen", "Protokoll der Ratssitzung", "„Der Herr Pfarrer wird Verwalter der Abtei. Dafür: alle. Dagegen: keiner.“", "Ganz unten steht in einer anderen Schrift: „Das Protokoll war schon fertig, als wir gekommen sind.“"),
+    fundText("laeuten", "schild", "Die Tafel des Glöckners lesen", "Die Tafel des Glöckners", "„Läuten: am Sonntag, am Feiertag, und wenn man unten etwas hört. Diese Woche: siebenmal.“"),
+    fundText("tuerstock", "schild", "Die Striche am Balken ansehen", "", "An dem Balken sind Striche, wie man sie macht, um zu sehen, wie viel einer gewachsen ist. Neben jedem steht ein Jahr. Der erste ist auf der Höhe von deinem Kopf. Zum letzten kommst du nicht mehr hinauf."),
+    fundText("bischof", "zettel", "Die Briefe lesen", "Brief des Bischofs", "„Wir haben Euren Brief erhalten und beten für Hollenfurt. Von weiteren Briefen bitten wir abzusehen.“", "Es sind fünf Briefe. Alle fünf sind gleich, nur das Datum ist anders.") ],
+  [ fundText("pfaender", "schild", "Die Schilder an den Ketten lesen", "", "An jeder Kette hängt ein kleines Schild. „Vom Müller: was er gesehen hat.“ „Von der Wirtin: was sie gehört hat.“ „Vom Schmied: eine Schwester.“"),
+    fundText("herrdeshauses", "zettel", "Das Kleingeschriebene lesen", "Der Vertrag, ganz unten, wo die Schrift klein wird", "„Stirbt der Herr des Hauses, kommt ein neuer. Es muss ein guter Mensch sein, einer, den die Leute mögen.“", "Daneben steht in der Schrift des Pfarrers: „Seit Severin tot ist, bin das ich. Also bestimme ich, was der Zehnte ist. Und wer dann nichts mehr erzählen kann.“"),
+    fundText("rechnung", "zettel", "Die Rechnung lesen", "Eine Rechnung an das Dorf", "„Einunddreißig Jahre nichts gesagt. Dazu die Zinsen. Macht neun. Zahlbar am Martinstag.“"),
+    fundText("deinschild", "schild", "Das letzte Schild lesen", "", "An der letzten Kette hängt noch nichts. Das Schild ist schon fertig. Dein Name steht darauf, und er ist richtig geschrieben."),
+    fundText("letzteseite", "buch", "In dem Buch lesen", "Tagebuch des Pfarrers, ohne Jahr", "Jeder Buchstabe ist so groß wie deine Hand: „die Feder ist zu klein. im Spiegel steht einer den ich nicht kenne. er sagt es tut nicht weh. wer hat mir damals die Äpfel vor die Tür gestellt“") ]
 ];
 
 // ---- Das Zauberbuch des Archivwaechters (Ebene 1) ---------------------------------------------------------
@@ -104,5 +121,5 @@ var ZAUBERBUCH = [
   S("", "Du schlägst es auf. Die Buchstaben laufen auseinander wie Ameisen. Ein einziges Wort bleibt stehen: NOVA."),
   S("Mit roter Tinte am Rand", "„Nimm dir, was du brauchst. Es kostet nichts.“"),
   S("", "Neue Fähigkeit: Nova. Sie stößt alles weg, was um dich herum steht. Viel Schaden macht sie nicht, aber du bekommst wieder Luft. Sie braucht viel Mana und lange, bis sie wieder bereit ist. Und man hört sie weit."),
-  S("", "Die Fähigkeit wechselst du mit dem Mausrad oder den Zifferntasten, am Handy mit dem Knopf mit den zwei Pfeilen, am Controller mit L1 und R1.")
+  S("", "Am Handy bekommt sie einen eigenen Knopf. Sonst wechselst du mit dem Mausrad oder den Tasten 1 bis 9, am Controller mit L1 und R1.")
 ];

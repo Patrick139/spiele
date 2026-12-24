@@ -2,7 +2,7 @@
 // Nutzt die Bausteine aus oberflaeche.js (UI.teile). Inhalte: aufgaben.js (buchText), haendler.js (waren, kaufen), enden.js.
 "use strict";
 (function () {
-  const T = UI.teile, { h, knopf, zu, zeichen, itemBild, werteListe, BAU } = T;
+  const T = UI.teile, { h, knopf, zu, zeichen, itemBild, werteListe, besserPfeil, BAU } = T;
   const zahlwort = n => ["kein", "ein", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun"][n] || String(n);
   const kreuzer = n => n + " Kreuzer";
 
@@ -40,11 +40,11 @@
     if (bau) bau.querySelectorAll("[data-w]").forEach(e => e.classList.toggle("wahl", !!w && e.dataset.w === (w.art === "ware" ? w.id : "b" + w.idx)));
     if (w && w.art === "beutel") {
       const it = fp().beutel[w.idx]; if (!it) return zeig(z, null);
-      info.replaceChildren(h("div", {}, ...werteListe(it, fp().ausruestung[it.slot])), h("nav", {}, knopf("Verkaufen für " + kreuzer(verkaufsPreis(it)), () => verkauf(z, w.idx), { k: "gross" }))); return;
+      info.replaceChildren(h("div", {}, ...werteListe(it, fp().ausruestung[it.slot] || null)), h("nav", {}, knopf("Verkaufen für " + kreuzer(verkaufsPreis(it)), () => verkauf(z, w.idx), { k: "gross" }))); return;
     }
     const x = w && waren(z).find(q => q.id === w.id);
     if (!x) { info.replaceChildren(h("p", { klasse: "leise" }, "„Schau dich in Ruhe um. Was du nicht mehr brauchst, kauf ich dir ab.“")); return; }
-    const k = kreditMoeglich(z, x.preis), alt = x.item ? fp().ausruestung[x.item.slot] : null;
+    const k = kreditMoeglich(z, x.preis), alt = x.item ? fp().ausruestung[x.item.slot] || null : null;
     const text = x.aus ? h("p", { klasse: "leise" }, x.aus) : (k < 0 ? h("p", { klasse: "warn" }, "Dir fehlen " + kreuzer(x.preis - z.geld) + ".") :
       (k > 0 ? h("p", { klasse: "warn" }, "Dir fehlen " + kreuzer(x.preis - z.geld) + ". Walburga schreibt es an, das macht " + (k === 1 ? "eine Kerbe" : zahlwort(k) + " Kerben") + ".") : null));
     info.replaceChildren(h("div", {}, ...(x.item ? werteListe(x.item, alt) : [h("h4", {}, x.name), h("p", {}, x.text)])), h("nav", {}, text,
@@ -53,8 +53,8 @@
   T.ladenNeben = function () { const z = zustand; if (wahl && wahl.art === "beutel") verkauf(z, wahl.idx); else if (z.kerben) kerbeZahlen(z); };
   BAU.laden = function (z) {
     info = h("div", { klasse: "info" }); const f = fp(), r = T.reiter() % 2, finger = () => STEU.modus === "touch";
-    const ware = (w, i) => { const g = { art: "ware", id: w.id }, k = kreditMoeglich(z, w.preis), e = h("button", { klasse: "ware" + (w.aus || k < 0 ? " aus" : ""), "data-w": w.id, "data-nav": i ? "ja" : "erst", type: "button", style: w.item ? "--s:" + SELTENHEIT[w.item.seltenheit].farbe : null, an: ev => { ev.stopPropagation(); if (finger() && !(wahl && wahl.id === w.id)) { zeig(z, g); return; } zeig(z, g); kauf(z, w); } }, bildVon(w), h("b", {}, w.name), h("em", { klasse: k > 0 ? "warn" : "" }, w.preis)); e.fokusFn = () => zeig(z, g); e.addEventListener("mouseenter", () => { if (STEU.modus === "maus" && !(wahl && wahl.id === w.id)) zeig(z, g); }); return e; };
-    const platz = i => { const it = f.beutel[i], g = { art: "beutel", idx: i }, e = h("button", { klasse: "platz" + (it ? "" : " leer"), "data-w": "b" + i, style: it ? "--s:" + SELTENHEIT[it.seltenheit].farbe : null, "data-nav": it ? "ja" : null, type: "button", "aria-label": it ? it.name : "leer", an: ev => { ev.stopPropagation(); if (!it) { zeig(z, null); return; } if (wahl && wahl.art === "beutel" && wahl.idx === i && finger()) verkauf(z, i); else zeig(z, g); } }, it ? h("img", { src: itemBild(it), alt: "" }) : null, it ? h("small", {}, verkaufsPreis(it)) : null); e.fokusFn = () => zeig(z, g); e.addEventListener("mouseenter", () => { if (STEU.modus === "maus" && it) zeig(z, g); }); return e; };
+    const ware = (w, i) => { const g = { art: "ware", id: w.id }, k = kreditMoeglich(z, w.preis), e = h("button", { klasse: "ware" + (w.aus || k < 0 ? " aus" : ""), "data-w": w.id, "data-nav": i ? "ja" : "erst", type: "button", style: w.item ? "--s:" + SELTENHEIT[w.item.seltenheit].farbe : null, an: ev => { ev.stopPropagation(); if (finger() && !(wahl && wahl.id === w.id)) { zeig(z, g); return; } zeig(z, g); kauf(z, w); } }, bildVon(w), h("b", {}, w.name, w.item ? besserPfeil(w.item) : null), h("em", { klasse: k > 0 ? "warn" : "" }, w.preis)); e.fokusFn = () => zeig(z, g); e.addEventListener("mouseenter", () => { if (STEU.modus === "maus" && !(wahl && wahl.id === w.id)) zeig(z, g); }); return e; };
+    const platz = i => { const it = f.beutel[i], g = { art: "beutel", idx: i }, e = h("button", { klasse: "platz" + (it ? "" : " leer"), "data-w": "b" + i, style: it ? "--s:" + SELTENHEIT[it.seltenheit].farbe : null, "data-nav": it ? "ja" : null, type: "button", "aria-label": it ? it.name : "leer", an: ev => { ev.stopPropagation(); if (!it) { zeig(z, null); return; } if (wahl && wahl.art === "beutel" && wahl.idx === i && finger()) verkauf(z, i); else zeig(z, g); } }, it ? h("img", { src: itemBild(it), alt: "" }) : null, besserPfeil(it), it ? h("small", {}, verkaufsPreis(it)) : null); e.fokusFn = () => zeig(z, g); e.addEventListener("mouseenter", () => { if (STEU.modus === "maus" && it) zeig(z, g); }); return e; };
     const st = aufgabe("kraxe");
     bau = h("div", { klasse: "mitte" }, h("section", { klasse: "tafel breit laden" }, h("header", {}, h("div", {}, h("h2", {}, "Walburgas Kraxe"), h("small", {}, st === "fertig" ? "Für dich zum Einkaufspreis" : (st === "veruntreut" ? "Angeschrieben wird nichts" : "Salben, Klingen, Kerzen und mehr"))), h("strong", { klasse: "geldstand" }, h("span", { klasse: "icon", html: zeichen("muenze") }), kreuzer(z.geld)), zu(() => { z.ladenOffen = false; })),
       h("div", { klasse: "reiter schmal" }, ["Kaufen", "Verkaufen"].map((t, i) => h("button", { klasse: i === r ? "an" : "", type: "button", an: () => T.setzReiter(i) }, t))),

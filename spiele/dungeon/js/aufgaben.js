@@ -156,7 +156,7 @@ function hauptText() {
   var z = zustand, H = HELDEN[HELD], t = z.tiefste || 0;
   if (z.verfolgung) return "Ambros ist vor dir geflohen. An jeder Treppe wartet er auf dich. " + H.person + " ist ganz unten, in der Kammer der Kerzen.";
   return (t === 0 ? "Du suchst " + je(HELD, "deine Tochter Elsa", "deinen Bruder Jonas", "Lene, die du aufgezogen hast") + ". Das Tor der Abtei ist offen. Die Treppe führt hinunter ins Archiv." :
-    "Du suchst " + H.person + ". Weiter als bis " + ["ins Archiv", "ins Beinhaus", "in die Sakristei", "ins Pfandgewölbe"][t - 1] + " bist du noch nicht gekommen.") +
+    "Du suchst " + H.person + ". Weiter als bis " + EBENEN_IN[t - 1] + " bist du noch nicht gekommen.") +
     " Vor jeder Treppe ist ein Gitter. Der Schlüssel dafür liegt irgendwo in demselben Gewölbe.";
 }
 function buchText(id) {

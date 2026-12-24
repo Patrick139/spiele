@@ -71,6 +71,12 @@
   BAU.kellerleiter = n => { n.mit(q => { for (const s of [1, -1]) q.kasten(s * 0.2 - 0.025, 0, -0.025, s * 0.2 + 0.025, 1.9, 0.025, holz()); for (let i = 0; i < 8; i++) q.kapsel([-0.2, 0.16 + i * 0.22, 0], [0.2, 0.16 + i * 0.22, 0], 0.02, 0.02, 6, holz("#8a6238")); }, w => { G3.M.schiebe(w, 0, 0, 0.1); G3.M.drehX(w, -0.16); }); };
 
   // ---- Die Toten am Boden -------------------------------------------------------------------------------------------------------
+  // Was man lesen kann (geschichte.js FUNDE): lose Blaetter mit einem Kerzenstumpf, ein Brett an einem Pfosten
+  BAU.zettel = n => {
+    const blatt = (x, z, w, b, h, y) => n.mit(q => { q.tuch(5, 5, (u, v) => [(u - 0.5) * b, 0.012 + 0.03 * Math.pow(Math.abs(u - 0.5) * 2, 3) + 0.02 * Math.pow(Math.abs(v - 0.5) * 2, 4), (v - 0.5) * h], { f: "#e2d5ae" }, true); for (let i = 0; i < 7; i++) q.kasten(-b * 0.36, 0.02, -h * 0.34 + i * h * 0.1, b * (0.34 - (i % 3) * 0.09), 0.0215, -h * 0.34 + i * h * 0.1 + 0.008, { f: "#5a4630" }, "uvhlr"); }, m => { G3.M.schiebe(m, x, y, z); G3.M.drehY(m, w); });
+    blatt(-0.1, -0.05, 0.5, 0.24, 0.32, 0); blatt(0.06, 0.05, -0.18, 0.26, 0.34, 0.012); n.kugel(0.13, 0.03, 0.17, 0.03, 0.012, 0.03, { f: "#9c1f1c", g: 0.5 }, 8); kerze(n, -0.26, 0, 0.12, 0.12);
+  };
+  BAU.schild = n => { const h = holz("#5d4128"); n.kasten(-0.035, 0, -0.04, 0.035, 0.62, 0, h); n.mit(q => { q.kasten(-0.29, -0.2, 0, 0.29, 0.2, 0.035, holz("#6f4d2e")); q.kasten(-0.22, -0.155, 0.035, 0.2, 0.15, 0.041, { f: "#dccfa6" }, "h"); for (let i = 0; i < 6; i++) q.kasten(-0.18, 0.1 - i * 0.042, 0.041, 0.15 - (i % 3) * 0.05, 0.108 - i * 0.042, 0.0425, { f: "#4a3420" }, "h"); for (const x of [-0.2, 0.18]) q.kugel(x, 0.135, 0.043, 0.012, 0.012, 0.008, eisen, 6); }, m => { G3.M.schiebe(m, 0, 0.66, 0.01); G3.M.drehX(m, -0.22); G3.M.drehZ(m, 0.05); }); };
   BAU.leiche = n => mensch(n, { haut: "#a9a190", haar: "#4a4238", hemd: "#8a8270", aermel: "#8a8270", hose: "#4a4438", barfuss: true, gesicht: { auge: "#d8d4c8" }, bart: "#4a4238" });
   BAU.knecht = n => { mensch(n, { haut: "#c9a68a", haar: "#3a2a1c", hemd: "#7d6a4a", aermel: "#7d6a4a", hose: "#4a3c2c", stiefel: "#2c1f16", bart: "#3a2a1c" }); for (let i = 0; i < 5; i++) n.kugel((r(i, 1, 1) - 0.5) * 0.16, 0.74 + r(i, 2, 1) * 0.14, 0.125, 0.045, 0.05, 0.012, { f: "#5a0a0c", g: 0.6, k: RU }, 7); };
 

@@ -25,7 +25,7 @@ var SPEICHER_SCHLUESSEL = "zehnte_fortschritt";
 function fortschrittNeu() {
   var r = {};
   FERTIGKEITEN.forEach(function (f) { r[f.id] = 0; });
-  return { xp: 0, stufe: 1, punkte: 0, raenge: r, klasse: {}, wahl: "axt", ausruestung: leereAusruestung(), beutel: [] };
+  return { xp: 0, stufe: 1, punkte: 0, raenge: r, klasse: {}, wahl: "axt", plaetze: [], ausruestung: leereAusruestung(), beutel: [] };
 }
 
 // Aus dem Browserspeicher laden. Ist etwas kaputt oder unvollstaendig: sauber neu beginnen.
@@ -44,6 +44,7 @@ function fortschrittLaden() {
       });
       if (s.klasse && typeof s.klasse === "object") alle[i].klasse = s.klasse;  // Klassenbaum-Rang (klassen.js)
       if (typeof s.wahl === "string") alle[i].wahl = s.wahl;                    // gewaehlte Faehigkeit
+      if (Array.isArray(s.plaetze)) alle[i].plaetze = s.plaetze.slice(0, 4).map(function (p) { return typeof p === "string" ? p.slice(0, 20) : null; });   // Direktknoepfe (klassen.js)
       if (s.ausruestung && typeof s.ausruestung === "object") SLOTS.forEach(function (sl) {   // Gegenstaende (items.js): nur Gueltiges, Platz muss passen
         var it = itemPruefen(s.ausruestung[sl]); if (it && it.slot === sl) alle[i].ausruestung[sl] = it; });
       if (Array.isArray(s.beutel)) s.beutel.slice(0, BEUTEL_MAX).forEach(function (r) { var it = itemPruefen(r); if (it) alle[i].beutel.push(it); });

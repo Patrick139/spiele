@@ -135,3 +135,15 @@ function augenZeichnen(ctx, z, sp, camX, camY, LR) {
     if (Math.sin(ANIM * 0.9 + g.id * 1.7) > 0.93) continue; var x = g.x - camX, y = g.y - camY - (g.haltung === "liegt" && g.zustand === "idle" ? 5 : 32), a = 0.75 * (1 - (d - LR) / (LR * 0.85)); ctx.globalAlpha = Math.max(0, a); kr(ctx, x - 2.6, y, 1.2, "#ffcf7a"); kr(ctx, x + 2.6, y, 1.2, "#ffcf7a"); ctx.globalAlpha = 1;
   }
 }
+
+// ---- Was man lesen kann (geschichte.js FUNDE): lose Blaetter, ein Brett an einem Pfosten ----------------------------------------------
+function leseSchein(ctx, sx, sy, f) { if (!(f && f.gelesen)) glut(ctx, sx, sy - 8, 30, "255,220,140", 0.3 + Math.sin(ANIM * 3) * 0.1); }
+SPRITES.zettel = { groesse: { b: 20, h: 14 }, anker: { ax: 0.5, ay: 1 }, zeichnen: function (ctx, sx, sy, f) {
+  schatten(ctx, sx, sy, 8); leseSchein(ctx, sx, sy, f); var c = f && f.gelesen ? "#7a7058" : "#dfd2aa";
+  poly(ctx, [sx - 9, sy - 2, sx - 1, sy + 1, sx + 2, sy - 8, sx - 6, sy - 11], c); poly(ctx, [sx - 2, sy + 1, sx + 7, sy - 1, sx + 6, sy - 11, sx - 3, sy - 9], c);
+  for (var i = 0; i < 4; i++) lin(ctx, sx - 0.5, sy - 7 + i * 2, sx + 4.5, sy - 8 + i * 2, "rgba(60,40,20,0.65)", 0.8); kr(ctx, sx + 5, sy - 1, 1.6, "#a02420");
+} };
+SPRITES.schild = { groesse: { b: 22, h: 24 }, anker: { ax: 0.5, ay: 1 }, zeichnen: function (ctx, sx, sy, f) {
+  schatten(ctx, sx, sy, 8); leseSchein(ctx, sx, sy - 6, f); rc(ctx, sx - 1.5, sy - 12, 3, 12, "#4a3420"); rc(ctx, sx - 11, sy - 25, 22, 14, "#6f4d2e"); rc(ctx, sx - 8.5, sy - 23, 17, 10, f && f.gelesen ? "#7a7058" : "#dfd2aa");
+  for (var i = 0; i < 4; i++) lin(ctx, sx - 6.5, sy - 21 + i * 2.1, sx + 5 - (i % 2) * 3, sy - 21 + i * 2.1, "rgba(60,40,20,0.7)", 0.8);
+} };

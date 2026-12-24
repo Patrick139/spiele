@@ -21,7 +21,13 @@ function auftauchen(z, x, y, art, verzug) {
   var g = gegnerBasis(x, y, art, z.ebenenNr); g.zustand = "jagd"; g.auftritt = 0.6 + (verzug || 0); g.traege = 1.2; z.gegner.push(g); return g;
 }
 function raumTueren(z, r) { return z.ebene.tueren.filter(function (t) { return t.raum === r; }); }
-function tuerenZuschlagen(z, r) { raumTueren(z, r).forEach(function (t) { tuerSchliessen(z, t, "wind"); }); }
+// Die Falle schnappt zu. Sobald in dem Raum keiner mehr hinter einem her ist, gehen die Tueren von selbst wieder auf (falleSchritt).
+function tuerenZuschlagen(z, r) { raumTueren(z, r).forEach(function (t) { tuerSchliessen(z, t, "wind"); }); r.falle = 5; }
+function falleSchritt(z, r, dt) {
+  r.falle -= dt; if (r.falle > 0) return;
+  if (z.gegner.some(function (g) { return !g.tot && (g.zustand !== "idle" || g.weckT > 0) && inRaum(r, g.x, g.y); })) { r.falle = 0.6; return; }
+  r.falle = 0; raumTueren(z, r).forEach(function (t) { tuerOeffnen(z, t, "wind"); });
+}
 function sitzendeWecken(z, r, n, von, bis) {                            // die ersten n im Raum stehen auf, einer nach dem anderen
   z.gegner.filter(function (g) { return !g.tot && g.zustand === "idle" && inRaum(r, g.x, g.y); }).slice(0, n).forEach(function (g) { g.weckT = von + Math.random() * (bis - von); });
 }
@@ -245,7 +251,7 @@ var ORTE = {
 // ---- Laeuft in jedem Schritt: was die Raeume von selbst tun ------------------------------------------------------------
 function orteSchritt(z, dt) {
   var sp = z.spieler, l = z.ebene.raeume;
-  for (var i = 0; i < l.length; i++) { var r = l[i]; if (r.schritt) r.schritt(z, dt, Math.hypot((r.cx + 0.5) * KACHEL - sp.x, (r.cy + 0.5) * KACHEL - sp.y)); }
+  for (var i = 0; i < l.length; i++) { var r = l[i]; if (r.falle > 0) falleSchritt(z, r, dt); if (r.schritt) r.schritt(z, dt, Math.hypot((r.cx + 0.5) * KACHEL - sp.x, (r.cy + 0.5) * KACHEL - sp.y)); }
 }
 // Einer verraet den Weg: Schluessel und Treppe sind danach auf der Karte (oberflaeche.js).
 function wegZeigen(z) { z.ebene.verraten = true; popup(z, z.spieler.x, z.spieler.y - 46, "Schlüssel und Treppe stehen jetzt auf der Karte", "#cfe0ff"); sfx("buch"); }

@@ -32,7 +32,7 @@ var ALTE_BEWEISE = { riemen: "mantel", g_bank: "g_briefe", g_wanne: "g_spiegel" 
 // Was zu EINEM Spiel gehoert, auf Anfang (neue Heldenwahl, und als Grundlage beim Laden).
 function standNeu() {
   return { tode: 0, wahlen: [], ambrosGesprochen: false, zauber: { nova: false, gewaehlt: "axt" }, schluessel: false, bertaVersuche: 0,
-           beweise: {}, konfrontiert: 0, verfolgung: false, aufgaben: {}, bekannt: {}, lichter: [], tiefste: 0,
+           beweise: {}, konfrontiert: 0, verfolgung: false, aufgaben: {}, bekannt: {}, lichter: [], tiefste: 0, zuletzt: 0,
            geld: 0, kerben: 0, gurt: 0, wachs: false, wein: false, auslage: null, lohnOffen: [] };
 }
 var STAND_FELDER = Object.keys(standNeu());
@@ -73,9 +73,9 @@ function spielstandLesen(h) {
   for (var k in b) { var neu2 = ALTE_BEWEISE[k] || k; if (b[k] === true && erlaubt.indexOf(neu2) >= 0) r.beweise[neu2] = true; }
   AUFGABEN_FOLGE.forEach(function (id) { if (AUFGABEN_STAENDE.indexOf(a[id]) >= 0) r.aufgaben[id] = a[id]; });
   if (r.schluessel && !r.aufgaben.berta) r.aufgaben.berta = r.beweise.g_schrank ? "fund" : "offen";      // Staende aus der Zeit vor den Nebenaufgaben
-  Object.keys(objekt(roh.bekannt)).slice(0, 80).forEach(function (n) { if (/^[a-z0-9_]{2,20}$/.test(n) && roh.bekannt[n] === true) r.bekannt[n] = true; });
+  Object.keys(objekt(roh.bekannt)).slice(0, 240).forEach(function (n) { if (/^[a-z0-9_]{2,20}$/.test(n) && roh.bekannt[n] === true) r.bekannt[n] = true; });
   r.lichter = liste(roh.lichter).filter(function (n, i, l) { return n >= 1 && n <= EBENEN_MAX && n === Math.floor(n) && l.indexOf(n) === i; });
-  r.tiefste = zahl(roh.tiefste, EBENEN_MAX); r.geld = zahl(roh.geld, 9999); r.kerben = zahl(roh.kerben, KERBEN_MAX);
+  r.tiefste = zahl(roh.tiefste, EBENEN_MAX); r.zuletzt = zahl(roh.zuletzt === undefined ? r.tiefste : roh.zuletzt, r.tiefste);      // aeltere Staende: die tiefste erreichte Ebene r.geld = zahl(roh.geld, 9999); r.kerben = zahl(roh.kerben, KERBEN_MAX);
   r.gurt = zahl(roh.gurt, r.aufgaben.kraxe === "fertig" ? GURT_GROSS : GURT_PLAETZE); r.wachs = roh.wachs === true; r.wein = roh.wein === true;
   r.auslage = Array.isArray(roh.auslage) ? roh.auslage.slice(0, AUSLAGE).map(itemPruefen).filter(Boolean) : null;
   r.lohnOffen = liste(roh.lohnOffen).slice(0, 6).map(itemPruefen).filter(Boolean);

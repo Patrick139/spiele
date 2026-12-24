@@ -86,6 +86,7 @@ function skillsNeu(sp) {
     else if (!stufen[wahl]) wahl = "axt";
   }
   sp.skills = { stufen: stufen, gewaehlt: wahl, dauer: {} };   // dauer: laufende Wirkungen (Buff, Schutz)
+  if (zustand.zauber && wahl !== "axt") zustand.zauber.gewaehlt = wahl === "nova" ? "nova" : "axt";
   sp.skillCd = {};   // Abklingzeiten je Faehigkeit. Fehlte bisher: jede aktive Klassenfaehigkeit warf TypeError (RMB und HUD)
 }
 
@@ -146,7 +147,7 @@ function skillName(id) {
   for (var i = 0; i < baum.length; i++) if (baum[i].id === id) return baum[i].name;
   return id;
 }
-function skillWaehle(z, id) {
+function skillWaehle(z, id, leise) {                    // leise: ohne den Namen ueber dem Kopf (Direktknoepfe)
   if (z.phase !== "dungeon" || z.dialog || z.pause) return false;
   var rost = skillRoster(z);
   if (rost.indexOf(id) < 0) return false;
@@ -154,8 +155,8 @@ function skillWaehle(z, id) {
   z.spieler.skills.gewaehlt = id;
   var f = fp();
   if (f) f.wahl = id;                                    // Auswahl bleibt ueber Tod hinweg
-  if (id === "axt" || id === "nova") z.zauber.gewaehlt = id;   // alte Auswahl synchron halten
-  popup(z, z.spieler.x, z.spieler.y - 40, skillName(id), "#9ec4ff");
+  z.zauber.gewaehlt = id === "nova" ? "nova" : "axt";    // immer mitziehen: sonst wirkte nach der Nova jeder andere Zauber wieder die Nova
+  if (!leise) popup(z, z.spieler.x, z.spieler.y - 40, skillName(id), "#9ec4ff");
   return true;
 }
 function skillZyklus(z, richtung) {                     // Mausrad
@@ -169,6 +170,29 @@ function skillWaehlePerTaste(z, nr) {                   // Tasten 1 bis 9: Roste
   if (nr >= 1 && nr <= rost.length) skillWaehle(z, rost[nr - 1]);
 }
 
+
+// ---- Vier Plaetze fuer die schnelle Hand: eigene Knoepfe am Handy, L2 und eine Taste am Controller ----------------
+// Belegt wird im Fertigkeitenfenster (fp().plaetze). Freie Plaetze fuellen sich von selbst mit dem, was man gelernt hat.
+var PLAETZE = 4;
+function schnellPlaetze(z) {
+  var ro = skillRoster(z), alt = fp().plaetze || [], l = [], i;
+  for (i = 0; i < PLAETZE; i++) l.push(ro.indexOf(alt[i]) >= 0 && l.indexOf(alt[i]) < 0 ? alt[i] : null);
+  ro.forEach(function (id) { var p = l.indexOf(null); if (l.indexOf(id) < 0 && p >= 0) l[p] = id; });
+  return l;
+}
+function platzBelegen(z, i, id) {                       // lag es schon auf einem anderen Platz, tauschen die beiden
+  var l = schnellPlaetze(z), j = l.indexOf(id);
+  if (j >= 0) l[j] = l[i];
+  l[i] = id; fp().plaetze = l; fortschrittSpeichern();
+}
+function platzWeiter(z, i) {                            // auf Platz i das Naechste legen, was man kann
+  var ro = skillRoster(z), l = schnellPlaetze(z); if (ro.length < 2) return;
+  platzBelegen(z, i, ro[(ro.indexOf(l[i]) + 1) % ro.length]);
+}
+function platzWirken(z, i) {                            // waehlen und sofort wirken
+  var id = schnellPlaetze(z)[i]; if (!id || z.phase !== "dungeon") return;
+  skillWaehle(z, id, true); STEU.schussZiel = null; STEU.druecke("rmb");
+}
 
 // ---- Ausfuehren (RMB): true = Klick gehoert der Faehigkeit -------------
 function skillRechtsklick(sp, z) {

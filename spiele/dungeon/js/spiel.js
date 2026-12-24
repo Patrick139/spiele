@@ -55,7 +55,7 @@ var zustand = {
   tot: false,       // Bildschirm "Gestorben"
   toetungen: 0,
   gegner: [],       // Gegner der aktuellen Ebene
-  funde: [],        // Pfarrbuchseiten, Truhe, Altar, Aufgabenstuecke, Ambros an der Treppe
+  funde: [],        // Zettel und Buecher, Truhe, Altar, Aufgabenstuecke, Ambros an der Treppe
   axt: null,        // fliegende Wurfaxt (oder null)
   pfeile: [],       // Pfeile der Skelette
   traenke: [],      // Heiltranke am Boden
@@ -77,6 +77,7 @@ var zustand = {
   kerzen: [],       // die neun Kerzen der Kammer
   dinge: [],        // Faesser, Kisten, Kruege (dinge.js)
   wachsAn: false, weinAn: false, lichtVerbraucht: false,   // gilt fuer den laufenden Abstieg
+  unten: null,             // das verlassene Gewoelbe, solange man im Dorf ist (weltMerken)
   epilog: false, endeId: "",         // Ausgang der Geschichte (enden.js)
   gestartet: false,        // Prolog gesehen: erst dann wird gespeichert (speicher.js)
   neuBestaetigt: false,    // Titelbild: 'Neues Spiel' wurde einmal angefragt
@@ -119,11 +120,11 @@ function kampfZuruecksetzenEbene(ebeneNr) {
   }
   zustand.banner = { titel: EBENEN_NAMEN[ebeneNr - 1][0], sub: EBENEN_NAMEN[ebeneNr - 1][1], t: 4.2, dauer: 4.2,
                      ziel: zustand.ebene.schloss && treppeGesperrt(zustand.ebene) ? "Das Gitter vor der Treppe ist zu. Irgendwo liegt der Schlüssel." : null };
-  zustand.blendeT = 0.7; zustand.untertitel = null; zustand.tuerFallT = undefined;
+  zustand.blendeT = 0.7; zustand.untertitel = null;
   stimmungNeu(zustand);                                  // Geraeusche, Stimmen (stimmung.js)
 }
 
-// Zwei Pfarrbuchseiten je Ebene, in verschiedenen Raeumen (weder Start noch Treppe).
+// Zwei Dinge zum Lesen je Ebene (geschichte.js FUNDE), in verschiedenen Raeumen, weder am Start noch an der Treppe. Gelesenes kommt nicht wieder.
 function erzeugeFunde(ebene, ebeneNr) {
   var kandidaten = [];
   for (var i = 0; i < ebene.raeume.length; i++) {
@@ -131,10 +132,11 @@ function erzeugeFunde(ebene, ebeneNr) {
     if ((cx === ebene.start.x && cy === ebene.start.y) || (Math.abs(cx - ebene.treppe.x) < 3 && Math.abs(cy - ebene.treppe.y) < 3)) continue;
     if (begehbar(ebene, cx, cy) && (r.typ === "normal" || r.typ === "zelle" || r.typ === "horde")) kandidaten.push(r);   // Raeume mit eigener Rolle bleiben frei
   }
-  var funde = [], seiten = FUNDE[ebeneNr - 1];
-  for (var k = 0; k < seiten.length && kandidaten.length; k++) {
+  var funde = [], vorrat = FUNDE[ebeneNr - 1].filter(function (f) { return !kennt("f_" + f.id); });
+  for (var k = 0; k < 2 && vorrat.length && kandidaten.length; k++) {
     var raum = kandidaten.splice(zufall(0, kandidaten.length - 1), 1)[0];
-    funde.push({ x: (raum.cx + 0.5) * KACHEL, y: (raum.cy + 0.5) * KACHEL, text: seiten[k], gelesen: false });
+    var was = vorrat.splice(zufall(0, vorrat.length - 1), 1)[0];
+    funde.push({ x: (raum.cx + 0.5) * KACHEL, y: (raum.cy + 0.5) * KACHEL, text: was.seiten, id: was.id, form: was.form, hinweis: was.hinweis, gelesen: false });
   }
   funde = funde.concat(raumFunde(ebene));                // Schluessel, Truhe, Altar (raeume.js)
   if (ebeneNr === 1) funde = funde.concat(kammerErzeugen(ebene, HELD));               // sein Zimmer, der Raum dahinter, der Keller (kammer.js)
@@ -160,8 +162,32 @@ function insTitel() {
   zustand.pause = zustand.skillOffen = zustand.invOffen = zustand.ladenOffen = zustand.buchOffen = zustand.tot = zustand.epilog = false;
 }
 
+// Der Rueckweg: Wer aus einem Gewoelbe ins Dorf hinaufgeht, findet es danach genau so vor, wie er es verlassen hat (zustand.unten: Mauern,
+// Tueren, Gegner, Beute, die eigene Stelle). Das haelt, solange das Spiel laeuft; nach einem Tod oder Neustart wird die Ebene neu gebaut, aber
+// zustand.zuletzt weiss noch, welche es war (Spielstand). Gewaehlt wird am Tor der Abtei (dorf.js abstiegWaehlen).
+var WELT_FELDER = ["ebene", "nebel", "ebenenNr", "gegner", "funde", "traenke", "muenzen", "beute", "dinge", "gemach", "toetungen", "lichtVerbraucht", "wachsAn", "weinAn", "beweiseAlt", "stimmung"];
+function weltMerken(z) {
+  var w = { x: z.spieler.x, y: z.spieler.y, blick: z.spieler.blick }; alleBeruhigen(z);
+  WELT_FELDER.forEach(function (k) { w[k] = z[k]; });
+  return w;
+}
+function weltHolen(z) {
+  var w = z.unten, wachs = z.wachs, wein = z.wein; if (!w) return;
+  ZOOM = ZOOM_DUNGEON; weltLeeren(z); z.unten = null; z.phase = "dungeon";
+  WELT_FELDER.forEach(function (k) { z[k] = w[k]; });
+  z.wachsAn = w.wachsAn || wachs; z.weinAn = w.weinAn || wein; z.wachs = z.wein = false;
+  z.spieler = neuerSpieler({ x: 0, y: 0 }); z.spieler.x = w.x; z.spieler.y = w.y; z.spieler.blick = w.blick; z.spieler.unverw = 1.2;
+  z.pause = z.ziel = z.tot = z.epilog = false; z.dialog = null; z.blutMs = 0; z.untertitel = null;
+  // was sich oben inzwischen geaendert hat: neue Aufgaben, der Pfarrer auf der Flucht
+  z.funde = z.funde.concat(aufgabenFunde(z.ebene, z.ebenenNr, z.funde).filter(function (f) { return !z.funde.some(function (g) { return g.art === "aufgabe" && g.sorte === f.sorte; }); }));
+  z.funde.forEach(function (f) { if (f.art === "ambros" && z.verfolgung && !f.flucht) { f.flucht = true; f.gelesen = false; } });
+  z.banner = { titel: EBENEN_NAMEN[z.ebenenNr - 1][0], sub: "Alles ist noch so, wie du es verlassen hast.", t: 4.2, dauer: 4.2 };
+  z.blendeT = 0.7; spielSpeichern();
+}
+
 function insDorf() {
   if (!DORF) DORF = baueDorf();
+  var von = zustand; if (von.phase === "dungeon") { von.zuletzt = von.ebenenNr; von.unten = von.tot || von.ziel || von.ebene.kammer ? null : weltMerken(von); } else von.unten = null;
   if (zustand.phase === "ende") delete zustand.bekannt.kammer;      // nach einem Ausgang geht es vor den letzten Abstieg zurueck: Ambros kennt einen noch nicht
   ZOOM = ZOOM_DORF;
   DREI_D = false;                     // Dorf ist immer 2D: Steuerung nach Tod/Respawn korrekt (Bugfix)
@@ -181,7 +207,7 @@ function insDorf() {
 function neuesSpiel(nr) {
   var z = zustand;
   ZOOM = ZOOM_DUNGEON;
-  z.phase = "dungeon";
+  z.phase = "dungeon"; z.unten = null;
   z.ebenenNr = Math.max(1, Math.min(EBENEN_MAX, nr || 1));
   z.wachsAn = z.wachs; z.weinAn = z.wein; z.wachs = z.wein = false;      // Walburgas Waren wirken einen Abstieg lang
   z.lichtVerbraucht = false; z.auslage = null; z.tiefste = Math.max(z.tiefste, z.ebenenNr);
@@ -199,7 +225,7 @@ function neuesSpiel(nr) {
 
 function neueHeldenwahl() {
   Object.assign(zustand, standNeu());
-  zustand.phase = "held"; HELD_AUSWAHL = HELD; zustand.gestartet = false; zustand.neuBestaetigt = false;
+  zustand.phase = "held"; HELD_AUSWAHL = HELD; zustand.gestartet = false; zustand.unten = null; zustand.neuBestaetigt = false;
 }
 
 // Die Kammer der Kerzen: runder Saal, Ambros wartet, neun Kerzen im Ring. Kampf beginnt sofort.
@@ -232,7 +258,7 @@ function treppeBenutzen() {
     zustand.phase = "text";
     var kurz = kennt("kammer");
     dialogStart(zustand.verfolgung ? kammerVorVerfolgt(HELD) : kammerVor(HELD), "kammer", betreteKammer);
-    zustand.dialog.ab = kurz ? 0 : 2; merken("kammer");   // ab dieser Seite ist Ambros im Bild (gl_welt.js vorDemKampf)
+    zustand.dialog.ab = kurz ? 0 : Math.max(0, zustand.dialog.seiten.findIndex(function (s) { return s.neu; })); merken("kammer");   // ab dieser Seite ist Ambros im Bild (gl_welt.js vorDemKampf)
     return;
   }
   zustand.ebenenNr++;
@@ -263,7 +289,7 @@ function dungeonSchritt() {
   if (fund && (fund.art === "schluessel" || fund.art === "truhe" || fund.art === "altar")) z.hinweis = raumHinweis(z, fund);
   else if (tuer) z.hinweis = tuerHinweis(z, tuer);
   else if (fund) z.hinweis = fund.art === "ort" ? "E  —  " + fund.hinweis : fund.art === "kammer" ? kammerHinweis(z, fund) : "E  —  " + (fund.art === "ambros" ? (fund.flucht ? "Ihm entgegentreten" : (fund.stufe >= 4 ? "Vor ihn hintreten" : "Hochwürden ansprechen")) :
-    (fund.art === "zauber" ? "Das Buch aufheben" : (fund.art === "aufgabe" ? AUFGABEN[fund.sorte].hinweis : "Im Pfarrbuch lesen")));
+    (fund.art === "zauber" ? "Das Buch aufheben" : (fund.art === "aufgabe" ? AUFGABEN[fund.sorte].hinweis : fund.hinweis)));
   else if (sp.aufTreppe && treppeGesperrt(z.ebene)) z.hinweis = "Das Gitter ist zu. In einem der Räume liegt der Schlüssel.";
   else if (sp.aufTreppe) z.hinweis = z.ebenenNr >= EBENEN_MAX ? "E  —  Hinunter in die Kammer" : "E  —  Hinab";
   else z.hinweis = "";
@@ -274,6 +300,7 @@ function dungeonSchritt() {
     if (fund && fund.art === "aufgabe") { dialogStart(aufgabenText(fund.sorte), null, null); return; }
     if (fund) {
       fund.gelesen = true;
+      if (fund.id) merken("f_" + fund.id);
       if (fund.art === "kammer") kammerGesehen(z, fund);
       if (fund.art === "ambros") {                                      // erst das Wort, dann zeigt er, was er kann, oder es kommt zum Kampf (boss.js)
         dialogStart(fund.flucht ? verfolgerVor(fund.stufe, HELD) : begegnungSeiten(fund.stufe, HELD), null, function () { (fund.flucht ? verfolgerStart : machtprobe)(z, fund); });

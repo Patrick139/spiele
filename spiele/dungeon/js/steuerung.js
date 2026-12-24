@@ -69,10 +69,10 @@ var STEU = (function () {
     let rid = null, rx0 = 0; rechts.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; rid = e.pointerId; rx0 = e.clientX; rechts.setPointerCapture(rid); }); rechts.addEventListener("pointermove", e => { if (e.pointerId !== rid) return; if (DREI_D) S.schwenk = (S.schwenk || 0) + (e.clientX - rx0) * 0.0062; rx0 = e.clientX; }); const rl = e => { if (e.pointerId === rid) rid = null; }; rechts.addEventListener("pointerup", rl); rechts.addEventListener("pointercancel", rl);
     // Knoepfe: druecken wirkt sofort; Angriff und Faehigkeit lassen sich durch Ziehen von Hand zielen
     document.querySelectorAll("#knoepfe [data-k]").forEach(b => {
-      const k = b.dataset.k; let bid = null, bx = 0, by = 0;
-      b.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); if (bid !== null) return; bid = e.pointerId; b.setPointerCapture(bid); bx = e.clientX; by = e.clientY; b.classList.add("an"); S.ruettel(8); if (k === "angriff") S.angriff = true; else if (k === "wechsel") skillZyklus(zustand, 1); else if (k !== "skill") S.druecke(k); });
-      b.addEventListener("pointermove", e => { if (e.pointerId !== bid || (k !== "angriff" && k !== "skill")) return; const dx = e.clientX - bx, dy = e.clientY - by, l = Math.hypot(dx, dy); if (DREI_D) { S.schwenk = (S.schwenk || 0) + (e.clientX - bx) * 0.0062; bx = e.clientX; return; } if (l > 16) { S.zielX = dx / l; S.zielY = dy / l; S.zielZeigen = k === "skill"; } });
-      const auf = (e, ok) => { if (e.pointerId !== bid) return; bid = null; b.classList.remove("an"); if (k === "angriff") S.angriff = false; if (k === "skill" && ok) { S.druecke("rmb"); S.schussZiel = S.zielX || S.zielY ? Math.atan2(S.zielY, S.zielX) : null; } S.zielX = S.zielY = 0; S.zielZeigen = false; };
+      const k = b.dataset.k, platz = /^s\d$/.test(k) ? +k[1] : -1; let bid = null, bx = 0, by = 0;
+      b.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); if (bid !== null) return; bid = e.pointerId; b.setPointerCapture(bid); bx = e.clientX; by = e.clientY; b.classList.add("an"); S.ruettel(8); if (k === "angriff") S.angriff = true; else if (platz >= 0) skillWaehle(zustand, schnellPlaetze(zustand)[platz], true); else S.druecke(k); });
+      b.addEventListener("pointermove", e => { if (e.pointerId !== bid || (k !== "angriff" && platz < 0)) return; const dx = e.clientX - bx, dy = e.clientY - by, l = Math.hypot(dx, dy); if (DREI_D) { S.schwenk = (S.schwenk || 0) + (e.clientX - bx) * 0.0062; bx = e.clientX; return; } if (l > 16) { S.zielX = dx / l; S.zielY = dy / l; S.zielZeigen = platz >= 0; } });
+      const auf = (e, ok) => { if (e.pointerId !== bid) return; bid = null; b.classList.remove("an"); if (k === "angriff") S.angriff = false; if (platz >= 0 && ok) { skillWaehle(zustand, schnellPlaetze(zustand)[platz], true); S.druecke("rmb"); S.schussZiel = S.zielX || S.zielY ? Math.atan2(S.zielY, S.zielX) : null; } S.zielX = S.zielY = 0; S.zielZeigen = false; };
       b.addEventListener("pointerup", e => auf(e, true)); b.addEventListener("pointercancel", e => auf(e, false)); b.addEventListener("contextmenu", e => e.preventDefault());
     });
   }
@@ -80,7 +80,7 @@ var STEU = (function () {
   // ---- Controller ----------------------------------------------------------------------------------------------------------------------------
   // Browser mit fertiger Zuordnung melden mapping "standard". Aeltere Firefox-Fassungen (vor 153) reichen beim DualSense unter Linux
   // die Kernel-Reihenfolge durch: dann hier umordnen (Kreuz, Kreis, Dreieck, Viereck ...; Achsen 2/5 = Trigger, 3/4 = rechter Stock, 6/7 = Steuerkreuz).
-  const alt = {}; let wiederX = 0, wiederY = 0, wiederT = 0;
+  const alt = {}; let wiederX = 0, wiederY = 0, wiederT = 0, l2T = 0, l2Frei = false;
   function lesen(p) {
     const roh = p.mapping !== "standard" && p.axes.length >= 8, B = i => { const b = p.buttons[i]; return !!b && (b.pressed || b.value > 0.4); }, A = i => p.axes[i] || 0, t = (x, y) => { const l = Math.hypot(x, y); if (l < TOTZONE) return [0, 0]; const k = Math.min(1, (l - TOTZONE) / (0.95 - TOTZONE)) / l; return [x * k, y * k]; };
     if (roh) return { l: t(A(0), A(1)), r: t(A(3), A(4)), kreuz: B(0), kreis: B(1), dreieck: B(2), viereck: B(3), l1: B(4), r1: B(5), l2: B(6) || A(2) > 0.2, r2: B(7) || A(5) > 0.2, share: B(8), options: B(9), l3: B(11), r3: B(12), hoch: A(7) < -0.5, runter: A(7) > 0.5, links: A(6) < -0.5, rechts: A(6) > 0.5, touch: B(13) };
@@ -98,7 +98,11 @@ var STEU = (function () {
         if (!x && !y) wiederX = wiederY = 0; else if (x !== wiederX || y !== wiederY || wiederT <= 0) { wiederT = x !== wiederX || y !== wiederY ? 0.36 : 0.13; wiederX = x; wiederY = y; if (Math.abs(x) && Math.abs(y)) UI.nav(0, y); else UI.nav(x, y); }
         if (neu("kreuz")) UI.ok(); if (neu("kreis")) UI.zurueck(); if (neu("options")) UI.zurueck(true); if (neu("viereck")) UI.neben(); if (neu("l1")) UI.blaettern(-1); if (neu("r1")) UI.blaettern(1); if (neu("share") || neu("touch")) UI.zurueck(); if (Math.abs(e.r[1]) > 0.2) UI.rollen(e.r[1] * dt * 900);
       } else {
-        S.lx = e.l[0]; S.ly = e.l[1]; S.rx = e.r[0]; S.ry = e.r[1]; S.angriff = e.viereck || e.r2; if (neu("kreuz")) S.druecke(z.hinweis ? "e" : " "); if (neu("kreis")) S.druecke(" "); if (neu("dreieck") || neu("l2")) { S.druecke("rmb"); S.schussZiel = null; } if (neu("l1")) skillZyklus(z, -1); if (neu("r1")) skillZyklus(z, 1);
+        S.lx = e.l[0]; S.ly = e.l[1]; S.rx = e.r[0]; S.ry = e.r[1]; S.angriff = e.viereck && !e.l2 || e.r2;
+        // L2 halten und eine der vier Tasten: der Zauber auf diesem Platz, ohne umzuschalten. L2 allein kurz gedrueckt: der gewaehlte.
+        if (neu("l2")) { l2T = performance.now(); l2Frei = true; } S.schnell = e.l2;
+        if (e.l2) ["viereck", "dreieck", "kreis", "kreuz"].forEach((k, i) => { if (neu(k)) { l2Frei = false; platzWirken(z, i); } });
+        else { if (alt.l2 && l2Frei && performance.now() - l2T < 260) { S.druecke("rmb"); S.schussZiel = null; } if (neu("kreuz")) S.druecke(z.hinweis ? "e" : " "); if (neu("kreis")) S.druecke(" "); if (neu("dreieck")) { S.druecke("rmb"); S.schussZiel = null; } } if (neu("l1")) skillZyklus(z, -1); if (neu("r1")) skillZyklus(z, 1);
         if (neu("hoch")) S.druecke("q"); if (neu("links")) S.druecke("i"); if (neu("share") || neu("touch")) S.druecke("j"); if (neu("rechts")) S.druecke("k"); if (neu("runter") || neu("r3")) S.druecke("v"); if (neu("options")) S.druecke("p");
       }
     }

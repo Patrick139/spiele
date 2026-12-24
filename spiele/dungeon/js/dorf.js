@@ -120,12 +120,18 @@ function utzSchritt(sp, dt) {
   var s = Math.min(d, 0.85 * dt); u.x += dx / d * s; u.y += dy / d * s; u.geht = true; u.blick = Math.atan2(dy, dx);
 }
 
-// Am Tor: ohne Winde geht es zu Fuss ins Archiv, mit Winde darf man waehlen (Aufgabe "briefe").
+// Am Tor. Beim ersten Mal geht es einfach hinunter. Danach darf man dorthin zurueck, wo man zuletzt war (spiel.js weltHolen), oder ganz von vorn
+// anfangen. Mit Brandts Winde (Aufgabe "briefe") steht jede Ebene offen, in der man schon war.
+function amTorWaehlt(z) { return !!z.unten || z.zuletzt >= 2 || (aufgabe("briefe") === "fertig" && z.tiefste >= 2); }
 function abstiegWaehlen(z) {
-  if (aufgabe("briefe") !== "fertig" || z.tiefste < 2) return false;
-  var s = S("", "Im alten Torbau hängt das Seil der Winde in den Schacht hinunter. Brandt krempelt die Ärmel auf. „Wie tief?“"), wahl = [];
-  for (var n = z.tiefste; n >= 1; n--) wahl.push({ text: EBENEN_NAMEN[n - 1][0], antwort: [], statt: (function (nr) { return function () { neuesSpiel(nr); }; })(n) });
-  wahl.push({ text: "(Du bleibst noch oben.)", antwort: [] });
+  if (!amTorWaehlt(z)) return false;
+  var winde = aufgabe("briefe") === "fertig" && z.tiefste >= 2, u = z.unten, erst = u ? u.ebenenNr : z.zuletzt, wahl = [];
+  function hin(nr) { return function () { neuesSpiel(nr); }; }
+  if (u) wahl.push({ text: "Zurück " + EBENEN_IN[u.ebenenNr - 1] + ", genau dorthin, wo du warst", antwort: [], statt: function () { weltHolen(z); } });
+  else if (erst >= 2) wahl.push({ text: "Gleich " + EBENEN_IN[erst - 1] + ", so weit wie beim letzten Mal", antwort: [], statt: hin(erst) });
+  if (winde) { for (var n = z.tiefste; n >= 2; n--) if (n !== erst) wahl.push({ text: "Mit der Winde " + EBENEN_IN[n - 1], antwort: [], statt: hin(n) }); }
+  wahl.push({ text: "Ins Archiv, ganz von vorn", antwort: [], statt: hin(1) }, { text: "(Du bleibst noch oben.)", antwort: [] });
+  var s = S("", winde ? "Im alten Torbau hängt das Seil der Winde in den Schacht hinunter. Brandt krempelt die Ärmel auf. „Wie tief?“" : "Du kennst den Weg hinunter inzwischen. Aus dem Tor kommt warme Luft. Wohin willst du?");
   s.wahl = wahl; dialogStart([s], null, null);
   return true;
 }
@@ -151,7 +157,7 @@ function dorfSchritt(z, dt, fl) {
   }
   for (i = 0; i < FEST.length; i++) abdraengen(sp, z.ebene, FEST[i][0], FEST[i][1], FEST[i][2]);
   var nah = naechstesDing(sp);
-  z.hinweis = nah ? "E  —  " + nah.hinweis : (sp.aufTreppe ? (aufgabe("briefe") === "fertig" && z.tiefste >= 2 ? "E  —  Zur Winde" : "E  —  Hinunter ins Archiv") : "");
+  z.hinweis = nah ? "E  —  " + nah.hinweis : (sp.aufTreppe ? (amTorWaehlt(z) ? "E  —  Hinunter" : "E  —  Hinunter ins Archiv") : "");
   if (fl.e) {
     if (nah) dialogStart(nah.dialog ? nah.dialog(HELD) : dorfSeiten(nah.id, HELD), null, null);
     else if (sp.aufTreppe) return !abstiegWaehlen(z);

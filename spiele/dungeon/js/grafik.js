@@ -219,7 +219,7 @@ function fundZeichnen(ctx, f, camX, camY) {
   else if (f.art === "ambros") begegnungZeichnen(ctx, f, camX, camY);
   else if (f.art === "zauber") zauberBuchZeichnen(ctx, f, camX, camY);
   else if (f.art === "kammer" || f.art === "teppich") kammerZeichnen(ctx, f, camX, camY);
-  else SPRITES.buch.zeichnen(ctx, f.x - camX, f.y - camY, f);
+  else SPRITES[f.form || "buch"].zeichnen(ctx, f.x - camX, f.y - camY, f);
 }
 function spielerZeichnen(ctx, sp, camX, camY) {
   var px = sp.x - camX, py = sp.y - camY;

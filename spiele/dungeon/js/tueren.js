@@ -1,6 +1,7 @@
-// tueren.js — Tueren: Sie sind zu, wenn man kommt. Man macht sie selbst auf (E) und kann sie hinter sich schliessen. Eine geschlossene
-// Tuer haelt Blick, Licht, Geschosse und Laeufer auf; was dahinter ist, hoert man vorher. Gegner, die einen verfolgen, brauchen eine
-// Weile, bis sie eine Tuer aufbekommen; die schweren schlagen sie ein.
+// tueren.js — Tueren: Sie sind zu, wenn man kommt. Man macht sie selbst auf (E), und dann bleiben sie offen. Zu gehen sie nur, wenn man sie auf
+// der Flucht selbst zumacht oder wenn in einem besonderen Raum die Falle zuschnappt (orte.js tuerenZuschlagen); ist es dort vorbei, gehen sie
+// von selbst wieder auf. Eine geschlossene Tuer haelt Blick, Licht, Geschosse und Laeufer auf; was dahinter ist, hoert man vorher. Gegner, die
+// einen verfolgen, brauchen eine Weile, bis sie eine Tuer aufbekommen; die schweren schlagen sie ein.
 // Eine Tuer: { x, y (Kachel), ns (Durchgang von Nord nach Sued), auf 0..1, ziel 0|1, kaputt, eisen, raum (oder null), id }
 // Kein Modul; globale Funktionen. Nutzt karte.js, gegner.js, wache.js (laerm), klang.js (sfx, sfxHinter), kampf.js (popup).
 
@@ -11,7 +12,6 @@ var TUER_LAERM = 120;                             // px: so weit hoert man das K
 var TUER_IM_GANG = 5;                             // Tueren mitten im Gang je Ebene
 var TUER_GEGNER = { zombie: 3.2, skelett: 1.4, schildtraeger: 1.6, beschwoerer: 1.6, bock: 1.2, pechbock: 1.4, wicht: 0.9, brecher: 1.1, buettel: 1.3, unhold: 0.9, ambros: 0.15, spiegelbild: 1.0 };     // s je Art; Spinnen bekommen sie nicht auf
 var TUER_BRICHT = { brecher: 1, buettel: 1, unhold: 1 };
-var TUER_FAELLT = [34, 70];                       // s zwischen zwei Tueren, die irgendwo von selbst zufallen
 // -----------------------------------------------------------------------
 
 function tuerenAnlegen(e) {
@@ -74,21 +74,15 @@ function dahinter(z, t) {
   var d = DAHINTER[l[0].art] || DAHINTER.zombie; return { text: l[0].haltung === "frisst" && l[0].zustand === "idle" ? "Dahinter schmatzt etwas." : d[0], ton: l[0].haltung === "frisst" && l[0].zustand === "idle" ? "schmatzen" : d[1] };
 }
 
-// ---- Schritt je Bild: Fluegel bewegen, horchen, ab und zu faellt irgendwo eine zu ------------------------------------------
+// ---- Schritt je Bild: Fluegel bewegen -------------------------------------------------------------------------------------
 function tuerenSchritt(z, dt) {
-  var l = z.ebene.tueren, sp = z.spieler, neu = false; if (!l) return;
+  var l = z.ebene.tueren, neu = false; if (!l) return;
   for (var i = 0; i < l.length; i++) {
     var t = l[i], vor = t.auf > 0.55; if (t.kaputt) continue;
     if (t.auf < t.ziel) t.auf = Math.min(1, t.auf + dt / (t.eisen ? TUER_ZEIT_EISEN : (t.wer ? 0.4 : TUER_ZEIT))); else if (t.auf > t.ziel) t.auf = Math.max(0, t.auf - dt / 0.32);
     if (vor !== (t.auf > 0.55)) neu = true;
   }
   if (neu) z.ebene.tuerStand = (z.ebene.tuerStand || 0) + 1;                                      // gl_karte.js: Lichtkarte nachziehen
-  z.tuerFallT = (z.tuerFallT === undefined ? zufall(TUER_FAELLT[0], TUER_FAELLT[1]) : z.tuerFallT) - dt;
-  if (z.tuerFallT <= 0) {
-    z.tuerFallT = zufall(TUER_FAELLT[0], TUER_FAELLT[1]); if (gejagt(z)) return;
-    var w = l.filter(function (t) { var d = Math.hypot(tuerX(t) - sp.x, tuerY(t) - sp.y); return t.ziel === 1 && !t.kaputt && d > 190 && d < 520 && !sichtbar(z.ebene, sp.x, sp.y, tuerX(t), tuerY(t)); });
-    if (w.length) tuerSchliessen(z, w[zufall(0, w.length - 1)], "wind");
-  }
 }
 // Hinweiszeile und Horchen an der Tuer; ruft spiel.js, wenn nichts anderes in Reichweite ist.
 function tuerHinweis(z, t) {

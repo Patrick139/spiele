@@ -103,6 +103,17 @@ function wandern(g, z, ebene, dt) {
   var ax = g.x, ay = g.y; gehZu(g, ebene, g.zielZ.x, g.zielZ.y, dt, g.tempo * 0.42); if (Math.hypot(g.x - ax, g.y - ay) > 0.05) { var w = Math.atan2(g.y - ay, g.x - ax); g.blick += Math.max(-3 * dt, Math.min(3 * dt, winkelDiff(w, g.blick))); }
 }
 
+// Der Held ist hinauf ins Dorf: Wer hinter ihm her war, gibt auf, geht heim und wandert dort weiter. Der Unhold holt sich etwas Leben zurueck.
+function alleBeruhigen(z) {
+  z.gegner.forEach(function (g) {
+    if (g.tot || ahnungslos(g) && g.zustand === "idle") return;
+    var u = g.art === "unhold"; g.zustand = "idle"; g.weckT = 0; g.warNah = g.vorn = g.benommen = g.unten = g.rollt = false; g.zielZ = null; g.blick0 = undefined; g.ohneSicht = 0;
+    if (u) { g.haltung = "arbeitet"; g.x = g.heimX; g.y = g.heimY; g.hiebe = 0; g.leben = Math.min(g.lebenMax, g.leben + g.lebenMax * UNHOLD_HEILT); return; }
+    g.haltung = g.art === "spinne" || g.art === "pechbock" ? "steht" : "wandert"; if (!g.heim) return;
+    for (var v = 0; v < 20; v++) { var x = zufall(g.heim.x + 1, g.heim.x + g.heim.w - 2), y = zufall(g.heim.y + 1, g.heim.y + g.heim.h - 2); if (begehbar(z.ebene, x, y) && Math.hypot((x + 0.5) * KACHEL - z.spieler.x, (y + 0.5) * KACHEL - z.spieler.y) > 150) { g.x = (x + 0.5) * KACHEL; g.y = (y + 0.5) * KACHEL; break; } }
+  });
+}
+
 // ---- Wer ist dran? ------------------------------------------------------------------------------------
 function vordereBestimmen(z) {
   var sp = z.spieler, l = [], n = ANGREIFER[Math.min(4, z.ebenenNr)] || 3;
