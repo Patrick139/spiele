@@ -40,15 +40,23 @@ function lichter(S1) { var l = [], f = ["255,200,60", "255,90,80", "90,170,255",
 function pxFuer(zoom) { var grenze = navigator.deviceMemory && navigator.deviceMemory <= 3 ? 8e6 : TIPPEN ? 13e6 : 26e6, r = 2 * KULISSE.RAND; return klemm(zoom * S.dpr, 0.9, Math.sqrt(grenze / ((STRECKEN.W + r) * (STRECKEN.H + r)))); }
 
 // ---------- Schirm und Ansichten ----------
+// Ruckeln fühlt sich an wie schwammiges Lenken. Kommen im Mittel weniger als 45 Bilder je Sekunde, wird deshalb gröber gezeichnet. Bringt das nichts
+// (dann bremst etwas anderes, etwa der Stromsparmodus), bleibt es beim feinen Bild.
+var TAKT = { fein: 1, mittel: 0.016, n: 0, vorher: 0, fertig: false };
+function takten(dt) {
+  if (TAKT.fertig || dt <= 0 || dt > 0.15) return; TAKT.mittel += (dt - TAKT.mittel) * 0.04; if (++TAKT.n < 100) return;
+  if (TAKT.vorher && TAKT.mittel > TAKT.vorher * 0.9) { TAKT.fein = Math.min(1, TAKT.fein / 0.78); TAKT.fertig = true; groesse(); return; }
+  TAKT.vorher = 0; if (TAKT.mittel > 0.0222 && TAKT.fein > 0.5) { TAKT.vorher = TAKT.mittel; TAKT.fein *= 0.78; TAKT.n = 0; groesse(); }
+}
 function groesse() {
-  S.b = innerWidth; S.h = innerHeight; S.dpr = Math.min(window.devicePixelRatio || 1, TIPPEN ? 2.25 : 2); cv.width = Math.round(S.b * S.dpr); cv.height = Math.round(S.h * S.dpr);
+  S.b = innerWidth; S.h = innerHeight; S.dpr = Math.min(window.devicePixelRatio || 1, TIPPEN ? 2.25 : 2) * TAKT.fein; cv.width = Math.round(S.b * S.dpr); cv.height = Math.round(S.h * S.dpr);
   var r = getComputedStyle($("rand")); S.rand = [r.paddingTop, r.paddingRight, r.paddingBottom, r.paddingLeft].map(function (x) { return parseFloat(x) || 0; }); layout();
 }
-function zoomFuer(b, h, teile) { var m = Math.sqrt(b * h), weit = teile > 1 ? 650 : 800; return m / (weit + klemm((m - 620) * 0.16, 0, 150)); }
+function zoomFuer(b, h, teile) { var m = Math.sqrt(b * h), weit = teile > 1 ? 650 : 800, z = m / (weit + klemm((m - 620) * 0.16, 0, 150)); return teile > 1 ? z : Math.min(z, Math.min(b, h) / 600); }      // an der schmalen Seite mindestens 600 weit sehen
 function layout() {
   var R = S.R, b = S.b, h = S.h, r = S.rand, n = S.spieler.length, V = [], Z = [], hoch = h > b;
   if (S.phase === "menue" || S.phase === "raum" || !R) return;
-  var alt = S.an, ansicht = function (x, y, bb, hh, i, dreh) { var v = { x: x, y: y, b: bb, h: hh, nr: i < 0 ? -1 : S.spieler[i].nr, i: i, dreh: !!dreh, zoom: zoomFuer(bb, hh, i < 0 ? 1 : n), wackeln: 0, links: 0, rechts: 0, oben: 0, unten: 0 }; var a = alt.filter(function (q) { return q.nr === v.nr; })[0]; if (a) { v.kx = a.kx; v.ky = a.ky; } else kameraSetzen(v); V.push(v); return v; };
+  var alt = S.an, ansicht = function (x, y, bb, hh, i, dreh) { var v = { x: x, y: y, b: bb, h: hh, nr: i < 0 ? -1 : S.spieler[i].nr, i: i, dreh: !!dreh, zoom: zoomFuer(bb, hh, i < 0 ? 1 : n), wackeln: 0, links: 0, rechts: 0, oben: 0, unten: 0 }; var a = alt.filter(function (q) { return q.nr === v.nr; })[0]; if (a) { v.kx = a.kx; v.ky = a.ky; v.lx = a.lx; v.ly = a.ly; } else kameraSetzen(v); V.push(v); return v; };
   if (R.modus === "ko") {
     var v = ansicht(0, 0, b, h, -1); v.zoom = Math.min(zoomFuer(b, h, 1), Math.min(b, h) / 470); v.oben = r[0];
     if (n === 1) Z = [[0, 0, b, h, 0, 0]]; else if (n === 2) Z = hoch ? [[0, h / 2, b, h / 2, 0, 0], [0, 0, b, h / 2, 1, 0]] : [[0, 0, b / 2, h, 0, 1], [b / 2, 0, b / 2, h, 0, 0]]; else Z = [[0, h / 2, b / 2, h / 2, 0, 1], [b / 2, h / 2, b / 2, h / 2, 0, 0], [0, 0, b / 2, h / 2, 1, 0], [b / 2, 0, b / 2, h / 2, 1, 1]].slice(0, n);
@@ -72,24 +80,29 @@ function pauseKnopf() {
 }
 
 // ---------- Kamera ----------
-function kameraZiel(V) {
-  var R = S.R; if (V.nr >= 0) { var a = R.autos[V.nr], v = a.fall > 0 ? 0 : 0.27; return [a.x + klemm(a.vx * v, -115, 115), a.y + klemm(a.vy * v, -115, 115)]; }
+// Das eigene Auto steht fast fest im Bild, die Kamera schaut ihm voraus (lx, ly: Vorlauf in Fahrtrichtung). Träge ist nur der Vorlauf: Hinkt die ganze
+// Kamera hinterher, fühlt sich auch das Lenken schwammig an. Am Handy hochkant steht das Auto etwas höher, weil unten der Daumen liegt.
+function kameraZiel(V, dt) {
+  var R = S.R; if (V.nr >= 0) {
+    var a = R.autos[V.nr], hb = V.b / 2 / V.zoom, hh = V.h / 2 / V.zoom, k = a.fall > 0 ? 0 : 0.5, g = dt === undefined ? 1 : 1 - Math.exp(-2.6 * dt), zx = klemm(a.vx * k, -hb * 0.4, hb * 0.4), zy = klemm(a.vy * k, -hh * 0.32, hh * 0.36);
+    V.lx = (V.lx || 0) + (zx - (V.lx || 0)) * g; V.ly = (V.ly || 0) + (zy - (V.ly || 0)) * g; return [a.x + V.lx, a.y + V.ly + (TIPPEN && S.an.length === 1 && V.h > V.b ? hh * 0.1 : 0)];
+  }
   var drin = R.autos.filter(function (a) { return !a.raus && a.fall <= 0; }); if (!drin.length) return [V.kx, V.ky]; drin.sort(function (a, b) { return b.weg - a.weg; });
   var l = drin[0], p = R.S.punkt(l.weg + 13, 0), mx = 0, my = 0; drin.forEach(function (a) { mx += a.x; my += a.y; }); mx /= drin.length; my /= drin.length; return [p.x * 0.6 + l.x * 0.18 + mx * 0.22, p.y * 0.6 + l.y * 0.18 + my * 0.22];
 }
 function kameraGrenze(V) { var hb = V.b / 2 / V.zoom, hh = V.h / 2 / V.zoom, W = STRECKEN.W, H = STRECKEN.H, u = KULISSE.RAND; V.kx = hb * 2 >= W + u * 2 ? W / 2 : klemm(V.kx, hb - u, W - hb + u); V.ky = hh * 2 >= H + u * 2 ? H / 2 : klemm(V.ky, hh - u, H - hh + u); }
 function kameraSetzen(V) { if (!S.R) return; V.kx = 0; V.ky = 0; var z = kameraZiel(V); V.kx = z[0]; V.ky = z[1]; kameraGrenze(V); }
-function kamera(V, dt) { var z = kameraZiel(V), g = 1 - Math.exp(-(V.nr < 0 ? 3.4 : 5.5) * dt); V.kx += (z[0] - V.kx) * g; V.ky += (z[1] - V.ky) * g; kameraGrenze(V); V.wackeln = Math.max(0, V.wackeln - dt * 34); }
+function kamera(V, dt) { var z = kameraZiel(V, dt), g = 1 - Math.exp(-(V.nr < 0 ? 3.4 : Math.hypot(z[0] - V.kx, z[1] - V.ky) > 90 ? 7 : 20) * dt); V.kx += (z[0] - V.kx) * g; V.ky += (z[1] - V.ky) * g; kameraGrenze(V); V.wackeln = Math.max(0, V.wackeln - dt * 34); }
 function koSicht(V) { var k = 1 - klemm((S.koZeit - 9) / 22, 0, 0.5); return { x: V.kx, y: V.ky, b: V.b / V.zoom * k, h: V.h / V.zoom * k, k: k }; }
 
 // ---------- Eingaben ----------
-var UNTEN = {}, TASTEN = [
+var NACHLAUF = 0.5, UNTEN = {}, TASTEN = [
   { l: ["ArrowLeft"], r: ["ArrowRight"], g: ["ArrowUp"], b: ["ArrowDown"], x: ["Space", "Enter", "ShiftRight", "ControlRight"] }, { l: ["KeyA"], r: ["KeyD"], g: ["KeyW"], b: ["KeyS"], x: ["KeyQ", "KeyE", "ShiftLeft", "Tab"] },
   { l: ["KeyJ"], r: ["KeyL"], g: ["KeyI"], b: ["KeyK"], x: ["KeyU", "KeyO"] }, { l: ["Numpad4"], r: ["Numpad6"], g: ["Numpad8"], b: ["Numpad5", "Numpad2"], x: ["Numpad0", "NumpadEnter"] }];
 var TASTENTEXT = ["Lenken ◀ ▶   Extra: Leertaste", "Lenken A D   Extra: Q", "Lenken J L   Extra: U", "Ziffernblock 4 6   Extra: 0"];      // steht am PC während des Herunterzählens da
 function taste(i, was) { var n = S.spieler.length, t = TASTEN[i] ? TASTEN[i][was].slice() : []; if (n === 1 && i === 0) t = t.concat(TASTEN[1][was]); return t.some(function (k) { return UNTEN[k]; }); }
-function neuerSpieler(nr) { return { nr: nr, finger: null, knopf: null, pfeile: {}, art: TIPPEN ? "finger" : "tasten" }; }
-function eingaben() {
+function neuerSpieler(nr) { return { nr: nr, finger: null, ziel: null, los: 9, knopf: null, pfeile: {}, art: TIPPEN ? "finger" : "tasten" }; }
+function eingaben(dt) {
   var R = S.R, pads = navigator.getGamepads ? Array.prototype.filter.call(navigator.getGamepads(), function (p) { return p && p.connected; }) : [], n = S.spieler.length;
   S.spieler.forEach(function (sp, i) {
     var r = R.autos[sp.nr].roh, l = taste(i, "l"), re = taste(i, "r"), br = taste(i, "b"), gs = taste(i, "g"), x = taste(i, "x"); r.lenk = 0; r.gas = 0; r.brems = 0; r.ziel = null; r.extra = sp.knopf !== null || x;
@@ -102,7 +115,9 @@ function eingaben() {
     }
     if (sp.art === "tasten") { r.lenk = (re ? 1 : 0) - (l ? 1 : 0); r.gas = br ? 0 : 1; r.brems = br ? 1 : 0; return; }
     if (pfeileAn()) { var pl = false, pr = false; for (var k in sp.pfeile) { if (sp.pfeile[k] < 0) pl = true; else pr = true; } r.lenk = pl && pr ? 0 : pl ? -1 : pr ? 1 : 0; r.gas = pl && pr ? 0 : 1; r.brems = pl && pr ? 1 : 0; return; }
-    var f = sp.finger; if (!f) return; var dx = f.x - f.ox, dy = f.y - f.oy, e = Math.hypot(dx, dy); if (f.kippen) { dx = -dx; dy = -dy; } if (e < 9) { r.gas = 1; return; } r.ziel = Math.atan2(dy, dx); r.gas = 0.45 + 0.55 * klemm((e - 9) / 26, 0, 1);
+    // Finger: Das Auto fährt dorthin, wohin gezogen wird, immer mit Vollgas. Kurz umgesetzt (losgelassen und neu angefasst) fährt es in derselben Richtung weiter; danach rollt es aus.
+    var f = sp.finger; if (f) { if (f.w !== undefined) sp.ziel = f.kippen ? f.w + Math.PI : f.w; sp.los = 0; } else sp.los += dt || 0;
+    if (f || sp.los < NACHLAUF) { r.gas = 1; r.ziel = sp.ziel; } else sp.ziel = null;
   });
 }
 function zoneBei(x, y) { return S.zonen.filter(function (z) { return x >= z.x && x < z.x + z.b && y >= z.y && y < z.y + z.h; })[0] || S.zonen[0]; }
@@ -115,7 +130,7 @@ cv.addEventListener("pointerdown", function (e) {
   if (!sp.finger) sp.finger = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY, kippen: z.kippen };
 });
 cv.addEventListener("pointermove", function (e) {
-  for (var i = 0; i < S.spieler.length; i++) { var f = S.spieler[i].finger; if (!f || f.id !== e.pointerId) continue; f.x = e.clientX; f.y = e.clientY; var dx = f.x - f.ox, dy = f.y - f.oy, l = Math.hypot(dx, dy), m = 58; if (l > m) { f.ox += dx / l * (l - m); f.oy += dy / l * (l - m); } }
+  for (var i = 0; i < S.spieler.length; i++) { var f = S.spieler[i].finger; if (!f || f.id !== e.pointerId) continue; var l = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (var k = 0; k < l.length; k++) RENNEN.leine(f, l[k].clientX, l[k].clientY); RENNEN.leine(f, e.clientX, e.clientY); }      // auch die Zwischenpunkte eines schnellen Strichs
 });
 ["pointerup", "pointercancel"].forEach(function (n) { cv.addEventListener(n, function (e) { S.spieler.forEach(function (sp) { if (sp.finger && sp.finger.id === e.pointerId) sp.finger = null; if (sp.knopf === e.pointerId) sp.knopf = null; delete sp.pfeile[e.pointerId]; }); }); });
 cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
@@ -198,15 +213,15 @@ function bestzeit(R, a) {
 // ---------- jedes Bild ----------
 var letzte = 0;
 function rahmen(t) {
-  requestAnimationFrame(rahmen); if (!letzte) letzte = t - 17; var dt = (t - letzte) / 1000; if (S.phase === "menue" || S.phase === "raum") { if (dt < 0.03) return; letzte = t; demoBild(Math.min(dt, 0.1)); return; } letzte = t; if (S.halt) return; bildschritt(dt);
+  requestAnimationFrame(rahmen); if (!letzte) letzte = t - 17; var dt = (t - letzte) / 1000; if (S.phase === "menue" || S.phase === "raum") { if (dt < 0.03) return; letzte = t; demoBild(Math.min(dt, 0.1)); return; } letzte = t; if (S.halt) return; if (S.phase === "rennen") takten(dt); bildschritt(dt);
 }
 function bildschritt(dt) { if (!S.R || S.phase === "laden") return; rechnen(Math.min(dt, 0.25)); if (S.R) malen(); }
 function rechnen(dt) {
   var R = S.R; if (S.phase === "rennen" || S.phase === "ergebnis") {
-    if (S.phase === "rennen") eingaben(); if (S.netz) { netzTakt(dt); if (S.R !== R) return; } R.schritt(dt); ereignisse(R); BILD.schritt(R, Math.min(dt, 0.05)); S.an.forEach(function (V) { kamera(V, Math.min(dt, 0.1)); });
+    if (S.phase === "rennen") eingaben(dt); if (S.netz) { netzTakt(dt); if (S.R !== R) return; } R.schritt(dt); ereignisse(R); BILD.schritt(R, Math.min(dt, 0.05)); S.an.forEach(function (V) { kamera(V, Math.min(dt, 0.1)); });
     if (R.modus === "ko" && R.phase === "lauf" && R.koWarte <= 0) { S.koZeit += dt; RENNEN.koPruefen(R, koSicht(S.an[0])); }
     S.meld.forEach(function (m) { m.t += dt; }); S.meld = S.meld.filter(function (m) { return m.t < m.dauer; });
-    if (S.phase === "rennen") motoren(R); if (S.lernen > 0 && R.t > 0) { S.lernen -= dt; if (S.spieler.some(function (sp) { return sp.finger && Math.hypot(sp.finger.x - sp.finger.ox, sp.finger.y - sp.finger.oy) > 20; }) && R.t > 3) { S.lernen = 0; E.gelernt = true; merke(); } }
+    if (S.phase === "rennen") motoren(R); if (S.lernen > 0 && R.t > 0) { S.lernen -= dt; if (S.spieler.some(function (sp) { return sp.finger && sp.finger.w !== undefined; }) && R.t > 3) { S.lernen = 0; E.gelernt = true; merke(); } }
     if (S.endeT > 0) { S.endeT -= dt; if (S.endeT <= 0) { S.endeT = 0; if (S.phase === "rennen") rennenAus(); } }
   }
 }
@@ -219,12 +234,22 @@ function malen() {
     var a = R.autos[S.spieler[z.i].nr], sp = S.spieler[z.i]; c.save(); if (z.dreh) { c.translate(z.x + z.b, z.y + z.h); c.rotate(Math.PI); } else c.translate(z.x, z.y);
     if (R.modus === "ko" && R.extras && !a.raus) { c.beginPath(); c.arc(z.knopf.x, z.knopf.y, z.knopf.r + 5, 0, 6.283); c.strokeStyle = a.farbe2; c.lineWidth = 5; c.stroke(); }
     if (!a.raus && !a.fertig) { BILD.extraKnopf(c, R, z.knopf, a, { taste: sp.art === "tasten" ? ["Leertaste", "Q", "U", "0"][z.i] : "" }); if (pfeileAn()) pfeileMalen(c, z, sp); } c.restore();
-    if (sp.finger && !pfeileAn()) { var f = sp.finger; c.save(); c.globalAlpha = 0.5; c.lineWidth = 3; c.strokeStyle = "#fff"; c.fillStyle = "rgba(20,10,50,.35)"; c.beginPath(); c.arc(f.ox, f.oy, 46, 0, 6.283); c.fill(); c.stroke(); c.globalAlpha = 0.85; c.fillStyle = a.farbe2; c.beginPath(); var dx = f.x - f.ox, dy = f.y - f.oy, l = Math.hypot(dx, dy), m = Math.min(l, 46); c.arc(f.ox + (l ? dx / l * m : 0), f.oy + (l ? dy / l * m : 0), 21, 0, 6.283); c.fill(); c.stroke(); c.restore(); }
+    if (sp.finger && !pfeileAn()) fingerMalen(c, sp.finger, a.farbe2); if (sp.finger && !pfeileAn() && sp.ziel !== null && !a.raus && !a.fertig && a.fall <= 0) zeigerMalen(c, S.an.filter(function (v) { return v.nr === a.nr || v.nr < 0; })[0], a, sp.ziel);
     if (a.falschT > 1.1 && !a.fertig) { var V = S.an.filter(function (v) { return v.nr === a.nr; })[0]; if (V && Math.floor(R.t * 3) % 2) BILD.meldung(c, V, "↶ Falsche Richtung", "#ff8a7a", 0.3, 1.2, 28); }
   });
   S.meld.forEach(function (m) { BILD.meldung(c, m.V, m.text, m.farbe, m.t, m.dauer, m.gr, m.unten); });
   if (S.lernen > 0 && !S.spieler.some(function (sp) { return sp.finger; })) S.zonen.forEach(function (z) { BILD.meldung(c, z, "Finger hier aufs Bild und ziehen", "#ffe9a0", 0.3 + (Math.sin(R.t * 4) + 1) * 0.1, 1.3, 22, true); });
   if (!TIPPEN && R.phase === "zahl" && !R.koRunde && (S.spieler.length > 1 || !E.gelernt)) S.zonen.forEach(function (z) { if (S.spieler[z.i].art === "tasten") BILD.meldung(c, z, TASTENTEXT[z.i], "#ffe9a0", 0.3, 2, 21, true); });
+}
+// Ring um den Finger mit einer Spitze in die gezogene Richtung (der Daumen verdeckt die Mitte)
+function fingerMalen(c, f, farbe) {
+  c.save(); c.translate(f.x, f.y); c.globalAlpha = 0.55; c.lineWidth = 3; c.strokeStyle = "#fff"; c.fillStyle = "rgba(20,10,50,.28)"; c.beginPath(); c.arc(0, 0, 45, 0, 6.283); c.fill(); c.stroke();
+  if (f.w !== undefined) { c.rotate(f.w); c.globalAlpha = 0.95; c.beginPath(); c.moveTo(70, 0); c.lineTo(50, -15); c.lineTo(50, 15); c.closePath(); c.fillStyle = farbe; c.strokeStyle = "#fff"; c.lineWidth = 2.5; c.lineJoin = "round"; c.fill(); c.stroke(); } c.restore();
+}
+// Kleine Spitze vor dem Auto: zeigt ohne Verzögerung, wohin gerade gezogen wird
+function zeigerMalen(c, V, a, ziel) {
+  if (!V) return; var z = V.zoom, d = V.dreh ? -1 : 1; c.save(); c.beginPath(); c.rect(V.x, V.y, V.b, V.h); c.clip(); c.translate(V.x + V.b / 2 + (a.x - V.kx) * z * d, V.y + V.h / 2 + (a.y - V.ky) * z * d); c.rotate(ziel + (V.dreh ? Math.PI : 0)); c.translate(40 * z + 7, 0);
+  c.beginPath(); c.moveTo(9, 0); c.lineTo(-5, -9); c.lineTo(-1.5, 0); c.lineTo(-5, 9); c.closePath(); c.fillStyle = "#fff"; c.strokeStyle = a.farbe2; c.lineWidth = 2.5; c.lineJoin = "round"; c.globalAlpha = 0.92; c.stroke(); c.fill(); c.restore();
 }
 function pfeileMalen(c, z, sp) {
   var r = z.pfeilR, y = z.h - r - 14 - (z.unten || 0), an = {}; for (var k in sp.pfeile) an[sp.pfeile[k]] = 1;
@@ -292,7 +317,7 @@ function ueber(h) { $("kasten").innerHTML = h; $("ueber").classList.remove("weg"
 function ueberZu() { $("ueber").classList.add("weg"); $("kasten").innerHTML = ""; }
 function schalterHtml(id, an, text) { return "<button class='schalter" + (an ? " an" : "") + "' data-a='" + id + "'><i></i><span>" + text + "</span></button>"; }
 function pause() {
-  if (S.phase !== "rennen") return; if (S.netz) { pauseNetz(); return; } S.phase = "pause"; TON.pause(true); UNTEN = {}; S.spieler.forEach(function (sp) { sp.finger = null; sp.knopf = null; sp.pfeile = {}; });
+  if (S.phase !== "rennen") return; if (S.netz) { pauseNetz(); return; } S.phase = "pause"; TON.pause(true); UNTEN = {}; S.spieler.forEach(function (sp) { sp.finger = null; sp.ziel = null; sp.los = 9; sp.knopf = null; sp.pfeile = {}; });
   ueber("<h2>Pause</h2><button class='gross gruen' data-a='weiter'>Weiterfahren</button><div class='reihe'><button class='knopf' data-a='nochmal'>Neu starten</button><button class='knopf' data-a='menue'>Zum Menü</button></div>" + (TIPPEN ? "<div class='chips'><button class='chip" + (E.lenken === "finger" ? " an" : "") + "' data-a='finger'>Lenken mit dem Finger</button><button class='chip" + (E.lenken === "pfeile" ? " an" : "") + "' data-a='pfeile'>Lenken mit ◀ ▶</button></div>" : "") + schalterHtml("ton", TON.an, "Geräusche") + schalterHtml("musik", TON.musikAn, "Musik"));
 }
 function pauseNetz() { ueber("<h2>Kurz raus?</h2><p class='leise'>Das Rennen läuft weiter, die anderen fahren schon.</p><button class='gross gruen' data-a='zu'>Weiterfahren</button>" + schalterHtml("ton", TON.an, "Geräusche") + schalterHtml("musik", TON.musikAn, "Musik") + "<button class='link' data-a='menue'>Rennen verlassen</button>"); }
@@ -469,7 +494,7 @@ requestAnimationFrame(rahmen);
 
 // Zugang für die Prüfung im Browser (tests/browser.mjs)
 window.FLITZER = {
-  S: S, E: E, starten: startAusMenue, rennen: starteRennen, menue: zumMenue, bild: bildschritt, mitComputer: mitComputer,
+  S: S, E: E, TAKT: TAKT, starten: startAusMenue, rennen: starteRennen, menue: zumMenue, bild: bildschritt, mitComputer: mitComputer,
   // spult das laufende Rennen vor, bis bed(R) stimmt (höchstens sek Sekunden); mit autopilot fahren die Menschen von selbst
   vor: function (sek, bed, autopilot) { var R = S.R; if (autopilot) R.autos.forEach(function (a) { if (a.art === "mensch") a.art = "ki"; }); for (var t = 0; t < sek && S.phase === "rennen"; t += 1 / 30) { if (bed && bed(R)) break; rechnen(1 / 30); } return !bed || bed(R); }
 };
