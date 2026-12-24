@@ -75,7 +75,8 @@ function spielstandLesen(h) {
   if (r.schluessel && !r.aufgaben.berta) r.aufgaben.berta = r.beweise.g_schrank ? "fund" : "offen";      // Staende aus der Zeit vor den Nebenaufgaben
   Object.keys(objekt(roh.bekannt)).slice(0, 240).forEach(function (n) { if (/^[a-z0-9_]{2,20}$/.test(n) && roh.bekannt[n] === true) r.bekannt[n] = true; });
   r.lichter = liste(roh.lichter).filter(function (n, i, l) { return n >= 1 && n <= EBENEN_MAX && n === Math.floor(n) && l.indexOf(n) === i; });
-  r.tiefste = zahl(roh.tiefste, EBENEN_MAX); r.zuletzt = zahl(roh.zuletzt === undefined ? r.tiefste : roh.zuletzt, r.tiefste);      // aeltere Staende: die tiefste erreichte Ebene r.geld = zahl(roh.geld, 9999); r.kerben = zahl(roh.kerben, KERBEN_MAX);
+  r.tiefste = zahl(roh.tiefste, EBENEN_MAX); r.zuletzt = zahl(roh.zuletzt === undefined ? r.tiefste : roh.zuletzt, r.tiefste);      // aeltere Staende: die tiefste erreichte Ebene
+  r.geld = zahl(roh.geld, 9999); r.kerben = zahl(roh.kerben, KERBEN_MAX);
   r.gurt = zahl(roh.gurt, r.aufgaben.kraxe === "fertig" ? GURT_GROSS : GURT_PLAETZE); r.wachs = roh.wachs === true; r.wein = roh.wein === true;
   r.auslage = Array.isArray(roh.auslage) ? roh.auslage.slice(0, AUSLAGE).map(itemPruefen).filter(Boolean) : null;
   r.lohnOffen = liste(roh.lohnOffen).slice(0, 6).map(itemPruefen).filter(Boolean);
