@@ -297,6 +297,10 @@ const ANSPIELEN = {
     const buecher = await seite.evaluate(() => [...document.querySelectorAll("#rgBuecher .rg-buch")].map(b => b.getAttribute("data-buch")));
     pruefe(buecher.length >= 4 && await seite.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), wo + ": Bücher, Regal unvollständig oder zu breit (" + buecher + ")");
     pruefe(await seite.evaluate(() => document.fonts.check("20px Andika") && document.fonts.check("700 20px Andika")), wo + ": Bücher, Schrift Andika wird nicht geladen");
+    // Zeilen eines Blatts: Keine bricht um, und im Text bleiben rechts mindestens 2,5 % frei; auf anderen Geräten läuft die Schrift eine Spur breiter
+    await seite.evaluate(() => { window._zeilen = s => [...s.querySelectorAll(".bs-text p, .bt, .bw p")].flatMap(p => {
+      const platz = p.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(p); const voll = 100 * r.getBoundingClientRect().width / platz.width;
+      return platz.height > 1.9 * parseFloat(getComputedStyle(p).fontSize) ? ["Zeile bricht um: " + p.textContent] : p.closest(".bs-text") && voll > 97.5 ? ["Zeile ist fast zu lang (" + voll.toFixed(1) + " %): " + p.textContent] : []; }); });
     for (const id of buecher) {
       await tippe('#rgBuecher [data-buch="' + id + '"]');
       for (let nr = 1; nr <= 15; nr++) {
@@ -304,7 +308,7 @@ const ANSPIELEN = {
           const B = window.BUCH, s = B.blatt, aus = [], r = s.getBoundingClientRect(), warte = ms => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, ms)));
           if (B.nr !== nr) aus.push("steht auf Seite " + B.nr);
           if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) aus.push("Inhalt ragt über die Seite (" + s.scrollWidth + "x" + s.scrollHeight + " statt " + s.clientWidth + "x" + s.clientHeight + ")");
-          s.querySelectorAll(".bs-text p, .bt").forEach(p => { if (p.getBoundingClientRect().height > 1.9 * parseFloat(getComputedStyle(p).fontSize)) aus.push("Zeile bricht um: " + p.textContent); });
+          aus.push(...window._zeilen(s));
           const b = s.querySelector(".bild"); if (b) { const q = b.getBoundingClientRect(); if (q.width < 120 || q.height < 90 || q.left < r.left - 1 || q.right > r.right + 1) aus.push("Bild fehlt oder sitzt falsch"); }
           if (nr >= 3 && nr <= 14) {
             // letztes Wort antippen: genau dieses Wort wird gesagt, die Silben stehen darüber und ganz im Bild
@@ -387,7 +391,7 @@ const ANSPIELEN = {
         B.oeffne(b.id, 1); B.setzeSprache(l);
         for (let nr = 1; nr <= 15; nr++) { B.zu(nr, true); const s = B.blatt, wo = b.id + " (" + l + "), Seite " + nr + ": ";
           if (B.nr !== nr || s.lang !== l || !s.classList.contains(l)) aus.push(wo + "falsche Seite oder Sprache"); if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) aus.push(wo + "Inhalt ragt über die Seite");
-          s.querySelectorAll(".bs-text p, .bt, .bw p").forEach(p => { if (p.getBoundingClientRect().height > 1.9 * parseFloat(getComputedStyle(p).fontSize)) aus.push(wo + "Zeile bricht um: " + p.textContent); }); }
+          window._zeilen(s).forEach(t => aus.push(wo + t)); }
         B.halt();
       }
       B.sperre = 0;                                                                // nach dem Wischen (Probe davor) zählt 350 ms lang kein Antippen; ein schneller Rechner ist früher hier

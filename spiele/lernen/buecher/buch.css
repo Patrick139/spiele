@@ -76,7 +76,8 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 /* --platz: Schriftgröße, mit der fünf Zeilen (je 1,5) unter das Bild passen: Höhe ohne Blattrand und Seitenzahl (12,6) und ohne das Bild */
 .bs-szene { --platz: calc((100 * var(--v) - 12.6 * var(--u) - min(73.3 * var(--u), 54.4 * var(--v))) / 7.5); --fs: min(7.4 * var(--u), var(--platz)); }
 .bs-szene.en { --fs: min(7.1 * var(--u), var(--platz)); } .bs-szene.ko { --fs: min(7.2 * var(--u), var(--platz)); }
-.bs-text { align-self: center; padding: 0 calc(1.2 * var(--u)); font-size: var(--fs); line-height: 1.5; } .bs-text p { margin: 0; }
+/* Rechts darf eine Zeile bis in den Blattrand laufen: Auf einem anderen Gerät ist die Schrift eine Spur breiter, und das letzte Wort soll nicht umbrechen */
+.bs-text { align-self: center; padding-left: calc(1.2 * var(--u)); margin-right: calc(-2 * var(--u)); font-size: var(--fs); line-height: 1.5; } .bs-text p { margin: 0; }
 @container (min-aspect-ratio: 6/5) {                                                     /* breit (Tablet quer, PC): Bild links, Text rechts, wie ein offenes Buch */
   .bs { --rb: 2.2cqw; }
   .bs-szene { grid-template-columns: 50cqw minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 3.4cqw; --fs: min(3.3cqw, 10.4cqh); } .bs-szene.en { --fs: min(3.15cqw, 10.4cqh); } .bs-szene.ko { --fs: min(3.2cqw, 10.2cqh); }
