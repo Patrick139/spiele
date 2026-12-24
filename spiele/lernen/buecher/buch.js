@@ -220,7 +220,7 @@ var BUCH = {
     var bild = neu.querySelector(".bild");
     if (bild && !this.wahl().getippt && nr >= this.ERSTE) bild.classList.add("tippen");
     this.el("buFort").style.width = (100 * (nr - 1) / (this.RAETSEL - 1)).toFixed(1) + "%";
-    this.el("buZurueck").style.visibility = nr === 1 ? "hidden" : "visible"; this.el("buVor").style.visibility = nr === this.RAETSEL ? "hidden" : "visible";
+    this.el("buZurueck").style.visibility = this.el("buAnfang").style.visibility = nr === 1 ? "hidden" : "visible"; this.el("buVor").style.visibility = nr === this.RAETSEL ? "hidden" : "visible";
     this.el("buRaetsel").classList.toggle("weg", !this.zurueckZumRaetsel || nr === this.RAETSEL);
     if (!this.zurueckZumRaetsel && !tausch) this.merke(this.b.id, { s: nr });
     if (nr === this.RAETSEL) { this.zurueckZumRaetsel = false; this.raetsel(); } else this.vorladen();
@@ -230,6 +230,7 @@ var BUCH = {
   nachher: function (e, fn) { var weg = false, f = function () { if (!weg) { weg = true; fn(); } }; e.addEventListener("animationend", function (x) { if (x.target === e) f(); }); setTimeout(f, 700); },
   blaettere: function (um) { if (Date.now() - this.geblaettert < this.PAUSE) return; this.geblaettert = Date.now(); this.zu(this.nr + um); },
   vor: function () { this.blaettere(1); }, zurueck: function () { this.blaettere(-1); },
+  anfang: function () { this.zu(1); },                                            // Knopf |◀ oben: gleich auf die erste Seite (das Lesezeichen wandert mit)
   halt: function () {
     LERNEN.gen++; STIMME.still(); this.liest = false; this.el("buHoeren").classList.remove("an"); this.el("buLupe").classList.add("weg");
     Array.prototype.forEach.call(document.querySelectorAll("#buch .w.an, #buch .w.satz, #buch .w.jetzt, #buch .ding.an"), function (w) { w.classList.remove("an", "satz", "jetzt"); });
@@ -390,7 +391,7 @@ var BUCH = {
     pf("kBuecher", function () { self.regal(true); });
     pf("rgDrucken", function () { self.druckwahl(); }); pf("drZurueck", function () { self.regal(); }); pf("drLos", function () { self.drucken(); });
     pf("buRegal", function () { self.halt(); self.regal(); }); pf("buHoeren", function () { self.vorlesen(); }); pf("buSilben", function () { self.silben(); });
-    pf("buVor", function () { self.vor(); }); pf("buZurueck", function () { self.zurueck(); }); pf("buRaetsel", function () { TOENE.tipp(); self.zu(self.RAETSEL); });
+    pf("buVor", function () { self.vor(); }); pf("buZurueck", function () { self.zurueck(); }); pf("buAnfang", function () { self.anfang(); }); pf("buRaetsel", function () { TOENE.tipp(); self.zu(self.RAETSEL); });
     window.addEventListener("popstate", function () { self.zurueckGeste(); });
     // Drucken über das Menü des Browsers (Strg+P) bei offenem Buch: dieses Buch, vier Seiten je Blatt
     window.addEventListener("beforeprint", function () { if (document.body.classList.contains("im-buch")) self.bogenZeigen(self.druckHtml([self.b.id], "einzeln", self.wahl().silben)); });
@@ -413,7 +414,7 @@ var BUCH = {
     window.addEventListener("pointercancel", function () { self.wischen = null; });
     document.addEventListener("keydown", function (e) {
       if (!document.body.classList.contains("im-buch")) return;
-      if (e.key === "ArrowRight" || e.key === "PageDown") self.vor(); else if (e.key === "ArrowLeft" || e.key === "PageUp") self.zurueck(); else if (e.key === "Escape") { self.halt(); self.regal(); }
+      if (e.key === "ArrowRight" || e.key === "PageDown") self.vor(); else if (e.key === "ArrowLeft" || e.key === "PageUp") self.zurueck(); else if (e.key === "Home") self.anfang(); else if (e.key === "Escape") { self.halt(); self.regal(); }
     });
   }
 };
