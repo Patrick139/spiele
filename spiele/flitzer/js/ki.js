@@ -8,7 +8,7 @@ var KI = (function () {
 var DS = STRECKEN.DS, winkel = STRECKEN.winkel;
 var STUFEN = {
   leicht: { tf: 0.765, linie: 0.2, band: 0.7, unten: 0.12, oben: 0.03, extra: [4, 9], gemein: 0.35 },
-  mittel: { tf: 0.825, linie: 0.5, band: 0.7, unten: 0.10, oben: 0.05, extra: [2, 6], gemein: 0.7 },
+  mittel: { tf: 0.85, linie: 0.5, band: 0.7, unten: 0.10, oben: 0.05, extra: [2, 6], gemein: 0.7 },
   schwer: { tf: 0.905, linie: 0.85, band: 0.6, unten: 0.05, oben: 0.05, extra: [0.8, 3], gemein: 1 },
   hilfe: { tf: 1, linie: 0.7 }
 };

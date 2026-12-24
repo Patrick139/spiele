@@ -13,7 +13,7 @@
 // Neue Nachrichtenarten nur dazunehmen und FASSUNG erhöhen, wenn alte Fassungen nicht mehr mitspielen können.
 var NETZ = (function () {
 "use strict";
-var FASSUNG = 1, STILL = 8000, MAX = 5;                                                        // MAX = Autos im Rennen, also höchstens fünf Handys
+var FASSUNG = 2, STILL = 8000, MAX = 5;                                                        // MAX = Autos im Rennen, also höchstens fünf Handys
 var N = { rolle: null, nummer: null, v: null, gaeste: {}, reihe: [], pc: null, g: null, p: null, offen: false, aufNachricht: null, aufStatus: null, wieder: null, gehoert: 0, puls: null };
 
 function kanal(dc, id) {

@@ -1,11 +1,13 @@
 // flitzer_regeln.mjs — Mini-Flitzer ohne Browser: wird von pruefe.mjs aufgerufen (einzeln: node tests/flitzer_regeln.mjs).
 // Prüft jede Strecke (Kurven nicht zu eng, Bahnen berühren sich nicht, Kisten auf der Straße, alles im Zimmer), lässt die Computer auf jeder
 // Strecke in jeder Stärke Rennen fahren (jeder kommt ins Ziel, stärker heißt schneller), probiert jedes Extra aus, spielt „ein Bild für alle“
-// bis zum Sieg, vergleicht zwei verbundene Rennen und sieht nach, ob es zu jedem Zimmer die Lieder gibt.
+// bis zum Sieg, vergleicht zwei verbundene Rennen und sieht nach, ob es zu jedem Zimmer die Lieder gibt. Dazu das Fahrgefühl: Autos wenden
+// schnell und rutschen kaum, und ein nachgestellter Mensch (flitzer_mensch.mjs) kommt ohne viele Wandberührungen durch jedes Zimmer.
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { wende, mittel } from "./flitzer_mensch.mjs";
 
 export function flitzerRegeln(lies, melde) {
   const k = { console, Math, Float32Array, Uint8Array, performance }; vm.createContext(k);
@@ -30,6 +32,7 @@ export function flitzerRegeln(lies, melde) {
     if (nah < S.lim * 2 + 12) melde(ort, "zwei Straßenstücke kommen sich zu nahe (" + Math.round(nah) + ", nötig " + Math.round(S.lim * 2 + 12) + ")");
     S.kisten.forEach((q, i) => { if (Math.abs(q.d) > S.breite) melde(ort, "Kiste " + i + " steht neben der Straße"); });
     if (!S.kisten.length) melde(ort, "keine Kisten");
+    S.rampen.forEach(r => { for (let i = 1; i <= (r.loch ? 23.5 : 15); i++) if (Math.abs(S.kr[Math.floor(r.i + i) % n]) > 0.0021) { melde(ort, "Schanze bei " + (r.i / n * 100).toFixed(1) + " %: Man fliegt in eine Kurve (gerade sind nur " + i * STRECKEN.DS + ")"); break; } });
     // Musik: jedes genannte Lied gibt es, und es lässt sich setzen
     (TON.LIED[D.id] || []).forEach(l => { if (!LIEDER.finde(l[0])) melde(ort, "Lied „" + l[0] + "“ gibt es in lieder.js nicht"); });
     const p = TON.partitur(D.id); if (!p || p.some(t => t.P.length < 60 || t.P.some(x => !(x.t >= 0)))) melde(ort, "Musik fehlt oder ist unvollständig");
@@ -37,6 +40,18 @@ export function flitzerRegeln(lies, melde) {
 
   // ---------- Fahrzeuge ----------
   FAHRZEUGE.liste.forEach(f => { if (!f.name || !f.kurz || !f.kann || !f.punkte || [f.tempo, f.zug, f.griff, f.dreh, f.masse].some(z => !(z > 0))) melde(wo, "Fahrzeug " + f.id + " ist unvollständig"); });
+
+  // ---------- Fahrgefühl ----------
+  const G = { STRECKEN, FAHRZEUGE, RENNEN };
+  FAHRZEUGE.liste.forEach(f => { const w = wende(G, f.id); if (w.t > 0.36 || w.weit > 95 || w.quer > 20) melde(wo, f.name + " lenkt schwammig: 90° in " + w.t.toFixed(2) + " s, " + Math.round(w.weit) + " weit hinausgetragen, " + Math.round(w.quer) + "° quer (höchstens 0,36 s, 95 und 20°)"); });
+  // Die Leine am Finger: Wer nach rechts fährt und dann 1 cm (54 Punkte) gerade nach oben zieht, will nach oben und nicht schräg
+  { const f = { ox: 0, oy: 0 }; RENNEN.leine(f, RENNEN.ZEIGEN.leine, 0); let w = 0; for (let y = 1; y <= 54; y++) w = RENNEN.leine(f, RENNEN.ZEIGEN.leine, -y); if (w > -75 * Math.PI / 180) melde(wo, "1 cm Ziehen nach oben ergibt nur " + Math.round(-w * 180 / Math.PI) + "° statt rund 90°"); if (RENNEN.leine({ ox: 0, oy: 0 }, 3, 0) !== null) melde(wo, "Schon das Auflegen des Fingers lenkt"); }
+  const mensch = [["ziehen", "normal", 2.6, false], ["ziehen", "kind", 4, true], ["tippen", "geuebt", 3.6, false]].map(([art, wer, grenze, hilfe]) => { const m = mittel(G, { art, wer, hilfe }); if (m.ohneZiel) melde(wo, "Mensch (" + art + ", " + wer + "): " + m.ohneZiel + " von " + m.n + " Rennen enden nicht im Ziel"); if (m.wand > grenze) melde(wo, "Mensch (" + art + ", " + wer + "): " + m.wand.toFixed(1) + " Wandberührungen je Rennen, höchstens " + grenze); return m.wand.toFixed(1); });
+  // Genau von vorn gegen ein festes Hindernis, der Finger zeigt stur die Straße entlang: Das Auto kommt trotzdem vorbei
+  STRECKEN.liste.forEach(D => STRECKEN.bauen(D.id).pfosten.forEach(o => [-6, 0, 6].forEach(d => {
+    const R = RENNEN.neu(D.id, [{ name: "a", fahrzeug: "rettung", farbe: "#fff", art: "mensch" }], { saat: 1, extras: false }), a = R.autos[0], S = R.S, i = o.i - 25, p = S.punkt(i, o.d + d); R.phase = "lauf"; R.t = 1; a.roh.gas = 1; Object.assign(a, { x: p.x, y: p.y, w: p.w, vx: Math.cos(p.w) * 300, vy: Math.sin(p.w) * 300, i, k: Math.round(i), weg: i, stillWeg: i });
+    let t = 0; while (t < 5 && a.weg < o.i + 8) { const z = S.punkt(a.i + 8, 0); a.roh.ziel = Math.atan2(z.y - a.y, z.x - a.x); R.schritt(1 / 60); t += 1 / 60; } if (a.weg < o.i + 8) melde(wo + ", " + D.name, "Auto bleibt am Hindernis hängen");
+  })));
 
   // ---------- Rennen der Computer ----------
   let rennen = 0, sek = 0;
@@ -78,7 +93,7 @@ export function flitzerRegeln(lies, melde) {
     for (let i = 0; i < 60 * 100 && !(A.autos.every(a => a.fertig) && B.autos.every(a => a.fertig)); i++) { A.schritt(1 / 60); B.schritt(1 / 60); A.ev.length = B.ev.length = 0; if (i % 3 === 0) { NETZ.entpacke(B, JSON.parse(JSON.stringify(NETZ.packe(A.autos[0])))); NETZ.entpacke(A, JSON.parse(JSON.stringify(NETZ.packe(B.autos[1])))); }
       if (A.t > 1 && !A.autos[0].fertig && !(A.autos[0].fall > 0)) { fern += Math.hypot(A.autos[0].x - B.autos[0].x, A.autos[0].y - B.autos[0].y); zahl++; } }
     if (!A.autos.every(a => a.zeit) || A.autos.some((a, i) => Math.abs(a.zeit - B.autos[i].zeit) > 0.05 || a.platz !== B.autos[i].platz)) melde(wo, "verbundene Rennen enden verschieden: " + JSON.stringify([A, B].map(R => R.autos.map(a => [a.zeit, a.platz])))); if (fern / zahl > 14) melde(wo, "verbundene Rennen: Autos stehen im Mittel " + Math.round(fern / zahl) + " Einheiten auseinander"); }
-  return "Mini-Flitzer: " + STRECKEN.liste.length + " Strecken, " + ids.length + " Autos, " + rennen + " Rennen der Computer durchgerechnet (im Mittel " + Math.round(sek / rennen) + " s), alle Extras ausprobiert";
+  return "Mini-Flitzer: " + STRECKEN.liste.length + " Strecken, " + ids.length + " Autos, " + rennen + " Rennen der Computer durchgerechnet (im Mittel " + Math.round(sek / rennen) + " s), alle Extras ausprobiert; ein Mensch berührt die Wand je Rennen " + mensch[0] + "-mal (ziehen), " + mensch[1] + "-mal (Kind mit Fahrhilfe), " + mensch[2] + "-mal (Tasten)";
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

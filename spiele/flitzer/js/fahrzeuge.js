@@ -1,19 +1,19 @@
 // fahrzeuge.js — die Spielzeugautos: Werte fürs Fahren und die Zeichnung von oben.
 // Maße wie auf der Strecke: Mitte bei 0/0, x zeigt nach vorn, ein Auto ist rund 46 lang und 26 breit.
-//   tempo  Höchsttempo      zug   wie schnell es das Tempo erreicht      griff  Haftung (weniger = rutscht mehr)
+//   tempo  Höchsttempo      zug   wie schnell es das Tempo erreicht      griff  Haftung je Sekunde (weniger = rutscht mehr)
 //   dreh   Wendigkeit       masse schwer schiebt leicht weg              neben  Tempo neben der Straße (1 = normal, mehr = besser)
 // Jedes Auto kann eine Sache besonders gut (kann); die Wirkung steht in physik.js. Die Punkte (1 bis 5) sind nur für die Anzeige im Menü.
 var FAHRZEUGE = (function () {
 "use strict";
 var LISTE = [
-  { id: "rettung", name: "Rettungswagen", kurz: "Rettung", kann: "steht nach Unfällen doppelt so schnell wieder auf", tempo: 372, zug: 1.55, griff: 8.0, dreh: 3.35, masse: 1.25, neben: 1, punkte: [4, 4, 4] },
-  { id: "feuerwehr", name: "Feuerwehr", kurz: "Feuerwehr", kann: "schwer: schiebt alle zur Seite", tempo: 378, zug: 1.3, griff: 7.7, dreh: 3.1, masse: 2.1, neben: 1, punkte: [4, 2, 3] },
-  { id: "polizei", name: "Polizei", kurz: "Polizei", kann: "Turbo hält länger", tempo: 376, zug: 1.6, griff: 7.8, dreh: 3.35, masse: 1.1, neben: 1, punkte: [4, 4, 4] },
-  { id: "rennwagen", name: "Rennwagen", kurz: "Rennwagen", kann: "der Schnellste, aber leicht und rutschig", tempo: 390, zug: 1.75, griff: 6.5, dreh: 3.5, masse: 0.8, neben: 0.86, punkte: [5, 5, 2] },
-  { id: "muellauto", name: "Müllauto", kurz: "Müllauto", kann: "Kaugummi und Honig machen ihm nichts", tempo: 368, zug: 1.35, griff: 8.8, dreh: 3.15, masse: 1.9, neben: 1, punkte: [3, 3, 5] },
-  { id: "traktor", name: "Traktor", kurz: "Traktor", kann: "neben der Straße genauso schnell", tempo: 362, zug: 1.75, griff: 9.2, dreh: 3.3, masse: 1.6, neben: 1.7, punkte: [3, 5, 5] },
-  { id: "eiswagen", name: "Eiswagen", kurz: "Eiswagen", kann: "rutscht nicht auf Milch, Schaum und Schnee", tempo: 372, zug: 1.5, griff: 7.6, dreh: 3.35, masse: 1.2, neben: 1, punkte: [4, 4, 3] },
-  { id: "monster", name: "Monstertruck", kurz: "Monster", kann: "rollt über Hindernisse und springt weiter", tempo: 370, zug: 1.5, griff: 7.8, dreh: 3.3, masse: 1.5, neben: 1.2, punkte: [4, 4, 4] }
+  { id: "rettung", name: "Rettungswagen", kurz: "Rettung", kann: "steht nach Unfällen doppelt so schnell wieder auf", tempo: 372, zug: 2.0, griff: 26, dreh: 3.35, masse: 1.25, neben: 1, punkte: [4, 4, 4] },
+  { id: "feuerwehr", name: "Feuerwehr", kurz: "Feuerwehr", kann: "schwer: schiebt alle zur Seite", tempo: 378, zug: 1.7, griff: 25, dreh: 3.1, masse: 2.1, neben: 1, punkte: [4, 2, 3] },
+  { id: "polizei", name: "Polizei", kurz: "Polizei", kann: "Turbo hält länger", tempo: 376, zug: 2.1, griff: 26, dreh: 3.35, masse: 1.1, neben: 1, punkte: [4, 4, 4] },
+  { id: "rennwagen", name: "Rennwagen", kurz: "Rennwagen", kann: "der Schnellste, aber leicht und rutschig", tempo: 390, zug: 2.3, griff: 20, dreh: 3.5, masse: 0.8, neben: 0.86, punkte: [5, 5, 2] },
+  { id: "muellauto", name: "Müllauto", kurz: "Müllauto", kann: "Kaugummi und Honig machen ihm nichts", tempo: 368, zug: 1.75, griff: 30, dreh: 3.15, masse: 1.9, neben: 1, punkte: [3, 3, 5] },
+  { id: "traktor", name: "Traktor", kurz: "Traktor", kann: "neben der Straße genauso schnell", tempo: 362, zug: 2.3, griff: 31, dreh: 3.3, masse: 1.6, neben: 1.7, punkte: [3, 5, 5] },
+  { id: "eiswagen", name: "Eiswagen", kurz: "Eiswagen", kann: "rutscht nicht auf Milch, Schaum und Schnee", tempo: 372, zug: 1.95, griff: 25, dreh: 3.35, masse: 1.2, neben: 1, punkte: [4, 4, 3] },
+  { id: "monster", name: "Monstertruck", kurz: "Monster", kann: "rollt über Hindernisse und springt weiter", tempo: 370, zug: 1.95, griff: 26, dreh: 3.3, masse: 1.5, neben: 1.2, punkte: [4, 4, 4] }
 ];
 var nach = {}; LISTE.forEach(function (f) { nach[f.id] = f; });
 function hol(id) { return nach[id] || LISTE[0]; }

@@ -57,7 +57,7 @@ function schritt(R, dt) {
   for (var k = FX.length - 1; k >= 0; k--) { var p = FX[k]; if (p.ab > 0) { p.ab -= dt; continue; } p.t += dt; if (p.t >= p.leben) { FX.splice(k, 1); continue; } var f = Math.exp(-3 * dt); p.vx *= f; p.vy *= f; p.x += p.vx * dt; p.y += p.vy * dt; }
   R.autos.forEach(function (a) {
     if (a.raus || a.fall > 0) { a.spurAlt = null; return; }
-    var c = Math.cos(a.w), s = Math.sin(a.w), hx = a.x - c * 14, hy = a.y - s * 14, rutscht = a.z <= 0 && a.tempo > 60 && (Math.abs(a.quer || 0) > 95 || a.schleuder > 0);
+    var c = Math.cos(a.w), s = Math.sin(a.w), hx = a.x - c * 14, hy = a.y - s * 14, rutscht = a.z <= 0 && a.tempo > 60 && (Math.abs(a.quer || 0) > 58 || a.schleuder > 0);
     if (rutscht) { if (a.spurAlt) for (var q = -1; q <= 1; q += 2) { SPUR[spurNr++ % 360] = [a.spurAlt[0] - a.spurAlt[3] * 10 * q, a.spurAlt[1] + a.spurAlt[2] * 10 * q, hx - s * 10 * q, hy + c * 10 * q, R.t, a.e]; } a.spurAlt = [hx, hy, c, s]; if (Math.random() < dt * 22) sprueh(hx, hy, 1, 30, "staub", "rgba(" + STAUB[R.S.id] + ",", 7, 0.5); } else a.spurAlt = null;
     if (a.z <= 0 && Math.abs(a.d) > R.S.breite + 6 && a.tempo > 110 && Math.random() < dt * 26) sprueh(hx, hy, 1, 40, "staub", "rgba(" + STAUB[R.S.id] + ",", 8, 0.55);
     if (a.turbo > 0 && Math.random() < dt * 60) fx({ art: "glut", x: hx - c * 12, y: hy - s * 12, vx: -c * 80, vy: -s * 80, gr: 11, leben: 0.3, farbe: Math.random() < 0.5 ? "255,170,40" : "255,90,30" });

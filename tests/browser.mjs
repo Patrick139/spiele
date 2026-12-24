@@ -934,8 +934,23 @@ ANSPIELEN["spiele/snake/index.html"] = async (seite, wo) => {
   await seite.click("#bHaeute"); pruefe(await Z(() => document.querySelectorAll("#hautListe .haut").length === 12 && !document.querySelector('[data-haut="7"]').disabled && document.querySelector('[data-haut="11"]').disabled), wo + ": Snake, Häute stimmen nicht");
   await seite.click('[data-haut="7"]'); pruefe(await Z(() => window.SNAKE.STAND.haut === 7), wo + ": Snake, Haut lässt sich nicht wählen"); await seite.click("#haeute [data-zurueck]"); await seite.waitForTimeout(150);
   await seite.click("#bEinst"); await seite.click('#wRand [data-w="offen"]'); await seite.click("#einst [data-zurueck]"); await seite.waitForTimeout(150); pruefe(await Z(() => /ohne Mauer/.test(document.getElementById("enText").textContent)), wo + ": Snake, Option „Ohne Mauer“ wirkt nicht");
-  await Z(() => { window.SNAKE.STAND.einst.voll = true; }); await seite.click("#bEndlos");                                    // mit Vollbild (nur am Handy): Das Spiel beginnt auf jeden Fall
-  await seite.waitForFunction(() => window.SNAKE.Z.phase === "bereit" && window.SNAKE.Z.w.offen, null, { timeout: 4000 }).catch(() => fehler.push(wo + ": Snake startet nicht, wenn Vollbild eingeschaltet ist"));
+  // Vollbild (nur am Handy). Dort verschwinden die Leisten nacheinander, die Seite wird mehrmals höher, zuletzt nachdem der Browser „fertig“ gemeldet hat. Das
+  // Spiel muss danach auf den ersten Wisch warten, und ein echter Finger bringt es zum Laufen. Vollbild und Höhe werden in der Seite nachgestellt: So stimmen die
+  // Abstände auch auf einem langsamen Prüfrechner, und das Testfenster kommt nie wirklich ins Vollbild (von dort gäbe es keinen Wechsel mehr zu prüfen).
+  await Z(() => {
+    const e = document.documentElement, w = ms => new Promise(f => setTimeout(f, ms)), h0 = innerHeight; let da = null, h = h0; const hoeher = () => { h += 30; dispatchEvent(new Event("resize")); }; window.SNAKE.STAND.einst.voll = true;
+    Object.defineProperty(window, "innerHeight", { get: () => h, configurable: true }); Object.defineProperty(document, "fullscreenElement", { get: () => da, configurable: true });
+    document.exitFullscreen = async () => { da = null; h = h0; }; e.requestFullscreen = async () => { await w(40); hoeher(); da = e; (async () => { await w(60); hoeher(); await w(60); hoeher(); })(); };
+  });
+  const amHandy = gr.width < 500, hand = await seite.context().newCDPSession(seite), finger = (type, x, y) => hand.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
+  for (const knopf of ["#bEndlos", "#bKlassisch"]) {
+    await Z(() => { document.exitFullscreen(); window.SNAKE.insMenue(); }); await seite.waitForTimeout(300); await seite.click(knopf);
+    await seite.waitForFunction(() => window.SNAKE.Z.phase !== "demo", null, { timeout: 5000 }).catch(() => {}); await seite.waitForTimeout(700);      // so lange, dass kein Zeitgeber aus dem Menü mehr läuft
+    const steht = await Z(() => [window.SNAKE.Z.phase, window.SNAKE.Z.w.schlangen.length, !!document.fullscreenElement]);
+    if (amHandy) { await finger("touchStart", 200, 400); for (let i = 1; i <= 5; i++) await finger("touchMove", 200 - i * 14, 400); await finger("touchEnd"); } else await seite.keyboard.press("ArrowLeft");
+    const dann = await seite.waitForFunction(() => window.SNAKE.Z.phase === "lauf", null, { timeout: 2000 }).then(() => true, () => false);
+    pruefe(steht.join() === "bereit,1," + amHandy && dann, wo + ": Snake kommt nicht über den Startbildschirm, wenn Vollbild eingeschaltet ist (" + knopf + ": " + steht + ", danach " + (dann ? "läuft es" : "geschieht nichts") + ")");
+  }
 };
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
 for (const [breite, hoehe] of [[1280, 800], [390, 780]]) {
