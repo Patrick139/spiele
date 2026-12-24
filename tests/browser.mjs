@@ -364,6 +364,9 @@ const ANSPIELEN = {
       if (dinge.length !== 9 || !namen.includes("de:Jupiter/Ju-pi-ter") || !namen.includes("de:Sonne/Son-ne") || new Set(namen).size !== 9) aus.push("Namen auf der Karte: " + namen);
       B.zu(7); if (M.name || B.blatt.querySelector(".bild-musik")) aus.push("Musik läuft auf Seite 7 weiter"); B.zu(14); if (M.name !== "karte") aus.push("auf Seite 14 spielt keine Musik"); B.halt(); B.regal(); if (M.name || M.lauf) aus.push("Musik läuft im Regal weiter"); return aus; });
     planeten.forEach(t => pruefe(false, wo + ": Bücher, Planeten: " + t));
+    // Mars: auf Seite 4 dieselbe Musik wie bei der Sternenkarte, in den Eishöhlen (9 und 12) eine andere, sonst Stille
+    const mars = await seite.evaluate(() => { const B = window.BUCH, M = window.MUSIK, da = []; B.sperre = 0; B.oeffne("mars", 3); for (let nr = 3; nr <= 14; nr++) { B.zu(nr); da.push((M.name || "-") + (M.name && !(M.lauf && M.lauf.achtel > 0) ? " (spielt nicht)" : "")); } B.halt(); B.regal(); return da.join(" ") + (M.name || M.lauf ? ", im Regal läuft sie weiter" : ""); });
+    pruefe(mars === "- karte - - - - eis - - eis - -", wo + ": Bücher, Mars: Musik auf den Seiten 3 bis 14: " + mars);
     // Sprachen: im Regal umschalten, jede Seite jedes Buchs auf Englisch und Koreanisch messen, mitten im Buch dieselbe Seite wechseln, vorlesen, Rätsel, eine echte Aufnahme abspielen
     const sprachen = await seite.evaluate(async () => {
       const B = window.BUCH, S = window.STIMME, aus = [], warte = ms => new Promise(ok => setTimeout(ok, ms)), flagge = l => document.querySelector('#buch [data-buchspr="' + l + '"]').click(), text = () => B.blatt.querySelector(".bs-text").textContent, echt = S.spiele;

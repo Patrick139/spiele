@@ -24,13 +24,14 @@
 .rg-buecher { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; width: 100%; max-width: 440px; }
 @media (min-width: 700px) and (orientation: portrait) { .rg-buecher { max-width: 640px; gap: 28px 34px; } .rg-info { font-size: 19px; } }
 @media (min-width: 700px) and (orientation: landscape) { .rg-buecher { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 780px; } }
-@media (min-width: 1300px) and (orientation: landscape) { .rg-buecher { grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 1300px; } }      /* alle sieben Bücher nebeneinander, ohne Rollen */
+@media (min-width: 1300px) and (orientation: landscape) { .rg-buecher { grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 1440px; } }      /* alle acht Bücher nebeneinander, ohne Rollen */
 .rg-buch { position: relative; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform .12s; }
 .rg-buch:active { transform: translateY(4px) scale(.98); }
 .rg-buch .blatt { display: block; height: auto; aspect-ratio: 105 / 142; border-radius: 6px 16px 16px 6px; overflow: hidden; box-shadow: inset 9px 0 0 rgba(0, 0, 0, .10), 0 8px 0 rgba(120, 80, 20, .16), 0 14px 22px rgba(120, 80, 20, .20); }
 .rg-buch .blatt::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .16), rgba(255, 255, 255, .28) 3.5%, rgba(0, 0, 0, 0) 8%); pointer-events: none; }
 .rg-info { font-size: 15px; font-weight: 800; color: var(--sanft); padding: 3px 12px; border-radius: 999px; background: var(--karte); box-shadow: 0 3px 0 var(--rand); }
 .rg-eltern { width: 100%; max-width: 640px; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 6px; }
+.rg-wahr { width: 100%; font-size: 15px; line-height: 1.45; color: var(--sanft); } .rg-wahr summary { min-height: 44px; display: flex; align-items: center; justify-content: center; font-weight: 800; cursor: pointer; } .rg-wahr summary::after { content: "▾"; margin-left: 7px; } .rg-wahr[open] summary::after { content: "▴"; } .rg-wahr ul { margin: 0; padding: 12px 18px 12px 34px; background: var(--karte); border-radius: 18px; box-shadow: 0 4px 0 var(--rand); } .rg-wahr li + li { margin-top: 7px; }
 
 /* ---- Buch ---- */
 body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }           /* sonst tippt ein Kind beim Blättern aus Versehen hinaus */
@@ -211,6 +212,19 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 /* Zeigen und verschwinden lassen für eine Weile (FIGUREN.nur und .weg). Zusätze: d0 bis d4 = wie lange, v1 bis v12 = wie viel später (Zehntelsekunden), w1 bis w10 = der Reihe nach */
 .bild.los .a-da { animation: bDa 2.2s linear 1 both; } @keyframes bDa { 0%, 100% { opacity: 0; } 5%, 94% { opacity: 1; } }
 .bild.los .a-weg { animation: bWeg 2.2s linear 1 both; } @keyframes bWeg { 0%, 100% { opacity: 1; } 5%, 94% { opacity: 0; } }
+/* Mars. --dx, --dy: siehe oben; beim Marssprung ist --dy die Höhe über dem Boden, beim Rauswurf der Weg vom Loch im Boden */
+.bild.los .a-funkel { animation: bFunkel .5s ease-in-out 5; } @keyframes bFunkel { 50% { opacity: .25; } }
+.bild.los .a-marssprung { animation: bMarssprung 3.6s ease-in-out 1; } @keyframes bMarssprung { 0% { transform: translateY(var(--dy)); } 8% { transform: translateY(var(--dy)) scale(1.08, .86); } 45% { transform: translateY(-16px); } 82% { transform: translateY(var(--dy)); } 87% { transform: translateY(var(--dy)) scale(1.08, .86); } }
+.bild.los .a-traurig { animation: bTraurig 4s ease-in-out 1; } @keyframes bTraurig { 0% { transform: none; } 24%, 100% { transform: translateY(15px) rotate(13deg); } }
+.bild.los .a-bohr { animation: bBohr 2.1s linear 1; } @keyframes bBohr { 0% { transform: translate(0, -118px); } 12% { transform: translate(-2px, -104px); } 24% { transform: translate(2px, -88px); } 36% { transform: translate(-2px, -72px); } 48% { transform: translate(2px, -56px); } 60% { transform: translate(-2px, -40px); } 72% { transform: translate(2px, -24px); } 84% { transform: translate(-2px, -10px); } 94% { transform: translate(2px, 0); } }
+.bild.los .a-lugt { animation: bLugt 2.8s ease-in-out 1; } @keyframes bLugt { 0%, 10% { transform: translateX(var(--dx, 60px)); } 26%, 42% { transform: none; } 56%, 66% { transform: translateX(var(--dx, 60px)); } 82% { transform: translateX(-5px); } }
+.bild.los .a-leck { transform-origin: 0 50%; animation: bLeck .74s ease-in-out 3; } @keyframes bLeck { 0% { transform: scaleX(.08); } 45% { transform: scaleX(1.06) rotate(3deg); } 72% { transform: rotate(-6deg); } }
+.bild.los .a-ballwurf { transform-origin: 50% 50%; animation: bBallwurf 2.6s linear 1; } @keyframes bBallwurf { 17% { transform: translate(30px, 26px) rotate(180deg); } 34% { transform: translate(0, -9px) rotate(90deg); } 50% { transform: translate(-30px, 26px); } 67% { transform: translate(0, -9px) rotate(90deg); } 84% { transform: translate(30px, 26px) rotate(180deg); } }
+.bild.los .a-rauswurf { transform-origin: 50% 50%; animation: bRauswurf 1.5s cubic-bezier(.2, .7, .4, 1) 1 backwards; } @keyframes bRauswurf { 0% { transform: translate(var(--dx), var(--dy)) scale(.12) rotate(-300deg); } 70% { transform: translateY(-15px) scale(1.05) rotate(10deg); } }
+.bild.los .a-strahl { animation: bStrahl 1.3s cubic-bezier(.2, .8, .4, 1) 1; } @keyframes bStrahl { 0% { transform: scale(.3, 0); } 45% { transform: scale(1.08, 1.05); } 70% { transform: scale(.96, 1); } }
+.bild.los .a-untergang { animation: bUntergang 3s ease-in-out 1; } @keyframes bUntergang { 0% { transform: translate(-60px, -120px); } }
+.bild.los .a-da.daemmert { animation: bDaemmert 3s linear 1 both; } @keyframes bDaemmert { 0%, 12% { opacity: 1; } 100% { opacity: 0; } }
+.bild.los .a-tanz { animation: bTanz .8s ease-in-out 3; } .bild.los .a-tanz2 { animation: bTanz .8s ease-in-out 3 reverse; } @keyframes bTanz { 25% { transform: translate(-7px, -9px) rotate(-8deg); } 50% { transform: none; } 75% { transform: translate(7px, -9px) rotate(8deg); } }
 /* Weltraum */
 .bild.los .a-lande { animation: bLande 1.7s linear 1; } @keyframes bLande { 0% { transform: translateY(-290px) rotate(-9deg); animation-timing-function: cubic-bezier(.3, 0, .85, .7); } 50% { transform: none; } 57% { transform: scale(1.12, .82); } 68% { transform: translateY(-16px) scale(.96, 1.05); } 80% { transform: scale(1.04, .95); } }
 .bild.los .a-biss { animation: bBiss .5s ease-in-out 3; } @keyframes bBiss { 40% { transform: rotate(5deg) scale(1.03, .94) translateY(4px); } 70% { transform: rotate(-3deg) translateY(-5px); } }

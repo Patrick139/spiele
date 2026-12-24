@@ -136,7 +136,7 @@
             glocke(214, 18, 1) + g(X("dampfi", { x: 350, y: 238, s: 0.4, beine: "lauf", armL: [10, 70], armR: [190, 70], mund: "auf" }), "", "a-reinl|a-lach|") +
             g(X("huepfi", { x: 268, y: 206, s: 0.6, beine: "sprung", mund: "auf", augen: "froh", armL: [14, 60], armR: [186, 60], schatten: false }), "", "a-reinl|a-huepf|") +
             g(X("stampfi", { x: 330, y: 312, s: 0.68, spiegel: true, beine: "lauf", mund: "auf", armL: [6, 70], armR: [194, 70] }), "", "a-reinl v2|a-stampf|") + F.striche(330, 306, 58, 72, 3, 160, 200, "#fff", 5, "|a-blitz|") + F.staub(258, 310, 0.9, "|a-staub|") +
-            g(X("stumpfi", { x: 222, y: 306, s: 0.62, beine: "lauf", mund: "auf", armL: [14, 80], armR: [186, 80] }), "", "a-reinl v1|a-lach|") + schnecke(152, 315, 0.5, true) + l("M178 268 h-20 M176 284 h-26", "#fff", 5) +
+            g(X("stumpfi", { x: 222, y: 306, s: 0.62, beine: "lauf", mund: "auf", armL: [14, 80], armR: [186, 80] }), "", "a-reinl v1|a-lach|") + schnecke(92, 312, 0.56) + l("M178 268 h-20 M176 284 h-26", "#fff", 5) +
             fenster(20, 28, 0.8) + F.pult(92, 214, 168, 100) + weg(weg(g(X("schlafi", { x: 92, y: 214, s: 0.86, augen: "gross", mund: "o", armL: [4, 88], armR: [196, 88], schatten: false }), "", "||a-schreck v12") + F.striche(92, 130, 66, 80, 5, 205, 335, "#ff8f3d", 5, "||a-blitz v12"), [1, 2], "d4"), 3, "d1") +
             nur(schlaeft, [1, 2], "d4") + nur(schlaeft, 3, "d1"), "", "|a-beben|");
         } },

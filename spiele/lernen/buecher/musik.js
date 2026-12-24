@@ -5,6 +5,7 @@
 // „Sternenkarte“ ist ein eigenes Stück (ruhig, geheimnisvoll, wie an Bord eines Raumschiffs): 16 Takte, 76 Schläge je Minute, d-Moll mit offenen Akkorden.
 // Vier Stimmen: Fläche (lange Akkorde), Grundton, Perlen (fünf Töne im Kreis über Achteln, deshalb fällt die Betonung in jedem Takt anders) und eine langsame Glasstimme, die nur manchmal kommt.
 // Dazu ein Hauch Sternenwind und ab und zu ein Funkeln.
+// „Eis“ gehört zu den Eishöhlen im Mars-Buch: 16 Takte, 60 Schläge je Minute, fis-Moll und A-Dur, alles höher und mit mehr Luft; die Perlen lassen Lücken (muster), dazwischen tropft es (tropfen).
 // Töne als Nummern wie auf dem Klavier (MIDI): 60 = c', 62 = d', 69 = a'. Ein Akkord dauert zwei Takte, also 16 Achtel.
 
 var MUSIK = {
@@ -21,6 +22,19 @@ var MUSIK = {
         { bass: 36, flaeche: [55, 57, 62, 64], perlen: [60, 67, 62, 69, 64] },
         { bass: 34, flaeche: [53, 57, 60, 62], perlen: [62, 69, 65, 72, 74], glas: [[0, 77, 4], [4, 74, 4], [8, 76, 2], [10, 77, 6]] },
         { bass: 33, flaeche: [55, 57, 62, 64], perlen: [64, 69, 62, 67, 71], glas: [[0, 76, 8], [8, 74, 2], [10, 76, 6]] }
+      ]
+    },
+    eis: {
+      achtel: 60 / 60 / 2, laut: 0.6, muster: [1, 0, 1, 1, 0, 1, 0, 0], tropfen: 13,          // muster: welche Achtel eine Perle haben; tropfen: nach so vielen Achteln fällt einer
+      akkorde: [
+        { bass: 42, flaeche: [57, 61, 64, 68], perlen: [78, 85, 80, 88, 81], glas: [[0, 73, 6], [8, 76, 7]] },
+        { bass: 38, flaeche: [57, 61, 64, 68], perlen: [81, 85, 80, 88, 78] },
+        { bass: 33, flaeche: [56, 59, 64, 69], perlen: [76, 83, 80, 88, 81], glas: [[2, 71, 4], [8, 68, 6]] },
+        { bass: 40, flaeche: [57, 59, 64, 66], perlen: [76, 83, 78, 88, 81] },
+        { bass: 42, flaeche: [57, 61, 66, 68], perlen: [78, 85, 81, 90, 80], glas: [[0, 78, 4], [6, 76, 2], [8, 73, 8]] },
+        { bass: 35, flaeche: [57, 61, 62, 66], perlen: [74, 81, 78, 86, 85] },
+        { bass: 38, flaeche: [54, 57, 61, 64], perlen: [74, 81, 76, 85, 78], glas: [[4, 69, 4], [10, 73, 6]] },
+        { bass: 40, flaeche: [56, 59, 62, 66], perlen: [76, 80, 83, 86, 78], glas: [[0, 71, 6], [8, 68, 8]] }
       ]
     }
   },
@@ -77,7 +91,8 @@ var MUSIK = {
     while (L.zeit < L.c.currentTime + this.VORAUS) {
       nr = Math.floor(L.achtel / 16) % S.akkorde.length; a = S.akkorde[nr]; i = L.achtel % 16;
       if (i === 0) this.akkord(L, a, L.zeit, 16 * S.achtel);
-      this.perle(L, a.perlen[L.achtel % a.perlen.length], L.zeit, L.achtel);
+      if (!S.muster || S.muster[L.achtel % S.muster.length]) this.perle(L, a.perlen[L.achtel % a.perlen.length], L.zeit, L.achtel);
+      if (S.tropfen && L.achtel % S.tropfen === 6) this.tropfen(L, L.zeit, L.achtel);
       (a.glas || []).forEach(function (g) { if (g[0] === i) MUSIK.glas(L, g[1], L.zeit, g[2] * S.achtel); });
       if (L.achtel % 21 === 11) this.funkeln(L, a, L.zeit);
       L.zeit += S.achtel; L.achtel++;
@@ -112,6 +127,11 @@ var MUSIK = {
     v.frequency.value = 4.6; h.gain.setValueAtTime(0, t); h.gain.linearRampToValueAtTime(f * 0.004, t + 0.9); v.connect(h); h.connect(o.frequency); v.start(t); v.stop(t + dauer + 1.6);
   },
   funkeln: function (L, a, t) { var self = this; [0, 2, 1, 4, 3].forEach(function (k, i) { self.ton(L, "sine", self.frequenz(a.perlen[k] + 24), t + i * 0.11, 0.02, 0.006, 0.02, 0.9, [L.hall, L.platz]); }); },
+  // Ein Wassertropfen fällt in der Höhle: kurzer Ton nach oben, mit viel Hall
+  tropfen: function (L, t, i) {
+    var o = L.c.createOscillator(), g = L.c.createGain(), f = 880 + (i * 7919) % 380; o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.9, t + 0.07);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.06, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16); o.connect(g); [L.hall, L.echo, L.platz].forEach(function (z) { g.connect(z); }); o.start(t); o.stop(t + 0.2);
+  },
   // Zufallsrauschen, jedes Mal gleich: für den Sternenwind (vier Sekunden im Kreis, am Übergang geglättet)
   rauschen: function (c) {
     var n = 4 * c.sampleRate, m = Math.floor(0.2 * c.sampleRate), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0), z = 11, i, x = [];
