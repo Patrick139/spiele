@@ -1,7 +1,8 @@
 // speicher.js — Spielstand speichern und laden (ein Platz im Browserspeicher, localStorage).
 //
 // Gespeichert wird der GESCHICHTLICHE Stand, nicht der Ort im Dungeon: gewaehlter Held, Zauberbuch,
-// Ersatzschluessel, in Ambros' Raeumen Gesehenes, Konfrontationen, Antworten, Tode.
+// Ersatzschluessel, in Ambros' Raeumen Gesehenes, Konfrontationen, Antworten, Tode, Nebenaufgaben (aufgaben.js),
+// Geld, Traenke am Gurt, Kerben und Walburgas Auslage (haendler.js).
 // (Stufe und Fertigkeiten je Held speichert fortschritt.js ohnehin laufend.)
 // Der Dungeon wuerfelt sich bei jedem Abstieg neu und ein Tod fuehrt ins Dorf; Laden beginnt daher im Dorf.
 //
@@ -9,7 +10,7 @@
 // Konfrontation. Auf dem Titelbild: Knopf oder C = Weiterspielen, 1-3 = Stand dieses Helden (oberflaeche.js).
 // Pro Held ein eigener Platz: Schluessel SPEICHER_STAND + "_" + Heldennummer (seit 18.10.).
 // Ein aelterer Einzelstand (Schluessel SPEICHER_STAND) wird beim ersten Lesen in den Platz seines Helden verschoben.
-// Kein Modul; globale Funktionen. Setzt spiel.js (zustand), held.js (HELD) voraus.
+// Kein Modul; globale Funktionen. Setzt spiel.js (zustand), held.js (HELD), aufgaben.js, haendler.js voraus.
 
 var SPEICHER_STAND = "zehnte_spielstand";
 var LETZTE_ZEIT = 0;                                      // streng steigend: "zuletzt gespeichert" auch bei Speichern im selben Millisekunden-Takt
@@ -26,17 +27,21 @@ function altstandVerschieben() {                         // einmalig: Einzelstan
 }
 var SPEICHER_VERSION = 1;
 var GUELTIGE_FLAGS = ["drohen", "fragen", "schweigen", "konfrontieren"];
+var ALTE_BEWEISE = { riemen: "mantel", g_bank: "g_briefe", g_wanne: "g_spiegel" };     // Gegenstaende, die in aelteren Staenden anders hiessen
+
+// Was zu EINEM Spiel gehoert, auf Anfang (neue Heldenwahl, und als Grundlage beim Laden).
+function standNeu() {
+  return { tode: 0, wahlen: [], ambrosGesprochen: false, zauber: { nova: false, gewaehlt: "axt" }, schluessel: false, bertaVersuche: 0,
+           beweise: {}, konfrontiert: 0, verfolgung: false, aufgaben: {}, bekannt: {}, lichter: [], tiefste: 0,
+           geld: 0, kerben: 0, gurt: 0, wachs: false, wein: false, auslage: null, lohnOffen: [] };
+}
+var STAND_FELDER = Object.keys(standNeu());
 
 function spielSpeichern() {
   var z = zustand;
   if (!z || !z.gestartet) return false;                    // erst nach dem Prolog; Test-Aufbauten speichern nichts
-  var daten = {
-    v: SPEICHER_VERSION, zeit: (LETZTE_ZEIT = Math.max(Date.now(), LETZTE_ZEIT + 1)), held: HELD, tode: z.tode || 0,
-    wahlen: (z.wahlen || []).slice(), ambrosGesprochen: !!z.ambrosGesprochen,
-    zauber: { nova: !!z.zauber.nova, gewaehlt: z.zauber.gewaehlt },
-    schluessel: !!z.schluessel, bertaVersuche: z.bertaVersuche || 0,
-    beweise: Object.assign({}, z.beweise || {}), konfrontiert: z.konfrontiert || 0, verfolgung: !!z.verfolgung
-  };
+  var daten = { v: SPEICHER_VERSION, zeit: (LETZTE_ZEIT = Math.max(Date.now(), LETZTE_ZEIT + 1)), held: HELD };
+  STAND_FELDER.forEach(function (k) { daten[k] = z[k]; });
   try { localStorage.setItem(platzSchluessel(HELD), JSON.stringify(daten)); }
   catch (e) { z.speicherFehler = true; return false; }     // Speicher voll oder gesperrt: Spiel laeuft weiter
   z.speicherFehler = false; z.gespeichertAm = performance.now();
@@ -56,18 +61,25 @@ function spielstandLesen(h) {
   try { roh = JSON.parse(localStorage.getItem(platzSchluessel(h))); } catch (e) { return null; }
   if (!roh || typeof roh !== "object" || roh.v !== SPEICHER_VERSION) return null;
   if (roh.held !== h) return null;
-  var erlaubt = KAMMER_DINGE_OBEN.concat(KAMMER_DINGE_GEHEIM), beweise = {};
-  if (roh.beweise && typeof roh.beweise === "object") erlaubt.forEach(function (k) { if (roh.beweise[k] === true) beweise[k] = true; });
-  var zb = roh.zauber && typeof roh.zauber === "object" ? roh.zauber : {};
   function zahl(x, max) { return typeof x === "number" && isFinite(x) ? Math.max(0, Math.min(max, Math.floor(x))) : 0; }
-  return {
-    held: roh.held, zeit: typeof roh.zeit === "number" ? roh.zeit : 0, tode: zahl(roh.tode, 9999),
-    wahlen: Array.isArray(roh.wahlen) ? roh.wahlen.filter(function (w) { return GUELTIGE_FLAGS.indexOf(w) >= 0; }).slice(0, 50) : [],
-    ambrosGesprochen: roh.ambrosGesprochen === true,
-    zauber: { nova: zb.nova === true, gewaehlt: zb.nova === true && zb.gewaehlt === "nova" ? "nova" : "axt" },
-    schluessel: roh.schluessel === true, bertaVersuche: zahl(roh.bertaVersuche, 999),
-    beweise: beweise, konfrontiert: zahl(roh.konfrontiert, 999), verfolgung: roh.verfolgung === true
-  };
+  function liste(x) { return Array.isArray(x) ? x : []; }
+  function objekt(x) { return x && typeof x === "object" && !Array.isArray(x) ? x : {}; }
+  var r = standNeu(), erlaubt = KAMMER_DINGE_OBEN.concat(KAMMER_DINGE_GEHEIM), b = objekt(roh.beweise), zb = objekt(roh.zauber), a = objekt(roh.aufgaben);
+  r.held = roh.held; r.zeit = typeof roh.zeit === "number" ? roh.zeit : 0; r.tode = zahl(roh.tode, 9999);
+  r.wahlen = liste(roh.wahlen).filter(function (w) { return GUELTIGE_FLAGS.indexOf(w) >= 0; }).slice(0, 50);
+  r.ambrosGesprochen = roh.ambrosGesprochen === true; r.verfolgung = roh.verfolgung === true; r.schluessel = roh.schluessel === true;
+  r.zauber = { nova: zb.nova === true, gewaehlt: zb.nova === true && zb.gewaehlt === "nova" ? "nova" : "axt" };
+  r.bertaVersuche = zahl(roh.bertaVersuche, 999); r.konfrontiert = zahl(roh.konfrontiert, 999);
+  for (var k in b) { var neu2 = ALTE_BEWEISE[k] || k; if (b[k] === true && erlaubt.indexOf(neu2) >= 0) r.beweise[neu2] = true; }
+  AUFGABEN_FOLGE.forEach(function (id) { if (AUFGABEN_STAENDE.indexOf(a[id]) >= 0) r.aufgaben[id] = a[id]; });
+  if (r.schluessel && !r.aufgaben.berta) r.aufgaben.berta = r.beweise.g_schrank ? "fund" : "offen";      // Staende aus der Zeit vor den Nebenaufgaben
+  Object.keys(objekt(roh.bekannt)).slice(0, 40).forEach(function (n) { if (/^[a-z0-9_]{2,20}$/.test(n) && roh.bekannt[n] === true) r.bekannt[n] = true; });
+  r.lichter = liste(roh.lichter).filter(function (n, i, l) { return n >= 1 && n <= EBENEN_MAX && n === Math.floor(n) && l.indexOf(n) === i; });
+  r.tiefste = zahl(roh.tiefste, EBENEN_MAX); r.geld = zahl(roh.geld, 9999); r.kerben = zahl(roh.kerben, KERBEN_MAX);
+  r.gurt = zahl(roh.gurt, r.aufgaben.kraxe === "fertig" ? GURT_GROSS : GURT_PLAETZE); r.wachs = roh.wachs === true; r.wein = roh.wein === true;
+  r.auslage = Array.isArray(roh.auslage) ? roh.auslage.slice(0, AUSLAGE).map(itemPruefen).filter(Boolean) : null;
+  r.lohnOffen = liste(roh.lohnOffen).slice(0, 6).map(itemPruefen).filter(Boolean);
+  return r;
 }
 
 // Kurzinfo { held, name, stufe, tode, zeit } zu einem Stand (oder zum zuletzt gespeicherten) oder null.
@@ -85,9 +97,8 @@ function spielLaden(h) {
   if (!s) return false;
   var z = zustand;
   HELD = s.held; HELD_AUSWAHL = s.held;
-  z.tode = s.tode; z.wahlen = s.wahlen; z.ambrosGesprochen = s.ambrosGesprochen; z.zauber = s.zauber;
-  z.schluessel = s.schluessel; z.bertaVersuche = s.bertaVersuche; z.beweise = s.beweise; z.konfrontiert = s.konfrontiert; z.verfolgung = s.verfolgung;
-  z.neuBestaetigt = false; z.gestartet = true; z.dialog = null; z.skillOffen = false; z.invOffen = false;
+  STAND_FELDER.forEach(function (k) { z[k] = s[k]; });
+  z.neuBestaetigt = false; z.gestartet = true; z.dialog = null; z.skillOffen = z.invOffen = z.ladenOffen = z.buchOffen = false;
   insDorf();
   return true;
 }

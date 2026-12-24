@@ -24,7 +24,7 @@
     <button id="kSkill" data-k="skill" type="button" aria-label="Fähigkeit"><span class="icon"></span></button>
     <button id="kWeg" data-k=" " type="button" aria-label="Ausweichen"><span class="icon"></span></button>
     <button id="kWechsel" data-k="wechsel" type="button" class="weg" aria-label="Fähigkeit wechseln"><span class="icon"></span></button>
-    <button id="kTrank" data-k="q" type="button" class="weg" aria-label="Heiltrank trinken"><span class="icon"></span></button>
+    <button id="kTrank" data-k="q" type="button" class="weg" aria-label="Heiltrank trinken"><span class="icon"></span><b id="kTrankZahl" class="anzahl"></b></button>
   </div>
 </div>
 
@@ -33,6 +33,7 @@
   <div id="kopf">
     <b id="ort"></b><small id="ortKlein"></small>
     <div id="erfahrung" class="balken"></div>
+    <span id="geld"><span class="icon"></span><b id="geldZahl">0</b><small id="kerbenZahl"></small></span>
     <span id="auftrag" class="weg"></span>
     <button id="punkteHinweis" class="weg" type="button"></button>
   </div>
@@ -40,6 +41,7 @@
     <canvas id="karte" width="168" height="168" aria-hidden="true"></canvas>
     <div id="menueknoepfe">
       <button id="kBeutel" type="button" aria-label="Ausrüstung"><span class="icon"></span><i>I</i></button>
+      <button id="kAufgaben" type="button" aria-label="Aufgaben"><span class="icon"></span><i>J</i></button>
       <button id="kBuch" type="button" aria-label="Fertigkeiten"><span class="icon"></span><i>K</i></button>
       <button id="kPause" type="button" aria-label="Pause"><span class="icon"></span><i>Esc</i></button>
     </div>
@@ -57,7 +59,7 @@
       <div id="sKombo" class="platzchen"><span class="icon"></span><i class="tk" data-t="angriff"></i></div>
       <div id="sSkill" class="platzchen"><span class="icon"></span><i class="tk" data-t="rmb"></i></div>
       <div id="sWeg" class="platzchen"><span class="icon"></span><i class="tk" data-t="weg"></i></div>
-      <div id="sTrank" class="platzchen"><span class="icon"></span><i class="tk" data-t="q"></i></div>
+      <div id="sTrank" class="platzchen"><span class="icon"></span><b id="trankZahl" class="anzahl"></b><i class="tk" data-t="q"></i></div>
     </div>
   </div>
   <div id="ausdauer" class="balken"></div>
@@ -78,18 +80,24 @@
 <script src="js/faehigkeiten.js"></script>
 <script src="js/baer.js"></script>
 <script src="js/raeume.js"></script>
-<script src="js/pause.js"></script>
 <script src="js/leistung.js"></script>
 <script src="js/spieler.js"></script>
 <script src="js/kampf.js"></script>
 <script src="js/gegner.js"></script>
 <script src="js/gegner2.js"></script>
+<script src="js/gegner3.js"></script>
 <script src="js/wege.js"></script>
 <script src="js/dinge.js"></script>
 <script src="js/geschichte.js"></script>
 <script src="js/held.js"></script>
+<script src="js/aufgaben.js"></script>
+<script src="js/haendler.js"></script>
+<script src="js/dorfleute.js"></script>
+<script src="js/ambros.js"></script>
+<script src="js/enden.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/gegnerbilder.js"></script>
+<script src="js/gegnerbilder2.js"></script>
 <script src="js/figuren.js"></script>
 <script src="js/grafik.js"></script>
 <script src="js/itemgrafik.js"></script>
@@ -111,10 +119,12 @@
 <script src="js/gl_texturen.js"></script>
 <script src="js/gl_karte.js"></script>
 <script src="js/gl_figuren.js"></script>
+<script src="js/gl_figuren2.js"></script>
 <script src="js/gl_effekte.js"></script>
 <script src="js/gl_welt.js"></script>
 <script src="js/steuerung.js"></script>
 <script src="js/oberflaeche.js"></script>
+<script src="js/buecher.js"></script>
 <script src="js/spiel.js"></script>
 </body>
 </html>

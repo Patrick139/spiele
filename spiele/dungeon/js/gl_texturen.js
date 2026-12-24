@@ -2,8 +2,8 @@
 // nichts wird geladen. Je Lage zwei Bilder: Farbe + Rauheit, und Normale (xy) + Hoehe + Verschattung. Eine Lage = 2 x 2 Kacheln.
 "use strict";
 (function () {
-  G3.LAGE = { keine: 0, platten: 1, kopfstein: 2, fliesen: 3, quader: 4, bruchstein: 5, ziegel: 6, holz: 7, teppich: 8, gras: 9, weg: 10, schindel: 11, putz: 12, fels: 13, kapelle: 14, stoff: 15 };
-  const GROESSE = 512, LAGEN = 16;
+  G3.LAGE = { keine: 0, platten: 1, kopfstein: 2, fliesen: 3, quader: 4, bruchstein: 5, ziegel: 6, holz: 7, teppich: 8, gras: 9, weg: 10, schindel: 11, putz: 12, fels: 13, kapelle: 14, stoff: 15, schwarz: 16, basalt: 17 };
+  const GROESSE = 512, LAGEN = 18;
   const FS = `
   in vec2 vT; layout(location=0) out vec4 oA; layout(location=1) out vec4 oN; uniform int uLage;
   float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
@@ -35,6 +35,8 @@
     if(uLage==13){ vec3 v=vo(u+.03*vec2(f1,f2),5.,1.); float h=.5*f1+.35*f2+.2*f3+.25*smoothstep(0.,.3,v.x); vec3 c=vec3(.13,.12,.125)*(.4+.8*f2+.4*f3); rau=.95; return vec4(c,h); }
     if(uLage==14){ vec2 p=u*4.; vec2 f=fract(p),k=floor(p); vec2 e=min(f,1.-f); float q=smoothstep(.01,.04,min(e.x,e.y)),s=mod(k.x+k.y,2.); float ad=smoothstep(.05,0.,abs(fb(u*1.+h1(k),6.)-.5)); vec3 c=mix(vec3(.36,.36,.38),vec3(.13,.14,.17),s)*(.75+.35*f2); c=mix(c,c*.6,ad*.6); c*=mix(.35,1.,q); rau=mix(.9,.22+.25*f2,q); return vec4(c,q*.75+.04*f3); }
     if(uLage==15){ float we=.5+.25*(sin(u.x*402.)+sin(u.y*402.)); vec3 c=vec3(.72+.18*we+.25*(f2-.5)+.25*(f1-.5)); rau=.95; return vec4(c,.5*we+.3*f2); }
+    if(uLage==16){ vec3 m=mau(u+.008*vec2(fb(u,12.),fb(u+.3,12.)),vec2(3.,3.),.9); float k=smoothstep(.01,.07,m.x),r=riss(u+.2,4.,.045),r2=riss(u,9.,.02); float h=k*(.6+.16*m.y+.2*f1)+.13*f3-.45*r-.2*r2; vec3 c=mix(vec3(.05,.062,.06),vec3(.105,.12,.115),m.z)*(.5+.6*f2+.35*f3); c+=vec3(.03,.075,.055)*smoothstep(.56,.75,f1)*.6; c*=mix(.2,1.,k)*(1.-.75*r); rau=mix(.9,.28+.35*f2,k); return vec4(c,h); }
+    if(uLage==17){ vec3 m=mau(u+.012*vec2(fb(u,10.),fb(u+.4,10.)),vec2(3.,6.),.8); float k=smoothstep(.01,.15,m.x),r=riss(u,5.,.04); float h=k*(.5+.4*m.y)+.28*f2*k+.12*f3-.35*r; vec3 c=mix(vec3(.075,.09,.088),vec3(.15,.165,.16),m.z)*(.42+.7*f2+.4*f3); c=mix(c,vec3(.12,.085,.05),smoothstep(.6,.8,fb(u+.8,5.))*.45); c*=mix(.25,1.,k)*(1.-.6*r); rau=mix(.95,.6,f2); return vec4(c,h); }
     rau=.8; return vec4(vec3(.85+.3*(f2-.5)),.5+.2*f3); }
   void main(){ float r,q; float e=1./${GROESSE}.; vec4 a=lage(vT,r); float hx=lage(fract(vT+vec2(e,0)),q).w,hy=lage(fract(vT+vec2(0,e)),q).w; float st=uLage==9||uLage==15||uLage==8?1.6:(uLage==14?2.:5.);
     vec2 n=vec2(a.w-hx,a.w-hy)*st; vec3 nn=normalize(vec3(n,.3)); oA=vec4(sqrt(clamp(a.rgb,0.,1.)),r); oN=vec4(nn.xy*.5+.5,clamp(a.w,0.,1.),1.); }`;

@@ -36,6 +36,22 @@ function zeichneNachtbild(ctx, b, h, dim) {
   if (dim) { ctx.fillStyle = "rgba(0,0,0," + dim + ")"; ctx.fillRect(0, 0, b, h); }
 }
 
+// Ausgang der Geschichte: der Dorfplatz. Hat jemand geredet, wird es hell, und um den Brunnen stehen Kinder (3D: gl_welt.js epilogbild).
+function zeichneEpilog(ctx, b, h, z) {
+  if (!DORF) DORF = baueDorf();
+  var sp = z.spieler, ebene = z.ebene, alt = [sp.x, sp.y, sp.blick, ZOOM], e = z.endeId, hell = e === "acht" || e === "einige" || e === "zehnte", n = zeugenZahl(), i;
+  z.ebene = DORF; sp.x = 23.4 * KACHEL; sp.y = 27.4 * KACHEL; sp.blick = Math.PI / 2; ZOOM = ZOOM_DORF;
+  zeichneDorf(ctx, b, h, z);
+  var cam = kamera(b, h, sp), kinder = e === "zehnte" ? 8 : (e === "einige" ? n : (e === "acht" && n ? 1 : 0)), leute = [];
+  if (e !== "unterschrift") leute.push({ art: "tilda", x: 24.2, y: 27.5 });
+  if (e === "schweigen") leute.push({ art: "ambros", x: 27.4, y: 25.2 });
+  for (i = 0; i < kinder; i++) leute.push({ art: "tilda", x: 25 + Math.cos(0.5 + i * 0.42) * 2.6, y: 23.6 + Math.sin(0.5 + i * 0.42) * 2.2 });
+  leute.sort(function (a, c) { return a.y - c.y; });
+  ctx.save(); ctx.scale(ZOOM, ZOOM); for (i = 0; i < leute.length; i++) dingZeichnen(ctx, leute[i], cam.x, cam.y); ctx.restore();
+  if (hell) { var g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(255,196,140,0.34)"); g.addColorStop(1, "rgba(255,220,190,0.10)"); ctx.fillStyle = g; ctx.fillRect(0, 0, b, h); }
+  z.ebene = ebene; sp.x = alt[0]; sp.y = alt[1]; sp.blick = alt[2]; ZOOM = alt[3];
+}
+
 // Die Kammer der Kerzen. fig = 0..1: wie sichtbar der Pfandherr schon ist.
 function zeichneKammer(ctx, b, h, fig) {
   var g = ctx.createRadialGradient(b / 2, h * 0.5, 20, b / 2, h * 0.5, 560);
@@ -80,10 +96,10 @@ function priesterZeichnen(ctx, x, y, k, stufe) {
   ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
   ell(ctx, 0, -1, 15, 6, "rgba(0,0,0,0.55)");
   if (stufe >= 1) {                                                                       // der Schatten ist groesser, als er sein duerfte
-    ctx.globalAlpha = 0.55;
+    ctx.save(); ctx.globalAlpha = 0.55; ctx.translate(-4, -2); ctx.scale(1.35, 1.5);
     poly(ctx, [-14, -2, 14, -2, 9, -34, -9, -34], "#030204"); kr(ctx, 0, -40, 8, "#030204");
-    if (stufe >= 2) for (var h = -1; h <= 1; h += 2) { ctx.strokeStyle = "#030204"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(h * 4, -45); ctx.quadraticCurveTo(h * 12, -54, h * 9, -62); ctx.stroke(); }
-    ctx.globalAlpha = 1;
+    for (var h = -1; h <= 1; h += 2) { ctx.strokeStyle = "#030204"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(h * 4, -45); ctx.quadraticCurveTo(h * 12, -54, h * 9, -62); ctx.stroke(); }
+    ctx.restore();
   }
   poly(ctx, [-7, -26, 7, -26, 12, -1, -12, -1], "#16131a");                               // Soutane
   poly(ctx, [-8, -28, 8, -28, 10, -12, -10, -12], "#e6e0d0"); poly(ctx, [-10, -14, 10, -14, 11, -7, -11, -7], "#d6d0c0");   // Chorrock

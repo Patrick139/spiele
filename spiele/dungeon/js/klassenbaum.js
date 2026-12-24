@@ -15,10 +15,10 @@ function skillVorstufe(sp, d) {
 function skillKaufen(z, id) {
   var sp = z.spieler, f = fp(), d = skillDefVon(sp, id);
   if (!d) return false;
-  if (sp.skills.stufen[id] >= d.max) { UI.meldung(d.name + ": höchster Rang erreicht."); return false; }
-  if (f.punkte < 1) { UI.meldung("Keine freien Punkte (jede Stufe gibt einen)."); return false; }
+  if (sp.skills.stufen[id] >= d.max) { UI.meldung(d.name + " kannst du nicht weiter steigern."); return false; }
+  if (f.punkte < 1) { UI.meldung("Du hast gerade keinen freien Punkt. Mit jeder Stufe bekommst du einen."); return false; }
   var vor = skillVorstufe(sp, d);
-  if (vor) { UI.meldung("Gesperrt: erst einen Rang in " + vor.name + "."); return false; }
+  if (vor) { UI.meldung("Dafür brauchst du zuerst einen Rang in " + vor.name + "."); return false; }
   sp.skills.stufen[id]++;
   fp().klasse[id] = sp.skills.stufen[id];                // Rang im Held-Fortschritt merken
   f.punkte--;

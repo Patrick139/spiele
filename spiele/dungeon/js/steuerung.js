@@ -99,7 +99,7 @@ var STEU = (function () {
         if (neu("kreuz")) UI.ok(); if (neu("kreis")) UI.zurueck(); if (neu("options")) UI.zurueck(true); if (neu("viereck")) UI.neben(); if (neu("l1")) UI.blaettern(-1); if (neu("r1")) UI.blaettern(1); if (neu("share") || neu("touch")) UI.zurueck(); if (Math.abs(e.r[1]) > 0.2) UI.rollen(e.r[1] * dt * 900);
       } else {
         S.lx = e.l[0]; S.ly = e.l[1]; S.rx = e.r[0]; S.ry = e.r[1]; S.angriff = e.viereck || e.r2; if (neu("kreuz")) S.druecke(z.hinweis ? "e" : " "); if (neu("kreis")) S.druecke(" "); if (neu("dreieck") || neu("l2")) { S.druecke("rmb"); S.schussZiel = null; } if (neu("l1")) skillZyklus(z, -1); if (neu("r1")) skillZyklus(z, 1);
-        if (neu("hoch")) S.druecke("q"); if (neu("links") || neu("share") || neu("touch")) S.druecke("i"); if (neu("rechts")) S.druecke("k"); if (neu("runter") || neu("r3")) S.druecke("v"); if (neu("options")) S.druecke("p");
+        if (neu("hoch")) S.druecke("q"); if (neu("links")) S.druecke("i"); if (neu("share") || neu("touch")) S.druecke("j"); if (neu("rechts")) S.druecke("k"); if (neu("runter") || neu("r3")) S.druecke("v"); if (neu("options")) S.druecke("p");
       }
     }
     for (const k in e) alt[k] = e[k];

@@ -1,4 +1,4 @@
-// spiel.js — Hauptschleife und Ablauf: Titel -> Heldenwahl -> Prolog -> Dorf -> Dungeon -> Ende.
+// spiel.js — Hauptschleife und Ablauf: Titel -> Heldenwahl -> Prolog -> Dorf -> vier Gewoelbe -> Kammer -> Ende.
 // requestAnimationFrame mit festem Zeitschritt; P Pause, R zurueck ins Dorf.
 // Setzt alle anderen js-Dateien voraus (Reihenfolge siehe index.html).
 
@@ -43,43 +43,43 @@ function weltGroesse() {
   return [b * k, h * k];
 }
 
+// Was zum Spielstand gehoert (Aufgaben, Geld, Antworten ...), steht in speicher.js standNeu und wird hier dazugelegt.
 var zustand = {
-  phase: "titel",   // titel | held | text | dorf | dungeon
+  phase: "titel",   // titel | held | text | dorf | dungeon | ende
   ebene: null,
   spieler: null,
   nebel: null,
   ebenenNr: 1,
   pause: false,
-  ziel: false,      // Treppe auf Ebene 3 benutzt: Ende der Geschichte laeuft
+  ziel: false,
   tot: false,       // Bildschirm "Gestorben"
-  tode: 0,          // wie oft gestorben (die Kerze im Dorf brennt herunter)
   toetungen: 0,
   gegner: [],       // Gegner der aktuellen Ebene
-  funde: [],        // Pfarrbuchseiten der Ebene
+  funde: [],        // Pfarrbuchseiten, Truhe, Altar, Aufgabenstuecke, Ambros an der Treppe
   axt: null,        // fliegende Wurfaxt (oder null)
   pfeile: [],       // Pfeile der Skelette
   traenke: [],      // Heiltranke am Boden
+  muenzen: [],      // Kreuzer am Boden (haendler.js)
   popups: [],       // Schadens-/Heilzahlen
   fx: [],           // Faehigkeitseffekte (effekte.js)
   fortschritt: fortschrittLaden(),   // Stufe, Erfahrung, Fertigkeiten je Held (fortschritt.js)
   skillOffen: false, // Fertigkeitenfenster (Taste K)
   invOffen: false,  // Ausruestungsfenster (Taste I)
+  buchOffen: false, // Aufgabenbuch (Taste J)
+  ladenOffen: false, // Walburgas Waren
   beute: [],        // Gegenstaende am Boden (items.js)
   stufeAuf: 0,      // zaehlt Stufenaufstiege (Ton)
-  zauber: { nova: false, gewaehlt: "axt" },   // Zauberbuch der Ebene 1 gefunden? Was liegt auf der rechten Maustaste?
   nova: null,       // laufende Nova-Welle (zauber.js)
-  gefahren: [],     // angekuendigte Angriffe des Bosses (boss.js)
+  gefahren: [],     // angekuendigte Angriffe (boss.js)
+  feuer: [],        // brennendes Pech am Boden (gegner3.js)
+  wuerfe: [],       // fliegende Pechtoepfe (gegner3.js)
+  finsterT: 0,      // alle Lichter ducken sich (boss.js machtprobe)
   kerzen: [],       // die neun Kerzen der Kammer
   dinge: [],        // Faesser, Kisten, Kruege (dinge.js)
-  wahlen: [],       // Antworten in den Gespraechen mit Ambros (drohen/fragen/schweigen)
-  ambrosGesprochen: false,
-  beweise: {},             // in Ambros' Raeumen Gesehenes (kammer.js)
-  konfrontiert: 0,         // wie oft Ambros damit konfrontiert wurde
-  verfolgung: false,       // Ambros wurde angegriffen und flieht von Ebene zu Ebene (boss.js)
+  wachsAn: false, weinAn: false, lichtVerbraucht: false,   // gilt fuer den laufenden Abstieg
+  epilog: false, endeId: "",         // Ausgang der Geschichte (enden.js)
   gestartet: false,        // Prolog gesehen: erst dann wird gespeichert (speicher.js)
   neuBestaetigt: false,    // Titelbild: 'Neues Spiel' wurde einmal angefragt
-  schluessel: false,       // Ersatzschluessel von Berta (kammer.js, geschichte.js)
-  bertaVersuche: 0,        // falsche Gespraechsenden mit Berta
   dialog: null,     // laufender Erzaehltext (bildschirme.js)
   banner: null,     // Ortsname beim Betreten
   hinweis: "",      // Zeile "E — ..." unten
@@ -89,10 +89,11 @@ var zustand = {
   schuettelMs: 0,   // Bildwackeln nach Treffern
   eingefroren: false // Tests: rAF-Simulation pausieren (Schritt nur per SPIEL.step)
 };
+Object.assign(zustand, standNeu());
 
 // ---- Tastenflanken: true nur im Schritt, in dem die Taste gedrueckt wurde ----
 var FL = {}, TVORHER = {};
-var FLANKEN_TASTEN = ["e", "p", "r", "q", "k", "c", "i", "x", "a", "d", "v", "f", " ", "1", "2", "3", "4", "5", "6", "7", "8", "9", "w", "s", "enter", "arrowleft", "arrowright", "arrowup", "arrowdown", "escape"];
+var FLANKEN_TASTEN = ["e", "p", "r", "q", "k", "c", "i", "j", "x", "a", "d", "v", "f", " ", "1", "2", "3", "4", "5", "6", "7", "8", "9", "w", "s", "enter", "arrowleft", "arrowright", "arrowup", "arrowdown", "escape"];
 function flankenAktualisieren() {
   for (var i = 0; i < FLANKEN_TASTEN.length; i++) {
     var t = FLANKEN_TASTEN[i], jetzt = !!TASTEN[t];
@@ -101,20 +102,15 @@ function flankenAktualisieren() {
   }
 }
 
-// Gegner, Wurfaxt, Pfeile, Traenke und Effekte fuer eine neue Ebene leeren.
+// Alles, was in einer Ebene herumliegt, fliegt oder brennt, leeren.
+function weltLeeren(z) {
+  z.gegner = []; z.funde = []; z.axt = null; z.pfeile = []; z.traenke = []; z.muenzen = []; z.beute = []; z.popups = []; z.fx = [];
+  z.gefahren = []; z.feuer = []; z.wuerfe = []; z.kerzen = []; z.dinge = []; z.nova = null; z.gemach = null;
+  z.hitstopMs = 0; z.schuettelMs = 0; z.finsterT = 0;
+}
 function kampfZuruecksetzenEbene(ebeneNr) {
+  weltLeeren(zustand);
   zustand.gegner = erzeugeGegner(zustand.ebene, ebeneNr, zustand.ebene.start);
-  zustand.axt = null;
-  zustand.pfeile = [];
-  zustand.traenke = []; zustand.beute = [];
-  zustand.popups = [];
-  zustand.fx = [];
-  zustand.gefahren = [];
-  zustand.kerzen = [];
-  zustand.nova = null;
-  zustand.hitstopMs = 0;
-  zustand.schuettelMs = 0;
-  zustand.gemach = null;
   zustand.funde = erzeugeFunde(zustand.ebene, ebeneNr);
   zustand.dinge = dingeErzeugen(zustand.ebene);
   if (ebeneNr === 1 && !zustand.zauber.nova) {           // Archivwaechter, bis das Buch geborgen ist
@@ -122,7 +118,7 @@ function kampfZuruecksetzenEbene(ebeneNr) {
     if (wt) zustand.gegner.push(wt);
   }
   zustand.banner = { titel: EBENEN_NAMEN[ebeneNr - 1][0], sub: EBENEN_NAMEN[ebeneNr - 1][1], t: 4.2, dauer: 4.2,
-                     ziel: zustand.ebene.schloss ? "Die Treppe ist verschlossen. Such den Schlüssel." : null };
+                     ziel: zustand.ebene.schloss && treppeGesperrt(zustand.ebene) ? "Das Gitter vor der Treppe ist zu. Irgendwo liegt der Schlüssel." : null };
   zustand.blendeT = 0.7;
 }
 
@@ -141,14 +137,14 @@ function erzeugeFunde(ebene, ebeneNr) {
   }
   funde = funde.concat(raumFunde(ebene));                // Schluessel, Truhe, Altar (raeume.js)
   if (ebeneNr === 1) funde = funde.concat(kammerErzeugen(ebene, kandidaten, HELD));   // seine Privatkammer (kammer.js)
-  if (ebeneNr <= 2 || zustand.verfolgung) {              // Ambros steht neben der Treppe (Begegnung oder, nach dem Angriff, Kampf)
+  funde = funde.concat(aufgabenFunde(ebene, ebeneNr, funde));                         // was fuer Nebenaufgaben hier liegt (aufgaben.js)
+  if (ebeneNr <= EBENEN_MAX) {                           // Ambros steht neben der Treppe (Begegnung oder, nach dem Angriff, Kampf)
     var t = ebene.treppe, cand = [[-1, 0], [1, 0], [0, -1], [0, 1]];
     for (var c = 0; c < cand.length; c++) {
       if (!begehbar(ebene, t.x + cand[c][0], t.y + cand[c][1])) continue;
       var af = { x: (t.x + 0.5 + cand[c][0]) * KACHEL, y: (t.y + 0.5 + cand[c][1]) * KACHEL, art: "ambros",
                  stufe: ebeneNr, gelesen: false };
-      if (zustand.verfolgung) { af.flucht = true; af.text = verfolgerVor(ebeneNr, HELD); }
-      else af.text = begegnungSeiten(ebeneNr);
+      if (zustand.verfolgung) af.flucht = true;
       funde.push(af);
       break;
     }
@@ -159,17 +155,18 @@ function erzeugeFunde(ebene, ebeneNr) {
 // ---- Uebergaenge ------------------------------------------------------------
 function insTitel() {
   zustand.phase = "titel"; zustand.dialog = null; zustand.hinweis = ""; DREI_D = false;
-  zustand.pause = zustand.skillOffen = zustand.invOffen = zustand.tot = false;
+  zustand.pause = zustand.skillOffen = zustand.invOffen = zustand.ladenOffen = zustand.buchOffen = zustand.tot = zustand.epilog = false;
 }
 
 function insDorf() {
   if (!DORF) DORF = baueDorf();
+  if (zustand.phase === "ende") delete zustand.bekannt.kammer;      // nach einem Ausgang geht es vor den letzten Abstieg zurueck: Ambros kennt einen noch nicht
   ZOOM = ZOOM_DORF;
   DREI_D = false;                     // Dorf ist immer 2D: Steuerung nach Tod/Respawn korrekt (Bugfix)
   zustand.phase = "dorf"; zustand.ebene = DORF; zustand.ebenenNr = 1;
+  zustand.wachsAn = zustand.weinAn = zustand.epilog = false;
   zustand.spieler = neuerSpieler(DORF.start);
-  zustand.gegner = []; zustand.funde = []; zustand.axt = null; zustand.pfeile = [];
-  zustand.traenke = []; zustand.beute = []; zustand.popups = []; zustand.fx = []; zustand.gefahren = []; zustand.kerzen = []; zustand.dinge = [];
+  weltLeeren(zustand);
   zustand.pause = false; zustand.ziel = false; zustand.tot = false;
   zustand.dialog = null; zustand.hinweis = ""; zustand.blutMs = 0;
   zustand.banner = { titel: "HOLLENFURT", sub: "Eine Woche nach dem Martinstag", t: 4.2, dauer: 4.2 };
@@ -178,29 +175,29 @@ function insDorf() {
   spielSpeichern();                                     // Ankunft im Dorf: Checkpoint (speicher.js)
 }
 
-// Neue Partie im Dungeon, Ebene 1 (Tests und Tor der Abtei).
-function neuesSpiel() {
+// Abstieg vom Tor der Abtei; nr = Ebene (mit der Winde auch tiefer als 1).
+function neuesSpiel(nr) {
+  var z = zustand;
   ZOOM = ZOOM_DUNGEON;
-  zustand.phase = "dungeon";
-  zustand.ebenenNr = 1;
-  zustand.ebene = neueEbene(1);
-  zustand.spieler = neuerSpieler(zustand.ebene.start);
-  zustand.nebel = neuerNebel();
-  zustand.pause = false;
-  zustand.ziel = false;
-  zustand.tot = false;
-  zustand.dialog = null;
-  zustand.toetungen = 0;
-  zustand.blutMs = 0;
-  zustand.beweiseAlt = Object.assign({}, zustand.beweise || {});   // was frueher gesehen wurde, zaehlt in diesem Abstieg nicht (geschichte.js)
-  kampfZuruecksetzenEbene(1);
+  z.phase = "dungeon";
+  z.ebenenNr = Math.max(1, Math.min(EBENEN_MAX, nr || 1));
+  z.wachsAn = z.wachs; z.weinAn = z.wein; z.wachs = z.wein = false;      // Walburgas Waren wirken einen Abstieg lang
+  z.lichtVerbraucht = false; z.auslage = null; z.tiefste = Math.max(z.tiefste, z.ebenenNr);
+  z.ebene = neueEbene(z.ebenenNr);
+  z.spieler = neuerSpieler(z.ebene.start);
+  z.nebel = neuerNebel();
+  z.pause = z.ziel = z.tot = z.epilog = false;
+  z.dialog = null;
+  z.toetungen = 0;
+  z.blutMs = 0;
+  z.beweiseAlt = Object.assign({}, z.beweise || {});   // was frueher gesehen wurde, zaehlt in diesem Abstieg nicht (ambros.js)
+  kampfZuruecksetzenEbene(z.ebenenNr);
+  spielSpeichern();
 }
 
 function neueHeldenwahl() {
-  zustand.phase = "held"; zustand.tode = 0; HELD_AUSWAHL = HELD;
-  zustand.wahlen = []; zustand.ambrosGesprochen = false; zustand.schluessel = false; zustand.bertaVersuche = 0;
-  zustand.beweise = {}; zustand.konfrontiert = 0; zustand.verfolgung = false; zustand.gestartet = false; zustand.neuBestaetigt = false;
-  zustand.zauber = { nova: false, gewaehlt: "axt" };
+  Object.assign(zustand, standNeu());
+  zustand.phase = "held"; HELD_AUSWAHL = HELD; zustand.gestartet = false; zustand.neuBestaetigt = false;
 }
 
 // Die Kammer der Kerzen: runder Saal, Ambros wartet, neun Kerzen im Ring. Kampf beginnt sofort.
@@ -211,17 +208,16 @@ function betreteKammer() {
   z.spieler = neuerSpieler(z.ebene.start); z.spieler.licht += 140;
   z.nebel = neuerNebel();
   for (var y = 0; y < RASTER; y++) for (var x = 0; x < RASTER; x++) if (z.ebene.feld[y][x] === 1) z.nebel[y][x] = true;
+  weltLeeren(z);
   z.gegner = [erzeugeBoss(25.5 * KACHEL, 22.5 * KACHEL)];
-  z.funde = []; z.axt = null; z.pfeile = []; z.traenke = []; z.beute = []; z.popups = []; z.fx = []; z.gefahren = []; z.dinge = [];
-  z.kerzen = [];
   for (var i = 0; i < 9; i++) {
     var a = i / 9 * 6.2832 + 1.5708;
     z.kerzen.push({ x: (25 + Math.cos(a) * 8.9) * KACHEL, y: (25 + Math.sin(a) * 8.9) * KACHEL, nr: i, mein: i === 0, stufe: 1 });
   }
   z.banner = { titel: KAMMER_NAME[0], sub: KAMMER_NAME[1], t: 4.2, dauer: 4.2 };
   z.blendeT = 0.7;
-  if (z.verfolgung) {                                  // er kommt schon gezeichnet an: Stufe 2, 40 Leben
-    var bz = bossVon(z); bz.stufe = 2; bz.mindest = 20; bz.leben = 40;
+  if (z.verfolgung) {                                  // er kommt schon gezeichnet an: gleich in der zweiten Stufe
+    var bz = bossVon(z); bz.leben = bossDrittel(bz, 1); bz.stufe = 2; bz.mindest = bossDrittel(bz, 2); bz.radius = 18;
     for (var kk = 0; kk < z.kerzen.length; kk++) z.kerzen[kk].stufe = 2;
   }
   bossStart(z);
@@ -232,10 +228,13 @@ function treppeBenutzen() {
   if (zustand.ziel) return;
   if (zustand.ebenenNr >= EBENEN_MAX) {
     zustand.phase = "text";
+    var kurz = kennt("kammer");
     dialogStart(zustand.verfolgung ? kammerVorVerfolgt(HELD) : kammerVor(HELD), "kammer", betreteKammer);
+    zustand.dialog.ab = kurz ? 0 : 2; merken("kammer");   // ab dieser Seite ist Ambros im Bild (gl_welt.js vorDemKampf)
     return;
   }
   zustand.ebenenNr++;
+  zustand.tiefste = Math.max(zustand.tiefste, zustand.ebenenNr);
   zustand.ebene = neueEbene(zustand.ebenenNr);
   zustand.spieler = neuerSpieler(zustand.ebene.start);
   zustand.nebel = neuerNebel();
@@ -259,28 +258,31 @@ function dungeonSchritt() {
     if (dx * dx + dy * dy < fundAbstand) { fundAbstand = dx * dx + dy * dy; fund = z.funde[i]; }
   }
   if (fund && (fund.art === "schluessel" || fund.art === "truhe" || fund.art === "altar")) z.hinweis = raumHinweis(z, fund);
-  else if (fund) z.hinweis = fund.art === "ambros" ? (fund.flucht ? "E  —  Ihm entgegentreten" : "E  —  Hochwürden ansprechen") : (fund.art === "zauber" ? "E  —  Zauberbuch aufheben" : (fund.art === "kammer" ? kammerHinweis(z, fund) : "E  —  Pfarrbuch lesen"));
-  else if (sp.aufTreppe && treppeGesperrt(z.ebene)) z.hinweis = "Die Treppe ist verschlossen — such den Schlüssel dieser Ebene";
-  else if (sp.aufTreppe) z.hinweis = z.ebenenNr >= EBENEN_MAX ? "E  —  Die Kammer betreten" : "E  —  Hinab";
+  else if (fund) z.hinweis = fund.art === "kammer" ? kammerHinweis(z, fund) : "E  —  " + (fund.art === "ambros" ? (fund.flucht ? "Ihm entgegentreten" : (fund.stufe >= 4 ? "Vor ihn hintreten" : "Hochwürden ansprechen")) :
+    (fund.art === "zauber" ? "Das Buch aufheben" : (fund.art === "aufgabe" ? AUFGABEN[fund.sorte].hinweis : "Im Pfarrbuch lesen")));
+  else if (sp.aufTreppe && treppeGesperrt(z.ebene)) z.hinweis = "Das Gitter ist zu. In einem der Räume liegt der Schlüssel.";
+  else if (sp.aufTreppe) z.hinweis = z.ebenenNr >= EBENEN_MAX ? "E  —  Hinunter in die Kammer" : "E  —  Hinab";
   else z.hinweis = "";
   if (FL.e) {
     if (fund && (fund.art === "schluessel" || fund.art === "truhe" || fund.art === "altar")) { raumNutzen(z, fund); return; }
+    if (fund && fund.art === "aufgabe") { dialogStart(aufgabenText(fund.sorte), null, null); return; }
     if (fund) {
       fund.gelesen = true;
       if (fund.art === "kammer") kammerGesehen(z, fund);
-      if (fund.art === "ambros" && fund.flucht) {                       // Verfolgung: erst ein kurzes Wort, dann der Kampf (boss.js)
-        dialogStart(verfolgerVor(fund.stufe, HELD), null, function () { verfolgerStart(z, fund); });
+      if (fund.art === "ambros") {                                      // erst das Wort, dann zeigt er, was er kann, oder es kommt zum Kampf (boss.js)
+        dialogStart(fund.flucht ? verfolgerVor(fund.stufe, HELD) : begegnungSeiten(fund.stufe, HELD), null, function () { (fund.flucht ? verfolgerStart : machtprobe)(z, fund); });
+        merken((fund.flucht ? "jagd" : "treppe") + fund.stufe);
         return;
       }
-      dialogStart(fund.art === "kammer" ? kammerSeiten(z, fund) : (fund.art === "ambros" ? begegnungSeiten(fund.stufe) : fund.text), null,
+      dialogStart(fund.art === "kammer" ? kammerSeiten(z, fund) : fund.text, null,
                   fund.art === "zauber" ? function () { zauberLernen(z, fund); } : (fund.art === "kammer" ? kammerFertig(z, fund) : null));
       return;
     }
     if (sp.aufTreppe && treppeGesperrt(z.ebene)) { popup(z, sp.x, sp.y - 40, "Verschlossen", "#c88a8a"); sfx("hurt"); return; }
     if (sp.aufTreppe) { treppeBenutzen(); return; }
-    trinkFall(sp, z);                                    // sonst: Trank in der Naehe
+    trinkFall(sp, z, true);                              // sonst: Trank in der Naehe trinken oder einstecken
   }
-  if (FL.q) trinkFall(sp, z);
+  if (FL.q) trinkFall(sp, z);                            // Q trinkt auch vom Gurt (haendler.js)
   if (FL.v && !z.dialog) dreiDUmschalten();            // von oben <-> Ich-Perspektive
   for (var nr = 1; nr <= 9; nr++) if (FL[String(nr)]) skillWaehlePerTaste(z, nr);     // Ziffer = Platz in skillRoster (Wurf, Nova, Klassenfaehigkeiten)
 
@@ -290,6 +292,7 @@ function dungeonSchritt() {
   gegnerSchritt(z, z.ebene, SCHRITT);
   dingeSchritt(z, sp);                                   // Faesser und Kruege (dinge.js)
   beuteSchritt(z, sp);                                   // Gegenstaende aufheben (itemgrafik.js)
+  muenzenSchritt(z, sp, SCHRITT);                        // Kreuzer einsammeln (haendler.js)
   nebelAktualisieren(z.nebel, sp);
   bossWeltSchritt(z, SCHRITT);
 }
@@ -318,7 +321,8 @@ function zeichnenKlassisch() {
   if (canvas.width !== b * dpr) { canvas.width = b * dpr; canvas.height = h * dpr; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ANIM = performance.now() / 1000;
-  if (z.phase === "text" && d && d.kulisse === "kammer") zeichneKammer(ctx, b, h, d.i >= 2 ? 1 : 0);
+  if (z.epilog && (z.phase === "text" || z.phase === "ende")) zeichneEpilog(ctx, b, h, z);
+  else if (z.phase === "text" && d && d.kulisse === "kammer") zeichneKammer(ctx, b, h, d.i >= (d.ab || 0) ? 1 : 0);
   else if (z.phase === "dorf") zeichneDorf(ctx, b, h, z);
   else if (z.phase === "dungeon") {
     var cam = kamera(b, h, z.spieler);
@@ -383,7 +387,8 @@ window.SPIEL = {
   angriff: function (an) { STEU.angriff = !!an; },     // Angriff halten oder loslassen
   puls: function (t) { STEU.druecke(t); },             // eine Taste genau einmal druecken ("e", "rmb" = Faehigkeit ...)
   gegnerAnzahl: function () { return zustand.gegner.length; },
-  neu: function () { neuesSpiel(); },    // direkt in den Dungeon, Ebene 1
+  neu: function (nr) { neuesSpiel(nr); },    // direkt in den Dungeon, Ebene 1 (oder nr)
+  kammer: function () { betreteKammer(); },
   dorf: function () { insDorf(); },
   held: function (i) { HELD = i; },
   rad: function () { zauberWechseln(zustand); },
@@ -399,5 +404,6 @@ document.addEventListener("pointerlockchange", function () { if (!document.point
 STEU.start(); UI.start();
 G3.weltStart(); grafikAnwenden();
 neuesSpiel();          // Objekte anlegen (Tests und Titelbild brauchen einen Spieler)
+Object.assign(zustand, standNeu());
 insTitel();
 requestAnimationFrame(rahmen);

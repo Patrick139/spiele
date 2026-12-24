@@ -47,7 +47,7 @@ function kamera(breite, hoehe, sp) {
 
 // Ankuendigungen der Gegner: roter Hiebbogen (Zombie), rote Ziellinie (Skelett).
 function zeichneAnkkuendigung(ctx, camX, camY, g) {
-  if (NEUE_ARTEN[g.art]) { zeichneAnkNeu(ctx, camX, camY, g); return; }   // gegner2.js / gegnerbilder.js
+  if (NEUE_ARTEN[g.art]) { zeichneAnkNeu(ctx, camX, camY, g); zeichneAnk3(ctx, camX, camY, g); return; }   // gegnerbilder.js, gegnerbilder2.js
   if (g.zustand !== "ank") return;
   var sx = g.x - camX, sy = g.y - camY;
   var f = Math.max(0, Math.min(1, g.t / (g.art === "zombie" ? (g.ankZeit || ZOMBIE_ANK) : SKELETT_ANK)));
@@ -157,6 +157,7 @@ function zeichne(ctx, breite, hoehe, ebene, sp, nebel, z) {
     for (var kk = 0; z.kerzen && kk < z.kerzen.length; kk++) ents.push({ y: z.kerzen[kk].y, f: kerzeZeichnen, a: z.kerzen[kk] });
     for (var dg = 0; z.dinge && dg < z.dinge.length; dg++) ents.push({ y: z.dinge[dg].y, f: dingMalen, a: z.dinge[dg] });   // Faesser, Kruege (dinge.js)
     zeichneGefahren(ctx, camX, camY, z);
+    zeichneFeuerUndMuenzen(ctx, camX, camY, z);         // brennendes Pech, Toepfe, Kreuzer (gegnerbilder2.js)
   }
   ents.push({ y: sp.y, f: spielerZeichnen, a: sp });
   ents.sort(function (a, b) { return a.y - b.y; });
@@ -210,7 +211,8 @@ function gegnerZeichnen(ctx, g, camX, camY) {
 }
 function fundZeichnen(ctx, f, camX, camY) {
   if (raumFundZeichnen(ctx, f, camX, camY)) return;     // Schluessel, Truhe, Altar (raeume.js)
-  if (f.art === "ambros" && f.flucht) bossZeichnen(ctx, { x: f.x, y: f.y, stufe: f.stufe, verfall: f.stufe, flucht: true, pause: 0, trefferBlink: 0, verwandelT: 0 }, camX, camY);
+  if (f.art === "aufgabe") aufgabeZeichnen(ctx, f, camX, camY);
+  else if (f.art === "ambros" && f.flucht) bossZeichnen(ctx, { x: f.x, y: f.y, stufe: Math.min(3, f.stufe), verfall: f.stufe, flucht: true, pause: 0, trefferBlink: 0, verwandelT: 0 }, camX, camY);
   else if (f.art === "ambros") begegnungZeichnen(ctx, f, camX, camY);
   else if (f.art === "zauber") zauberBuchZeichnen(ctx, f, camX, camY);
   else if (f.art === "kammer" || f.art === "teppich") kammerZeichnen(ctx, f, camX, camY);

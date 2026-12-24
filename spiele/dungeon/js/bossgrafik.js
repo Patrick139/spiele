@@ -6,11 +6,12 @@
 function bossZeichnen(ctx, g, camX, camY) {
   var x = g.x - camX, y = g.y - camY + 10, t = ANIM, st = g.stufe, blink = g.trefferBlink > 0;
   var heb = g.pause > 0 ? 6 : 0;                                  // Zauber: Arme heben sich
+  var mass = g.flucht ? AMBROS_MASS.flucht[g.verfall] / [0, 1.2, 1.25, 1.9][st] : AMBROS_MASS.kammer[st] / [0, 1.2, 1.25, 1.9][st];     // er waechst von Ebene zu Ebene (boss.js)
   ctx.save();
   if (blink) ctx.filter = "brightness(2.4)";
+  ctx.translate(x, y); ctx.scale(mass, mass); ctx.translate(-x, -y);
   schatten(ctx, x, y, st === 3 ? 30 : 17);
   if (g.verwandelT > 0) glut(ctx, x, y - 24, 90, "255,60,40", 0.5 * g.verwandelT);
-  if (g.flucht && st === 3) { ctx.translate(x, y); ctx.scale(0.8, 0.8); ctx.translate(-x, -y); }     // Verfolger Ebene 3: kleiner als die Endgestalt
   if (st === 1) {
     glut(ctx, x, y - 22, 52, "255,225,160", 0.2);
     priesterZeichnen(ctx, x, y, 1.2, g.flucht ? 1 : 0);
@@ -67,12 +68,13 @@ function bossLeiche(ctx, x, y) {
   kr(ctx, x - 22, y, 5.4, "#d6b08c"); ctx.fillStyle = "#e8e8e8"; ctx.beginPath(); ctx.arc(x - 23, y - 1, 5.8, Math.PI * 0.6, Math.PI * 1.7); ctx.fill();
 }
 
-// Geisterhafte Gestalt neben der Treppe (Begegnungen auf Ebene 1 und 2).
+// Gestalt neben der Treppe: Ebene 1 und 2 noch der Pfarrer, danach das, was aus ihm wird.
 function begegnungZeichnen(ctx, f, camX, camY) {
   var x = f.x - camX, y = f.y - camY + 8;
-  ctx.save(); ctx.globalAlpha = 0.6 + Math.sin(ANIM * 1.7) * 0.1;
+  if (f.stufe >= 3) { ctx.save(); ctx.translate(x, y); var m = AMBROS_MASS.treppe[f.stufe] / AMBROS_MASS.kammer[f.stufe - 1]; ctx.scale(m, m); bossZeichnen(ctx, { x: 0, y: -10, stufe: f.stufe - 1, pause: 0, trefferBlink: 0, verwandelT: 0 }, 0, 0); ctx.restore(); return; }
+  ctx.save(); ctx.globalAlpha = 0.85;
   glut(ctx, x, y - 20, 50, f.stufe >= 2 ? "170,90,255" : "255,220,170", 0.22);
-  priesterZeichnen(ctx, x, y, 1.15, f.stufe);
+  priesterZeichnen(ctx, x, y, AMBROS_MASS.treppe[f.stufe], f.stufe);
   ctx.restore();
 }
 
@@ -81,6 +83,7 @@ function kerzeZeichnen(ctx, k, camX, camY) {
   var x = k.x - camX, y = k.y - camY, st = k.stufe || 1, ruh = st >= 3 ? 0.55 : 1;
   schatten(ctx, x, y, 8);
   rc(ctx, x - 5, y - 15, 10, 15, "rgba(205,225,240,0.28)"); rc(ctx, x - 2.6, y - 11, 5.2, 11, "#e8dcb8");
+  if (k.aus) return;                                              // ausgegangen: das Kind ist auf dem Heimweg (enden.js)
   flamme(ctx, x, y - 11, (k.mein ? 3.4 : 2.6) * ruh, k.nr * 3);
   glut(ctx, x, y - 14, (k.mein ? 110 : 62) * (st >= 3 ? 0.8 : 1) + Math.sin(ANIM * 9 + k.nr) * 4, "255,180,110", k.mein ? 0.5 : 0.26);
 }
@@ -94,13 +97,13 @@ function zeichneGefahren(ctx, camX, camY, z) {
       var rot = !f.warn;
       ctx.globalAlpha = f.flash > 0 ? 0.8 : 0.16 + 0.3 * p;
       ctx.fillStyle = f.flash > 0 ? "#fff0d8" : (rot ? "#d94438" : "#8a4ad0");
-      ctx.beginPath(); ctx.arc(x, y, f.r, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, f.r, 0, TAU); if (f.innen) ctx.arc(x, y, f.innen, 0, TAU, true); ctx.fill();      // innen = sicherer Kern
       ctx.globalAlpha = 0.9; ctx.strokeStyle = rot ? "#ff7a60" : "#c090ff"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(x, y, f.r, 0, TAU); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x, y, f.r * p, 0, TAU); ctx.stroke();            // zieht sich zum Rand zusammen
+      ctx.beginPath(); ctx.arc(x, y, (f.innen || 0) + (f.r - (f.innen || 0)) * p, 0, TAU); ctx.stroke();            // waechst bis zum Rand
     } else {
       ctx.globalAlpha = f.flash > 0 ? 0.2 : 0.35 + 0.4 * p;
-      ctx.strokeStyle = "#d94438"; ctx.lineWidth = f.breit ? 8 : 2; ctx.setLineDash(f.breit ? [] : [6, 5]);
+      ctx.strokeStyle = "#d94438"; ctx.lineWidth = f.breit ? 34 : 2; ctx.setLineDash(f.breit ? [] : [6, 5]);
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(f.w) * f.len, y + Math.sin(f.w) * f.len); ctx.stroke();
     }
     ctx.restore();

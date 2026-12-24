@@ -10,7 +10,8 @@ var HORDE_MIN = 6, HORDE_MAX = 8;          // Gegner im Lager
 var TRUHE_TRAENKE = 2;                     // Heiltraenke aus der Truhe
 var TRUHE_XP = 14;                         // Erfahrung je Ebene (Grundwert, steigt mit der Ebene)
 var ELITE_LEBEN = 2, ELITE_SCHADEN = 1;    // Elite: Leben x2, Schaden +1
-var SCHLUESSEL_NAMEN = ["Archivschlüssel", "Beinhausschlüssel", "Sakristeischlüssel"];
+var TRUHE_KREUZER = 9;                     // Kreuzer aus der Truhe je Ebene
+var SCHLUESSEL_NAMEN = ["Der Schlüssel zum Beinhaus", "Der Schlüssel zur Sakristei", "Der Schlüssel zum Pfandgewölbe", "Der letzte Schlüssel"];
 // -----------------------------------------------------------------------
 
 function raumEnthaelt(raum, gx, gy) { return gx > raum.x && gx < raum.x + raum.w - 1 && gy > raum.y && gy < raum.y + raum.h - 1; }
@@ -46,7 +47,7 @@ function raumTypenVergeben(e, weit) {
 }
 
 function raumTypAn(ebene, gx, gy) { return ebene.typFeld && ebene.typFeld[gy] ? ebene.typFeld[gy][gx] || "" : ""; }
-function treppeGesperrt(ebene) { return !!(ebene.schloss && !ebene.treppeOffen); }
+function treppeGesperrt(ebene) { return !!(ebene.schloss && !ebene.treppeOffen && aufgabe("berta") !== "fertig"); }   // Bertas Schluesselbund oeffnet jedes Gitter
 
 // Fundstuecke der Ebene (spiel.js erzeugeFunde haengt sie an). Standplatz: eine Kachel ueber der Raummitte.
 function raumFunde(ebene) {
@@ -57,7 +58,7 @@ function raumFunde(ebene) {
     var r = ebene.raeume[i], art = arten[r.typ];
     if (!art) continue;
     var gx = r.cx, gy = r.cy - (begehbar(ebene, r.cx, r.cy - 1) ? 1 : 0);
-    liste.push({ x: (gx + 0.5) * KACHEL, y: (gy + 0.5) * KACHEL, art: art, gelesen: false, verbraucht: false, offen: false, text: null });
+    liste.push({ x: (gx + 0.5) * KACHEL, y: (gy + 0.5) * KACHEL, art: art, gelesen: false, verbraucht: false, offen: false, text: null, licht: art === "altar" && zustand.lichter.indexOf(ebene.ebenenNr) >= 0 });
   }
   return liste;
 }
@@ -66,29 +67,29 @@ function raumFunde(ebene) {
 function raumHinweis(z, f) {
   if (f.art === "schluessel") return "E  —  Schlüssel nehmen";
   if (f.art === "truhe") return f.verbraucht ? "" : "E  —  Truhe öffnen";
-  if (f.art === "altar") return f.verbraucht ? "" : "E  —  Am Altar beten";
+  if (f.art === "altar") return altarBrauchtLicht(z.ebenenNr) ? "E  —  Ilses Licht anzünden" : (f.verbraucht ? "" : "E  —  Am Altar beten");
   return "";
 }
 
 // E auf Schluessel/Truhe/Altar. true = behandelt (kein Gespraech).
 function raumNutzen(z, f) {
   var sp = z.spieler, nr = z.ebenenNr;
+  if (f.art === "altar" && altarBrauchtLicht(nr)) { altarLicht(z, f, nr); if (f.verbraucht || (sp.leben >= sp.lebenMax && sp.mana >= sp.manaMax)) { sfx("nova"); return true; } }
   if (f.verbraucht) return true;
   if (f.art === "schluessel") {
     f.verbraucht = true; f.gelesen = true; z.ebene.treppeOffen = true;
-    popup(z, sp.x, sp.y - 46, SCHLUESSEL_NAMEN[Math.min(nr, 3) - 1] + "!", "#ffe08a");
-    popup(z, sp.x, sp.y - 66, "Die Treppe ist offen", "#e8d9a4");
+    popup(z, sp.x, sp.y - 46, SCHLUESSEL_NAMEN[Math.min(nr, EBENEN_MAX) - 1], "#ffe08a");
     sfx("buch");
   } else if (f.art === "truhe") {
     f.verbraucht = true; f.offen = true; f.gelesen = true;
     for (var i = 0; i < TRUHE_TRAENKE; i++) z.traenke.push({ x: f.x + (i ? 16 : -16), y: f.y + 14 });
     sp.mana = sp.manaMax; sp.ausdauer = sp.ausdauerMax;
-    popup(z, f.x, f.y - 34, "Truhe: +" + TRUHE_TRAENKE + " Tränke", "#ffe08a");
+    muenzenFallen(z, f.x, f.y + 24, TRUHE_KREUZER * nr + zufall(0, 6));
     beuteFallen(z, f.x, f.y + 26, "truhe");                          // ein Gegenstand (items.js)
     xpGeben(z, Math.round(TRUHE_XP * (1 + 0.5 * (nr - 1))), f.x, f.y - 54);
     sfx("buch");
   } else if (f.art === "altar") {
-    if (sp.leben >= sp.lebenMax && sp.mana >= sp.manaMax) { popup(z, sp.x, sp.y - 40, "Du brauchst es gerade nicht", "#8a8fb8"); return true; }
+    if (sp.leben >= sp.lebenMax && sp.mana >= sp.manaMax) { popup(z, sp.x, sp.y - 40, "Dir fehlt gerade nichts", "#8a8fb8"); return true; }
     f.verbraucht = true; f.gelesen = true;
     sp.leben = sp.lebenMax; sp.mana = sp.manaMax; sp.ausdauer = sp.ausdauerMax;
     popup(z, sp.x, sp.y - 46, "Der Altar wärmt dich", "#9ec4ff");
@@ -127,9 +128,9 @@ function raumFundZeichnen(ctx, f, camX, camY) {
   if (f.art === "altar") {
     schatten(ctx, x, y, 16);
     rc(ctx, x - 14, y - 16, 28, 16, "#6a6a74"); rc(ctx, x - 16, y - 20, 32, 5, "#8a8a96"); rc(ctx, x - 14, y - 16, 28, 2, "rgba(255,255,255,0.15)");
-    var an = f.verbraucht ? 0.08 : 0.5 + Math.sin(ANIM * 7) * 0.08;
-    for (var k = -1; k <= 1; k += 2) { rc(ctx, x + k * 11 - 1.5, y - 30, 3, 10, "#e8dcc0"); if (!f.verbraucht) { kr(ctx, x + k * 11, y - 33, 2.2, "#ffd37a"); } }
-    glut(ctx, x, y - 24, f.verbraucht ? 30 : 70, "255,200,120", an);
+    var hell = !f.verbraucht || f.licht, an = hell ? 0.5 + Math.sin(ANIM * 7) * 0.08 : 0.08;       // licht = Ilses Licht brennt hier
+    for (var k = -1; k <= 1; k += 2) { rc(ctx, x + k * 11 - 1.5, y - 30, 3, 10, "#e8dcc0"); if (hell) { kr(ctx, x + k * 11, y - 33, 2.2, f.licht ? "#fff4d0" : "#ffd37a"); } }
+    glut(ctx, x, y - 24, hell ? (f.licht ? 90 : 70) : 30, "255,200,120", an);
     lin(ctx, x, y - 36, x, y - 26, "#d8d2bc", 2); lin(ctx, x - 4, y - 32, x + 4, y - 32, "#d8d2bc", 2);   // Kreuz
     return true;
   }
@@ -169,6 +170,8 @@ function raumWandDeko(ctx, sx, sy, ebeneNr, gx, gy) {
     rc(ctx, sx + 6, sy + 6, 20, 16, "#0c0a0a");
     for (var s = 0; s < 3; s++) { kr(ctx, sx + 11 + s * 5, sy + 15 - (s % 2) * 4, 3.4, "#cfc8b0"); rc(ctx, sx + 9.5 + s * 5, sy + 15.5 - (s % 2) * 4, 3, 1.4, "#14100c"); }
     rc(ctx, sx + 6, sy + 22, 20, 2, "#4a443a");
+  } else if (ebeneNr >= 4) {                                        // Pfandgewoelbe: Haken mit Ketten und Zetteln
+    for (var pk = 0; pk < 3; pk++) { var px = sx + 7 + pk * 9, pl = 8 + rausch(gx * 3 + pk, gy, 12) * 10; rc(ctx, px - 1.5, sy + 3, 3, 3, "#4a4652"); for (var pg = 0; pg < pl; pg += 3) rc(ctx, px - 0.8, sy + 6 + pg, 1.6, 2, "#6a6672"); rc(ctx, px - 2.4, sy + 6 + pl, 5, 6, ["#c8a860", "#8a7a5a", "#b0a890"][pk]); }
   } else {                                                          // Sakristei: Wandteppich, Kerzenhalter
     if (r > 0.82) { rc(ctx, sx + 9, sy + 4, 14, 24, "#5a1620"); rc(ctx, sx + 9, sy + 4, 14, 2, "#c8a050"); poly(ctx, [sx + 9, sy + 28, sx + 23, sy + 28, sx + 16, sy + 23], "#14080a"); lin(ctx, sx + 16, sy + 9, sx + 16, sy + 20, "#c8a050", 1.4); lin(ctx, sx + 12, sy + 13, sx + 20, sy + 13, "#c8a050", 1.4); }
     else { rc(ctx, sx + 6, sy + 6, 20, 18, "#2e1c14"); rc(ctx, sx + 7, sy + 7, 9, 16, "#3e2820"); rc(ctx, sx + 17, sy + 7, 8, 16, "#3e2820"); kr(ctx, sx + 15, sy + 15, 1, "#c8a050"); kr(ctx, sx + 17, sy + 15, 1, "#c8a050"); }
@@ -183,4 +186,3 @@ function raumTreppeGitter(ctx, sx, sy) {
   rc(ctx, sx + 13, sy + 14, 6, 6, "#c8a860");                      // Schloss
 }
 
-// ---- HUD: Schluesselanzeige oben links, Pfeil zur Treppe --------------------------------

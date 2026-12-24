@@ -77,7 +77,7 @@ var TASTEN = {};
 window.addEventListener("keydown", function (e) {
   var t = e.key.toLowerCase();       // Leertaste = " " (Ausweichschritt, Weiter)
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if ("wasdepqrkicxvf 123456789".indexOf(t) >= 0 && t.length === 1 ||
+  if ("wasdepqrkicjxvf 123456789".indexOf(t) >= 0 && t.length === 1 ||
       t === "enter" || t === "arrowleft" || t === "arrowright" || t === "arrowup" || t === "arrowdown" || t === "escape") {
     TASTEN[t] = true;
     e.preventDefault();

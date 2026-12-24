@@ -6,17 +6,17 @@
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
 var XP_ZOMBIE = 4, XP_SKELETT = 5, XP_WAECHTER = 30;   // Erfahrung auf Ebene 1
-var XP_NEU = { schildtraeger: 6, brecher: 9, beschwoerer: 8 };   // gegner2.js
+var XP_NEU = { schildtraeger: 6, brecher: 9, beschwoerer: 8, bock: 7, pechbock: 8, wicht: 2, buettel: 16 };   // gegner2.js, gegner3.js
 var XP_JE_EBENE = 0.5;       // jede tiefere Ebene gibt 50 % der Grundwerte mehr
 var XP_BASIS = 25;           // Erfahrung bis Stufe 2
 var XP_ZUWACHS = 20;         // jede weitere Stufe braucht so viel mehr
 var STUFE_MAX = 12;
 var FERTIGKEITEN = [
-  { id: "vital",  name: "Zähigkeit",   max: 5, text: "+1 Leben je Rang" },
-  { id: "kraft",  name: "Kampfkraft",  max: 4, text: "+0,5 Schaden je Rang (Nahkampf und Wurf)" },
-  { id: "atem",   name: "Atem",        max: 4, text: "+15 Ausdauer je Rang" },
-  { id: "geist",  name: "Geist",       max: 5, text: "+15 Mana je Rang (für die Nova)" },
-  { id: "fuss",   name: "Flinke Füße", max: 4, text: "+4 % Lauftempo je Rang" }
+  { id: "vital",  name: "Zähigkeit",   max: 5, text: "1 Leben mehr je Rang" },
+  { id: "kraft",  name: "Kampfkraft",  max: 4, text: "0,5 Schaden mehr je Rang, im Nahkampf und beim Wurf" },
+  { id: "atem",   name: "Atem",        max: 4, text: "15 Ausdauer mehr je Rang" },
+  { id: "geist",  name: "Geist",       max: 5, text: "15 Mana mehr je Rang, für Nova und Zauber" },
+  { id: "fuss",   name: "Flinke Füße", max: 4, text: "4 % mehr Lauftempo je Rang" }
 ];
 // -----------------------------------------------------------------------
 

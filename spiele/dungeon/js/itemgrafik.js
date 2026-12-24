@@ -113,7 +113,7 @@ function beuteSchritt(z, sp) {
   for (var i = z.beute.length - 1; i >= 0; i--) {
     var b = z.beute[i], dx = b.x - sp.x, dy = b.y - sp.y;
     if (dx * dx + dy * dy > BEUTE_RADIUS * BEUTE_RADIUS) continue;
-    if (!beutelPlatz(fp())) { if (!z.beutelVollMs || z.beutelVollMs < performance.now()) { popup(z, sp.x, sp.y - 44, "Beutel voll (I)", "#c88a8a"); z.beutelVollMs = performance.now() + 1500; } continue; }
+    if (!beutelPlatz(fp())) { if (!z.beutelVollMs || z.beutelVollMs < performance.now()) { popup(z, sp.x, sp.y - 44, "Dein Beutel ist voll", "#c88a8a"); z.beutelVollMs = performance.now() + 1500; } continue; }
     beutelAufnehmen(z, b.item); z.beute.splice(i, 1);
     popup(z, sp.x, sp.y - 44, b.item.name, SELTENHEIT[b.item.seltenheit].farbe); sfx("buch");
   }

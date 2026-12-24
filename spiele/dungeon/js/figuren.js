@@ -62,7 +62,7 @@ function heldZeichnen(ctx, sx, sy, sp, h) {
 
 // ---- Dorfbewohner ---------------------------------------------------------
 function npcZeichnen(ctx, sx, sy, n) {
-  if (n.art === "ambros") { priesterZeichnen(ctx, sx, sy, 1.15, 0); return; }
+  if (n.art === "ambros") { priesterZeichnen(ctx, sx, sy, 0.98, (zustand.tiefste || 0) >= 2 ? 1 : 0); return; }
   var sway = Math.sin(ANIM * 1.7 + n.x) * 0.8;
   var haut = "#d6b08c";
   schatten(ctx, sx, sy, n.art === "schmied" ? 14 : (n.art === "tilda" ? 7 : 11));
@@ -92,6 +92,25 @@ function npcZeichnen(ctx, sx, sy, n) {
     rc(ctx, sx - 2.2, sy - 30.6, 1.6, 1.6, "#1d1814"); rc(ctx, sx + 0.8, sy - 30.6, 1.6, 1.6, "#1d1814");
     kr(ctx, sx - 3.5, sy - 15, 2.2, haut); kr(ctx, sx + 3.5, sy - 15, 2.2, haut);                      // Haende gefaltet
     lin(ctx, sx + 7, sy - 14, sx + 9, sy - 8, "#8a6b3a", 1.2); kr(ctx, sx + 9, sy - 7, 2, "#c9a24a"); kr(ctx, sx + 7, sy - 6, 1.6, "#c9a24a");   // Schluessel am Guertel
+  } else if (n.art === "walburga") {                                  // Kraxentragerin: roter Rock, Hut, Rueckentrage neben sich
+    rc(ctx, sx + 9, sy - 30, 13, 28, "#6b4a2a"); rc(ctx, sx + 7, sy - 38, 17, 11, "#7d745c"); kr(ctx, sx + 15, sy - 33, 2.2, "#b3261c");
+    poly(ctx, [sx - 7, sy - 25, sx + 7, sy - 25, sx + 11, sy - 1, sx - 11, sy - 1], "#7d2f26"); rc(ctx, sx - 7, sy - 26, 14, 11, "#4e5a3a"); poly(ctx, [sx - 4, sy - 15, sx + 4, sy - 15, sx + 6, sy - 3, sx - 6, sy - 3], "#d8c9a0");
+    kr(ctx, sx, sy - 31, 5.8, haut); ell(ctx, sx, sy - 35, 10, 2.8, "#4a3826"); rc(ctx, sx - 5, sy - 41, 10, 6, "#4a3826");
+    rc(ctx, sx - 2.4, sy - 31.6, 1.7, 1.7, "#1d1814"); rc(ctx, sx + 0.8, sy - 31.6, 1.7, 1.7, "#1d1814"); kr(ctx, sx - 8, sy - 17, 2.4, haut); kr(ctx, sx + 7, sy - 18, 2.4, haut);
+  } else if (n.art === "marthe") {                                    // mit Kopftuch, auf den Spaten gestuetzt
+    poly(ctx, [sx - 6, sy - 24, sx + 6, sy - 24, sx + 10, sy - 1, sx - 10, sy - 1], "#4a5058"); poly(ctx, [sx - 4, sy - 20, sx + 4, sy - 20, sx + 6, sy - 3, sx - 6, sy - 3], "#7a7466");
+    kr(ctx, sx, sy - 29, 6.8, "#8a7f6a"); kr(ctx, sx, sy - 28.4, 4.8, haut); rc(ctx, sx - 2.2, sy - 29, 1.6, 1.6, "#1d1814"); rc(ctx, sx + 0.8, sy - 29, 1.6, 1.6, "#1d1814");
+    lin(ctx, sx + 11, sy - 27, sx + 11, sy - 6, "#6a4a2c", 2.2); poly(ctx, [sx + 7, sy - 8, sx + 15, sy - 8, sx + 13, sy, sx + 9, sy], "#7a7f8c"); kr(ctx, sx + 11, sy - 22, 2.3, haut);
+  } else if (n.art === "utz") {                                       // Nachtwaechter: langer Mantel, Spiess, Laterne
+    var gl = n.geht ? Math.sin(ANIM * 7) * 2 : 0; rc(ctx, sx - 5, sy - 9 + gl * 0.4, 4, 9, "#2c2a2e"); rc(ctx, sx + 1, sy - 9 - gl * 0.4, 4, 9, "#2c2a2e");
+    poly(ctx, [sx - 8, sy - 27, sx + 8, sy - 27, sx + 11, sy - 5, sx - 11, sy - 5], "#3c4456"); rc(ctx, sx - 8, sy - 17, 16, 2.4, "#5a4326");
+    kr(ctx, sx, sy - 32, 6, haut); ctx.fillStyle = "#b8b2a4"; ctx.beginPath(); ctx.arc(sx, sy - 30, 6, 0.15, Math.PI - 0.15); ctx.fill(); ell(ctx, sx, sy - 36, 9, 2.6, "#26242a"); rc(ctx, sx - 5, sy - 41, 10, 5, "#26242a");
+    rc(ctx, sx - 2.6, sy - 33, 1.7, 1.7, "#1d1814"); rc(ctx, sx + 1, sy - 33, 1.7, 1.7, "#1d1814");
+    lin(ctx, sx + 11, sy - 2, sx + 11, sy - 50, "#6a4a2c", 2); poly(ctx, [sx + 9, sy - 49, sx + 13, sy - 49, sx + 11, sy - 58], "#aab0bc"); rc(ctx, sx - 15, sy - 21, 6, 8, "#ffd890"); lichtMerken(sx - 12, sy - 17, 80 + Math.sin(ANIM * 9) * 4, "255,190,110", 0.5);
+  } else if (n.art === "kater") katerZeichnen(ctx, sx, sy);
+  else if (n.art === "grab") {                                        // Margits Kreuz, erst ohne, dann mit Tafel
+    rc(ctx, sx - 2, sy - 24, 4, 24, "#5a4630"); rc(ctx, sx - 8, sy - 19, 16, 3.4, "#5a4630");
+    if (aufgabe("tafel") === "fertig") { rc(ctx, sx - 9, sy - 14, 18, 7, "#a87c4c"); lin(ctx, sx - 6, sy - 10.6, sx + 3, sy - 10.6, "#3a2412", 1.2); kr(ctx, sx + 6, sy - 11, 1.6, "#b8542a"); ell(ctx, sx, sy + 1, 10, 3, "#2f5236"); rc(ctx, sx - 12, sy - 5, 3, 5, "#e8dcb8"); flamme(ctx, sx - 10.5, sy - 5, 2, 4); lichtMerken(sx - 10, sy - 8, 40, "255,190,110", 0.4); }
   } else {                                                            // Tilda, ein Kind
     rc(ctx, sx - 3, sy - 7, 2.4, 7, "#5a4a3a"); rc(ctx, sx + 1, sy - 7, 2.4, 7, "#5a4a3a");
     poly(ctx, [sx - 5, sy - 17, sx + 5, sy - 17, sx + 7, sy - 6, sx - 7, sy - 6], "#7a6a5a");
