@@ -68,6 +68,9 @@ seiten.forEach(s => {
   }
 });
 
+// ---------- Rechtehinweis (LICENSE.md): steht auch auf der Startseite, im Bücherregal und auf der Rückseite der gedruckten Bücher ----------
+["LICENSE.md", "index.html", "spiele/lernen/index.html", "spiele/lernen/buecher/buch.js"].forEach(d => { if (!gibt(d) || !lies(d).includes("© 2026 Patrick Valda")) melde(d, "Rechtehinweis „© 2026 Patrick Valda“ fehlt"); });
+
 // ---------- 3. Offline-Ablage ----------
 {
   let sw = lies("sw.js");

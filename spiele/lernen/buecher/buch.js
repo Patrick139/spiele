@@ -145,7 +145,7 @@ var BUCH = {
         return '<div class="br-frage"><p>' + zeile(q[spr][0]) + "</p>" + a.map(function (k) { return '<div class="br-antwort"><span class="br-kasten"></span><span>' + zeile(q[spr][k]) + "</span></div>"; }).join("") + "</div>"; }).join("") + '</div><div class="bs-nr">15</div></div>';
       else h = auf("bs-raetsel") + "<h3>" + this.t("raetsel", 0, spr) + '</h3><div class="br-punkte"></div><p class="br-gross"></p><div class="br-knoepfe"></div><div class="br-hilfe"></div></div>';
     } else if (nr === this.SEITEN) {
-      h = auf("bs-rueck", true) + "<h3>" + zeile(b.malen[spr]) + '</h3><div class="bk-rahmen"></div><p>' + this.t("stern", 0, spr) + '</p><div class="bk-sterne">' + [1, 2, 3, 4, 5].map(function () { return self.svg(FIGUREN.stern(60, 63, 52, 22, 5, "#fff", FIGUREN.rand("#c9a24a", 5)), "0 0 120 120"); }).join("") + "</div></div>";
+      h = auf("bs-rueck", true) + "<h3>" + zeile(b.malen[spr]) + '</h3><div class="bk-rahmen"></div><p>' + this.t("stern", 0, spr) + '</p><div class="bk-sterne">' + [1, 2, 3, 4, 5].map(function () { return self.svg(FIGUREN.stern(60, 63, 52, 22, 5, "#fff", FIGUREN.rand("#c9a24a", 5)), "0 0 120 120"); }).join("") + '</div><div class="bk-fuss">© 2026 Patrick Valda</div></div>';
     }
     return h;
   },

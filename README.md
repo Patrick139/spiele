@@ -2,6 +2,8 @@
 
 Spiele und Lernprogramme für den Browser, ohne Werbung und ohne Server. Veröffentlicht über GitHub Pages; nach dem ersten Besuch läuft alles auch ohne Internet.
 
+© 2026 Patrick Valda, alle Rechte vorbehalten. Spielen, lernen und für daheim ausdrucken ist erlaubt, alles andere nur mit Erlaubnis: [LICENSE.md](LICENSE.md). Der Hinweis steht auch auf der Startseite, im Bücherregal und auf der Rückseite der gedruckten Bücher; `tests/pruefe.mjs` meldet, wenn er fehlt.
+
 ## Inhalt
 
 | Ordner | Was |
