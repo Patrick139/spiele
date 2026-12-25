@@ -139,7 +139,8 @@ var G3 = { gl: null, ok: false, fehler: "" };
         const tx = a[0] - b[0], ty = a[1] - b[1], tz = a[2] - b[2], sx = c[0] - d[0], sy = c[1] - d[1], sz = c[2] - d[2];
         let x = ty * sz - tz * sy, y = tz * sx - tx * sz, z = tx * sy - ty * sx; const l = (seite ? -1 : 1) / (Math.hypot(x, y, z) || 1);
         const oo = Object.assign({}, o); if (p[3] !== undefined) oo.k = p[3]; if (seite) oo.s = (o.s || 1) * 0.7; else if (p[4] !== undefined) oo.s = p[4];
-        this.ecke(p[0], p[1], p[2], x * l, y * l, z * l, oo);
+        const h = seite ? 0.007 * l : 0;                  // Rueckseite ein Haar dahinter, sonst flimmern beide ineinander, wo beide Seiten gezeichnet werden (Dorf)
+        this.ecke(p[0] + x * h, p[1] + y * h, p[2] + z * h, x * l, y * l, z * l, oo);
       }
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = erst + j * (nx + 1) + i, r = q + nx + 1; if (seite) this.i.push(q, r + 1, q + 1, q, r, r + 1); else this.i.push(q, q + 1, r + 1, q, r + 1, r); }
     }
