@@ -119,6 +119,15 @@ async function gewoelbe(seite, wo, pruefe) {
   pruefe(Object.values(nova).every(Boolean), wo + ": Zehnter, Nova: " + JSON.stringify(nova));
   const stimmen = await seite.evaluate(async () => { audioInit(); for (let i = 0; i < 100 && (typeof STIMMEN === "undefined" || !AUDIO.g); i++) await new Promise(f => setTimeout(f, 50)); const r = []; await Promise.all(Object.keys(SAETZE).map(n => new Promise(f => { let t = setTimeout(() => { r.push(n + " lässt sich nicht abspielen"); f(); }, 15000); stimmePuffer(n, p => { clearTimeout(t); if (p.duration < 0.3 || p.duration > 8) r.push(n + " dauert " + p.duration.toFixed(1) + " s"); f(); }); }))); if (AUDIO.fehler) r.push(AUDIO.letzterFehler); return r; });
   pruefe(!stimmen.length, wo + ": Zehnter, Stimmen: " + stimmen.slice(0, 5).join("; "));
+  // Musik: die Aufnahmen laden, jedes Stück klingt, der Kampf ist lauter als die Ebene, und die Kampfmusik kommt und geht
+  const musik = await seite.evaluate(async () => { const r = [], alt = AUDIO.aktiv, warte = ms => new Promise(f => setTimeout(f, ms)), gruppen = [...new Set(Object.values(KLANG_BRAUCHT).flat())]; AUDIO.aktiv = null;
+    await Promise.all(gruppen.map(g => new Promise(f => klangHolen(g, f)))); gruppen.forEach(klangAuspacken); for (let i = 0; i < 400 && !gruppen.every(g => KLANG.fertig[g] === true); i++) await warte(50); gruppen.forEach(g => { if (KLANG.fertig[g] !== true) r.push("Aufnahmen „" + g + "“: " + KLANG.fertig[g]); });
+    for (const n in KLANG.puffer) for (const q of KLANG.puffer[n]) if (!q.p || q.p.duration < 0.05 || q.an > 0.13 || (q.b && q.an + q.b > q.p.duration)) r.push("Klang " + n + " ist zu kurz oder fängt nicht an");
+    const laut = {}, st = Object.keys(SZENEN).concat("kampf1", "kampf2", "kampf3", "kampf4"); for (const n of st) { const m = await musikRendern(n, 7, 2); laut[n] = m.rms; if (m.nan || m.spitze > 1 || m.rms < 0.002) r.push("Stück " + n + ": " + JSON.stringify([m.rms, m.spitze, m.nan])); }
+    for (let i = 1; i <= 4; i++) if (!(laut["kampf" + i] > laut["ebene" + i] * 1.4)) r.push("Kampf auf Ebene " + i + " ist nicht lauter als die Ebene");
+    AUDIO.aktiv = alt; if (!AUDIO.aktiv) szeneStart("ebene1"); AUDIO.aktiv.laeuft = true; const szene = KL.szene, an = AUDIO.an; KL.szene = "ebene1"; AUDIO.an = true; Object.assign(LAGE, { nr: 1, jaeger: 3, jagdT: 0.1, ruheT: 0, leben: 1 }); kampfPruefen(zustand); if (!AUDIO.kampf) r.push("die Kampfmusik fängt nicht an"); else { AUDIO.kampf.seit -= 9; LAGE.jaeger = 0; LAGE.jagdT = 0; LAGE.ruheT = 1; kampfPruefen(zustand); if (!AUDIO.kampf) r.push("die Kampfmusik hört zu früh auf"); LAGE.ruheT = 9; kampfPruefen(zustand); if (AUDIO.kampf) r.push("die Kampfmusik hört nicht auf"); } KL.szene = szene; AUDIO.an = an;
+    for (let nr = 1; nr <= 4; nr++) { neuesSpiel(nr); if (feuerStellen(zustand).length < 3) r.push("Ebene " + nr + ": keine Fackel zum Hören"); } if (AUDIO.fehler) r.push(AUDIO.letzterFehler); return r; });
+  pruefe(!musik.length, wo + ": Zehnter, Musik: " + musik.slice(0, 6).join("; "));
   await seite.evaluate(() => { localStorage.clear(); zustand.eingefroren = false; });
 }
 

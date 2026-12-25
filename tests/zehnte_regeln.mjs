@@ -2,7 +2,7 @@
 // Das Spiel besteht aus gewöhnlichen Skripten, die sich einen Namensraum teilen. Vergibt ein zweites Skript denselben Namen noch einmal,
 // überschreibt es den ersten, ohne dass etwas gemeldet wird. Deshalb hier: jeder globale Name genau einmal, jede Datei in js/ eingebunden,
 // und zu jeder Nebenaufgabe die Texte, die das Aufgabenbuch je nach Stand zeigt. Zu jedem gesprochenen Satz gehört ein Ton mit
-// demselben Wortlaut (js/stimmen_daten.js, gemacht mit werkzeug/stimmen.py).
+// demselben Wortlaut (js/stimmen_daten.js, gemacht mit werkzeug/stimmen.py). Und jedes Musikstück benutzt nur Instrumente, die es dort auch gibt.
 import vm from "node:vm";
 
 export function zehnteRegeln(lies, melde, dateien) {
@@ -51,5 +51,28 @@ export function zehnteRegeln(lies, melde, dateien) {
   for (const n of Object.keys(st.SAETZE)) if (!st.STIMMEN[n] || st.STIMMEN_TEXT[n] !== st.SAETZE[n][1]) melde(ordner + "js/stimmen_daten.js", "Satz „" + n + "“ ist nicht oder mit anderem Wortlaut gesprochen (werkzeug/stimmen.py)");
   for (const n of Object.keys(st.STIMMEN)) if (!st.SAETZE[n]) melde(ordner + "js/stimmen_daten.js", "Ton „" + n + "“ hat keinen Satz in stimmen.js");
   for (const d of skripte) for (const m of lies(ordner + d).matchAll(/sprechen\("(\w+)"\s*[,)]/g)) if (!st.SAETZE[m[1]]) melde(ordner + d, "sprechen(„" + m[1] + "“) gibt es nicht");
+  // Musik: jedes Stück einmal durchlaufen lassen und mitschreiben, was es spielt
+  const mu = vm.createContext({ console, Math, performance: { now: () => 0 }, setInterval() {}, setTimeout() {}, window: { addEventListener() {} }, document: { addEventListener() {} } }), noten = [];
+  ["audio", "instrumente", "musik", "kampfmusik"].forEach(d => vm.runInContext(lies(ordner + "js/" + d + ".js"), mu, { filename: d }));
+  Object.assign(mu, { LAGE: { nr: 1, stand: 3, spannung: 0.8, bewegt: 1, leben: 1 }, klingen: (o, n, t, m, d, v) => noten.push([n, t, m, d, v]), schlag: (o, n, t, v) => noten.push([n, t, null, 1, v]) });
+  ["glocke", "kick", "geraeusch", "zupf", "pad", "chor", "bass"].forEach(n => { mu[n] = () => {}; });
+  const fassung = mu.KLANG_FASSUNG, gruppeVon = {}, lagen = {}, braucht = mu.KLANG_BRAUCHT;
+  for (const g of new Set(Object.values(braucht).flat())) {
+    const p = ordner + "ton/" + g + fassung + ".js"; if (!dateien.includes(p)) { melde(p, "fehlt (werkzeug/instrumente.py " + g + ")"); continue; }
+    for (const m of lies(p).matchAll(/^KLANGDATEN\.(\w+) = \[|^ *\[(\d+|null), (?:null|\[)/gm)) if (m[1]) { gruppeVon[m[1]] = g; lagen[m[1]] = []; }
+    for (const m of lies(p).matchAll(/KLANGDATEN\.(\w+) = \[([\s\S]*?)\];\n/g)) lagen[m[1]] = [...m[2].matchAll(/\[(\d+), (?:null|\[)/g)].map(q => +q[1]);
+  }
+  const stuecke = Object.keys(mu.SZENEN).flatMap(n => n === "unhold" || n === "waechter" ? [1, 2, 3, 4].map(nr => [n, nr, "ebene" + nr]) : /^boss/.test(n) ? [[n, 5, "kammer"], [n, 1, "ebene1"], [n, 3, "ebene3"]] : [[n, 1, n]]).concat([1, 2, 3, 4].map(nr => ["kampf" + nr, nr, "ebene" + nr]));
+  for (const [n, nr, wo] of stuecke) {
+    mu.LAGE.nr = nr; noten.length = 0; const kampf = /^kampf/.test(n), sz = kampf ? mu.KAMPF[nr] : mu.SZENEN[n]; if (!kampf && !(mu.szenenPegel(n) > 0)) melde(ordner + "js/musik.js", n + " hat keinen Pegel");
+    try { for (let i = 0; i < 70; i++) sz.takt({}, i * 4, i, 240 / (sz.tempo ? sz.tempo(i) : sz.bpm), mu.zuf(i), 1 + i % 3); } catch (e) { melde(ordner + "js/musik.js", n + ": " + e.message); continue; }
+    const klagen = new Set(); if (noten.length < 40) klagen.add("spielt fast nichts");
+    for (const [name, t, m, d, v] of noten) {
+      const g = gruppeVon[name]; if (!g) { klagen.add("„" + name + "“ gibt es nicht"); continue; } if (!(braucht[n] || []).includes(g) && !braucht[wo].includes(g)) klagen.add("„" + name + "“ (" + g + ") ist hier nicht geladen");
+      if (![t, d, v].every(Number.isFinite) || d <= 0 || v < 0 || v > 1.3) klagen.add("„" + name + "“: unmögliche Dauer oder Lautstärke"); if (m !== null && Math.min(...lagen[name].map(q => Math.abs(q - m))) > 12.1) klagen.add("„" + name + "“ spielt " + m + ", so weit reicht keine Aufnahme");
+    }
+    klagen.forEach(q => melde(ordner + "js/musik.js", "Stück „" + n + "“ (" + wo + "): " + q));
+  }
+  for (const d of ["umgebung", "klang", "musik", "kampfmusik"]) for (const m of lies(ordner + "js/" + d + ".js").matchAll(/(?:schlag|klingen)\(o, "(\w+)"(?! \+)/g)) if (!gruppeVon[m[1]]) melde(ordner + "js/" + d + ".js", "Klang „" + m[1] + "“ gibt es nicht");
   return "Der Zehnte: " + skripte.length + " Skripte mit " + Object.keys(wer).length + " Namen, " + r.seiten + " Gesprächsseiten (" + r.worte + " Wörter), " + Object.keys(st.STIMMEN).length + " gesprochene Sätze";
 }

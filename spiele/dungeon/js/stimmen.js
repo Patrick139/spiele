@@ -70,9 +70,9 @@ var SAETZE = {
   fluester_4: ["fluester", "Er schläft nicht.", ""]
 };
 
-var STIMME_PUFFER = {}, STIMME_LAUT = 1.15;
+var STIMME_PUFFER = {}, STIMME_LAUT = 1, STIMME_DUCKT = 0.2;      // so leise wird die Musik, waehrend jemand spricht
 // Im Hall des Gewoelbes verwischen Worte: Der Hall kommt deshalb etwas spaeter und leiser als bei den Geraeuschen, und durch eine Tuer geht mehr durch.
-var STIMME_HALL = 0.2, STIMME_VOR = 0.055, STIMME_TUER = 1250, STIMME_KLAR = 3;      // Anteil, Sekunden, Hz, dB
+var STIMME_HALL = 0.28, STIMME_VOR = 0.055, STIMME_TUER = 1250, STIMME_KLAR = 3;      // Anteil, Sekunden, Hz, dB
 // Einen Satz sprechen. o: { x, y (Ort in der Welt; ohne = ueberall), dumpf (durch eine Tuer), laut, still (kein Untertitel) }
 function sprechen(name, o) {
   o = o || {}; var s = SAETZE[name]; if (!s) return;
@@ -84,7 +84,7 @@ function sprechen(name, o) {
     var c = AUDIO.g.ctx, q = c.createBufferSource(), v = c.createGain(); q.buffer = puffer; v.gain.value = STIMME_LAUT * (o.x === undefined ? o.laut || 1 : 1);
     var klar = c.createBiquadFilter(); klar.type = "peaking"; klar.frequency.value = 2400; klar.Q.value = 0.7; klar.gain.value = STIMME_KLAR; q.connect(klar); klar.connect(v); v.connect(aus.t);
     var nass = c.createGain(), vor = c.createDelay(0.2); nass.gain.value = STIMME_HALL; vor.delayTime.value = STIMME_VOR; v.connect(nass); nass.connect(vor); vor.connect(aus.n); q.start();
-    var m = AUDIO.g.musik.gain, t = c.currentTime; m.cancelScheduledValues(t); m.setTargetAtTime(MUSIK_PEGEL * 0.35, t, 0.12); m.setTargetAtTime(MUSIK_PEGEL, t + puffer.duration, 0.7);      // die Musik tritt kurz zurueck
+    var m = AUDIO.g.musik.gain, t = c.currentTime; m.cancelScheduledValues(t); m.setTargetAtTime(MUSIK_PEGEL * STIMME_DUCKT, t, 0.1); m.setTargetAtTime(MUSIK_PEGEL, t + puffer.duration, 0.7);      // die Musik tritt kurz zurueck
   });
 }
 function stimmePuffer(name, fn) {

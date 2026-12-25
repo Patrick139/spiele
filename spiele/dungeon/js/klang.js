@@ -1,10 +1,10 @@
 // klang.js — Effekte (SFX) und Anbindung ans Spiel. Das Spiel selbst bleibt unberuehrt:
 // klangUpdate(zustand) wird einmal pro Bild aus spiel.js gerufen und vergleicht den Zustand
 // mit dem letzten Bild. Aenderung (Leben weniger, Nova da, Kill, ...) -> passender Effekt.
-// Setzt audio.js und musik.js voraus.
+// Setzt audio.js, instrumente.js, musik.js und kampfmusik.js voraus. Feuer, Wind, Kehlen und der Beginn der Kampfmusik: umgebung.js.
 
 var KL = { sp: null, leben: 0, toet: 0, schlag: 0, axt: false, nova: false, zauber: false, banner: null,
-           stufe: 0, tot: false, szene: null, stufeAuf: 0 };
+           stufe: 0, tot: false, szene: null, stufeAuf: 0, ort: null, zeit: 0 };
 
 function sfx(name) {
   AUDIO.zaehler[name] = (AUDIO.zaehler[name] || 0) + 1;              // Tests lesen mit
@@ -164,6 +164,10 @@ function klangUpdate(z) {
 function klangInnen(z) {
   if (!AUDIO.g || !z.spieler) return;
   var sp = z.spieler, szene = szeneFuer(z), dungeon = z.phase === "dungeon";
+  if (z.phase === "dorf" || dungeon) {                     // eine Treppe hinunter oder hinauf
+    var ort = !dungeon ? 0 : z.ebene.kammer ? 5 : z.ebenenNr;
+    if (KL.ort !== null && ort !== KL.ort && AUDIO.an && !z.tot) treppenklang(AUDIO.g.sfxAus, AUDIO.g.ctx.currentTime + 0.05, ort, ort > KL.ort); KL.ort = ort;
+  } else if (z.phase === "titel") KL.ort = null;
   if (szene !== KL.szene) { KL.szene = szene; szeneStart(szene); }
   if (AUDIO.pause !== !!z.pause) { AUDIO.pause = !!z.pause; audioPegel(); }
 
@@ -185,15 +189,15 @@ function klangInnen(z) {
   KL.sp = sp; KL.leben = sp.leben; KL.toet = z.toetungen; KL.schlag = sp.schlagAktiv;
   KL.axt = !!z.axt; KL.nova = !!z.nova; KL.zauber = !!z.zauber.nova; KL.banner = z.banner;
   KL.stufe = bb ? bb.stufe : 0; KL.tot = !!z.tot;
+  var jetzt = performance.now(), dt = Math.min(0.1, (jetzt - KL.zeit) / 1000); KL.zeit = jetzt; if (!z.pause) umgebungSchritt(z, dt);      // Feuer, Wind, Unruhe, Kampfmusik (umgebung.js)
 }
 
 // ---- Fuer Tests: ein Musikstueck ohne Lautsprecher berechnen und messen --------------------
-// Gibt { rms, spitze, fenster: [rms je Sekunde], nan } zurueck (Promise).
-function musikRendern(name, sek) {
-  var sr = 22050, oc = new OfflineAudioContext(2, sr * sek, sr), g = audioBauen(oc), bus = busBauen(g);
-  bus.t.gain.value = SZENEN_PEGEL[name] || 1; bus.n.gain.value = bus.t.gain.value;
-  var sz = SZENEN[name], d = 240 / sz.bpm, t = 0, i = 0;
-  while (t < sek) { sz.takt(bus, t, i, d, zuf(textHash(name) + i * 7919)); t += d; i++; }
+// name: Szene oder "kampf1" bis "kampf4" (dann zaehlt stufe). Gibt { rms, spitze, fenster: [rms je Sekunde], nan } zurueck (Promise).
+function musikRendern(name, sek, stufe) {
+  var sr = 22050, oc = new OfflineAudioContext(2, sr * sek, sr), g = audioBauen(oc), bus = busBauen(g), nr = /^kampf/.test(name) ? +name.slice(5) : 0, sz = nr ? KAMPF[nr] : SZENEN[name], d, t = 0, i = 0;
+  bus.t.gain.value = bus.n.gain.value = nr ? KAMPF_PEGEL[nr] : szenenPegel(name);
+  while (t < sek) { d = 240 / (sz.tempo ? sz.tempo(i) : sz.bpm); sz.takt(bus, t, i, d, zuf(textHash(name) + i * 7919), stufe || 1); t += d; i++; }
   return oc.startRendering().then(function (buf) {
     var L = buf.getChannelData(0), R = buf.getChannelData(1), sum = 0, spitze = 0, nan = false, fenster = [];
     for (var s = 0; s < sek; s++) {
