@@ -286,7 +286,9 @@ function dungeonSchritt() {
     var dx = z.funde[i].x - sp.x, dy = z.funde[i].y - sp.y;
     if (dx * dx + dy * dy < fundAbstand) { fundAbstand = dx * dx + dy * dy; fund = z.funde[i]; }
   }
-  var tuer = fund && !(fund.gelesen && fund.art !== "kammer") ? null : tuerNah(z, sp); if (tuer && (tuerZu(tuer) || !fund)) fund = null; else tuer = null;      // Tueren (tueren.js)
+  // Tueren (tueren.js): Ungelesenes geht vor. Steht man aber naeher an einer geschlossenen Holztuer, geht zuerst die auf (an den Eisentueren haengt mit Absicht etwas).
+  var tuer = tuerNah(z, sp), frisch = fund && !(fund.gelesen && fund.art !== "kammer");
+  if (tuer && (frisch ? tuerZu(tuer) && !tuer.eisen && Math.hypot(tuerX(tuer) - sp.x, tuerY(tuer) - sp.y) < Math.sqrt(fundAbstand) : tuerZu(tuer) || !fund)) fund = null; else tuer = null;
   if (fund && (fund.art === "schluessel" || fund.art === "truhe" || fund.art === "altar")) z.hinweis = raumHinweis(z, fund);
   else if (tuer) z.hinweis = tuerHinweis(z, tuer);
   else if (fund) z.hinweis = fund.art === "ort" ? "E  —  " + fund.hinweis : fund.art === "kammer" ? kammerHinweis(z, fund) : "E  —  " + (fund.art === "ambros" ? (fund.flucht ? "Ihm entgegentreten" : (fund.stufe >= 4 ? "Vor ihn hintreten" : "Hochwürden ansprechen")) :
