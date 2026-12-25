@@ -21,7 +21,7 @@
   function kruemel(liste) { return liste.map(function (q, i) { return k(q[0], q[1], 2.2 + i % 3, i % 2 ? "#ffcf3d" : "#d8954a"); }).join(""); }
 
   BUECHER.push({
-    id: "skateboard", farbe: "#a6e07c", farbe2: "#4c9a3a",
+    id: "skateboard", ort: "erde", farbe: "#a6e07c", farbe2: "#4c9a3a",
     titel: { de: ["Mamp-fi", "am Skate-board"], en: ["Mamp-fi", "on a Skate-board"], ko: ["맘피의", "스케이트보드"] },
     bild: function () {
       return park(236, true, X("stumpfi", { x: 40, y: 256, s: 0.5, augen: "froh", mund: "auf", armL: [10, 70], armR: [190, 70] }) + X("dampfi", { x: 362, y: 258, s: 0.5, augen: "froh", mund: "auf", armL: [10, 80], armR: [190, 80] })) + F.rampe(-14, 306, 118, 92) +

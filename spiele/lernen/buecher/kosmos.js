@@ -75,16 +75,16 @@
   // Bahn (Halbmesser, bezogen auf die äußerste = 1), Größe des Planeten, Winkel in Ruhe (Grad, 90 = vorne), Sekunden für eine Runde von selbst, Runden beim Wirbeln
   var BAHN = { merkur: [0.2, 0.036, 205, 16, 4], venus: [0.31, 0.05, 332, 24, 3], erde: [0.42, 0.055, 118, 32, 3], mars: [0.53, 0.042, 245, 42, 2], jupiter: [0.66, 0.104, 22, 60, 2], saturn: [0.79, 0.078, 158, 78, 1], uranus: [0.9, 0.064, 303, 96, 1], neptun: [1, 0.066, 72, 120, 1] };
   // Mitte (x, y), b: Halbmesser der äußersten Bahn, flach: Höhe zu Breite. Beim ersten Antippen gehen Sonne und Bahnen von innen nach außen an, beim zweiten wirbelt alles im Kreis,
-  // beim dritten sieht man, was Mampfi sieht (Knödel). namen: { sonne: "Son-ne|sun|해", … } macht Sonne und Planeten einzeln antippbar (buch.js, tippDing); still: nichts bewegt sich
+  // beim dritten sieht man, was Mampfi sieht (Knödel). antippbar: Sonne und Planeten lassen sich einzeln antippen (buch.js öffnet dann karte.js); still: nichts bewegt sich
   F.sternenkarte = function (o) {
-    var b = o.b, q = o.flach || 0.44, h = "", ding = function (art, inhalt) { return o.namen ? '<g class="ding" data-name="' + o.namen[art] + '">' + inhalt + "</g>" : inhalt; }, kl = function (x) { return o.still ? "" : x; };
+    var b = o.b, q = o.flach || 0.44, h = "", ding = function (art, inhalt) { return o.antippbar ? '<g class="ding" data-art="' + art + '">' + inhalt + "</g>" : inhalt; }, kl = function (x) { return o.still ? "" : x; };
     h += F.schein(0, 0, b * 1.15, "#49c4ff", 0.5, q * 1.05) + e(0, 0, b * 0.595, b * 0.595 * q, "none", rand("#bdeeff", b * 0.02) + ' stroke-dasharray="0.1 ' + n(b * 0.035) + '" opacity=".55"') + e(0, 0, b * 1.07, b * 1.07 * q, "none", rand("#7fe3ff", b * 0.006) + ' stroke-dasharray="' + n(b * 0.004) + " " + n(b * 0.032) + '" opacity=".8"') + l("M" + n(-b * 1.12) + " 0 H" + n(-b * 1.02) + " M" + n(b * 1.02) + " 0 H" + n(b * 1.12) + " M0 " + n(-b * q * 1.13) + " V" + n(-b * q * 1.02) + " M0 " + n(b * q * 1.02) + " V" + n(b * q * 1.13), "#7fe3ff", b * 0.008, 'opacity=".7"');
     F.PLANETEN.forEach(function (art, i) { h += g(e(0, 0, BAHN[art][0] * b, BAHN[art][0] * b * q, "none", rand("#49c4ff", b * 0.03) + ' opacity=".16"') + e(0, 0, BAHN[art][0] * b, BAHN[art][0] * b * q, "none", rand("#a5efff", b * 0.0075) + ' opacity=".75"'), "", kl("a-bahn w" + (i + 1) + "||")); });
-    h += ding("sonne", g(F.weltsonne(0, 0, b * 0.092, 14, o.still ? "" : "i-sonne"), "", kl("a-sonne|a-sonne|")) + (o.namen ? k(0, 0, b * 0.12, "transparent") : ""));
+    h += ding("sonne", g(F.weltsonne(0, 0, b * 0.092, 14, o.still ? "" : "i-sonne"), "", kl("a-sonne|a-sonne|")) + (o.antippbar ? k(0, 0, b * 0.12, "transparent") : ""));
     // Reihenfolge von hinten nach vorn: Wer oben auf der Bahn steht, ist weiter weg
     F.PLANETEN.slice().sort(function (a, c) { return Math.sin(BAHN[a][2] * Math.PI / 180) * BAHN[a][0] - Math.sin(BAHN[c][2] * Math.PI / 180) * BAHN[c][0]; }).forEach(function (art) {
       var B = BAHN[art], i = F.PLANETEN.indexOf(art), R = B[1] * b, w = B[2], zeit = ' style="animation-duration:' + B[3] + 's"';
-      var kugel = g(k(0, 0, R * 1.32, "none", rand("#9beeff", b * 0.006) + ' opacity=".5"') + F.planet(art, 0, 0, R), "", kl("a-pop w" + (i + 1) + "||a-weg d3")) + (o.still ? "" : F.nur(F.knoedel(0, 0, Math.max(R * 1.15, b * 0.062)), 3, "d3")) + (o.namen ? k(0, 0, Math.max(R * 1.5, b * 0.085), "transparent") : "");
+      var kugel = g(k(0, 0, R * 1.32, "none", rand("#9beeff", b * 0.006) + ' opacity=".5"') + F.planet(art, 0, 0, R), "", kl("a-pop w" + (i + 1) + "||a-weg d3")) + (o.still ? "" : F.nur(F.knoedel(0, 0, Math.max(R * 1.15, b * 0.062)), 3, "d3")) + (o.antippbar ? k(0, 0, Math.max(R * 1.5, b * 0.085), "transparent") : "");
       // Bahn als gedrehter, flach gedrückter Kreis; der Planet selbst wird zurückgedreht und bleibt rund
       var innen = g(g(kugel, "scale(1 " + (1 / q).toFixed(4) + ")"), "rotate(" + -w + ")"), dreh = function (inhalt, gegen) { return o.still ? inhalt : '<g class="i-orbit' + (gegen ? " zurueck" : "") + '"' + zeit + ">" + g(inhalt, "", "a-ruhe|a-kreisel" + B[4] + (gegen ? " zurueck" : "") + "|a-ruhe") + "</g>"; };
       h += ding(art, g(g(g(dreh(g(dreh(innen, true), "translate(" + n(B[0] * b) + " 0)")), "rotate(" + w + ")"), "scale(1 " + q + ")")));
@@ -128,7 +128,7 @@
     // rundes Fenster: der Schwimmreifen
     h += F.fensterreifen(X0, o.fensterY || 98, o.fensterR || 52, o.fenster || F.weltall() + F.sternenfeld(200, 5));
     // links das Brotregal, rechts Bauplan und Pult mit Bildschirmen
-    h += (o.brote === undefined ? "" : F.brotregal(22, 66, o.brote)) + (o.ohnePult ? "" : F.bauplan(350, 62, 0.42, 5) + schirm(302, 96, 44, 32, 6, "balken") + p("M296 164 L400 178 V204 L296 184 Z", "#2a3685") + p("M296 164 L306 152 L400 162 V178 Z", "#3a49a6") + l("M308 160 l8 1 M322 161.500 l8 1 M336 163 l8 1 M350 165 l8 1 M364 166.500 l8 1", "#ffb347", 4) + schirm(352, 104, 46, 32, 6, o.schlafi ? "zzz" : "kurve") + (o.schlafi || ""));
+    h += (o.brote === undefined ? "" : F.brotregal(22, 86, o.brote)) + (o.ohnePult ? "" : F.bauplan(350, 62, 0.42, 5) + schirm(302, 96, 44, 32, 6, "balken") + p("M296 164 L400 178 V204 L296 184 Z", "#2a3685") + p("M296 164 L306 152 L400 162 V178 Z", "#3a49a6") + l("M308 160 l8 1 M322 161.500 l8 1 M336 163 l8 1 M350 165 l8 1 M364 166.500 l8 1", "#ffb347", 4) + schirm(352, 104, 46, 32, 6, o.schlafi ? "zzz" : "kurve") + (o.schlafi || ""));
     h += o.ohnePult ? "" : schirm(2, 126, 40, 30, -6, "kurve") + schirm(50, 122, 34, 28, -4, "punkte", "#7bf0c0") + p("M104 164 L0 178 V204 L104 184 Z", "#2a3685") + p("M104 164 L94 152 L0 162 V178 Z", "#3a49a6") + l("M92 160 l-8 1 M78 161.500 l-8 1 M64 163 l-8 1 M50 165 l-8 1 M36 166.500 l-8 1", "#7bf0c0", 4);
     h += (o.hinten || "") + F.kartentisch(200, 238, 1, o.strahl);
     return h + (o.karte || "") + (o.vorne || "");
@@ -182,6 +182,19 @@
     return F.rakete(F.mit({ spitze: true, fenster: wer ? g(F.imFenster(0, -76, 35, wer), "rotate(" + n(-(o.dreh || 0) * 0.85) + " 0 -76)") : true, fluegel: [3, 3], bunt: true, schlafi: "da", dampfi: unten }, o));
   };
   F.handstand = function (o) { return F.mit({ armL: [16, -10], armR: [184, -10], biegL: [-22, 0], biegR: [22, 0] }, o); };        // Dampfi unter der gelandeten Rakete steht auf den Händen
+
+  // ---------- Schwerkraft ----------
+  // Wie schwer alles ist, verglichen mit der Erde (NASA, Planetary Fact Sheet; bei den Gasplaneten oben in den Wolken)
+  F.SCHWERE = { sonne: 27.9, merkur: 0.378, venus: 0.907, erde: 1, mond: 0.166, mars: 0.377, jupiter: 2.36, saturn: 0.916, uranus: 0.889, neptun: 1.12 };
+  // Wo man leicht ist, wird man lang und schmal, wo man schwer ist, platt und breit: [Breite, Höhe]. Bei Menschen sind es im All bis zu drei Hundertstel, bei Mampfi übertreiben wir
+  F.verformt = function (g) { var h = g < 1 ? 1 + 0.62 * (1 - g) : Math.max(0.2, 1 / (1 + (g - 1) * 0.66)); return [Math.pow(h, h > 1 ? -0.5 : -0.56), h]; };
+  // Der Plumps-O-Mat: Küchenwaage mit einem Pömpel als Hebel. Mampfi steht oben auf dem Teller (Fußpunkt x, y - 56 * s). Mitte unten (x, y); zahl steht auf der Scheibe; an: Hebel gedrückt, Lampe grün; hoch: Hebel hinaufgezogen, Lampe gelb; mond: statt der Zahl steht ein Mond auf der Scheibe
+  F.plumpsomat = function (o) {
+    var an = o.an ? 13 : o.hoch ? -20 : 0;
+    return setze(l("M53 " + n(-40 + an) + " V-10", "#d9a566", 6) + g(p("M37 -46 Q37 -64 53 -64 Q69 -64 69 -46 Z", "#c0392b") + p("M37 -46 Q37 -64 53 -64 Q44 -58 44 -46 Z", "#e8685c") + r(35, -48, 36, 6, 3, "#96281b"), "translate(0 " + an + ")", o.klHebel) + r(44, -14, 18, 14, 3, "#7f93a8") +
+      p("M-44 0 L-37 -38 Q-36 -44 -29 -44 H29 Q36 -44 37 -38 L44 0 Z", "#3fa9d6") + p("M-44 0 L-42 -9 H42 L44 0 Z", "#2b86ad") + r(-7, -52, 14, 10, 2, "#8fa3b8") + e(0, -53, 40, 6, "#8fa3b8") + e(0, -55.500, 40, 5.500, "#dbe4ec") +
+      k(-3, -21, 17.500, "#2b6f92") + k(-3, -22, 16.500, "#fff") + (o.mond ? k(-3, -22, 11, "#ffcf3d") + k(-6.500, -25, 2.600, "#e0a93a") + k(0, -18, 3, "#e0a93a") + k(1.500, -27, 1.700, "#e0a93a") : F.t(-3, -16.500, String(o.zahl === undefined ? "" : o.zahl), o.zahl > 99 ? 13 : 17, TINTE)) + k(28, -30, 5.500, "#2b6f92") + k(28, -30, 4.200, o.an ? "#63e06b" : o.hoch ? "#ffcf3d" : "#e5484d") + (o.an ? F.schein(28, -30, 15, "#7bf08a", 0.8) : ""), o, 0, 0);
+  };
 
   // ---------- Roboter auf dem Mars ----------
   // Steht mit den Rädern auf (x, y), rund 150 breit; schaut nach rechts (spiegel: nach links). klKopf, klRad: Bewegung nur des Kopfs, nur der Räder

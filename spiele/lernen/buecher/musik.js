@@ -6,6 +6,7 @@
 // Vier Stimmen: Fläche (lange Akkorde), Grundton, Perlen (fünf Töne im Kreis über Achteln, deshalb fällt die Betonung in jedem Takt anders) und eine langsame Glasstimme, die nur manchmal kommt.
 // Dazu ein Hauch Sternenwind und ab und zu ein Funkeln.
 // „Eis“ gehört zu den Eishöhlen im Mars-Buch: 16 Takte, 60 Schläge je Minute, fis-Moll und A-Dur, alles höher und mit mehr Luft; die Perlen lassen Lücken (muster), dazwischen tropft es (tropfen).
+// „Schweben“ gehört zu Seite 8 im Mond-Buch (Mampfi treibt ins Weltall): 16 Takte, 52 Schläge je Minute, Dur-Akkorde mit großer Septime, die nirgends ankommen; wenige Perlen, eine weite Glasstimme.
 // Töne als Nummern wie auf dem Klavier (MIDI): 60 = c', 62 = d', 69 = a'. Ein Akkord dauert zwei Takte, also 16 Achtel.
 
 var MUSIK = {
@@ -35,6 +36,19 @@ var MUSIK = {
         { bass: 35, flaeche: [57, 61, 62, 66], perlen: [74, 81, 78, 86, 85] },
         { bass: 38, flaeche: [54, 57, 61, 64], perlen: [74, 81, 76, 85, 78], glas: [[4, 69, 4], [10, 73, 6]] },
         { bass: 40, flaeche: [56, 59, 62, 66], perlen: [76, 80, 83, 86, 78], glas: [[0, 71, 6], [8, 68, 8]] }
+      ]
+    },
+    schweben: {
+      achtel: 60 / 52 / 2, laut: 0.62, muster: [1, 0, 0, 1, 0, 0, 1, 0],
+      akkorde: [
+        { bass: 41, flaeche: [57, 60, 64, 67], perlen: [77, 84, 79, 88, 81], glas: [[0, 76, 8], [10, 79, 6]] },
+        { bass: 44, flaeche: [56, 60, 63, 67], perlen: [75, 84, 80, 87, 79], glas: [[2, 80, 8], [12, 75, 4]] },
+        { bass: 37, flaeche: [56, 60, 61, 65], perlen: [77, 84, 80, 89, 85], glas: [[0, 72, 12]] },
+        { bass: 46, flaeche: [58, 62, 65, 69], perlen: [77, 86, 81, 89, 82], glas: [[4, 77, 6], [10, 81, 6]] },
+        { bass: 39, flaeche: [58, 62, 63, 67], perlen: [79, 86, 82, 91, 87], glas: [[0, 74, 10]] },
+        { bass: 44, flaeche: [60, 63, 67, 72], perlen: [80, 87, 84, 91, 79] },
+        { bass: 37, flaeche: [56, 60, 65, 68], perlen: [77, 84, 80, 89, 87], glas: [[0, 80, 6], [6, 79, 4], [10, 72, 6]] },
+        { bass: 36, flaeche: [58, 60, 65, 67], perlen: [76, 84, 79, 89, 82], glas: [[4, 74, 10]] }
       ]
     }
   },

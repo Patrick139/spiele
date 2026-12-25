@@ -1,6 +1,6 @@
 // planeten.js — Buch „Mampfi und die Planeten“ (Weltraum, Teil 2). Beginnt dort, wo rakete.js aufhört: kurz vor dem Mond. Aufbau eines Buchs: siehe buch.js.
 // Jedes Bild hat drei Bewegungen, eine je Antippen, in der Reihenfolge des Textes; dazu drei Geräusche (ton: "eins|zwei|drei"). Planeten, Karte und Zentrale stehen in kosmos.js.
-// Auf Seite 5, 6 und 14 (musik) läuft leise Musik (musik.js) und die Karte bewegt sich von selbst; auf Seite 6 kann man jeden Planeten antippen und hört, wie er heißt (namen).
+// Auf Seite 5, 6 und 14 (musik) läuft leise Musik (musik.js) und die Karte bewegt sich von selbst; von dort geht es auch auf die große Sternenkarte (karte.js), auf Seite 6 auch mit einem Tipp auf einen Planeten.
 // Jeder findet seinen Planeten: Dampfi die heiße Venus, Blinki das Auge des Jupiter, Mampfi das Eis des Saturn, Schlafi den Uranus, der auch auf der Seite liegt.
 // Zum Entdecken: Von den zehn Broten aus Teil 1 ist auf jeder Seite eines weniger da (Seite 3: zehn … Seite 12: eines, dann keines mehr; tests/pruefe.mjs zählt mit).
 // Die letzte Seite zeigt zur Milchstraße. Teil 3 (mars.js) beginnt dort: Unterwegs geht der Rakete das Wasser aus, und so kommen alle noch einmal zum Mars und zum Roboter.
@@ -26,12 +26,10 @@
   function arm(d, wer, dick) { return l(d, A[wer].f.arm, dick); }
 
   // Namen auf der Sternenkarte (Seite 6), in der Reihenfolge der Sprachen
-  var NAMEN = { sonne: "Son-ne|sun|해", merkur: "Mer-kur|Mer-cu-ry|수성", venus: "Ve-nus|Ve-nus|금성", erde: "Er-de|Earth|지구", mars: "Mars|Mars|화성", jupiter: "Ju-pi-ter|Ju-pi-ter|목성", saturn: "Sa-turn|Sat-urn|토성", uranus: "U-ra-nus|U-ra-nus|천왕성", neptun: "Nep-tun|Nep-tune|해왕성" };
 
   BUECHER.push({
-    id: "planeten", farbe: "#6f8cf0", farbe2: "#2f48b3",
+    id: "planeten", ort: "mond", farbe: "#6f8cf0", farbe2: "#2f48b3",
     titel: { de: ["Mamp-fi und", "die Pla-ne-ten"], en: ["Mamp-fi and", "the Plan-ets"], ko: ["맘피의", "행성 여행"] },
-    namen: NAMEN,
     bild: function () {
       return F.weltall() + F.sternenfeld(90, 21) + F.planet("neptun", 34, 38, 21) + F.planet("venus", 100, 30, 12) + F.planet("mars", 74, 88, 13) + F.planet("uranus", 370, 128, 17) + F.planet("merkur", 282, 22, 6) + F.planet("erde", 346, 34, 13) + F.planet("jupiter", 366, 290, 78) +
         F.qualm([[62, 306, 6], [72, 312, 8], [56, 318, 8]]) + rakete({ x: 48, y: 256, s: 0.4, dreh: -14 }, { augen: "froh", mund: "auf" }, { augen: "froh", mund: "auf" }) + X("blinki", { x: 352, y: 218, s: 0.46, augen: "froh", mund: "auf", armL: [14, 110], armR: [186, 110], schatten: false }) +
@@ -96,13 +94,13 @@
             F.kartentisch(200, 276, 1.18, 0.55, "i-strahl") +
             X("schlafi", { x: 264, y: 326, s: 0.5, dreh: 6, schatten: false }) + X("blinki", { x: 200, y: 332, s: 0.56, glimmt: true, augen: "stern", mund: "auf", schatten: false }) +
             g(M({ x: 64, y: 342, s: 0.92, augen: "auf", blick: [7, -8], mund: "zunge", armR: [178, 66], handR: gabel(180, 58, 14, "", "#cfe0ee"), schatten: false }), "", "||a-huepf") +
-            brote(142, 317, 7, 16) + F.sternenkarte({ x: 200, y: 118, b: 184, flach: 0.52, namen: NAMEN }) +
+            brote(142, 317, 7, 16) + F.sternenkarte({ x: 200, y: 118, b: 184, flach: 0.52, antippbar: true }) +
             g(X("dampfi", { x: 352, y: 346, s: 0.84, blick: [-6, -8], mund: "auf", armL: [20, 54], schatten: false }), "", "a-lach||");
         } },
       // 7: Merkur
       { de: ["Der Mer-kur ist klein.", "Die Son-ne ist groß.", "Hier ist es heiß!", "Das Brot wird zu Toast.", "PLING!"],
         en: ["Mer-cu-ry is small.", "The sun is big.", "It is ver-y hot here!", "The bread turns to toast.", "PING!"],
-        ko: ["수성은 작아요.", "해는 커요.", "여기는 아주 뜨거워요!", "빵이 토스트가 됐어요.", "*띵!"], ton: "brutzel|toast|mampf",
+        ko: ["수성은 작아요.", "해는 커요.", "여기는 아주 뜨거워요!", "빵이 토스트가 됐어요.", "*띵!"], ort: "merkur", ton: "brutzel|toast|mampf",
         bild: function () {
           var toast = function (x, y, w) { return g(p("M-13 13 V-6 C-19 -12 -13 -19 0 -19 C13 -19 19 -12 13 -6 V13 Z", "#c98a45", rand("#8a5426", 3)) + l("M-6 -8 l12 0 M-6 0 l12 0 M-6 8 l12 0", "#8a5426", 2.6), "translate(" + x + " " + y + ") rotate(" + w + ")"); }, grau = ["#8b7d75", "#ded4cc", "#b3a59b"];
           var stelle = function (w, inhalt, tiefer) { return auf(212, 402, 192 - (tiefer || 0), w, inhalt); };
@@ -116,7 +114,7 @@
       // 8: Venus
       { de: ["Die Ve-nus ist voll Wol-ken.", "Hier ist es noch hei-ßer!", "Mamp-fi schwitzt.", "Damp-fi ruft: „Wie schön!", "Hier will ich woh-nen!“"],
         en: ["Ve-nus is full of clouds.", "It is e-ven hot-ter!", "Mamp-fi sweats.", "Puff-y shouts, “How nice!", "I want to live here!”"],
-        ko: ["금성은 구름이 많아요.", "여기는 더 뜨거워요!", "맘피는 땀이 나요.", "모락이가 외쳐요. “좋다!", "나 여기서 살래!”"], ton: "sturm|tropf|pfeif",
+        ko: ["금성은 구름이 많아요.", "여기는 더 뜨거워요!", "맘피는 땀이 나요.", "모락이가 외쳐요. “좋다!", "나 여기서 살래!”"], ort: "venus", ton: "sturm|tropf|pfeif",
         bild: function () {
           return F.grund("#f7c765", "#ea8f45") + F.schein(70, 40, 120, "#fff6cf", 0.95) + g(F.wolke(300, 40, 1.5, "#fbdc96") + F.wolke(150, 66, 1.3, "#f9d284") + F.wolke(390, 96, 1.4, "#f9d284"), "", "a-ziehl||") +
             g(F.wolke(20, 112, 1.6, "#f6c873") + F.wolke(232, 118, 1.6, "#fbdc96"), "", "a-ziehr||") + rakete({ x: 214, y: 232, s: 0.42, dreh: -8 }) + p("M0 236 Q100 214 200 234 T400 232 V320 H0 Z", "#d77f3c") + p("M0 262 Q110 246 210 262 T400 258 V320 H0 Z", "#c96f33") +
@@ -158,7 +156,7 @@
       // 11: Jupiter
       { de: ["Der Ju-pi-ter ist rie-sig.", "Er hat ein ro-tes Au-ge.", "Blin-ki blin-zelt.", "Das Au-ge blin-zelt auch.", "Mamp-fi ruft: „IIIH!“"],
         en: ["Ju-pi-ter is huge.", "It has one red eye.", "Blink-y blinks.", "The eye blinks back.", "Mamp-fi shouts, “EEEK!”"],
-        ko: ["목성은 엄청 커요.", "빨간 눈이 하나 있어요.", "깜빡이가 눈을 깜빡여요.", "빨간 눈도 깜빡여요.", "맘피가 외쳐요. “*앗!”"], ton: "sturm|zwinker|schreck",
+        ko: ["목성은 엄청 커요.", "빨간 눈이 하나 있어요.", "깜빡이가 눈을 깜빡여요.", "빨간 눈도 깜빡여요.", "맘피가 외쳐요. “*앗!”"], ort: "jupiter", ton: "sturm|zwinker|schreck",
         bild: function () {
           var iris = k(0, 0, 33, "#d3543a") + g(l("M0 -26 A26 26 0 0 1 25 6 M8 25 A26 26 0 0 1 -25 6 M-24 -10 A26 26 0 0 1 -8 -25", "#f0a184", 5) + l("M0 -17 A17 17 0 0 1 16 5 M4 16.5 A17 17 0 0 1 -16 4", "#f7b79c", 4), "", "a-strudel||") + k(0, 0, 14.5, T) + k(-6, -7, 7, "#fff") + k(6, 6, 3, "#fff");
           return F.weltall() + F.sternenfeld(60, 41, [[320, 190, 190]]) + F.planet("jupiter", 306, 186, 208, { ohneFleck: true, dreh: -4 }) +
@@ -170,7 +168,7 @@
       // 12: Saturn
       { de: ["Der Sa-turn hat Rin-ge.", "Sie sind aus Eis.", "Mamp-fi ruft: „Eis!“", "SCHLECK!", "Die Zun-ge klebt fest."],
         en: ["Sat-urn has rings.", "They are made of ice.", "Mamp-fi says, “Ice cream!”", "SLURP!", "His tongue is stuck."],
-        ko: ["토성에는 고리가 있어요.", "고리는 얼음이에요.", "맘피가 외쳐요. “아이스크림!”", "*할짝!", "혀가 딱 붙었어요."], ton: "glitzer|schleck|gummi",
+        ko: ["토성에는 고리가 있어요.", "고리는 얼음이에요.", "맘피가 외쳐요. “아이스크림!”", "*할짝!", "혀가 딱 붙었어요."], ort: "saturn", ton: "glitzer|schleck|gummi",
         bild: function () {
           var S = [330, 106], w = -13, c = Math.cos(w * Math.PI / 180), d = Math.sin(w * Math.PI / 180);
           var ringe = function (teil) { return g(F.ring(teil, [206, 60], [183, 52], "#a9dbef") + F.ring(teil, [181, 51], [148, 41], "#e4f6fd") + F.ring(teil, [146, 40], [124, 33], "#b9e4f4"), "translate(" + S[0] + " " + S[1] + ") rotate(" + w + ")"); };
@@ -187,7 +185,7 @@
       // 13: Uranus
       { de: ["Der U-ra-nus ist kalt.", "Er liegt auf der Sei-te.", "Schla-fi liegt auch so.", "CHRRR! CHRRR!", "Mamp-fi sagt: „Psst!“"],
         en: ["U-ra-nus is cold.", "It lies on its side.", "Snooz-y does that, too.", "ZZZZZ! ZZZZZ!", "Mamp-fi says, “Shhh!”"],
-        ko: ["천왕성은 추워요.", "옆으로 누워 있어요.", "쿨쿨이도 누워 있어요.", "*드르렁! *드르렁!", "맘피가 말해요. “쉿!”"], ton: "roll|schnarchduett|psst",
+        ko: ["천왕성은 추워요.", "옆으로 누워 있어요.", "쿨쿨이도 누워 있어요.", "*드르렁! *드르렁!", "맘피가 말해요. “쉿!”"], ort: "uranus", ton: "roll|schnarchduett|psst",
         bild: function () {
           var kissen = function (x, y, s, dreh) { return g(p("M-70 -10 Q0 -26 70 -10 Q82 -16 78 -2 Q84 14 68 14 Q0 28 -68 14 Q-84 14 -78 -2 Q-82 -16 -70 -10 Z", "#f6f8ff") + p("M-70 8 Q0 22 70 8 L68 14 Q0 28 -68 14 Z", "#c9d3f2") + l("M-44 -8 Q0 -16 44 -8", "#dfe6fb", 4), "translate(" + x + " " + y + ") rotate(" + dreh + ") scale(" + s + ")"); };
           var flocke = function (x, y, R) { var d = ""; for (var i = 0; i < 3; i++) { var u = i * Math.PI / 3 + 0.3; d += "M" + n(x + Math.cos(u) * R) + " " + n(y + Math.sin(u) * R) + " L" + n(x - Math.cos(u) * R) + " " + n(y - Math.sin(u) * R) + " "; } return l(d, "#dff5fd", R * 0.26); };
@@ -205,10 +203,10 @@
       // 14: Neptun und Milchstraße
       { de: ["Der Nep-tun ist der letz-te.", "Damp-fi zeigt nach vorn:", "„Da ist die Milch-stra-ße!“", "Mamp-fi ruft: „Milch!", "Ich ho-le die Kek-se!“"],
         en: ["Nep-tune is the last.", "Puff-y says,", "“There is the Milk-y Way!”", "Mamp-fi shouts, “Milk!", "I will get the cook-ies!”"],
-        ko: ["해왕성이 마지막이에요.", "모락이가 말해요.", "“저건 은하수야!”", "맘피가 물어봐요.", "“무슨 음료수야?”"], ton: "sturm|glitzer|kekse", musik: "karte",
+        ko: ["해왕성이 마지막이에요.", "모락이가 말해요.", "“저건 은하수야!”", "맘피가 물어봐요.", "“무슨 음료수야?”"], ort: "neptun", ton: "sturm|glitzer|kekse", musik: "karte",
         bild: function () {
           return F.zentrale({ brote: 0, strahl: 0.55, fensterR: 86, fensterY: 92, fenster: F.weltall("#0f1a4a", "#26398a") + F.sternenfeld(200, 9) + F.planet("neptun", 192, 146, 35) + nur(l("M150 118 q26 -14 52 0 t44 2 M144 146 q30 -12 60 2 t40 0 M156 176 q24 -12 48 0 t36 2", "#e8f0ff", 5), 1, "d2 wehen"),
-            karte: g(X("schlafi", { x: 26, y: 78, s: 0.46, dreh: 86, schatten: false }), "", "i-atmen") + g(F.schein(200, 176, 178, "#060a26", 0.95, 0.56) + F.galaxie({ x: 200, y: 176, b: 168, flach: 0.46, kl: "|a-galaxie|" }), "", "||a-weg v3 d3") + nur(F.schein(200, 170, 90, "#fff", 0.55) + g(F.milch(200, 224, 0.92), "", "a-plopp"), 3, "v3 d3"),
+            karte: g(X("schlafi", { x: 26, y: 118, s: 0.46, dreh: 86, schatten: false }), "", "i-atmen") + g(F.schein(200, 176, 178, "#060a26", 0.95, 0.56) + F.galaxie({ x: 200, y: 176, b: 168, flach: 0.46, kl: "|a-galaxie|" }), "", "||a-weg v3 d3") + nur(F.schein(200, 170, 90, "#fff", 0.55) + g(F.milch(200, 224, 0.92), "", "a-plopp"), 3, "v3 d3"),
             vorne: X("blinki", { x: 196, y: 316, s: 0.46, glimmt: true, augen: "stern", mund: "auf", armL: [14, 110], armR: [186, 110], schatten: false }) + g(X("dampfi", { x: 74, y: 310, s: 0.78, blick: [6, -6], mund: "auf", armR: [196, 66], armRvorn: true, biegR: [10, 0] }), "", "|a-lach|") +
               g(helm({ x: 316, y: 312, s: 0.88, augen: "auf", blick: [-7, -5], mund: "auf", armL: [54, 164], armR: [146, 164], armLvorn: true, armRvorn: true, biegL: [-22, 6], biegR: [22, 6], bauch: F.keksdose(100, 196, 1.06, "||a-huepf2"), mienen: [[3, { augen: "froh", mund: "gross" }, "d3"]] }), "", "||a-huepf") });
         } }

@@ -35,6 +35,9 @@ if (SEITEN.some(s => s.includes("asteroids"))) await asteroidsSpielen({ chromium
 // Der Zehnte ebenso (zehnte.mjs)
 import { zehnteSpielen } from "./zehnte.mjs";
 if (SEITEN.some(s => s.includes("dungeon"))) await zehnteSpielen({ chromium, BASIS, fehler, pruefe });
+// Mampfis Sternenkarte ebenso (sternkarte.mjs)
+import { sternkarteSpielen } from "./sternkarte.mjs";
+if (SEITEN.some(s => s.includes("lernen/index"))) await sternkarteSpielen({ chromium, BASIS, fehler, pruefe });
 
 // ---------- Anspielen der Lernprogramme über ihre Test-Zugänge ----------
 const ANSPIELEN = {
@@ -364,18 +367,21 @@ const ANSPIELEN = {
       for (const [nr, los] of [[2, () => k.click()], [9, () => k.click()], [15, () => k.click()], [6, taste]]) { B.oeffne("drache", nr); if (!da()) aus.push("Knopf fehlt auf Seite " + nr); los(); if (B.nr !== 1 || da()) aus.push("von Seite " + nr + " führt er auf Seite " + B.nr + (da() ? " und bleibt stehen" : "")); }
       B.halt(); B.regal(); if (/Seite/.test(document.querySelector('[data-buch="drache"] .rg-info').textContent)) aus.push("altes Lesezeichen bleibt im Regal"); return aus; });
     anfang.forEach(t => pruefe(false, wo + ": Bücher, zur ersten Seite: " + t));
-    // Planeten: Musik beginnt in der Kommandozentrale, läuft beim Umblättern weiter, lässt sich abschalten und schweigt auf den anderen Seiten und im Regal; jeder Planet auf der Karte sagt, wie er heißt
+    // Planeten: Musik beginnt in der Kommandozentrale, läuft beim Umblättern weiter, lässt sich abschalten und schweigt auf den anderen Seiten und im Regal; jeder Planet auf der gezeichneten Karte öffnet die große
     const planeten = await seite.evaluate(async () => { const B = window.BUCH, M = window.MUSIK, aus = [], warte = ms => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, ms)));
       B.sperre = 0; B.oeffne("planeten", 4); if (M.name || M.lauf) aus.push("Musik spielt schon auf Seite 4"); B.zu(5); const lauf = M.lauf; if (M.name !== "karte" || !lauf || !(lauf.achtel > 0)) aus.push("auf Seite 5 spielt keine Musik"); B.zu(6); if (M.lauf !== lauf) aus.push("Musik beginnt beim Umblättern von vorn");
       const k = B.blatt.querySelector(".bild-musik"), los = () => B.blatt.querySelector(".bild").classList.contains("los"); k.click(); if (M.name || M.lauf || k.getAttribute("aria-pressed") !== "false" || B.wahl().musik !== false || los()) aus.push("Notenknopf schaltet die Musik nicht aus (oder tippt das Bild an)"); k.click(); if (M.name !== "karte" || k.getAttribute("aria-pressed") !== "true") aus.push("Notenknopf schaltet die Musik nicht wieder ein");
       let leiser = 0; const platz = M.platzMachen; M.platzMachen = function () { leiser++; return platz.call(M); }; const bild6 = B.blatt.querySelector(".bild"); B.tippBild(bild6); M.platzMachen = platz; bild6.classList.remove("los"); if (leiser !== 1) aus.push("Musik tritt beim Antippen des Bilds nicht zurück");
-      const dinge = [...B.blatt.querySelectorAll(".ding")], namen = []; for (const d of dinge) { window._gesagt = []; d.querySelector("circle").dispatchEvent(new MouseEvent("click", { bubbles: true })); await warte(5); const l = document.getElementById("buLupe"); namen.push(window._gesagt.join() + "/" + [...l.querySelectorAll("span")].map(x => x.textContent).join("-")); if (l.classList.contains("weg") || los()) aus.push("Planet antippen: kein Name oder das Bild bewegt sich mit"); }
-      if (dinge.length !== 9 || !namen.includes("de:Jupiter/Ju-pi-ter") || !namen.includes("de:Sonne/Son-ne") || new Set(namen).size !== 9) aus.push("Namen auf der Karte: " + namen);
+      // antippen: Die Sternenkarte geht auf, mit diesem Planeten; sie sagt Namen und Satz, und zurück geht es auf dieselbe Seite (alles Weitere prüft sternkarte.mjs)
+      const C = window.KARTE, male = window.KARTE3D.bild, arten = [...B.blatt.querySelectorAll(".ding")].map(d => d.getAttribute("data-art")), falsch = []; window.KARTE3D.bild = () => {}; for (const a of arten) { window._gesagt = []; B.sperre = 0; B.blatt.querySelector('.ding[data-art="' + a + '"] circle').dispatchEvent(new MouseEvent("click", { bubbles: true })); await warte(20); if (!C.S.offen || C.S.an !== a || window._gesagt.join() !== "de:" + C.NAME[a][0].replace(/-/g, "") + ". " + C.SATZ[a][0].replace(/-/g, "") || M.name !== "karte") falsch.push(a + " (" + [C.S.offen, C.S.an, window._gesagt] + ")"); C.zurueck(true); if (C.S.offen || B.nr !== 6 || !document.body.classList.contains("im-buch")) falsch.push(a + ": führt nicht zurück"); } window.KARTE3D.bild = male;
+      if (arten.length !== 9 || new Set(arten).size !== 9 || falsch.length) aus.push("Planeten antippen: " + arten.length + " auf der Karte, falsch: " + falsch.join("; "));
       B.zu(7); if (M.name || B.blatt.querySelector(".bild-musik")) aus.push("Musik läuft auf Seite 7 weiter"); B.zu(14); if (M.name !== "karte") aus.push("auf Seite 14 spielt keine Musik"); B.halt(); B.regal(); if (M.name || M.lauf) aus.push("Musik läuft im Regal weiter"); return aus; });
     planeten.forEach(t => pruefe(false, wo + ": Bücher, Planeten: " + t));
-    // Mars: auf Seite 4 dieselbe Musik wie bei der Sternenkarte, in den Eishöhlen (9 und 12) eine andere, sonst Stille
-    const mars = await seite.evaluate(() => { const B = window.BUCH, M = window.MUSIK, da = []; B.sperre = 0; B.oeffne("mars", 3); for (let nr = 3; nr <= 14; nr++) { B.zu(nr); da.push((M.name || "-") + (M.name && !(M.lauf && M.lauf.achtel > 0) ? " (spielt nicht)" : "")); } B.halt(); B.regal(); return da.join(" ") + (M.name || M.lauf ? ", im Regal läuft sie weiter" : ""); });
-    pruefe(mars === "- karte - - - - eis - - eis - -", wo + ": Bücher, Mars: Musik auf den Seiten 3 bis 14: " + mars);
+    // Mars: auf Seite 4 dieselbe Musik wie bei der Sternenkarte, in den Eishöhlen (9 und 12) eine andere, sonst Stille. Mond: auf Seite 3 die der Sternenkarte, auf Seite 8 (weit draußen) eine eigene
+    for (const [id, soll] of [["mars", "- karte - - - - eis - - eis - -"], ["mond", "karte - - - - schweben - - - - - -"]]) {
+      const ist = await seite.evaluate(id => { const B = window.BUCH, M = window.MUSIK, da = []; B.sperre = 0; B.oeffne(id, 3); for (let nr = 3; nr <= 14; nr++) { B.zu(nr); da.push((M.name || "-") + (M.name && !(M.lauf && M.lauf.achtel > 0) ? " (spielt nicht)" : "")); } B.halt(); B.regal(); return da.join(" ") + (M.name || M.lauf ? ", im Regal läuft sie weiter" : ""); }, id);
+      pruefe(ist === soll, wo + ": Bücher, " + id + ": Musik auf den Seiten 3 bis 14: " + ist);
+    }
     // Tablet hochkant und fast quadratische Fenster: Fünf Zeilen passen zwischen Bild und Seitenzahl (einmal messen, beim breiten Bildschirm)
     const gross = seite.viewportSize();
     for (const [width, height] of gross.width > 600 ? [[768, 1024], [820, 1180], [760, 820]] : []) {
@@ -987,7 +993,7 @@ for (const [breite, hoehe] of [[1280, 800], [390, 780]]) {
   const fenster = await browser.newContext({ viewport: { width: breite, height: hoehe }, hasTouch: breite < 500, serviceWorkers: "block" });
   for (const s of SEITEN.filter(s => !/asteroids|dungeon/.test(s))) {
     const seite = await fenster.newPage(), wo = s + " (" + breite + " px)";
-    seite.on("console", m => { if ((m.type() === "error" || m.type() === "warning") && !/Service Worker registration blocked/.test(m.text())) fehler.push(wo + ": Konsole: " + m.text()); });
+    seite.on("console", m => { if ((m.type() === "error" || m.type() === "warning") && !/Service Worker registration blocked|GPU stall due to ReadPixels/.test(m.text())) fehler.push(wo + ": Konsole: " + m.text()); });
     seite.on("pageerror", e => fehler.push(wo + ": Fehler im Skript: " + e.message));
     seite.on("requestfailed", r => { if (!/\/ton\/.*\.mp3/.test(r.url())) fehler.push(wo + ": nicht geladen: " + r.url()); });   // abgebrochene Tondateien sind normal, wenn schnell weitergeklickt wird
     seite.on("response", r => { if (r.status() >= 400) fehler.push(wo + ": Antwort " + r.status() + ": " + r.url()); });
