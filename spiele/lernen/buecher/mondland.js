@@ -1,5 +1,5 @@
 // mondland.js — für „Mampfi am Mond“: Mondboden, Blinkis Kuschelstein, Nudeln, Kochtopf, Werkbank; dazu die langen Figuren (am Mond wird jeder lang und schmal, nur Blinki nicht: Er ist dort daheim).
-// Erweitert FIGUREN (figuren.js, dinge.js, weltraum.js, kosmos.js). Wie schwer es wo ist und der Plumps-O-Mat selbst stehen in kosmos.js.
+// Erweitert FIGUREN (figuren.js, dinge.js, weltraum.js, kosmos.js). Wie schwer es wo ist und der Schwerkraft-Egalisator selbst stehen in kosmos.js.
 
 (function (F) {
   "use strict";

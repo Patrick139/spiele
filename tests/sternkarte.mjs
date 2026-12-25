@@ -1,6 +1,6 @@
 // sternkarte.mjs — prüft Mampfis Sternenkarte (spiele/lernen/buecher/karte.js) im Browser, aufgerufen aus browser.mjs. Eigener Browser, weil das 3D-Bild
 // WebGL 2 braucht und die Prüfrechner keine Grafikkarte haben (--enable-unsafe-swiftshader rechnet das Bild im Prozessor). Ohne WebGL2 läuft die Karte in browser.mjs.
-// Vom Regal auf die Karte, jeden Himmelskörper aussuchen (ist er im Bild, frei und richtig beschriftet?), Schwerkraft und Plumps-O-Mat, Flüge bis ins Buch (bleibt die
+// Vom Regal auf die Karte, jeden Himmelskörper aussuchen (ist er im Bild, frei und richtig beschriftet?), Schwerkraft und Schwerkraft-Egalisator, Flüge bis ins Buch (bleibt die
 // Rakete im Bild?), aus dem Buch auf die Karte und zurück (Knopf und Zurück-Geste), Zoom, Antippen und Drehen, drei Sprachen, fünf Bildschirmgrößen.
 export async function sternkarteSpielen({ chromium, BASIS, fehler, pruefe }) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] });
@@ -48,7 +48,7 @@ async function anspielen(seite, wo, pruefe, handy) {
       if (f[3] < 250 || f[0] + f[1] + f[2] < 110) aus.push(art + ": Kugel fehlt im Bild (" + f + ")");
       const g = FIGUREN.SCHWERE[art], kilo = +document.querySelector("#kaGeraet text").textContent, z = document.getElementById("kaHupf").getAttribute("transform").match(/scale\(([\d.]+) ([\d.]+)\)/).slice(1).map(Number), soll = FIGUREN.verformt(g);
       if (kilo !== Math.round(20 * g)) aus.push(art + ": Waage zeigt " + kilo); if (Math.abs(z[0] / soll[0] - 1) > 0.08 || Math.abs(z[1] / soll[1] - 1) > 0.1) aus.push(art + ": Mampfi ist " + z + " statt " + soll);
-      document.getElementById("kaWaage").click(); vor(1.5); const an = document.getElementById("kaHupf").getAttribute("transform").match(/scale\(([\d.]+) /)[1]; if (+document.querySelector("#kaGeraet text").textContent !== 20 || Math.abs(an - 1) > 0.08) aus.push(art + ": Der Plumps-O-Mat wirkt nicht");
+      document.getElementById("kaWaage").click(); vor(1.5); const an = document.getElementById("kaHupf").getAttribute("transform").match(/scale\(([\d.]+) /)[1]; if (+document.querySelector("#kaGeraet text").textContent !== 20 || Math.abs(an - 1) > 0.08) aus.push(art + ": Der Schwerkraft-Egalisator wirkt nicht");
       return aus;
     }, art);
   }

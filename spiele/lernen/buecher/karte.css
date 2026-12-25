@@ -36,8 +36,8 @@ body.auf-karte > a[aria-label="Zurück zur Spielesammlung"] { display: none; }
 .ka-zoom { right: 12px; top: 40%; transform: translateY(-50%); display: grid; gap: 10px; z-index: 5; } .ka-zoom button { width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(255, 253, 247, .94); box-shadow: 0 3px 0 rgba(10, 14, 42, .7); color: #2b2233; font: 700 28px/1 system-ui, sans-serif; } .ka-zoom button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(10, 14, 42, .7); }
 #sternkarte.fliegt .ka-zoom { visibility: hidden; }
 
-/* Schwerkraft: Mampfi auf dem Plumps-O-Mat */
-#kaWaage { left: 8px; padding: 0; border: 0; background: none; color: #ffdc62; z-index: 4; font: 700 15px/1.1 Andika, sans-serif; text-shadow: 0 0 4px #0b1030, 0 1px 3px #0b1030; display: flex; flex-direction: column; align-items: center; gap: 1px; } #kaWaage svg { display: block; flex: 1; min-height: 0; overflow: visible; } #kaWaage:active svg { transform: translateY(2px); } #kaWaage span:lang(ko) { font-family: Jua, sans-serif; font-weight: 400; } #kaWaage svg text { font-family: Andika, sans-serif; text-shadow: none; }
+/* Schwerkraft: Mampfi auf dem Schwerkraft-Egalisator */
+#kaWaage { left: 8px; min-width: 104px; padding: 0; border: 0; background: none; color: #ffdc62; z-index: 4; font: 700 15px/1.1 Andika, sans-serif; text-shadow: 0 0 4px #0b1030, 0 1px 3px #0b1030; display: flex; flex-direction: column; align-items: center; gap: 1px; } #kaWaage svg { display: block; flex: 1; min-height: 0; overflow: visible; } #kaWaage:active svg { transform: translateY(2px); } #kaWaage span { max-width: 118px; } #kaWaage span:lang(ko) { font-family: Jua, sans-serif; font-weight: 400; } #kaWaage svg text { font-family: Andika, sans-serif; text-shadow: none; }
 #sternkarte.fliegt #kaWaage { visibility: hidden; }
 /* Mannschaft vor der Karte; sobald es ins All geht, taucht sie ab */
 #kaCrew { --b: min(100vw, 600px, 60vh); left: 50%; bottom: 74px; width: var(--b); margin-left: calc(var(--b) / -2); pointer-events: none; z-index: 3; transition: transform .55s cubic-bezier(.5, 0, .7, .4), opacity .5s; } #kaCrew svg { display: block; width: 100%; overflow: visible; }
