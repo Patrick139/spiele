@@ -87,7 +87,7 @@ async function anspielen(seite, wo, BASIS, pruefe) {
     const schlecht = await seite.evaluate(sektor => {
       const R = window.ASTEROIDS, V = R.V, aus = [], SK = window.AST.Sektoren, fest = SK.SEKTOREN.map(s => s.zwischen), uebrig = Object.keys(SK.ZWISCHEN).filter(z => !fest.includes(z)).filter((z, i) => i % 4 === sektor);      // Zwischenlevel, die nur als Umweg vorkommen, verteilt auf die ersten Sektoren
       for (const [stufe, zw] of [[0], [1], [2], [3], [4]].concat(uebrig.map(z => [2, z])).sort((a, b) => a[0] - b[0])) {
-        R.neu(sektor, stufe, zw); Object.assign(R.lauf.module, window.STARK); V.werteNeu(0); V.unverwundbar = true; const name = window.AST.Stationen.titel(sektor, stufe, zw);
+        R.neu(sektor, stufe, zw); Object.assign(R.lauf.module, window.STARK); V.werteNeu(0); V.unverwundbar = true; const name = window.AST.Stationen.titel(sektor, stufe, zw); R.zeichnen(0);
         R.spulen(5, window.PILOT, () => R.zustand !== "flug"); R.zeichnen(1 / 60); R.spulen(9, window.PILOT, () => R.zustand !== "flug"); R.zeichnen(1 / 60);
         if (!R.spulen(400, window.PILOT, () => R.zustand !== "flug")) aus.push(name + " endet nicht (" + V.brocken.length + " Brocken, " + V.gegner.map(g => g.art) + (V.boss ? ", Boss " + V.boss.anteil().toFixed(2) : "") + ")");
         else if (R.zustand !== "ausklang") aus.push(name + " endet als " + R.zustand);
@@ -111,10 +111,11 @@ async function anspielen(seite, wo, BASIS, pruefe) {
     } R.werft.schiff = 0; return aus;
   });
   pruefe(voll.length === 0, wo + ": Asteroids, Schiffe mit allen Modulen: " + voll.join("; "));
-  // Ein einzelner ungültiger Bildpunkt (hier ein kleiner Brocken, der NaN ausgibt) darf sich nicht zu einer schwarzen Fläche ausbreiten
+  const faul = await seite.evaluate(() => window.AST.Grafik.faul); pruefe(faul === 0, wo + ": Asteroids, " + faul + "-mal sollte etwas mit ungültigen Zahlen gezeichnet werden");
+  // Ein einzelner ungültiger Bildpunkt (hier ein kleiner Brocken, der NaN ausgibt) darf sich nicht zu einer schwarzen Fläche ausbreiten. Die Zahl schwindelt sich am Schutz in grafik.js vorbei: beim Prüfen 0, beim Eintragen NaN
   const dunkel = await seite.evaluate(() => {
     const R = window.ASTEROIDS, V = R.V, G = window.AST.Grafik, l = document.createElement("canvas"), c = l.getContext("2d", { willReadFrequently: true }), bild = document.getElementById("bild"); l.width = 160; l.height = 100; R.neu(3, 0); V.unverwundbar = true; R.spulen(2, window.PILOT);
-    const lies = () => { R.zeichnen(0); c.drawImage(bild, 0, 0, 160, 100); return c.getImageData(0, 0, 160, 100).data; }, vor = lies().slice(), alt = G.brocken; let da = false; G.brocken = function (...a) { if (!da) { da = true; alt("fels0", V.kam.x + 60, V.kam.y + 80, 0, 13, [0, 0, 0, 1], 0, NaN, 0, 0.3, 1, 1, 1, 0); } return alt.apply(this, a); }; const nach = lies(); G.brocken = alt;
+    const lies = () => { R.zeichnen(0); c.drawImage(bild, 0, 0, 160, 100); return c.getImageData(0, 0, 160, 100).data; }, vor = lies().slice(), alt = G.brocken; let da = false; G.brocken = function (...a) { if (!da) { da = true; alt("fels0", V.kam.x + 60, V.kam.y + 80, 0, 13, [0, 0, 0, 1], 0, { n: 0, valueOf() { return this.n++ ? NaN : 0; } }, 0, 0.3, 1, 1, 1, 0); } return alt.apply(this, a); }; const nach = lies(); G.brocken = alt;
     let n = 0; for (let i = 0; i < vor.length; i += 4) if (nach[i] + nach[i + 1] + nach[i + 2] < 0.5 * (vor[i] + vor[i + 1] + vor[i + 2]) - 6) n++; return { n, da };
   });
   pruefe(dunkel.da && dunkel.n < 160, wo + ": Asteroids, ein ungültiger Bildpunkt schwärzt " + dunkel.n + " von 16000 Punkten");

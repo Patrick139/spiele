@@ -7,7 +7,7 @@
   // Schnappt mit den Scheren zu, wirft Mondstücke, rollt sich ein und walzt los; danach ist ihm schwindlig, und jeder Treffer zählt doppelt.
   // Unter der Hälfte zerbricht das Haus, dann rennt er.
   BAU.sammler = (x, y) => {
-    const b = basis("sammler", x, y); b.haus = teil({ r: 116, leben: 1, x, y, panzer: true, offen: false }); b.kopf = teil({ r: 42, leben: 330, x, y, punkte: 1500 }); b.scheren = [-1, 1].map(u => teil({ r: 34, leben: 74, x, y, seite: u, punkte: 260, aus: 0, ziel: null })); b.leib = teil({ r: 50, leben: 90, x, y, offen: false, durchlass: true, punkte: 500 });
+    const b = basis("sammler", x, y); b.haus = teil({ r: 116, leben: 1, x, y, panzer: true, offen: false }); b.kopf = teil({ r: 42, leben: 330, x, y, punkte: 1500 }); b.scheren = [-1, 1].map(u => teil({ r: 34, leben: 74, x, y, seite: u, punkte: 260, aus: 0, wa: 0, ziel: null })); b.leib = teil({ r: 50, leben: 90, x, y, offen: false, durchlass: true, punkte: 500 });
     b.teile.push(...b.scheren, b.kopf, b.leib, b.haus); b.akt = "ruhe"; b.aktT = 2.2; b.nr = 0; b.roll = 0; b.rollW = 0; b.drin = 0; b.schwindel = 0; b.umlauf = zuf(0, TAU); b.sinn = 1; b.lauf = 0;
     const ort = (vor, quer) => [b.x + Math.cos(b.a) * vor - Math.sin(b.a) * quer, b.y + Math.sin(b.a) * vor + Math.cos(b.a) * quer];
     const hausWeg = () => {                                  // der Mond zerspringt
