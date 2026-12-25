@@ -3,7 +3,7 @@
 // Eine geaenderte Datei ist damit beim uebernaechsten Oeffnen da, auch wenn VERSION einmal nicht erhoeht wurde.
 // VERSION trotzdem erhoehen, wenn Dateien dazukommen oder wegfallen: Dann werden alle Dateien der Liste neu vorab geladen
 // und die alte Ablage geloescht.
-var VERSION = "sammlung-v51";
+var VERSION = "sammlung-v52";
 var DATEIEN = ["icon-192.png", "icon-512.png", "icon.svg", "index.html", "manifest.json", "style.css", "zurueck.js",
   "./",
   "js/input.js", "js/qrcode.js", "js/render.js", "js/render_wurf.js", "js/sound.js", "js/spiel.js", "js/tetris.js", "js/verbindung.js",
@@ -34,7 +34,7 @@ self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== VERSION && k !== TON; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
 });
 // Tondateien der Koreanisch-App und der koreanischen Bücher: nicht vorab laden (mehrere hundert), sondern beim ersten Abspielen im eigenen Ablagefach TON behalten.
-// Ebenso die Instrumente von „Der Zehnte“ (sechs Dateien). Was in TON liegt, wird nie neu geholt; eine geänderte Aufnahme braucht dort einen neuen Dateinamen.
+// Ebenso die Instrumente von „Der Zehnte“ (sieben Dateien). Was in TON liegt, wird nie neu geholt; eine geänderte Aufnahme braucht dort einen neuen Dateinamen.
 // Der Audio-Spieler fragt mit "Range" nach Teilstücken; solche Antworten lassen sich nicht ablegen. Deshalb wird immer die ganze Datei
 // geholt und abgelegt, und für eine Range-Anfrage daraus das verlangte Stück als 206-Antwort gebaut.
 var TON = "ko-ton-v1";
