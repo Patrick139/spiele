@@ -3,7 +3,7 @@
 // ihr drittes Argument ist das Ziel: das Schiff oder ein Nachbild, das sie ablenkt (Schaden am Schiff deshalb immer über V.s).
 "use strict";
 (function (A) {
-  const { TAU, klemme, zuf, winkelDiff, annaeh } = A, V = A.Welt, E = A.Effekte, ton = V.ton;
+  const { TAU, FERN, klemme, zuf, winkelDiff, annaeh } = A, V = A.Welt, E = A.Effekte, ton = V.ton;
   const ARTEN = {                                            // r = Trefferkreis, g = Zeichengröße
     untertasse: { r: 25, g: 30, leben: 9, punkte: 50, kristalle: 5, name: "eine Untertasse" }, drohne: { r: 13, g: 17, leben: 1.5, punkte: 12, kristalle: 1, name: "eine Drohne" }, jaeger: { r: 20, g: 27, leben: 9, punkte: 60, kristalle: 6, name: "ein Jäger" },
     mine: { r: 17, g: 19, leben: 2.4, punkte: 15, kristalle: 1, name: "eine Mine" }, lanze: { r: 22, g: 27, leben: 9, punkte: 75, kristalle: 7, name: "eine Lanze" }, traeger: { r: 58, g: 66, leben: 58, punkte: 200, kristalle: 24, name: "ein Träger" }, echo: { r: 18, g: 27, leben: 120, punkte: 600, kristalle: 40, name: "dein Echo" },
@@ -70,7 +70,7 @@
       const d = Math.hypot(s.x - g.x, s.y - g.y), a = Math.atan2(s.y - g.y, s.x - g.x), f = Math.min(V.sicht.b, V.sicht.h) * 0.5; const soll = klemme(f, 230, 400); g.phase += dt * 0.2 * g.seite;
       if (!g.peil) { steuern(g, s.x + Math.cos(g.phase) * soll, s.y + Math.sin(g.phase) * soll, 190 * V.sektorTempo, 300, dt); ausweichen(g, dt, 700); g.a += winkelDiff(g.a, a) * annaeh(4, dt); if (sichtbar(g) && (g.feuerT -= dt) <= 0 && d < 720) { g.peil = 1.25; ton("peilen"); } }
       else { g.vx *= 1 - 3 * dt; g.vy *= 1 - 3 * dt; g.peil -= dt; if (g.peil > 0.32) g.a += winkelDiff(g.a, a) * annaeh(3.4, dt);
-        if (g.peil <= 0) { g.peil = 0; g.feuerT = zuf(2.6, 3.8) * druck(); ton("strahl"); E.stoss(0.18); const x2 = g.x + Math.cos(g.a) * 1300, y2 = g.y + Math.sin(g.a) * 1300; V.strahlen.push({ x1: g.x + Math.cos(g.a) * 30, y1: g.y + Math.sin(g.a) * 30, x2, y2, t: 0, T: 0.3, b: 7 }); s = V.s; const l = (s.x - g.x) * Math.cos(g.a) + (s.y - g.y) * Math.sin(g.a), q = Math.abs(-(s.x - g.x) * Math.sin(g.a) + (s.y - g.y) * Math.cos(g.a)); if (l > 0 && q < 15 + s.r * 0.5) V.schiffTreffer(1, g.x, g.y, "eine Lanze"); } }
+        if (g.peil <= 0) { g.peil = 0; g.feuerT = zuf(2.6, 3.8) * druck(); ton("strahl"); E.stoss(0.18); const x2 = g.x + Math.cos(g.a) * FERN, y2 = g.y + Math.sin(g.a) * FERN; V.strahlen.push({ x1: g.x + Math.cos(g.a) * 30, y1: g.y + Math.sin(g.a) * 30, x2, y2, t: 0, T: 0.3, b: 7 }); s = V.s; const l = (s.x - g.x) * Math.cos(g.a) + (s.y - g.y) * Math.sin(g.a), q = Math.abs(-(s.x - g.x) * Math.sin(g.a) + (s.y - g.y) * Math.cos(g.a)); if (l > 0 && q < 15 + s.r * 0.5) V.schiffTreffer(1, g.x, g.y, "eine Lanze"); } }
       g.schub = 0.5;
     },
     traeger(g, dt, s) {                                      // schwerer Brummer, stößt Drohnen aus

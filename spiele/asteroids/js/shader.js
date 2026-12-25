@@ -214,7 +214,7 @@ void main() {
 
   // ---------- Striche: Schüsse, Strahlen, Blitze, Schweife, Zeichen ----------
   const strichVS = KOPF + `
-layout(location=0) in vec4 iVon; layout(location=1) in vec4 iBis; layout(location=2) in vec4 iTon;     // Anfang + halbe Breite | Ende + Schein | rgb, a = Breite am Anfang (Anteil; negativ: ohne runde Enden; ab 2: Lichtkegel, Anteil + 2)
+layout(location=0) in vec4 iVon; layout(location=1) in vec4 iBis; layout(location=2) in vec4 iTon;     // Anfang + halbe Breite | Ende + Schein | rgb, a = Breite am Anfang (Anteil; negativ: ohne runde Enden; ab 2: Lichtkegel, Anteil + 2; bis -2: Strahl mit weichem Ende, -Anteil - 2)
 uniform mat4 uVP; uniform vec3 uKam;
 out vec2 vP; flat out float vLang, vSchein, vSpitz, vKegel; flat out vec3 vTon;
 void main() {
@@ -222,7 +222,7 @@ void main() {
   vec3 d = iBis.xyz - iVon.xyz; float l = max(length(d), 0.0001); d /= l; vec3 m = (iVon.xyz + iBis.xyz) * 0.5;
   vec3 q = cross(d, uKam - m); q /= max(length(q), 0.0001); float weit = iVon.w * (1.0 + iBis.w * 5.0), kappe = iTon.a < 0.0 || iTon.a >= 2.0 ? 0.0 : weit;
   vec3 p = mix(iVon.xyz - d * kappe, iBis.xyz + d * kappe, e.x) + q * e.y * weit;
-  vP = vec2(mix(-kappe, l + kappe, e.x), e.y * weit) / iVon.w; vLang = l / iVon.w; vSchein = iBis.w; vTon = iTon.rgb; vKegel = step(2.0, iTon.a); vSpitz = abs(iTon.a) - 2.0 * vKegel;
+  vP = vec2(mix(-kappe, l + kappe, e.x), e.y * weit) / iVon.w; vLang = l / iVon.w; vSchein = iBis.w; vTon = iTon.rgb; vKegel = step(2.0, iTon.a) - step(iTon.a, -2.0); vSpitz = abs(iTon.a) - 2.0 * abs(vKegel);
   gl_Position = uVP * vec4(p, 1.0);
 }`;
   const strichFS = KOPF + `
@@ -231,6 +231,7 @@ void main() {
   if (vKegel > 0.5) { float u = vP.x / max(vLang, 0.001), q = vP.y / max(mix(vSpitz, 1.0, u), 0.004); aus = vec4(vTon * exp(-q * q * 2.6) * (1.0 - smoothstep(0.25, 1.0, u)) * smoothstep(0.0, 0.02, u), 0.0); return; }   // Lichtkegel: weich zur Seite, läuft nach vorn aus
   float t = clamp(vP.x, 0.0, vLang), d = length(vec2(vP.x - t, vP.y)), b = mix(vSpitz, 1.0, t / max(vLang, 0.001)); d /= max(b, 0.02);
   float w = fwidth(d), kern = 1.0 - smoothstep(1.0 - max(w, 0.35), 1.0 + w * 0.5, d), schein = vSchein > 0.0 ? 0.34 * exp(-d * 0.75 / vSchein) * smoothstep(1.0 + vSchein * 5.0, 1.0, d) : 0.0;
+  if (vKegel < -0.5) { float r = vLang - vP.x; kern *= smoothstep(0.0, 0.8, r); schein *= smoothstep(0.0, 3.5, r); }      // Strahl: am Ende weich statt abgeschnitten
   if (vTon.r < 0.0) { float u = vP.x / max(vLang, 0.001); aus = vec4(vec3(0.0), -vTon.r * (1.0 - smoothstep(1.0 - vSchein, 1.0, d)) * (1.0 - u * u) * smoothstep(0.0, 0.02, u)); return; }   // negatives Rot: Schatten statt Licht
   aus = vec4(vTon * (kern + schein) * (0.25 + 0.75 * b), 0.0);
 }`;

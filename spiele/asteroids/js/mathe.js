@@ -105,5 +105,6 @@ window.AST = {};
     }
   };
 
-  Object.assign(A, { TAU, klemme, misch, sanft, winkelDiff, annaeh, folge, zuf, ganz, wahl, rausch3, M, Q });
+  const FERN = 2600;                                         // so lang wird ein Strahl gezeichnet: immer bis hinter den Bildrand
+  Object.assign(A, { TAU, FERN, klemme, misch, sanft, winkelDiff, annaeh, folge, zuf, ganz, wahl, rausch3, M, Q });
 })(window.AST);

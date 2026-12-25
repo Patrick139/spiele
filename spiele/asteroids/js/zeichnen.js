@@ -2,7 +2,7 @@
 // Dazu die Kamera und der Bau aller Netze beim Start.
 "use strict";
 (function (A) {
-  const { TAU, klemme, misch, zuf, annaeh, folge, Q } = A, G = A.Grafik, V = A.Welt, E = A.Effekte, F = A.Formen, U = A.Ausbau, q = [0, 0, 0, 1], q2 = [0, 0, 0, 1];
+  const { TAU, FERN, klemme, misch, zuf, annaeh, folge, Q } = A, G = A.Grafik, V = A.Welt, E = A.Effekte, F = A.Formen, U = A.Ausbau, q = [0, 0, 0, 1], q2 = [0, 0, 0, 1];
   const SG = 24;                                             // Zeichengröße des Schiffs
   const Z = A.Zeichnen = { SG, hoehe: 800, zoom: 1 };
   Z.duese = b => [[-24, 7.4], [-26, 4.8], [-28, 18], [-21.5, 7.2], [-27.5, 4.1], [-24.5, 8.6]][b];
@@ -100,7 +100,7 @@
       else if (f.art === "pfeil") { const v = Math.hypot(f.vx, f.vy) || 1; G.strich(f.x - f.vx / v * 17, f.y - f.vy / v * 17, 0, f.x, f.y, 0, 3, 1.3, c[0], c[1], c[2], 0.2); }
       else { const g = f.r * p; G.bild(f.x, f.y, 4, g * 2.7, c[0] * 0.32, c[1] * 0.32, c[2] * 0.32, 0, 0); G.bild(f.x, f.y, 5, g, c[0] * 0.75, c[1] * 0.75, c[2] * 0.75, 0.85, 5); G.bild(f.x, f.y, 6, g * 0.5, 4.5, 4.2, 4, 0, 5); }
     }
-    for (const w of V.warnungen) { const f = w.t / w.T, k = 0.4 + 0.6 * Math.abs(Math.sin(w.t * 11)), l = 2600; G.strich(w.x, w.y, 0, w.x + Math.cos(w.a) * l, w.y + Math.sin(w.a) * l, 0, 1 + 1.4 * f, 1.6, 2.6 * k, 0.7 * k, 0.25 * k, -1); for (let i = 0; i < 5; i++) { const p = ((i / 5 + w.t * 0.9) % 1) * 1500; for (const o of [2.5, -2.5]) G.strich(w.x + Math.cos(w.a) * p, w.y + Math.sin(w.a) * p, 0, w.x + Math.cos(w.a) * p + Math.cos(w.a + o) * 15, w.y + Math.sin(w.a) * p + Math.sin(w.a + o) * 15, 0, 1.6, 1, 3.4 * k, 1 * k, 0.3 * k, 1); } }
+    for (const w of V.warnungen) { const f = w.t / w.T, k = 0.4 + 0.6 * Math.abs(Math.sin(w.t * 11)), l = FERN; G.strich(w.x, w.y, 0, w.x + Math.cos(w.a) * l, w.y + Math.sin(w.a) * l, 0, 1 + 1.4 * f, 1.6, 2.6 * k, 0.7 * k, 0.25 * k, -1); for (let i = 0; i < 5; i++) { const p = ((i / 5 + w.t * 0.9) % 1) * 1500; for (const o of [2.5, -2.5]) G.strich(w.x + Math.cos(w.a) * p, w.y + Math.sin(w.a) * p, 0, w.x + Math.cos(w.a) * p + Math.cos(w.a + o) * 15, w.y + Math.sin(w.a) * p + Math.sin(w.a + o) * 15, 0, 1.6, 1, 3.4 * k, 1 * k, 0.3 * k, 1); } }
     for (const l of V.strahlen) { const a = 1 - l.t / l.T; G.strich(l.x1, l.y1, 0, l.x2, l.y2, 0, l.b * a, 2, 6 * a, 0.8 * a, 2 * a, -1); G.strich(l.x1, l.y1, 0, l.x2, l.y2, 0, l.b * 0.35 * a, 0.4, 7 * a, 5 * a, 6 * a, -1); }
   }
   function brocken() {
@@ -142,7 +142,7 @@
       if (g.art === "zaun") { G.licht(g.x, g.y, 24, 90, 1.6, 0.2, 0.6); const p = g.partner; if (g.fuehrt && p && !p.tot) { const an = g.zaunAn, vor = !an && g.zaunT < 0.9, c = Math.cos(g.a), si = Math.sin(g.a), x1 = g.x + c * 26, y1 = g.y + si * 26, x2 = p.x - c * 26, y2 = p.y - si * 26; if (an) { const f = 0.85 + 0.15 * Math.sin(G.zeit * 53); G.strich(x1, y1, 0, x2, y2, 0, 3.6 * f, 2, 5, 0.5, 1.7, -1); G.strich(x1, y1, 0, x2, y2, 0, 1.3, 0.4, 8, 5, 6.5, -1); G.licht((x1 + x2) / 2, (y1 + y2) / 2, 30, 260, 2.6, 0.3, 1); if (Math.random() < 0.25) E.bogen(x1, y1, x2, y2, 3, 0.5, 1.4, 0.1, 0.9); } else if (vor && Math.floor(g.zaunT * 16) % 2) G.strich(x1, y1, 0, x2, y2, 0, 0.9, 1.2, 1.8, 0.2, 0.7, -1); } }
       if (g.art === "untertasse") G.licht(g.x, g.y, 30, 130, 0.2, 1.1, 0.4); if (g.art === "jaeger" || g.art === "drohne") G.licht(g.x, g.y, 20, 80, 1, 0.24, 0.24);
       if (g.art === "mine") { const p = g.scharf ? (Math.floor(g.scharf * 12) % 2 ? 1 : 0.2) : 0.25 + 0.25 * Math.sin(G.zeit * 4 + g.phase); G.bild(g.x, g.y, 14, 34, 1.6 * p, 0.2 * p, 0.05 * p, 0, 0); if (g.scharf) G.bild(g.x, g.y, 0, 122 * (1.05 - g.scharf * 0.3), 1.2, 0.14, 0.04, 0, 3); }
-      if (g.peil) { const c = Math.cos(g.a), si = Math.sin(g.a), k = 1 - g.peil / 1.25, fest = g.peil <= 0.32; G.strich(g.x + c * 32, g.y + si * 32, 0, g.x + c * 1300, g.y + si * 1300, 0, fest ? 2 : 0.8, 1.2, fest ? 4 : 1.4 * (0.3 + k), 0.2, fest ? 1.2 : 0.4, -1); G.bild(g.x + c * 34, g.y + si * 34, 6, 10 + 22 * k, 3 * k, 0.4 * k, 1.2 * k, 0, 0); }
+      if (g.peil) { const c = Math.cos(g.a), si = Math.sin(g.a), k = 1 - g.peil / 1.25, fest = g.peil <= 0.32; G.strich(g.x + c * 32, g.y + si * 32, 0, g.x + c * FERN, g.y + si * FERN, 0, fest ? 2 : 0.8, 1.2, fest ? 4 : 1.4 * (0.3 + k), 0.2, fest ? 1.2 : 0.4, -1); G.bild(g.x + c * 34, g.y + si * 34, 6, 10 + 22 * k, 3 * k, 0.4 * k, 1.2 * k, 0, 0); }
       if (g.max > 6 && g.leben < g.max && g.art !== "echo") balken(g.x, g.y + g.r + 14, g.r * 1.5, g.leben / g.max, 4, 0.8, 0.5);
     } void s;
   }
