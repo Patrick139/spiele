@@ -136,7 +136,7 @@
         ko: ["맘피는 도망가지 않아요.", "“달걀 냄새다! 좋아!”", "솔솔이가 웃어요. *뽕!", "이제 다른 친구들이 도망가요."], ton: "eiduft|pups|ausreissen",
         bild: function () {
           var wolke = [[300, 270, 16], [324, 256, 22], [352, 262, 20], [380, 250, 16], [398, 262, 14], [336, 280, 14], [366, 284, 13]];
-          return F.unacht(63) + F.flickenland("M-10 232 Q90 204 210 218 T410 200 V330 H-10 Z", 37, { y: 196, rand: "M-10 232 Q90 204 210 218 T410 200" }) + l("M258 178 h22 M250 192 h28 M262 206 h16", "#fff", 3.4, 'opacity=".6"') +
+          return F.unacht(63) + F.flickenland("M-10 232 Q90 204 210 218 T410 200 V330 H-10 Z", 37, { y: 196, rand: "M-10 232 Q90 204 210 218 T410 200" }) + weg(l("M258 178 h22 M250 192 h28 M262 206 h16", "#fff", 3.4, 'opacity=".6"'), [1, 2], "d3") +
             weg(ziel(g(X("dampfi", { x: 306, y: 214, s: 0.33, augen: "kneif", mund: "zaehne", beine: "lauf", armL: [0, 80], armR: [200, 80], schatten: false }) + F.kluppe(291, 160, 0.56, -32) + WI({ x: 350, y: 208, s: 0.31, augen: "kneif", mund: "zaehne" }) + F.kluppe(351, 144, 0.56, 8) + glas(385, 206, 0.3, { augen: "kneif", mund: "zaehne" }), "", ""), -10, 96, "||a-ausreissen"), [1, 2], "d3") +
             nur(X("dampfi", { x: 316, y: 314, s: 0.5, augen: "auf", mund: "lach", blick: [-6, 0], schatten: false, mienen: [an(2, { augen: "kneif", brauen: "sorge", mund: "zaehne" })] }) + WI({ x: 368, y: 316, s: 0.44, augen: "auf", mund: "lach", blick: [-6, 0], mienen: [an(2, { augen: "wirr", mund: "zaehne" })] }), [1, 2], "d3") +
             weg(F.pups(wolke, 236, 270, "|a-pufft%|"), 1, "d3") +
