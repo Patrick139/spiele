@@ -2,7 +2,7 @@
 // Aufbau eines Buchs (drache.js, schule.js …), eingetragen mit BUECHER.push({ … }):
 //   id          Kennung, nie ändern (daran hängen Lesezeichen und Sterne)
 //   titel       zwei Zeilen fürs Titelbild; farbe, farbe2: Einband
-//   bild()      Titelbild; jedes Bild ist SVG-Text, 400 x 320 (Zeichenkasten: figuren.js, tiere.js, dinge.js, weltraum.js, park.js, kosmos.js, eis.js)
+//   bild()      Titelbild; jedes Bild ist SVG-Text, 400 x 320 (Zeichenkasten: figuren.js, tiere.js, dinge.js, weltraum.js, park.js, kosmos.js, eis.js, mondland.js)
 //   woerter     sechs Wörter [Deutsch, Englisch, Koreanisch, kleines Bild (120 x 120)], sie stehen vorne im Buch
 //   seiten      zwölf Seiten { de: [Zeilen], en: [Zeilen], ko: [Zeilen], bild(), ton, musik }; ton: drei Geräusche (klang.js), mit | getrennt ("landung|knack|klapper").
 //               Das Bild macht bei jedem Antippen etwas anderes, in der Reihenfolge des Textes, dann wieder von vorn.
@@ -10,7 +10,7 @@
 //   ort         wo die Geschichte spielt: "erde", "mond", "mars" …; so findet man das Buch auf der Sternenkarte (karte.js). Auch einzelne Seiten können einen ort haben; er zählt, solange es dort kein eigenes Buch gibt
 //   raetsel     drei Fragen { seite: zum Nachschauen (1 bis 12), de, en, ko: [Frage, richtige Antwort, falsch, falsch] }; malen: Aufgabe für die Rückseite im Druck
 // Jeder Text steht in allen Sprachen (SPRACHEN). Bindestriche im deutschen und englischen Text sind Silbengrenzen; im Koreanischen ist jedes Schriftzeichen eine Silbe,
-// dort kennzeichnet * ein Lautwort (im Deutschen und Englischen sind das die Wörter in Großbuchstaben).
+// dort kennzeichnet * ein Lautwort (im Deutschen und Englischen sind das die Wörter in Großbuchstaben). Ein echter Bindestrich steht als = im Text („Plumps=O=Mat“).
 // Regeln für den Text stehen in README.md („Neue Bücher“); tests/pruefe.mjs prüft sie. Neue koreanische Texte brauchen Aufnahmen (werkzeug/ton_buecher.py).
 // Seitenzahlen wie im gedruckten Buch: 1 Titel, 2 Wörter, 3 bis 14 Geschichte, 15 Rätsel, 16 Rückseite (nur im Druck).
 
@@ -31,11 +31,11 @@ var BUCH = {
   // sag: was gesprochen wird (leer = nur das Geräusch); fehlt es, wird das Wort selbst gesagt. nurLaut: nur, wenn das Wort als Lautwort dasteht („im Tor“ ist kein Ausruf).
   LAUTE: {
     de: { bum: { ton: "bumm", sag: "Bumm" }, plumps: { ton: "plumps" }, knack: { ton: "knack" }, hicks: { ton: "hicks" }, boing: { ton: "boing" }, platsch: { ton: "platsch" }, haps: { ton: "haps" },
-      mampf: { ton: "mampf" }, "rülps": { ton: "ruelps" }, piep: { ton: "knopf" }, pling: { ton: "toast" }, klick: { ton: "klick" }, schleck: { ton: "schleck" }, tor: { ton: "tor", nurLaut: true }, hui: { ton: "huii", sag: "Hui" }, ih: { ton: "schreck", sag: "Ih" }, chr: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "" }, mh: { ton: "mmm", sag: "" }, pft: { ton: "pfff", sag: "" }, ritsch: { ton: "saege" }, wusch: { ton: "rakete" }, hop: { ton: "hopp" }, br: { ton: "bohr", sag: "" }, klir: { ton: "klirr", sag: "Klirr" } },
+      mampf: { ton: "mampf" }, "rülps": { ton: "ruelps" }, piep: { ton: "knopf" }, pling: { ton: "toast" }, klick: { ton: "klick" }, schleck: { ton: "schleck" }, tor: { ton: "tor", nurLaut: true }, hui: { ton: "huii", sag: "Hui" }, ih: { ton: "schreck", sag: "Ih" }, chr: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "" }, mh: { ton: "mmm", sag: "" }, pft: { ton: "pfff", sag: "" }, ritsch: { ton: "saege" }, wusch: { ton: "rakete" }, hop: { ton: "hopp" }, br: { ton: "bohr", sag: "" }, klir: { ton: "klirr", sag: "Klirr" }, "schlürf": { ton: "schluerf" }, klong: { ton: "klong" } },
     en: { bom: { ton: "bumm" }, bump: { ton: "plumps" }, crack: { ton: "knack" }, hic: { ton: "hicks" }, boing: { ton: "boing" }, splash: { ton: "platsch" }, gulp: { ton: "haps" }, munch: { ton: "mampf" }, burp: { ton: "ruelps" }, bep: { ton: "knopf", sag: "Beep" }, ping: { ton: "toast" }, click: { ton: "klick" }, slurp: { ton: "schleck" }, goal: { ton: "tor", nurLaut: true },
-      whe: { ton: "huii", sag: "Whee" }, ek: { ton: "schreck", sag: "Eek" }, z: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "", nurLaut: true }, pft: { ton: "pfff", sag: "" }, scratch: { ton: "saege" }, whosh: { ton: "rakete", sag: "Whoosh" }, hop: { ton: "hopp", nurLaut: true }, br: { ton: "bohr", sag: "" }, clink: { ton: "klirr" } },
+      whe: { ton: "huii", sag: "Whee" }, ek: { ton: "schreck", sag: "Eek" }, z: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "", nurLaut: true }, pft: { ton: "pfff", sag: "" }, scratch: { ton: "saege" }, whosh: { ton: "rakete", sag: "Whoosh" }, hop: { ton: "hopp", nurLaut: true }, br: { ton: "bohr", sag: "" }, clink: { ton: "klirr" }, clonk: { ton: "klong" }, chomp: { ton: "haps" }, plop: { ton: "plumps" } },
     ko: { "쿵": { ton: "bumm" }, "뻥": { ton: "bumm" }, "꽈당": { ton: "plumps" }, "빠직": { ton: "knack" }, "똑": { ton: "klopf" }, "딸꾹": { ton: "hicks" }, "깡충": { ton: "boing" }, "풍덩": { ton: "platsch" }, "꿀꺽": { ton: "haps" }, "냠냠": { ton: "mampf" }, "꺼억": { ton: "ruelps" }, "삐": { ton: "knopf" }, "띵": { ton: "toast" }, "찰칵": { ton: "klick" }, "할짝": { ton: "schleck" }, "골": { ton: "tor" },
-      "슝": { ton: "huii" }, "슈웅": { ton: "huii" }, "앗": { ton: "schreck" }, "드르렁": { ton: "schnarch" }, "쿨쿨": { ton: "schnarch" }, "음": { ton: "mmm" }, "푸슈슈": { ton: "pfff" }, "쾅": { ton: "bumm" }, "쓱싹": { ton: "saege" }, "철퍽": { ton: "platsch" }, "슈우웅": { ton: "rakete" }, "폴짝": { ton: "hopp" }, "드르륵": { ton: "bohr" }, "달그락": { ton: "klirr" } }
+      "슝": { ton: "huii" }, "슈웅": { ton: "huii" }, "앗": { ton: "schreck" }, "드르렁": { ton: "schnarch" }, "쿨쿨": { ton: "schnarch" }, "음": { ton: "mmm" }, "푸슈슈": { ton: "pfff" }, "쾅": { ton: "bumm" }, "쓱싹": { ton: "saege" }, "철퍽": { ton: "platsch" }, "슈우웅": { ton: "rakete" }, "폴짝": { ton: "hopp" }, "드르륵": { ton: "bohr" }, "달그락": { ton: "klirr" }, "후루룩": { ton: "schluerf" }, "땡": { ton: "klong" }, "털썩": { ton: "plumps" }, "덥석": { ton: "haps" } }
   },
   LESUNG: { "ㅁ을": "미음을", "1학년이에요": "일 학년이에요" },                      // so spricht man es; geschrieben steht es anders
 
@@ -52,11 +52,11 @@ var BUCH = {
   zerlege: function (zeile, spr) {
     var self = this; spr = spr || this.spr;
     return String(zeile).split(" ").map(function (t) {
-      var m = /^([„‚“‘(]*)(\*?)(.*?)([.,:;!?…“‘”’)]*)$/.exec(t), rein = m[3].replace(/-/g, ""), kurz = rein.toLowerCase().replace(/(.)\1+/g, spr === "ko" ? "$&" : "$1"), laut = spr === "ko" ? !!m[2] : /^[A-ZÄÖÜ]{3,}$/.test(rein);
+      var m = /^([„‚“‘(]*)(\*?)(.*?)([.,:;!?…“‘”’)]*)$/.exec(t), rein = self.ohneStriche(m[3]), kurz = rein.toLowerCase().replace(/(.)\1+/g, spr === "ko" ? "$&" : "$1"), laut = spr === "ko" ? !!m[2] : /^[A-ZÄÖÜ]{3,}$/.test(rein);
       var l = spr === "ko" && !laut ? null : self.LAUTE[spr][kurz];
       if (l && l.nurLaut && !laut && !/^(.)\1{2,}$/i.test(rein)) l = null;         // „Mmmmm“ gilt als Lautwort, „ein M“ nicht
       var sag = l && l.sag !== undefined ? l.sag : spr === "ko" ? self.LESUNG[rein] || rein : laut ? rein.charAt(0) + rein.slice(1).toLowerCase() : rein;
-      return { vor: m[1], silben: !m[3] ? [] : spr === "ko" ? m[3].split("") : m[3].split("-"), nach: m[4], rein: rein, sag: sag, ton: l ? l.ton : "", laut: laut };
+      return { vor: m[1], silben: !m[3] ? [] : spr === "ko" ? m[3].split("") : m[3].replace(/=/g, "=-").split("-").map(function (s) { return s.replace("=", "-"); }), nach: m[4], rein: rein, sag: sag, ton: l ? l.ton : "", laut: laut };
     });
   },
   wortHtml: function (w) {
@@ -64,7 +64,7 @@ var BUCH = {
     return '<span class="w' + (w.laut ? " laut" : "") + '" role="button" data-w="' + w.rein + '" data-sag="' + w.sag + '" data-ton="' + w.ton + '" data-vor="' + w.vor + '" data-nach="' + w.nach + '">' + w.vor + w.silben.map(function (s) { return "<i>" + s + "</i>"; }).join("") + w.nach + "</span>";
   },
   zeileHtml: function (zeile, spr) { var self = this; return this.zerlege(zeile, spr).map(function (w) { return self.wortHtml(w); }).join(" "); },
-  ohneStriche: function (t) { return String(t).replace(/[-*]/g, ""); },
+  ohneStriche: function (t) { return String(t).replace(/[-*]/g, "").replace(/=/g, "-"); },
   titel: function (b, spr) { return this.ohneStriche(b.titel[spr || this.spr].join(" ")); },
   anzahl: function (b, spr) { var self = this; return b.seiten.reduce(function (n, s) { return n + s[spr].reduce(function (m, z) { return m + self.zerlege(z, spr).filter(function (w) { return w.rein; }).length; }, 0); }, 0); },
   // Wörter zu Sätzen (fürs Vorlesen und für die Aufnahmen): Punkt, Doppelpunkt, Ruf- und Fragezeichen beenden einen Satz, eine wörtliche Rede beginnt einen neuen;

@@ -79,7 +79,7 @@ var KARTE = (function () {
 
   // ---------- Was gibt es wo? ----------
   function ziele(art) {
-    const buecher = BUECHER.filter(b => b.ort === art).sort((a, b) => (b.id === "rakete") - (a.id === "rakete")).map(b => ({ b: b, nr: 1 }));      // auf der Erde beginnt die Reise mit der Rakete
+    const zuerst = art === "erde" ? "rakete" : art, buecher = BUECHER.filter(b => b.ort === art).sort((a, b) => (b.id === zuerst) - (a.id === zuerst)).map(b => ({ b: b, nr: 1 }));      // zuerst das Buch, das wie der Ort heißt; auf der Erde beginnt die Reise mit der Rakete
     if (buecher.length) return buecher;
     const aus = []; BUECHER.forEach(b => b.seiten.forEach((s, i) => { if (s.ort === art && !aus.length) aus.push({ b: b, nr: i + BUCH.ERSTE, seite: s }); })); return aus;
   }
@@ -374,7 +374,7 @@ var KARTE = (function () {
   // Eingang im Regal: ein Streifen Weltall mit Sonne, Planeten und der Rakete
   function eingang() {
     const k = el("rgKarte"), b = el("rgKarteBild"); k.lang = BUCH.spr; k.querySelector("b").textContent = BUCH.ohneStriche(TEXT.frage[si()]); if (b.firstChild) return;
-    let h = '<linearGradient id="kaVerlauf" x1="0" x2="1"><stop offset="0" stop-color="#10163c"/><stop offset="1" stop-color="#3a2f78"/></linearGradient><rect x="-700" width="2100" height="160" fill="url(#kaVerlauf)"/>', z = 77; const w = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
+    let h = '<linearGradient id="kaVerlauf" x1="0" x2="1"><stop offset="0" stop-color="#10163c"/><stop offset="1" stop-color="#3a2f78"/></linearGradient><rect x="-1400" width="2100" height="160" fill="url(#kaVerlauf)"/>', z = 77; const w = () => { z = (z * 16807) % 2147483647; return z / 2147483647; };
     for (let i = 0; i < 150; i++) h += F.k(w() * 2000 - 1300, w() * 160, 0.7 + w() * 1.3, i % 4 ? "#fff6c9" : "#bfe3ff", i % 3 ? 'opacity=".6"' : "");
     [78, 112, 178, 262].forEach(r => { h += F.e(640, 80, r, r * 0.46, "none", F.rand("#8ff0ff", 1.6) + ' opacity=".5"'); });
     h += F.weltsonne(640, 80, 44, 18) + F.planet("merkur", 566, 92, 7) + F.planet("venus", 548, 53, 11) + F.planet("erde", 482, 40, 16) + F.mond(507, 22, 5.5) + F.planet("mars", 494, 124, 12) + F.planet("saturn", 382, 40, 15) + F.reiserakete({ x: 398, y: 132, s: 0.33, dreh: 58 }, { augen: "froh", mund: "auf" }, F.handstand({ augen: "froh", mund: "lach" }));

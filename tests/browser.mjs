@@ -377,9 +377,11 @@ const ANSPIELEN = {
       if (arten.length !== 9 || new Set(arten).size !== 9 || falsch.length) aus.push("Planeten antippen: " + arten.length + " auf der Karte, falsch: " + falsch.join("; "));
       B.zu(7); if (M.name || B.blatt.querySelector(".bild-musik")) aus.push("Musik läuft auf Seite 7 weiter"); B.zu(14); if (M.name !== "karte") aus.push("auf Seite 14 spielt keine Musik"); B.halt(); B.regal(); if (M.name || M.lauf) aus.push("Musik läuft im Regal weiter"); return aus; });
     planeten.forEach(t => pruefe(false, wo + ": Bücher, Planeten: " + t));
-    // Mars: auf Seite 4 dieselbe Musik wie bei der Sternenkarte, in den Eishöhlen (9 und 12) eine andere, sonst Stille
-    const mars = await seite.evaluate(() => { const B = window.BUCH, M = window.MUSIK, da = []; B.sperre = 0; B.oeffne("mars", 3); for (let nr = 3; nr <= 14; nr++) { B.zu(nr); da.push((M.name || "-") + (M.name && !(M.lauf && M.lauf.achtel > 0) ? " (spielt nicht)" : "")); } B.halt(); B.regal(); return da.join(" ") + (M.name || M.lauf ? ", im Regal läuft sie weiter" : ""); });
-    pruefe(mars === "- karte - - - - eis - - eis - -", wo + ": Bücher, Mars: Musik auf den Seiten 3 bis 14: " + mars);
+    // Mars: auf Seite 4 dieselbe Musik wie bei der Sternenkarte, in den Eishöhlen (9 und 12) eine andere, sonst Stille. Mond: auf Seite 3 die der Sternenkarte, auf Seite 8 (weit draußen) eine eigene
+    for (const [id, soll] of [["mars", "- karte - - - - eis - - eis - -"], ["mond", "karte - - - - schweben - - - - - -"]]) {
+      const ist = await seite.evaluate(id => { const B = window.BUCH, M = window.MUSIK, da = []; B.sperre = 0; B.oeffne(id, 3); for (let nr = 3; nr <= 14; nr++) { B.zu(nr); da.push((M.name || "-") + (M.name && !(M.lauf && M.lauf.achtel > 0) ? " (spielt nicht)" : "")); } B.halt(); B.regal(); return da.join(" ") + (M.name || M.lauf ? ", im Regal läuft sie weiter" : ""); }, id);
+      pruefe(ist === soll, wo + ": Bücher, " + id + ": Musik auf den Seiten 3 bis 14: " + ist);
+    }
     // Tablet hochkant und fast quadratische Fenster: Fünf Zeilen passen zwischen Bild und Seitenzahl (einmal messen, beim breiten Bildschirm)
     const gross = seite.viewportSize();
     for (const [width, height] of gross.width > 600 ? [[768, 1024], [820, 1180], [760, 820]] : []) {

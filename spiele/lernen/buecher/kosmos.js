@@ -188,12 +188,12 @@
   F.SCHWERE = { sonne: 27.9, merkur: 0.378, venus: 0.907, erde: 1, mond: 0.166, mars: 0.377, jupiter: 2.36, saturn: 0.916, uranus: 0.889, neptun: 1.12 };
   // Wo man leicht ist, wird man lang und schmal, wo man schwer ist, platt und breit: [Breite, Höhe]. Bei Menschen sind es im All bis zu drei Hundertstel, bei Mampfi übertreiben wir
   F.verformt = function (g) { var h = g < 1 ? 1 + 0.62 * (1 - g) : Math.max(0.2, 1 / (1 + (g - 1) * 0.66)); return [Math.pow(h, h > 1 ? -0.5 : -0.56), h]; };
-  // Der Plumps-O-Mat: Küchenwaage mit einem Pömpel als Hebel. Mampfi steht oben auf dem Teller (Fußpunkt x, y - 56 * s). Mitte unten (x, y); zahl steht auf der Scheibe; an: Hebel gedrückt, Lampe grün
+  // Der Plumps-O-Mat: Küchenwaage mit einem Pömpel als Hebel. Mampfi steht oben auf dem Teller (Fußpunkt x, y - 56 * s). Mitte unten (x, y); zahl steht auf der Scheibe; an: Hebel gedrückt, Lampe grün; hoch: Hebel hinaufgezogen, Lampe gelb; mond: statt der Zahl steht ein Mond auf der Scheibe
   F.plumpsomat = function (o) {
-    var an = o.an ? 13 : 0;
+    var an = o.an ? 13 : o.hoch ? -20 : 0;
     return setze(l("M53 " + n(-40 + an) + " V-10", "#d9a566", 6) + g(p("M37 -46 Q37 -64 53 -64 Q69 -64 69 -46 Z", "#c0392b") + p("M37 -46 Q37 -64 53 -64 Q44 -58 44 -46 Z", "#e8685c") + r(35, -48, 36, 6, 3, "#96281b"), "translate(0 " + an + ")", o.klHebel) + r(44, -14, 18, 14, 3, "#7f93a8") +
       p("M-44 0 L-37 -38 Q-36 -44 -29 -44 H29 Q36 -44 37 -38 L44 0 Z", "#3fa9d6") + p("M-44 0 L-42 -9 H42 L44 0 Z", "#2b86ad") + r(-7, -52, 14, 10, 2, "#8fa3b8") + e(0, -53, 40, 6, "#8fa3b8") + e(0, -55.500, 40, 5.500, "#dbe4ec") +
-      k(-3, -21, 17.500, "#2b6f92") + k(-3, -22, 16.500, "#fff") + F.t(-3, -16.500, String(o.zahl === undefined ? "" : o.zahl), o.zahl > 99 ? 13 : 17, TINTE) + k(28, -30, 5.500, "#2b6f92") + k(28, -30, 4.200, o.an ? "#63e06b" : "#e5484d") + (o.an ? F.schein(28, -30, 15, "#7bf08a", 0.8) : ""), o, 0, 0);
+      k(-3, -21, 17.500, "#2b6f92") + k(-3, -22, 16.500, "#fff") + (o.mond ? k(-3, -22, 11, "#ffcf3d") + k(-6.500, -25, 2.600, "#e0a93a") + k(0, -18, 3, "#e0a93a") + k(1.500, -27, 1.700, "#e0a93a") : F.t(-3, -16.500, String(o.zahl === undefined ? "" : o.zahl), o.zahl > 99 ? 13 : 17, TINTE)) + k(28, -30, 5.500, "#2b6f92") + k(28, -30, 4.200, o.an ? "#63e06b" : o.hoch ? "#ffcf3d" : "#e5484d") + (o.an ? F.schein(28, -30, 15, "#7bf08a", 0.8) : ""), o, 0, 0);
   };
 
   // ---------- Roboter auf dem Mars ----------
