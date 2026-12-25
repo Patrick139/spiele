@@ -71,7 +71,7 @@ var KARTE = (function () {
     uranus: ["Er liegt auf der Sei-te.", "It lies on its side.", "옆으로 누워 있어요."],
     neptun: ["Er ist am wei-tes-ten weg.", "It is the far-thest one.", "제일 멀리 있어요."]
   };
-  const TEXT = { frage: ["Wo-hin flie-gen wir?", "Where shall we fly?", "어디로 갈까요?"], hin: ["Hinfliegen", "Fly there", "날아가기"], lesen: ["Lesen", "Read", "읽기"], weit: ["Heute # Millionen Kilometer von der Erde", "# million kilometres from Earth today", "오늘 지구에서 # 킬로미터"], sonne: ["# Millionen Kilometer von der Sonne", "# million kilometres from the Sun", "해에서 # 킬로미터"], mond: ["384.000 Kilometer von der Erde", "384,000 kilometres from Earth", "지구에서 38만 4천 킬로미터"], fest: ["Festhalten!", "Hold on tight!", "꽉 잡아요!"], da: ["Wir sind da!", "Here we are!", "도착했어요!"], geraet: ["Plumps-O-Mat", "Plop-O-Matic", "털썩 기계"], noch: ["Noch # Millionen Kilometer", "# million kilometres to go", "# 킬로미터 남았어요"], nochMond: ["Noch # Kilometer", "# kilometres to go", "# 킬로미터 남았어요"], seite: ["Seite #", "Page #", "#쪽"] };
+  const TEXT = { frage: ["Wo-hin flie-gen wir?", "Where shall we fly?", "어디로 갈까요?"], hin: ["Hinfliegen", "Fly there", "날아가기"], lesen: ["Lesen", "Read", "읽기"], weit: ["Heute # Millionen Kilometer von der Erde", "# million kilometres from Earth today", "오늘 지구에서 # 킬로미터"], sonne: ["# Millionen Kilometer von der Sonne", "# million kilometres from the Sun", "해에서 # 킬로미터"], mond: ["384.000 Kilometer von der Erde", "384,000 kilometres from Earth", "지구에서 38만 4천 킬로미터"], fest: ["Festhalten!", "Hold on tight!", "꽉 잡아요!"], da: ["Wir sind da!", "Here we are!", "도착했어요!"], geraet: ["Schwerkraft-Egalisator", "Gravity Equaliser", "중력 평준화 장치"], noch: ["Noch # Millionen Kilometer", "# million kilometres to go", "# 킬로미터 남았어요"], nochMond: ["Noch # Kilometer", "# kilometres to go", "# 킬로미터 남았어요"], seite: ["Seite #", "Page #", "#쪽"] };
   const si = () => Math.max(0, BUCH.SPRACHEN.indexOf(BUCH.spr)), t = (k, x) => TEXT[k][si()].replace("#", x);
   const tausender = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, si() === 0 ? "." : ",");
   // Millionen Kilometer; Koreanisch zählt in 억 (hundert Millionen) und 만 (zehntausend)
@@ -169,14 +169,14 @@ var KARTE = (function () {
     masse();
   }
 
-  // ---------- Schwerkraft: Mampfi hüpft auf dem Plumps-O-Mat ----------
+  // ---------- Schwerkraft: Mampfi hüpft auf dem Schwerkraft-Egalisator ----------
   // Er springt überall gleich stark ab. Deshalb kommt er am Mond sechsmal so hoch und bleibt sechsmal so lange oben. Antippen schaltet das Gerät ein: Dann ist es überall wie auf der Erde.
   const KILO = 20, W = { art: null, an: false, t: 0, b: 1, h: 1, g: 1 };
   function waage(art) {
     const k = el("kaWaage"); W.art = art; W.an = false; W.t = 0; k.classList.toggle("weg", !art || S.flach); if (!art) return;
     k.innerHTML = '<svg viewBox="-62 -190 124 196" aria-hidden="true"><g id="kaGeraet"></g><g id="kaHupf">' + F.siebmampfi({ x: 0, y: 0, s: 0.46, augen: "froh", mund: "auf", armL: [8, 86], armR: [192, 86], schatten: false }) + "</g></svg><span></span>"; k.lastChild.textContent = t("geraet"); k.lastChild.lang = BUCH.spr; geraet();
   }
-  function geraet() { const g = W.an ? 1 : F.SCHWERE[W.art], kilo = Math.round(KILO * g); el("kaGeraet").innerHTML = F.plumpsomat({ x: 0, y: 4, s: 1, an: W.an, zahl: kilo }); el("kaWaage").setAttribute("aria-label", t("geraet") + ": " + kilo + " kg"); el("kaWaage").setAttribute("aria-pressed", W.an); }
+  function geraet() { const g = W.an ? 1 : F.SCHWERE[W.art], kilo = Math.round(KILO * g); el("kaGeraet").innerHTML = F.egalisator({ x: 0, y: 4, s: 1, an: W.an, zahl: kilo }); el("kaWaage").setAttribute("aria-label", t("geraet") + ": " + kilo + " kg"); el("kaWaage").setAttribute("aria-pressed", W.an); }
   function schalten() { if (!W.art) return; W.an = !W.an; W.t = 0; KLANG.knopf(); setTimeout(() => { if (S.offen) KLANG.boing(); }, 180); geraet(); }
   function waageSchritt(dt) {
     if (!W.art) return; const g = W.an ? 1 : F.SCHWERE[W.art], z = F.verformt(g), s = Math.min(1, dt * 9); W.g += (g - W.g) * s; W.b += (z[0] - W.b) * s; W.h += (z[1] - W.h) * s;
