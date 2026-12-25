@@ -179,13 +179,13 @@
   }
 
   // ---------- Das Raumschiff ----------
-  // Bauart 0 Falke, 1 Hornisse, 2 Amboss; b = Ausbaustufen { rumpf, kanone, takt, schub, schild, sprung, nova, magnet } je 0..5. Jede Stufe verändert die Form.
+  // Bauart 0 Falke, 1 Hornisse, 2 Amboss (3 Rochen, 4 Narwal, 5 Hummel: formen2.js); b = Ausbaustufen { rumpf, kanone, takt, schub, schild, sprung, nova, magnet } je 0..5. Jede Stufe verändert die Form.
   function schiff(bauart, b) {
     b = Object.assign({ rumpf: 0, kanone: 0, takt: 0, schub: 0, schild: 0, sprung: 0, nova: 0, magnet: 0 }, b);
     const B = new Bau();
-    if (bauart === 1) hornisse(B, b); else if (bauart === 2) amboss(B, b); else falke(B, b);
-    return B.fertig();
+    (BAUARTEN[bauart] || falke)(B, b); return B.fertig();
   }
+  const BAUARTEN = [falke, hornisse, amboss];
   function triebwerk(B, x, y, z, r, l, s) {                  // Gondel mit Düse: Ring außen, glühende Scheibe innen
     B.walze(y, z, [[x + l * 0.5, r * 0.55], [x + l * 0.36, r * 0.95], [x - l * 0.1, r], [x - l * 0.42, r * 0.92]], 10, (k) => k === 1 ? S.lack2 : S.mittel, false);
     B.walze(y, z, [[x - l * 0.38, r * 1.04], [x - l * 0.6, r * 0.86]], 10, S.dunkel, false);
@@ -425,5 +425,5 @@
     B.dreh([[0.9, 0.05], [0.94, 0.09], [1.02, 0.07], [1.04, 0], [1.02, -0.07], [0.94, -0.09], [0.9, -0.05], [0.9, 0.05]], 36, (k, j) => k === 6 ? stoff([1, 1, 1], 0, 3, 1) : j % 6 === 0 ? F.kupfer : S.mittel); return B.fertig();
   }
 
-  A.Formen = { gestein, kugel, bruchkugel, schiff, Bau, S, F, stoff, untertasse, jaeger, drohne, mine, lanze, traeger, frachter, wurmkopf, wurmglied, schmiedeRing, schmiedeKern, mutterschiff, schildknoten, herzschale, kristall, kapsel, begleiter, rakete, klinge, tor };
+  A.Formen = { gestein, kugel, bruchkugel, schiff, BAUARTEN, Bau, S, F, stoff, triebwerk, leuchten, ausbau, untertasse, jaeger, drohne, mine, lanze, traeger, frachter, wurmkopf, wurmglied, schmiedeRing, schmiedeKern, mutterschiff, schildknoten, herzschale, kristall, kapsel, begleiter, rakete, klinge, tor };
 })(window.AST);

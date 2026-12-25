@@ -1,5 +1,6 @@
-// stationen.js — was in einer Station zu tun ist: Wellen, die fünf Zwischenlevel und die Bosskämpfe.
-// Jede Station liefert schritt(dt), fortschritt() (0..1 für den Balken) und setzt fertig = true, wenn sie geschafft ist.
+// stationen.js — was in einer Station zu tun ist: Wellen, die ersten fünf Zwischenlevel (die übrigen: zwischen.js) und die Bosskämpfe.
+// Jede Station liefert schritt(dt), fortschritt() (0..1 für den Balken) und setzt fertig = true, wenn sie geschafft ist. Dazu nach Bedarf:
+//   zeichnen(G), ziel (Ort, auf den ein Zeiger am Bildrand weist), sprungTreffer(o), sprungHilfe(richtung), uhr (Sekunden, die angezeigt werden)
 "use strict";
 (function (A) {
   const { TAU, klemme, zuf, annaeh, sanft } = A, V = A.Welt, E = A.Effekte, SK = A.Sektoren, ton = V.ton;
@@ -21,7 +22,7 @@
     const mal = V.flug.schwer === 0 ? 0.82 : V.flug.schwer === 2 ? 1.18 : 1, st = { art: "welle", masse: Math.round(w.masse * mal), t: 0, nachT: 0, zug: w.gegner.map(g => ({ art: g[0], ab: g[1], n: g[2] })) }; st.offen = st.masse;
     st.fortschritt = () => klemme(1 - (st.offen + masseDa()) / st.masse, 0, 1);
     st.schritt = dt => {
-      st.t += dt; liefern(st, dt, w.dichte * mal, sk.arten, 0.1 + 0.05 * V.sektorNr); const f = st.fortschritt(), leer = st.offen <= 0 && !V.brocken.length; st.pause = (st.pause || 0) - dt;
+      st.t += dt; liefern(st, dt, w.dichte * mal, sk.arten, 0.1 + 0.05 * Math.min(4, V.sektorNr)); const f = st.fortschritt(), leer = st.offen <= 0 && !V.brocken.length; st.pause = (st.pause || 0) - dt;
       for (const z of st.zug) if (!z.da && st.pause <= 0 && (f >= z.ab || leer)) { z.da = true; st.pause = 3; A.Gegner.schicken(z.art, z.n); break; }
       if (st.kometen !== 0 && st.offen > 0 && st.t > 8 && (st.kometT = (st.kometT === undefined ? zuf(4, 9) : st.kometT) - dt) <= 0) { st.kometT = zuf(8, 14) * (V.flug.schwer === 0 ? 1.6 : V.flug.schwer === 2 ? 0.75 : 1); V.komet(sk.komet); }
       if (st.offen <= 0 && V.brocken.length <= 6) heranholen(dt); if (leer && st.zug.every(z => z.da) && !V.gegner.length && !V.spaeter.length) { st.leerT = (st.leerT || 0) + dt; if (st.leerT > 0.35) st.fertig = true; } else st.leerT = 0;
@@ -72,15 +73,19 @@
     st.schritt = dt => { st.t += dt; if (!b.weg && (art === "koloss" || art === "wurm")) liefern(st, dt, art === "wurm" ? 13 : 9, V.sektor.arten, 0); if (b.weg) { st.wegT = (st.wegT || 0) + dt; V.boss = null; for (const k of V.brocken) if (!k.zuende) { k.zuende = true; V.nach(zuf(0.1, 0.9), () => { if (!k.tot) V.schade(k, 9999, null, 0, "ende"); }); } if (st.wegT > 1.5) for (const k of V.brocken.slice()) if (!k.tot) V.schade(k, 9999, null, 0, "ende"); if (st.wegT > 2.7) st.fertig = true; } }; return st;
   }
 
-  // sektor 0..4, stufe 0..4, runde = wie oft das Ende schon erreicht wurde (Endlosflug)
+  // Wer weiter hinten beginnt, hat weniger Module als nach einem ganzen Flug; dafür hält dort alles etwas weniger aus (höchstens 45 %)
+  const milde = (sektor, stufe) => { let n = 0; for (const k in V.flug.module) n += V.flug.module[k]; return V.runde ? 1 : klemme(1 - 0.028 * (5.4 * sektor + stufe - n - 3), 0.55, 1); };
+
+  // sektor ab 0, stufe 0..4, runde = wie oft das Ende schon erreicht wurde (Endlosflug), zwischen = gewähltes Zwischenlevel (sonst das des Sektors)
   A.Stationen = {
-    start(sektor, stufe, runde) {
-      const sk = SK.SEKTOREN[sektor]; V.sektor = sk; V.sektorNr = sektor; V.stufe = stufe; V.runde = runde || 0; V.sektorLeben = sk.leben * (1 + 0.9 * V.runde) * (1 + 0.05 * stufe); V.sektorTempo = sk.tempo * (1 + 0.06 * V.runde); V.sektorKristalle = sk.kristalle * (1 + 0.5 * V.runde) * (V.flug.schwer === 2 ? 1.3 : V.flug.schwer === 0 ? 0.85 : 1);
-      V.leeren(); V.W = A.Zeichnen.weltmass(false); V.sturm = null; V.alleMuerbe = false; V.s.unver = 2; V.s.schild = V.s.w.schildMax; V.kindSorte = null;
-      V.station = stufe === 2 ? ZWISCHEN[sk.zwischen](sk) : stufe === 4 ? boss(sk.boss) : welle(sk, sk.wellen[stufe === 3 ? 2 : stufe]); return V.station;
+    ZWISCHEN, hilfe: { liefern, masseDa, welle },
+    start(sektor, stufe, runde, zwischen) {
+      const sk = SK.SEKTOREN[sektor]; V.sektor = sk; V.sektorNr = sektor; V.stufe = stufe; V.runde = runde || 0; V.sektorLeben = sk.leben * (1 + 0.9 * V.runde) * (1 + 0.05 * stufe) * milde(sektor, stufe); V.sektorTempo = sk.tempo * (1 + 0.06 * V.runde); V.sektorKristalle = sk.kristalle * (1 + 0.5 * V.runde) * (V.flug.schwer === 2 ? 1.3 : V.flug.schwer === 0 ? 0.85 : 1);
+      V.leeren(); V.W = A.Zeichnen.weltmass(false); V.sturm = null; V.alleMuerbe = false; V.s.unver = 2; V.s.schild = V.s.w.schildMax; V.kindSorte = null; V.kristallMal = 1; V.leuchtturm = sk.himmel.planet === "pulsar" && stufe !== 4 && zwischen !== "finsternis";
+      V.station = stufe === 2 ? ZWISCHEN[zwischen || sk.zwischen](sk) : stufe === 4 ? boss(sk.boss) : welle(sk, sk.wellen[stufe === 3 ? 2 : stufe]); if (stufe === 4) { V.auftritt = 2.6; V.s.unver = 3.4; } return V.station;
     },
     // Station abschließen: Schüsse weg, alles einsammeln
-    abschluss() { V.einsammeln = true; V.feind.length = 0; V.strahlen.length = 0; V.harmlos = true; V.dunkelZiel = 0; V.alleMuerbe = false; V.s.ueber = Math.min(V.s.ueber, 1); V.sturm = null; },
-    titel(sektor, stufe) { const sk = SK.SEKTOREN[sektor]; return stufe === 2 ? SK.ZWISCHEN[sk.zwischen].name : stufe === 4 ? SK.BOSSE[sk.boss] : SK.STATION[stufe]; }
+    abschluss() { V.einsammeln = true; V.feind.length = 0; V.strahlen.length = 0; V.harmlos = true; V.dunkelZiel = 0; V.alleMuerbe = false; V.s.ueber = Math.min(V.s.ueber, 1); V.sturm = null; V.leuchtturm = false; V.warnungen.length = 0; },
+    titel(sektor, stufe, zwischen) { const sk = SK.SEKTOREN[sektor]; return stufe === 2 ? (SK.ZWISCHEN[zwischen] || SK.ZWISCHEN[sk.zwischen]).name : stufe === 4 ? SK.BOSSE[sk.boss] : SK.STATION[stufe]; }
   };
 })(window.AST);

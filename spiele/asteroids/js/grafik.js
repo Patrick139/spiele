@@ -57,12 +57,14 @@
     if (alt) { gl.deleteVertexArray(alt.vao); gl.deleteBuffer(alt.inst); if (!wie) { gl.deleteBuffer(alt.vbo); gl.deleteBuffer(alt.ibo); } }
     netze[name] = N; return N;
   }
+  // Ungültige Zahlen (NaN, unendlich) gar nicht erst zeichnen: Nur bei gültigen ist p - p gleich 0. G.faul zählt sie für die Prüfungen.
+  G.faul = 0; const gibtsNicht = p => { if (p - p === 0) return false; G.faul++; return true; };
   function eintrag(N) {
     if (N.n === N.kap) { const d = new Float32Array(N.kap * 2 * FELDER); d.set(N.daten); N.daten = d; N.kap *= 2; }
     return N.n++ * FELDER;
   }
   function eintragen(name, x, y, z, g, q, a, b, c, d, r1, g1, b1, w) {
-    const N = netze[name]; if (!N) return; const k = eintrag(N), f = N.daten;
+    const N = netze[name], p = x + y + z + g + q[0] + q[1] + q[2] + q[3] + a + b + c + d + r1 + g1 + b1 + w; if (!N || gibtsNicht(p)) return; const k = eintrag(N), f = N.daten;
     f[k] = x - ox; f[k + 1] = y - oy; f[k + 2] = z; f[k + 3] = g; f[k + 4] = q[0]; f[k + 5] = q[1]; f[k + 6] = q[2]; f[k + 7] = q[3];
     f[k + 8] = a; f[k + 9] = b; f[k + 10] = c; f[k + 11] = d; f[k + 12] = r1; f[k + 13] = g1; f[k + 14] = b1; f[k + 15] = w;
   }
@@ -77,10 +79,10 @@
   function liste(max) { return { d: new Float32Array(max * 12), n: 0, max }; }
   const vorn = liste(9000), hinten = liste(700), striche = liste(5000), stricheH = liste(400);
   function rein(L, a, b, c, d, e, f, g, h, i, j, k, l) {
-    if (L.n >= L.max) return; const o = L.n++ * 12, x = L.d;
+    const p = a + b + c + d + e + f + g + h + i + j + k + l; if (L.n >= L.max || gibtsNicht(p)) return; const o = L.n++ * 12, x = L.d;
     x[o] = a; x[o + 1] = b; x[o + 2] = c; x[o + 3] = d; x[o + 4] = e; x[o + 5] = f; x[o + 6] = g; x[o + 7] = h; x[o + 8] = i; x[o + 9] = j; x[o + 10] = k; x[o + 11] = l;
   }
-  // Sorten: 0 Glühen, 1 Funke (gestreckt), 2 Rauch, 3 Ring, 4 Stern, 5 Scheibe, 6 weicher Fleck; deck = 0 leuchtet, 1 deckt ab
+  // Sorten: 0 Glühen, 1 Funke (gestreckt), 2 Rauch, 3 Ring, 4 Stern, 5 Scheibe, 6 weicher Fleck, 7 Feuerballen (deck = Alter); sonst deck = 0 leuchtet, 1 deckt ab
   G.bild = (x, y, z, g, r, gr, b, deck, sorte, dreh, streck, saat) => rein(vorn, x - ox, y - oy, z, g, r, gr, b, deck, sorte, dreh || 0, streck || 1, saat || 0);
   G.bildHinten = (x, y, z, g, r, gr, b, deck, sorte, dreh, streck, saat) => rein(hinten, x - ox, y - oy, z, g, r, gr, b, deck, sorte, dreh || 0, streck || 1, saat || 0);
   G.strich = (x1, y1, z1, x2, y2, z2, breite, schein, r, g, b, spitz) => rein(striche, x1 - ox, y1 - oy, z1, breite, x2 - ox, y2 - oy, z2, schein, r, g, b, spitz === undefined ? 1 : spitz);
@@ -90,7 +92,7 @@
   const lichter = []; let lichterN = 0;
   for (let i = 0; i < 96; i++) lichter.push({ x: 0, y: 0, z: 0, w: 0, r: 0, g: 0, b: 0, k: 0 });
   G.licht = (x, y, z, weite, r, g, b) => {
-    if (lichterN >= lichter.length) return; const l = lichter[lichterN++], dx = x - G.kam.x, dy = y - G.kam.y;
+    const p = x + y + z + weite + r + g + b; if (lichterN >= lichter.length || gibtsNicht(p)) return; const l = lichter[lichterN++], dx = x - G.kam.x, dy = y - G.kam.y;
     l.x = x - ox; l.y = y - oy; l.z = z; l.w = weite; l.r = r; l.g = g; l.b = b; l.k = (r + g + b) * weite / (1 + Math.max(0, Math.hypot(dx, dy) - G.feldB * 0.35) * 0.02);
   };
 
@@ -146,10 +148,11 @@
   G.masse = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, G.guete >= 2 ? 2 : 1.5), b = Math.max(2, Math.round(cv.clientWidth * dpr)), h = Math.max(2, Math.round(cv.clientHeight * dpr));
     const s = G.aufloesung, sb = Math.max(2, Math.round(b * s)), sh = Math.max(2, Math.round(h * s)), proben = G.guete >= 2 ? 4 : G.guete === 1 ? 2 : 0;
-    if (szene && cv.width === b && cv.height === h && szene.b === sb && szene.h === sh && szene.proben === proben) return;
+    if (szene && cv.width === b && cv.height === h && szene.b === sb && szene.h === sh && szene.proben === proben) return false;
     cv.width = b; cv.height = h; G.b = b; G.h = h; loesche(szene); leiter.forEach(loesche);
     szene = ziel(sb, sh, format, Math.min(proben, gl.getParameter(gl.MAX_SAMPLES)), true); szene.proben = proben; leiter = [];
     let x = sb, y = sh; const stufen = G.guete >= 1 ? 6 : 5; for (let i = 0; i < stufen; i++) { x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); leiter.push(ziel(x, y, format, 0, false)); }
+    return true;
   };
 
   // ---------- Start ----------
