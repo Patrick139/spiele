@@ -30,6 +30,7 @@ var GANG_ART = [null, { krumm: 1.7, knick: 2.4, breit: 0.8 }, { krumm: 3.6, knic
 var GANG_SCHLEIFEN = 3;   // zusaetzliche Verbindungen: Rundwege und Kreuzungen
 var NISCHEN = 8, SACKGASSEN = 3;
 var WEG_MIN = 42;         // so weit ist es mindestens bis zur Treppe
+var HALLE_VERSUCHE = 30;  // so oft wird neu gewuerfelt, bis der Weg zur Treppe durch die Halle fuehrt
 // -----------------------------------------------------------------------
 
 function zufall(min, max) { // ganzzahlig, beide Grenzen inklusive
@@ -151,27 +152,28 @@ function gangBauer(feld, raeume, art) {
 }
 
 // ---- Eine Ebene ---------------------------------------------------------------------------------------
-function erzeugeEbene(ebenenNr) {
+function erzeugeEbene(ebenenNr, streng) {
   var feld = [], x, y, i, k;
   for (y = 0; y < RASTER; y++) { feld.push([]); for (x = 0; x < RASTER; x++) feld[y].push(0); }
 
   // 1. Raeume
-  var raeume = [], start = null, treppe = null, plan = RAUM_PLAN[ebenenNr], orte = orteWaehlen(ebenenNr, plan.filter(function (t) { return t === "ort"; }).length), fehlt = 0, ortNr = 0;
+  var raeume = [], start = null, treppe = null, halle = null, plan = RAUM_PLAN[ebenenNr], orte = orteWaehlen(ebenenNr, plan.filter(function (t) { return t === "ort"; }).length), fehlt = 0, ortNr = 0;
   var ecke = [[8, 8], [RASTER - 9, 8], [8, RASTER - 9], [RASTER - 9, RASTER - 9]][zufall(0, 3)];
   for (i = 0; i < plan.length; i++) {
     var typ = plan[i], ort = typ === "ort" ? orte[ortNr++] : (typ === "halle" ? HALLEN[ebenenNr] : null), m = ort ? ORTE[ort].mass : RAUM_MASS[typ], w = zufall(m[0], m[1]) + 2, h = zufall(m[2], m[3]) + 2, wunsch = null;
     if (typ === "start") wunsch = function (p) { return -Math.hypot(p.cx - ecke[0], p.cy - ecke[1]); };
     else if (typ === "treppe") wunsch = function (p) { return Math.hypot(p.cx - ecke[0], p.cy - ecke[1]) + Math.random() * 8; };
+    else if (typ === "halle") wunsch = function (p) { return -Math.abs(Math.hypot(p.cx - ecke[0], p.cy - ecke[1]) - 28) + Math.random() * 8; };      // auf halbem Weg: Zur Treppe geht es durch sie hindurch
     else if (typ === "unhold") wunsch = function (p) { return -Math.abs(Math.hypot(p.cx - ecke[0], p.cy - ecke[1]) - 24) + Math.random() * 6; };      // weder am Anfang noch am Ende: man kommt an seiner Tuer vorbei
     else if (typ === "kapelle") wunsch = function (p) { return -Math.abs(Math.hypot(p.cx - ecke[0], p.cy - ecke[1]) - 15) + Math.random() * 8; };
     var p = raumPlatz(raeume, w, h, 2, wunsch) || raumPlatz(raeume, w, h, 1, wunsch);
     if (!p) { if (typ === "ort") { if (++fehlt > 1) return null; } else if (RAUM_PFLICHT[typ] && !(typ === "horde" && raeume.some(function (r) { return r.typ === "horde"; }))) return null; continue; }
-    p.typ = typ; p.ort = ort; raeume.push(p); if (typ === "start") start = p; if (typ === "treppe") treppe = p;
+    p.typ = typ; p.ort = ort; raeume.push(p); if (typ === "start") start = p; if (typ === "treppe") treppe = p; if (typ === "halle") halle = p;
     for (y = p.y + 1; y < p.y + p.h - 1; y++) for (x = p.x + 1; x < p.x + p.w - 1; x++) feld[y][x] = 1;
   }
 
   // 2. Gaenge: Spannbaum ueber die Raeume, dann Rundwege, dann die Blaetter an den naechsten Gang
-  var bau = gangBauer(feld, raeume, GANG_ART[ebenenNr]), knoten = raeume.filter(function (r) { return !RAUM_BLATT[r.typ] && !RAUM_VERBORGEN[r.typ]; }), drin = [start], paar = {};
+  var bau = gangBauer(feld, raeume, GANG_ART[ebenenNr]), knoten = raeume.filter(function (r) { return !RAUM_BLATT[r.typ] && !RAUM_VERBORGEN[r.typ] && !(halle && r === treppe); }), drin = [start], paar = {};
   function schl(a, b) { return raeume.indexOf(a) + "-" + raeume.indexOf(b); }
   while (drin.length < knoten.length) {
     var ba = null, bb = null, bd = 1e9;
@@ -188,6 +190,7 @@ function erzeugeEbene(ebenenNr) {
     if (q1 === start || q1 === treppe || !nah.length) continue;
     var q2 = nah[zufall(0, Math.min(2, nah.length - 1))]; if (bau.verbinden(q1, q2)) { paar[schl(q1, q2)] = paar[schl(q2, q1)] = true; extra++; }
   }
+  if (halle && !bau.verbinden(halle, treppe)) return null;                                  // die Treppe haengt an der Halle
   for (i = 0; i < raeume.length; i++) if (RAUM_BLATT[raeume[i].typ] && !bau.anhaengen(raeume[i])) { if (RAUM_PFLICHT[raeume[i].typ]) return null; raeume[i].tot = true; }
   raeume.filter(function (r) { return r.tot; }).forEach(function (r) { for (y = r.y + 1; y < r.y + r.h - 1; y++) for (x = r.x + 1; x < r.x + r.w - 1; x++) feld[y][x] = 0; });
   raeume = raeume.filter(function (r) { return !r.tot; });
@@ -200,6 +203,7 @@ function erzeugeEbene(ebenenNr) {
   feld[treppe.cy][treppe.cx] = 2;
   var ebene = { feld: feld, raeume: raeume.filter(function (r) { return !RAUM_VERBORGEN[r.typ]; }), verborgen: raeume.filter(function (r) { return RAUM_VERBORGEN[r.typ]; }),
                 start: { x: start.cx, y: start.cy }, treppe: { x: treppe.cx, y: treppe.cy }, ebenenNr: ebenenNr, nischen: nischen, enden: enden, moebel: [], schloss: true, treppeOffen: false };
+  if (halle && streng && !nurDurch(ebene, halle)) return null;
   tuerenAnlegen(ebene);                                       // tueren.js
   pfeilerSetzen(ebene);
   ebene.raeume.forEach(function (r) { if (r.ort) ORTE[r.ort].bauen(ebene, r); if (r.typ === "unhold") unholdRaum(ebene, r); });      // orte.js, unholde.js: Moebel, gesperrte Kacheln
@@ -211,6 +215,12 @@ function erzeugeEbene(ebenenNr) {
   for (y = 0; y < RASTER; y++) for (x = 0; x < RASTER; x++) if (feld[y][x] > 0 && feld[y][x] !== SPERRE && feld[y][x] !== ABGRUND && weit[y][x] < 0 && !zu[y * RASTER + x]) return null;
   ebene.weit = weit; sondergaenge(ebene, bau);                 // hallen.js
   return ebene;
+}
+
+// Kommt man nur durch diesen Raum zur Treppe?
+function nurDurch(ebene, r) {
+  var f = ebene.feld.map(function (z, y) { return y <= r.y || y >= r.y + r.h - 1 ? z : z.map(function (k, x) { return x > r.x && x < r.x + r.w - 1 ? 0 : k; }); });
+  return weglaengen(f, ebene.start.x, ebene.start.y)[ebene.treppe.y][ebene.treppe.x] < 0;
 }
 
 // Der Weg vom Start zur Treppe wird stellenweise zwei Kacheln breit; Seitengaenge bleiben schmal.
@@ -270,7 +280,7 @@ function pfeilerSetzen(ebene) {
 // Neue Ebene erzeugen (mit Ausfallsicherheit, falls der Zufall Pech hat).
 function neueEbene(ebenenNr) {
   for (var versuch = 0; versuch < 60; versuch++) {
-    var ebene = erzeugeEbene(ebenenNr);
+    var ebene = erzeugeEbene(ebenenNr, versuch < HALLE_VERSUCHE);
     if (ebene) { ebene.versuche = versuch + 1; return ebene; }
   }
   // Notfall: ein einziger grosser Saal, damit das Spiel nie haengen bleibt

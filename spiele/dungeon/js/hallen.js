@@ -142,17 +142,25 @@ function abgrundSturz(z, g) {
 // Auf dem Hauptweg ein gerades Stueck: "kerzen" (hinter einem geht eine nach der anderen aus) oder "wasser" (jemand geht mit).
 var GANG_SONDER = [null, ["kerzen"], ["wasser"], ["kerzen"], ["wasser"]];
 function sondergaenge(e, bau) {
+  var weg = {}, wx = e.treppe.x, wy = e.treppe.y, v = 0;                       // der Weg zur Treppe: Ein Stueck davon soll es sein
+  while (e.weit[wy][wx] > 0 && v++ < 900) { weg[wy * RASTER + wx] = 1; for (var k = 0; k < 4; k++) { var nx = wx + RICHT[k][0], ny = wy + RICHT[k][1]; if (e.weit[ny] && e.weit[ny][nx] === e.weit[wy][wx] - 1) { wx = nx; wy = ny; break; } } }
   e.gaenge = []; GANG_SONDER[e.ebenenNr].forEach(function (art) {
-    var best = null;
+    var l = [], best = null;
     for (var y = 2; y < RASTER - 2; y++) for (var x = 2; x < RASTER - 2; x++) [[1, 0], [0, 1]].forEach(function (q) {
-      var l = [], i = 0; for (;; i++) { var ax = x + q[0] * i, ay = y + q[1] * i; if (e.feld[ay] === undefined || e.feld[ay][ax] !== 1 || !bau.gang[ay * RASTER + ax] || Math.hypot(ax - e.start.x, ay - e.start.y) < 6) break; l.push([ax, ay]); }
-      if (l.length >= 6 && (!best || l.length > best.teile.length)) best = { art: art, teile: l.slice(0, 11), qx: q[0], qy: q[1] };
+      var t = [], i = 0; for (; i < 11; i++) { var ax = x + q[0] * i, ay = y + q[1] * i; if (e.feld[ay] === undefined || e.feld[ay][ax] !== 1 || !bau.gang[ay * RASTER + ax] || Math.hypot(ax - e.start.x, ay - e.start.y) < 6) break; t.push([ax, ay]); }
+      if (t.length >= 6) l.push({ art: art, teile: t, qx: q[0], qy: q[1], drin: -1, wert: t.length + 2 * t.filter(function (p) { return weg[p[1] * RASTER + p[0]]; }).length });
     });
-    if (!best) return; best.drin = -1; best.runde = 0;
-    if (art === "kerzen") { best.kerzen = []; best.teile.forEach(function (p, i) { [1, -1].forEach(function (s) { if (best.qx && s > 0) return; var wx = p[0] + best.qy * s, wy = p[1] + best.qx * s; if (kachelAn(e, wx, wy) === 0) best.kerzen.push({ x: p[0] + 0.5 + best.qy * s * 0.36, y: p[1] + 0.5 + best.qx * s * 0.36, i: i, an: true }); }); }); }
-    else { best.nass = {}; best.teile.forEach(function (p) { for (var a = -1; a <= 1; a++) { var wx = p[0] + best.qy * a, wy = p[1] + best.qx * a; if (kachelAn(e, wx, wy) === 1 && bau.gang[wy * RASTER + wx]) best.nass[wy * RASTER + wx] = 1; } }); }
+    l.sort(function (p, q) { return q.wert - p.wert; });
+    if (art === "kerzen") { for (var n = 0; n < Math.min(l.length, 40); n++) { l[n].kerzen = gangKerzen(e, l[n]); if (l[n].kerzen.length >= 6) { best = l[n]; break; } if (!best || l[n].kerzen.length > best.kerzen.length) best = l[n]; } }
+    else best = l[0];
+    if (!best) return;
+    if (art === "wasser") { best.nass = {}; best.teile.forEach(function (p) { for (var a = -1; a <= 1; a++) { var wx = p[0] + best.qy * a, wy = p[1] + best.qx * a; if (kachelAn(e, wx, wy) === 1 && bau.gang[wy * RASTER + wx]) best.nass[wy * RASTER + wx] = 1; } }); }
     e.gaenge.push(best);
   });
+}
+// Kerzen an beiden Waenden, auch wenn der Gang zwei Kacheln breit ist. Laeuft er quer, nur an der hinteren Wand: Die vordere sieht man nicht.
+function gangKerzen(e, g) {
+  var l = []; g.teile.forEach(function (p, i) { (g.qx ? [-1] : [1, -1]).forEach(function (s) { for (var a = 1; a <= 2; a++) { var k = kachelAn(e, p[0] + g.qy * s * a, p[1] + g.qx * s * a); if (k === 1) continue; if (k === 0) l.push({ x: p[0] + 0.5 + g.qy * s * (a - 0.64), y: p[1] + 0.5 + g.qx * s * (a - 0.64), i: i, an: true }); break; } }); }); return l;
 }
 function imGang(g, sp) {                                    // Nummer des Teilstuecks oder -1
   var x = sp.x / KACHEL - 0.5, y = sp.y / KACHEL - 0.5, a = g.teile[0], s = (x - a[0]) * g.qx + (y - a[1]) * g.qy, q = Math.abs((x - a[0]) * g.qy + (y - a[1]) * g.qx);
@@ -166,7 +174,7 @@ function gaengeSchritt(z, dt) {
       if (i >= 0 && g.drin < 0) { g.von = i < g.teile.length / 2 ? 1 : -1; }
       if (i >= 0) g.kerzen.forEach(function (k) { if (k.an && !(k.t > 0) && (i - k.i) * g.von >= 1) k.t = KERZE_AUS; });
       g.kerzen.forEach(function (k) { if (k.t > 0) { k.t -= dt; if (k.t <= 0 && k.an) { k.an = false; k.rauch = 1; sfxOrt("puste", k.x * KACHEL, k.y * KACHEL, 0.9); } } });
-      if (weit > 13 && g.kerzen.some(function (k) { return !k.an; })) { g.kerzen.forEach(function (k) { k.an = true; k.t = 0; }); g.runde++; g.wieder = true; }
+      if (weit > 13 && g.kerzen.some(function (k) { return !k.an; })) { g.kerzen.forEach(function (k) { k.an = true; k.t = 0; }); g.wieder = true; }
       if (i >= 0 && g.wieder) { g.wieder = false; if (!g.gesagt) { g.gesagt = true; erzaehlen(z, "Die Kerzen brennen wieder. Jemand hat sie alle angezündet."); } }
     } else {
       var nass = imWasserGang(z.ebene, sp);
