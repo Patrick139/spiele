@@ -12,6 +12,7 @@
 //      Mampfis Bücher, jede Regel in Deutsch, Englisch und Koreanisch: Aufbau (zwölf Seiten, sechs Wörter, drei Rätselfragen), Regeln für
 //      Leseanfänger (Länge von Seiten, Zeilen und Sätzen), Silben vollständig und überall gleich getrennt, Bilder sauberes SVG, Druckbogen
 //      des Hefts in der richtigen Reihenfolge; zu jedem koreanischen Text eine Aufnahme, jedes koreanische Zeichen in den Schriftdateien
+//      Sternenkarte: zu jedem Planeten eine Geschichte, Bahnen und Mondphasen gegen Termine aus dem Himmelskalender, Schwerkraft nach den Zahlen der NASA
 //   7. Linux: Kennungen eindeutig, Beispiele und Erklärungen im Quiz eindeutig, jede Mission des Übungsterminals geht mit ihren
 //      Musterlösungen Schritt für Schritt auf
 //   8. Snake: jedes Level und jede Arena auf allen Feldgrößen (alles erreichbar, freie Bahn am Start, genug Platz für Obst), Computer-Schlangen
@@ -313,10 +314,10 @@ console.log(zehnteRegeln(lies, melde, dateien));
   const seite = lies("spiele/lernen/index.html"), folge = [...seite.matchAll(/<script src="buecher\/([^"]+)"/g)].map(x => x[1]);
   dateien.filter(d => d.startsWith(ord) && d.endsWith(".js") && !d.includes("/werkzeug/")).forEach(d => { if (!folge.includes(d.slice(ord.length))) melde(wo, "nicht in spiele/lernen/index.html eingebunden: " + d); });
   vm.runInContext(lies("spiele/lernen/js/stimme.js"), k); folge.forEach(d => vm.runInContext(lies(ord + d), k, { filename: d }));
-  vm.runInContext("this.L = BUECHER; this.B = BUCH; this.K = KLANG; this.T = TOENE; this.F = FIGUREN; this.MUSIK = MUSIK;", k);
+  vm.runInContext("this.L = BUECHER; this.B = BUCH; this.K = KLANG; this.T = TOENE; this.F = FIGUREN; this.MUSIK = MUSIK; this.KARTE = KARTE;", k);
   const { L, B, K, T, F } = k, ids = {}, zahl = {}, SPR = B.SPRACHEN;
   // Grenzen je Sprache: zeile = Zeichen (im Koreanischen Silben), dazu Wörter je Seite und je Satz; zeichen = was im Text nicht vorkommen darf
-  const REGEL = { de: { zeile: 26, seite: 20, satz: 7, zeichen: /[^A-Za-zÄÖÜäöüß0-9 .,:!?…„“-]/, zitat: ["„", "“"] }, en: { zeile: 26, seite: 20, satz: 7, zeichen: /[^A-Za-z0-9 .,:!?…“”’-]/, zitat: ["“", "”"] }, ko: { zeile: 12, seite: 16, satz: 5, zeichen: /[^가-힣ㄱ-ㅎ0-9 .,!?…“”*]/, zitat: ["“", "”"] } };
+  const REGEL = { de: { zeile: 26, seite: 20, satz: 7, zeichen: /[^A-Za-zÄÖÜäöüß0-9 .,:!?…„“=-]/, zitat: ["„", "“"] }, en: { zeile: 26, seite: 20, satz: 7, zeichen: /[^A-Za-z0-9 .,:!?…“”’=-]/, zitat: ["“", "”"] }, ko: { zeile: 12, seite: 16, satz: 5, zeichen: /[^가-힣ㄱ-ㅎ0-9 .,!?…“”*]/, zitat: ["“", "”"] } };
   const VOKALE = { de: /(?:aa|ai|au|äu|ee|ei|eu|ie|oi|oo|ui|[aeiouäöüy])/g, en: /[aeiouy]+/g };
   const getrennt = { de: {}, en: {}, ko: {} };
   // Deutsch: Jede Silbe hat genau einen Vokal oder Zwielaut (Lautwörter ohne Vokal wie „CHRRR“ ausgenommen). Englisch: jede Silbe einen Vokal, und ein Wort ohne Strich ist einsilbig
@@ -333,7 +334,7 @@ console.log(zehnteRegeln(lies, melde, dateien));
   };
   const zeile = (z, ort, spr) => {
     if (typeof z !== "string" || !z) { melde(wo, ort + ": Text fehlt"); return []; }
-    if (z !== z.trim() || / {2}/.test(z) || /-( |$)|(^| )-|--/.test(z) || /[^“ ]\*|\*( |$)/.test(z)) melde(wo, ort + ": Leerzeichen, Silbenstrich oder Stern falsch: „" + z + "“");
+    if (z !== z.trim() || / {2}/.test(z) || /[-=]( |$)|(^| )[-=]|[-=][-=]/.test(z) || /[^“ ]\*|\*( |$)/.test(z)) melde(wo, ort + ": Leerzeichen, Silbenstrich oder Stern falsch: „" + z + "“");
     if (REGEL[spr].zeichen.test(z)) melde(wo, ort + ": Zeichen, das im Buch nicht vorgesehen ist: „" + z + "“");
     const w = B.zerlege(z, spr); w.forEach(x => silben(x, ort, spr)); return w;
   };
@@ -344,12 +345,12 @@ console.log(zehnteRegeln(lies, melde, dateien));
     if (offen.length) melde(wo, ort + ": Bild, Tag <" + offen.pop() + "> bleibt offen");
   };
   // Zum Entdecken: Etwas Verstecktes ist auf jeder Seite dabei (Klasse im Bild; n zählt die Seiten ab 0). genau: so viele sind es auf dieser Seite, sonst mindestens eines
-  const SUCHE = { drache: { kl: "maus" }, schule: { kl: "schnecke" }, schwimmbad: { kl: "schlafi" }, sport: { kl: "kueken" }, planeten: { kl: "brot", genau: n => Math.max(0, 10 - n) }, mars: { kl: "wuerfel", genau: n => Math.max(0, n - 1) } };
+  const SUCHE = { drache: { kl: "maus" }, schule: { kl: "schnecke" }, schwimmbad: { kl: "schlafi" }, sport: { kl: "kueken" }, planeten: { kl: "brot", genau: n => Math.max(0, 10 - n) }, mars: { kl: "wuerfel", genau: n => Math.max(0, n - 1) }, mond: { kl: "kuschelstein" } };
   // Bewegungen: jede Klasse aus den Bildern steht in buch.css, und bei jedem der drei Male Antippen („eins|zwei|drei“) bewegt sich etwas
   const css = lies(ord + "buch.css"), bekannt = {}, regel = kl => bekannt[kl] === undefined ? (bekannt[kl] = new RegExp("\\." + kl + "(?![\\w-])").test(css)) : bekannt[kl];
   const bewegung = (h, ort, zuege) => {
     const takte = [...h.matchAll(/data-takt="([^"]*)"/g)].map(m => m[1].split("|"));
-    new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].split(" ")).concat(takte.flat().flatMap(x => x.split(" ")))).forEach(kl => { if (kl && kl !== "a-ruhe" && !Object.values(SUCHE).some(q => q.kl === kl) && !regel(kl)) melde(wo, ort + ": Bewegung „" + kl + "“ steht nicht in buch.css"); });
+    new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].split(" ")).concat(takte.flat().flatMap(x => x.split(" ")))).forEach(kl => { if (kl && kl !== "a-ruhe" && kl !== "ding" && !Object.values(SUCHE).some(q => q.kl === kl) && !regel(kl)) melde(wo, ort + ": Bewegung „" + kl + "“ steht nicht in buch.css"); });
     if (zuege !== 3) melde(wo, ort + ": braucht drei Geräusche, für dreimal Antippen (ton: \"eins|zwei|drei\")");
     if (takte.some(x => x.length > zuege + 1 || x.slice(zuege).join(""))) melde(wo, ort + ": Bild hat andere Bewegungen als Geräusche");
     for (let z = 0; z < zuege; z++) if (!takte.some(x => x[z] && x[z] !== "a-ruhe")) melde(wo, ort + ": beim " + (z + 1) + ". Antippen bewegt sich nichts");
@@ -386,10 +387,23 @@ console.log(zehnteRegeln(lies, melde, dateien));
     if (ids[b.id]) melde(wo, "Kennung doppelt: " + b.id); ids[b.id] = 1; if (!b.farbe || !b.farbe2) melde(wo, b.id + ": Farben fehlen");
     if (b.seiten.length !== 12 || b.woerter.length !== 6 || b.raetsel.length !== 3) melde(wo, b.id + ": braucht zwölf Seiten, sechs Wörter und drei Rätselfragen (sonst geht der Druck nicht auf)");
     b.seiten.forEach((s, n) => { (s.ton || "").split("|").forEach(t => { if (!t || !(K[t] || T[t])) melde(wo, b.id + ", Seite " + (n + B.ERSTE) + ": Geräusch unbekannt: " + t); }); if (s.musik && !k.MUSIK.STUECKE[s.musik]) melde(wo, b.id + ", Seite " + (n + B.ERSTE) + ": Musik unbekannt: " + s.musik); });
-    // Dinge zum Antippen: Name in jeder Sprache, richtig getrennt, und jeder kommt in einem Bild vor
-    const namen = Object.entries(b.namen || {}), bilder = b.seiten.map(s => s.bild()).join(""); namen.forEach(([x, t]) => { const q = t.split("|"); if (q.length !== SPR.length) melde(wo, b.id + ": Name unvollständig: " + x); SPR.forEach((spr, i) => silben(B.zerlege(q[i], spr)[0], b.id + ", Name " + x, spr)); if (!bilder.includes('data-name="' + t + '"')) melde(wo, b.id + ": Name kommt in keinem Bild vor: " + x); });
-    if ((bilder.match(/class="ding"/g) || []).length !== namen.length) melde(wo, b.id + ": Dinge zum Antippen und Namen passen nicht zusammen");
   });
+  // Sternenkarte: Namen und Sätze in jeder Sprache, zu jedem Planeten eine Geschichte oder eine Seite, die Bahnen gegen Termine aus dem Himmelskalender gerechnet
+  {
+    const C = k.KARTE, alle = ["sonne"].concat(C.ALLE), tag = d => C.tageSeit(new Date(d + "Z")), grad = x => ((x * 180 / Math.PI) % 360 + 540) % 360 - 180, laenge = (a, t) => { const p = C.bahnort(a, t).p; return Math.atan2(-p[2], p[0]); }, weg = (a, b, t) => { const p = C.bahnort(a, t).p, q = C.bahnort(b, t).p; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+    alle.forEach(a => SPR.forEach((spr, i) => { if (!C.NAME[a][i] || !C.SATZ[a][i]) { melde(wo, "Karte, " + a + " (" + spr + "): Name oder Satz fehlt"); return; } zeile(C.NAME[a][i], "Karte, " + a, spr); zeile(C.SATZ[a][i], "Karte, " + a, spr); if (B.ohneStriche(C.SATZ[a][i]).length > REGEL[spr].zeile + (spr === "ko" ? 2 : 0)) melde(wo, "Karte, " + a + " (" + spr + "): Satz zu lang"); }));
+    Object.entries(C.TEXT).forEach(([x, t]) => { if (t.length !== SPR.length || new Set(t.map(z => z.split("#").length)).size !== 1) melde(wo, "Karte, Text „" + x + "“ ist nicht in jeder Sprache da oder hat nicht überall dieselbe Zahl drin"); });
+    const orte = L.flatMap(b => [[b.id, b.ort]].concat(b.seiten.map((q, n) => [b.id + ", Seite " + (n + B.ERSTE), q.ort]).filter(q => q[1]))); orte.forEach(([x, o]) => { if (!o || !C.NAME[o] || o === "sonne") melde(wo, x + ": ort fehlt oder steht nicht auf der Karte: " + o); });
+    C.ALLE.forEach(a => { const z = C.ziele(a); if (!z.length || z.some(q => q.nr < 1 || q.nr > 14)) melde(wo, "Karte: Zum Ort „" + a + "“ gibt es weder Buch noch Seite"); });
+    L.forEach(b => b.seiten.forEach((q, n) => [...q.bild().matchAll(/data-art="([^"]*)"/g)].forEach(m => { if (!C.NAME[m[1]]) melde(wo, b.id + ", Seite " + (n + B.ERSTE) + ": unbekannter Ort im Bild: " + m[1]); })));
+    // Venus vor der Sonne, Mars, Jupiter, Saturn, Uranus, Neptun gegenüber der Sonne (Termine: NAOJ); Vollmond und Neumond; Abstand Erde–Sonne am sonnennächsten Tag (NASA)
+    [["venus", "2026-10-24T04:00"], ["mars", "2027-02-19T16:00"], ["jupiter", "2027-02-11T00:00"], ["saturn", "2026-10-04T12:00"], ["uranus", "2026-11-25T23:00"], ["neptun", "2026-09-26T02:00"]].forEach(([a, d]) => { const x = Math.abs(grad(laenge(a, tag(d)) - laenge("erde", tag(d)))); if (x > 1) melde(wo, "Karte: " + a + " steht am " + d.slice(0, 10) + " um " + x.toFixed(1) + " Grad falsch"); });
+    [["2026-12-24T01:28", 180], ["2027-01-07T20:24", 0]].forEach(([d, soll]) => { const x = Math.abs(grad(C.mondwinkel(tag(d)) - laenge("erde", tag(d)) - Math.PI + soll * Math.PI / 180)); if (x > 3) melde(wo, "Karte: Mond steht am " + d.slice(0, 10) + " um " + x.toFixed(1) + " Grad falsch"); });
+    { const t0 = tag("2027-01-03T02:33"), r = Math.hypot(...C.bahnort("erde", t0).p); if (Math.abs(r - 0.98333) > 0.0003 || weg("erde", "mars", tag("2027-02-20T00:00")) > 0.69) melde(wo, "Karte: Abstände stimmen nicht (" + r.toFixed(5) + ")"); }
+    // Schwerkraft: Zahlen der NASA; auf der Erde ist Mampfi, wie er ist, sonst lang und schmal oder platt und breit
+    const G = { merkur: 0.378, venus: 0.907, erde: 1, mond: 0.166, mars: 0.377, jupiter: 2.36, saturn: 0.916, uranus: 0.889, neptun: 1.12 };
+    alle.forEach(a => { const g = F.SCHWERE[a], [breit, hoch] = F.verformt(g || 1); if (!g || (G[a] && G[a] !== g)) melde(wo, "Schwerkraft: " + a + " " + g); if (g === 1 ? breit !== 1 || hoch !== 1 : (hoch > 1) !== (g < 1) || (breit < 1) !== (g < 1) || hoch < 0.15 || hoch > 1.7) melde(wo, "Schwerkraft: Mampfis Gestalt auf " + a + ": " + breit + " x " + hoch); });
+  }
   // Koreanisch: zu jedem Text eine Aufnahme, keine überzählige; jedes Zeichen in den mitgelieferten Schriften
   const auf = B.aufnahmen(), soll = new Set(auf.map(x => x.id + ".mp3")), hat = fs.existsSync(path.join(WURZEL, ord + "ton")) ? fs.readdirSync(path.join(WURZEL, ord + "ton")) : [];
   if (soll.size !== auf.length) melde(wo, "Aufnahmen: zwei Texte haben dieselbe Kennung");
