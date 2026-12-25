@@ -146,10 +146,11 @@
   G.masse = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, G.guete >= 2 ? 2 : 1.5), b = Math.max(2, Math.round(cv.clientWidth * dpr)), h = Math.max(2, Math.round(cv.clientHeight * dpr));
     const s = G.aufloesung, sb = Math.max(2, Math.round(b * s)), sh = Math.max(2, Math.round(h * s)), proben = G.guete >= 2 ? 4 : G.guete === 1 ? 2 : 0;
-    if (szene && cv.width === b && cv.height === h && szene.b === sb && szene.h === sh && szene.proben === proben) return;
+    if (szene && cv.width === b && cv.height === h && szene.b === sb && szene.h === sh && szene.proben === proben) return false;
     cv.width = b; cv.height = h; G.b = b; G.h = h; loesche(szene); leiter.forEach(loesche);
     szene = ziel(sb, sh, format, Math.min(proben, gl.getParameter(gl.MAX_SAMPLES)), true); szene.proben = proben; leiter = [];
     let x = sb, y = sh; const stufen = G.guete >= 1 ? 6 : 5; for (let i = 0; i < stufen; i++) { x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); leiter.push(ziel(x, y, format, 0, false)); }
+    return true;
   };
 
   // ---------- Start ----------

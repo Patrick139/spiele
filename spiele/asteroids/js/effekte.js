@@ -6,11 +6,11 @@
   const MAX = 5200, F = 19;                                  // Teilchen und Zahlen je Teilchen
   const P = new Float32Array(MAX * F); let n = 0, menge = 1;
   const truemmer = [], lichter = [], boegen = [], texte = [], ringe = [];
-  const E = A.Effekte = { wackeln: 0, staerke: 1, menge: v => { menge = v; } };
+  const E = A.Effekte = { wackeln: 0, staerke: 1, steht: false, menge: v => { menge = v; } };      // steht: Pause, gezeichnet wird weiter, aber nichts Neues entsteht
 
   // x, y, z | vx, vy, vz | t, T | Größe Anfang, Ende | r, g, b, Deckung | Sorte, Drehung, Drehtempo, Bremse, Streckung (> 0: entlang der Flugrichtung)
   function teil(x, y, z, vx, vy, vz, T, g0, g1, r, g, b, deck, sorte, dreh, drehv, brems, streck) {
-    if (n >= MAX) return; const o = n++ * F;
+    if (n >= MAX || E.steht) return; const o = n++ * F;
     P[o] = x; P[o + 1] = y; P[o + 2] = z; P[o + 3] = vx; P[o + 4] = vy; P[o + 5] = vz; P[o + 6] = 0; P[o + 7] = T; P[o + 8] = g0; P[o + 9] = g1; P[o + 10] = r; P[o + 11] = g; P[o + 12] = b; P[o + 13] = deck; P[o + 14] = sorte; P[o + 15] = dreh; P[o + 16] = drehv; P[o + 17] = brems; P[o + 18] = streck;
   }
   E.teil = teil;
@@ -27,28 +27,30 @@
   E.rauch = (x, y, k, weit, tempo, T, g, r, gr, b, deck) => {
     for (let i = viele(k); i > 0; i--) { const a = zuf(0, TAU), d = weit * Math.sqrt(Math.random()), v = tempo * zuf(0.3, 1); teil(x + Math.cos(a) * d, y + Math.sin(a) * d, zuf(-10, 10), Math.cos(a) * v, Math.sin(a) * v, zuf(0, 20), T * zuf(0.6, 1.1), g * zuf(0.5, 0.9), g * zuf(1.3, 2), r, gr, b, deck, 2, zuf(0, TAU), zuf(-0.5, 0.5), 1.6, 0); }
   };
-  E.licht = (x, y, z, weite, T, r, g, b) => { if (lichter.length < 60) lichter.push({ x, y, z, w: weite, t: 0, T, r, g, b }); };
+  E.licht = (x, y, z, weite, T, r, g, b) => { if (lichter.length < 60 && !E.steht) lichter.push({ x, y, z, w: weite, t: 0, T, r, g, b }); };
   E.blitzlicht = (x, y, g, T, r, gr, b) => teil(x, y, 10, 0, 0, 0, T, g, g * 0.3, r, gr, b, 0, 0, 0, 0, 0, 0);
   E.stern = (x, y, g, T, r, gr, b) => teil(x, y, 12, 0, 0, 0, T, g, 0, r, gr, b, 0, 4, zuf(-0.4, 0.4), 0, 0, 0);
-  E.ring = (x, y, g0, g1, T, r, gr, b) => ringe.push({ x, y, a: g0, e: g1, t: 0, T, r, g: gr, b });
+  E.ring = (x, y, g0, g1, T, r, gr, b) => { if (!E.steht) ringe.push({ x, y, a: g0, e: g1, t: 0, T, r, g: gr, b }); };
   E.stoss = k => { E.wackeln = Math.min(1, E.wackeln + k * E.staerke); };
   E.text = (text, x, y, g, r, gr, b, T) => { if (texte.length > 40) texte.shift(); texte.push({ text, x, y, g, r, gr, b, t: 0, T: T || 0.9 }); };
   E.trumm = (x, y, z, vx, vy, vz, r, art, T, ton) => {
-    if (truemmer.length >= 260 * menge) return; const q = [0, 0, 0, 1]; Q.zufall(q);
+    if (truemmer.length >= 260 * menge || E.steht) return; const q = [0, 0, 0, 1]; Q.zufall(q);
     truemmer.push({ x, y, z, vx, vy, vz, r, art, t: 0, T, q, wx: zuf(-6, 6), wy: zuf(-6, 6), wz: zuf(-6, 6), f: A.ganz(0, 2), s: Math.random(), ton: ton || null });
   };
   // Blitzbogen zwischen zwei Punkten
   E.bogen = (x1, y1, x2, y2, r, g, b, T, dick) => {
+    if (E.steht || boegen.length >= 60) return;
     const l = Math.hypot(x2 - x1, y2 - y1), k = klemme(Math.round(l / 26), 3, 16), p = []; const nx = -(y2 - y1) / (l || 1), ny = (x2 - x1) / (l || 1);
     for (let i = 0; i <= k; i++) { const t = i / k, a = i && i < k ? zuf(-1, 1) * Math.min(24, l * 0.12) : 0; p.push(x1 + (x2 - x1) * t + nx * a, y1 + (y2 - y1) * t + ny * a); }
-    if (boegen.length < 40) boegen.push({ p, r, g, b, t: 0, T: T || 0.22, d: dick || 1.6 });
+    boegen.push({ p, r, g, b, t: 0, T: T || 0.22, d: dick || 1.6 });
   };
 
   // ---------- Fertige Mischungen ----------
   // Farben je Gesteinssorte: [Funken, Staub, Staubdeckung, Leuchtfarbe]
   const GESTEIN = [
     [[2.6, 1.7, 0.9], [0.2, 0.18, 0.16], 0.5, [2.2, 1.3, 0.6]], [[1.4, 2.8, 4], [0.22, 0.34, 0.42], 0.25, [0.8, 2, 3]], [[5, 1.8, 0.4], [0.1, 0.05, 0.035], 0.55, [5, 1.6, 0.3]], [[5, 3.2, 0.8], [0.3, 0.2, 0.07], 0.3, [4, 2.6, 0.7]],
-    [[4, 2.6, 1.4], [0.14, 0.14, 0.16], 0.45, [2.4, 2, 1.6]], [[0.7, 3.6, 3.2], [0.12, 0.2, 0.2], 0.3, [0.5, 3, 2.6]], [[2, 0.7, 4.6], [0.06, 0.03, 0.1], 0.6, [1.8, 0.6, 4.4]], [[4, 0.6, 1.4], [0.16, 0.08, 0.11], 0.5, [3.4, 0.5, 1.2]]
+    [[4, 2.6, 1.4], [0.14, 0.14, 0.16], 0.45, [2.4, 2, 1.6]], [[0.7, 3.6, 3.2], [0.12, 0.2, 0.2], 0.3, [0.5, 3, 2.6]], [[2, 0.7, 4.6], [0.06, 0.03, 0.1], 0.6, [1.8, 0.6, 4.4]], [[4, 0.6, 1.4], [0.16, 0.08, 0.11], 0.5, [3.4, 0.5, 1.2]],
+    [[1.2, 2.5, 5], [0.08, 0.09, 0.13], 0.45, [0.9, 1.9, 4.6]], [[2.6, 1.2, 4.4], [0.2, 0.17, 0.17], 0.45, [2.2, 0.9, 3.8]]
   ];
   E.GESTEIN = GESTEIN;
   E.brockenWeg = (x, y, r, art, vx, vy) => {                 // ein Brocken zerspringt

@@ -1,4 +1,4 @@
-// bosse.js — die fünf Bosse. Jeder besteht aus Teilen (Kreise mit Leben), die man einzeln zerschießt:
+// bosse.js — fünf der sieben Bosse (Sammler und Wärter: bosse2.js). Jeder besteht aus Teilen (Kreise mit Leben), die man einzeln zerschießt:
 //   offen = kann beschädigt werden, panzer = Schüsse prallen ab, durchlass = Schüsse gehen hindurch.
 // Ein Boss hat schritt(dt), zeichnen(G), anteil() für den Lebensbalken und stirbt mit einer Kette von Explosionen.
 "use strict";
@@ -190,5 +190,6 @@
     return b;
   };
 
-  A.Bosse = { neu(art, x, y) { const b = BAU[art](x, y); V.boss = b; return b; }, sanft };
+  A.Bosse = { neu(art, x, y) { const b = BAU[art](x, y); V.boss = b; return b; }, BAU, basis, teil, schuss, zu, weit, eile, L };
+  void sanft;
 })(window.AST);
