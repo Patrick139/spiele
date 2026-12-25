@@ -59,6 +59,12 @@ function bewegeSpieler(sp, ebene, dx, dy) {
   }
 }
 
+// Steckt er doch einmal in der Wand (Stoss, zufallende Tuer, neue Gestalt), rueckt er auf den naechsten freien Fleck. Sonst kaeme er nie mehr weg.
+function freiRuecken(sp, ebene) {
+  if (!stoesstAn(ebene, sp.x, sp.y, sp.radius)) return;
+  for (var r = 2; r <= 40; r += 2) for (var i = 0; i < 16; i++) { var x = sp.x + Math.cos(i / 16 * 6.2832) * r, y = sp.y + Math.sin(i / 16 * 6.2832) * r; if (!stoesstAn(ebene, x, y, sp.radius)) { sp.x = x; sp.y = y; return; } }
+}
+
 // ---- Ich-Perspektive (Taste V): dieselbe Welt, Kamera im Kopf des Helden (gl_welt.js) ----
 var DREI_D = false;
 var D3_SCHWENK = 2.6;            // Drehgeschwindigkeit in rad/s (Pfeiltasten, rechter Stock)
@@ -99,7 +105,7 @@ function spielerSchritt(sp, ebene, dt) {
   sp.geht = (vx !== 0 || vy !== 0);          // fuer die Laufanimation
   if (sp.geht) sp.gehT += dt;
   if (DREI_D) { var mv = dreiDBewegung(sp, vx, vy); vx = mv[0]; vy = mv[1]; }   // Kamera-relativ (Ich-Perspektive)
-  bewegeSpieler(sp, ebene, vx * dt, vy * dt);
+  bewegeSpieler(sp, ebene, vx * dt, vy * dt); freiRuecken(sp, ebene);
 
   // Auf welcher Kachel steht der Spieler, und ist es die Treppe?
   var gx = Math.floor(sp.x / KACHEL), gy = Math.floor(sp.y / KACHEL);

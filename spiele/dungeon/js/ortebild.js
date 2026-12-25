@@ -73,6 +73,10 @@ function ortFundZeichnen(ctx, f, camX, camY) {
   else if (f.sorte === "sandalen") for (var k = 0; k < 6; k++) { ell(ctx, x - 13 + k * 5.4, y, 1.7, 3.6, "#6e4c2c"); ell(ctx, x - 11 + k * 5.4, y, 1.3, 3.4, "#5a3c22"); }
   else if (f.sorte === "ritzung") { rc(ctx, x - 11, y - 34, 22, 15, "#5c5650"); for (var r = 0; r < 3; r++) for (var q = 0; q < 6; q++) rc(ctx, x - 9 + q * 3.2, y - 32 + r * 4.4, 0.9, 3, "#d8d0bc"); }
   else if (f.sorte === "geld") for (var m = 0; m < 14; m++) ell(ctx, x + Math.cos(m * 2.4) * Math.sqrt(m) * 2.3, y + Math.sin(m * 2.4) * Math.sqrt(m) * 1.3, 2.4, 1.2, m % 3 ? "#d9a93a" : "#f0cf6a");
+  else if (f.sorte === "stein" && !g) { ell(ctx, x, y - 2, 6, 4.4, "#7a7674"); ell(ctx, x - 1.4, y - 3.6, 3, 1.8, "#97938f"); }
+  else if (f.sorte === "kreuzer" && !g) { ell(ctx, x, y, 11, 6, "rgba(20,40,52,0.7)"); for (var u = 0; u < 7; u++) ell(ctx, x + Math.cos(u * 2.4) * u * 1.1, y - 1 + Math.sin(u * 2.4) * u * 0.6, 2.2, 1.2, u % 2 ? "#d9a93a" : "#f0cf6a"); }
+  else if (f.sorte === "zettel" && !g) { poly(ctx, [x - 6, y - 4, x + 5, y - 6, x + 7, y + 2, x - 4, y + 4], "#dccb9e"); for (var l = 0; l < 3; l++) lin(ctx, x - 4 + l * 0.6, y - 2 + l * 2, x + 4 + l * 0.6, y - 3.4 + l * 2, "#4a3420", 0.7); }
+  else if (f.sorte === "deckenloch") { glut(ctx, x, y - 30, 40, "150,175,220", 0.16); for (var v = 0; v < 6; v++) ell(ctx, x - 9 + v * 3.6, y + (v % 2) * 3, 3.4, 2.2, v % 2 ? "#8a8480" : "#c8d0dc"); lin(ctx, x - 10, y + 2, x + 9, y - 3, "#5a3e26", 2.4); }
   if (!g) glut(ctx, x, y - 12, 15, "255,220,140", 0.16 + Math.sin(ANIM * 3 + f.x) * 0.05);
 }
 
@@ -80,6 +84,7 @@ function ortFundZeichnen(ctx, f, camX, camY) {
 function inHaltung(ctx, g, sx, sy, malen) {
   var idle = g.zustand === "idle", steigt = g.zustand === "steigt", h = steigt ? g.steigtVon : (idle ? g.haltung : null), p = steigt ? Math.max(0, Math.min(1, g.t / STEIGT_ZEIT)) : 1;
   if (!h || h === "steht" || h === "wandert" || h === "lauert") { malen(sx, sy); return; }
+  if (h === "prozession") { malen(sx, sy); var kx = sx + Math.cos(g.blick) * 9, ky = sy - 15 + Math.sin(g.blick) * 4; kerzchen(ctx, kx, ky, 6, g.id); glut(ctx, kx, ky - 7, 46, "255,190,110", 0.28); return; }
   ctx.save();
   if (h === "liegt" || h === "schlaeft") { ctx.translate(sx, sy - 3); ctx.rotate(1.45 * p); malen(0, 14 * p); }
   else if (h === "statue") { rc(ctx, sx - 11, sy - 4, 22, 6, "#5c5a5e"); ctx.globalAlpha *= 0.92; malen(sx, sy - 4); ctx.globalAlpha = 0.5; ctx.fillStyle = "#77757b"; ctx.fillRect(sx - 9, sy - 36, 18, 32); }

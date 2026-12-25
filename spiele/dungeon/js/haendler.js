@@ -52,7 +52,7 @@ function trankAmBoden(sp, z) {
   return -1;
 }
 function trankTrinken(sp, z) {
-  var heil = sp.trank || TRANK_HEILUNG;
+  var heil = (sp.trank || TRANK_HEILUNG) + SUD.trank * sudBonus("trank");
   sp.leben = Math.min(sp.lebenMax, sp.leben + heil);
   popup(z, sp.x, sp.y - 34, "+" + heil, "#6fd08a"); sfx("trank");
 }

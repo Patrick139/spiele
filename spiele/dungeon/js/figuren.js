@@ -108,6 +108,8 @@ function npcZeichnen(ctx, sx, sy, n) {
     rc(ctx, sx - 2.6, sy - 33, 1.7, 1.7, "#1d1814"); rc(ctx, sx + 1, sy - 33, 1.7, 1.7, "#1d1814");
     lin(ctx, sx + 11, sy - 2, sx + 11, sy - 50, "#6a4a2c", 2); poly(ctx, [sx + 9, sy - 49, sx + 13, sy - 49, sx + 11, sy - 58], "#aab0bc"); rc(ctx, sx - 15, sy - 21, 6, 8, "#ffd890"); lichtMerken(sx - 12, sy - 17, 80 + Math.sin(ANIM * 9) * 4, "255,190,110", 0.5);
   } else if (n.art === "kater") katerZeichnen(ctx, sx, sy);
+  else if (n.art === "afra") afraZeichnen(ctx, sx, sy); else if (n.art === "ziege") ziegeZeichnen(ctx, sx, sy);                          // dorfgrafik2.js
+  else if (n.art === "spur") { ctx.strokeStyle = "rgba(255,212,79," + (0.5 + 0.3 * Math.sin(ANIM * 3)) + ")"; ctx.beginPath(); ctx.ellipse(sx, sy - 6, 13, 7, 0, 0, TAU); ctx.stroke(); }
   else if (n.art === "grab") {                                        // Margits Kreuz, erst ohne, dann mit Tafel
     rc(ctx, sx - 2, sy - 24, 4, 24, "#5a4630"); rc(ctx, sx - 8, sy - 19, 16, 3.4, "#5a4630");
     if (aufgabe("tafel") === "fertig") { rc(ctx, sx - 9, sy - 14, 18, 7, "#a87c4c"); lin(ctx, sx - 6, sy - 10.6, sx + 3, sy - 10.6, "#3a2412", 1.2); kr(ctx, sx + 6, sy - 11, 1.6, "#b8542a"); ell(ctx, sx, sy + 1, 10, 3, "#2f5236"); rc(ctx, sx - 12, sy - 5, 3, 5, "#e8dcb8"); flamme(ctx, sx - 10.5, sy - 5, 2, 4); lichtMerken(sx - 10, sy - 8, 40, "255,190,110", 0.4); }

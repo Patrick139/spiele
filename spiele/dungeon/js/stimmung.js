@@ -18,7 +18,7 @@ var RITZ = [null,
 
 // ---- Einrichtung (karte.js, am Ende des Bauens) ---------------------------------------------------------------------
 function ebeneSchmuecken(e) {
-  var nr = e.ebenenNr; e.leichen = e.leichen || []; e.spuren = e.spuren || []; e.regalFeld = {};
+  var nr = e.ebenenNr; e.leichen = e.leichen || []; e.spuren = e.spuren || []; e.regalFeld = e.regalFeld || {};
   e.raeume.forEach(function (r) { if (r.typ === "zelle") zelleEinrichten(e, r); else if ((r.typ === "normal" || r.typ === "schatz" || r.typ === "schluessel") && Math.random() < 0.85) raumEinrichten(e, r, nr); });
   // am Ende der Sackgassen: ein Toter mit einem Beutel oder etwas in der Wand
   var texte = RITZ[nr].slice().sort(function () { return Math.random() - 0.5; });
@@ -28,7 +28,7 @@ function ebeneSchmuecken(e) {
   });
   // Tote, die wirklich tot sind (meistens)
   for (var v = 0, n = 0; v < 400 && n < 6 + nr * 2; v++) {
-    var x = zufall(2, RASTER - 3), y = zufall(2, RASTER - 3), t = raumTypVon(e, x, y); if (kachelAn(e, x, y) !== 1 || t === "start" || t === "kapelle" || t === "gemach" || t === "ort" || t === "unhold" || t === "geheim" || t === "keller" || vorTuer(e, x, y)) continue;
+    var x = zufall(2, RASTER - 3), y = zufall(2, RASTER - 3), t = raumTypVon(e, x, y); if (kachelAn(e, x, y) !== 1 || t === "start" || t === "kapelle" || t === "gemach" || t === "ort" || t === "halle" || t === "unhold" || t === "geheim" || t === "keller" || vorTuer(e, x, y)) continue;
     if (Math.abs(x - e.start.x) + Math.abs(y - e.start.y) < 6 || e.leichen.some(function (l) { return Math.hypot(l.x - x, l.y - y) < 4; })) continue;
     leiche(e, x + 0.3 + Math.random() * 0.4, y + 0.3 + Math.random() * 0.4, ["zombie", "skelett", "leiche"][zufall(0, 2)]); e.spuren.push({ x: x + 0.5, y: y + 0.5, s: 0.5 + Math.random() * 0.5 }); n++;
   }
@@ -79,7 +79,7 @@ function stimmungSchritt(z, dt) {
   heldGeraeusche(z, s, sp, dt);
 }
 function heldGeraeusche(z, s, sp, dt) {
-  var g = Math.hypot(sp.x - s.x, sp.y - s.y); if (g < 40) s.weg += g; s.x = sp.x; s.y = sp.y; if (s.weg > SCHRITT_WEIT && !(sp.dodgeT > 0) && !sp.sprung) { s.weg = 0; sfx("schritt"); }
+  var g = Math.hypot(sp.x - s.x, sp.y - s.y); if (g < 40) s.weg += g; s.x = sp.x; s.y = sp.y; if (s.weg > SCHRITT_WEIT && !(sp.dodgeT > 0) && !sp.sprung) { s.weg = 0; sfx(imWasserGang(z.ebene, sp) ? "platsch" : "schritt"); }
   s.herz -= dt; if (s.herz <= 0 && !z.tot && (sp.leben <= sp.lebenMax * 0.25 || unholdNah(z, 260))) { s.herz = sp.leben <= sp.lebenMax * 0.25 ? 0.85 : 1.15; sfx("herz"); }
   if (sp.blindT > 0) sp.blindT -= dt;
 }

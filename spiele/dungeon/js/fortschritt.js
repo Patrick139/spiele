@@ -85,9 +85,9 @@ function xpGeben(z, xp, x, y) {
 // voll = true: Spieler neu (alles voll). Sonst nur die Zugewinne auffuellen (Punkt eingesetzt).
 function fertigkeitenAnwenden(sp, voll) {
   var h = sp.held, r = fp().raenge, alt = { l: sp.lebenMax, a: sp.ausdauerMax, m: sp.manaMax };
-  sp.lebenMax = h.leben + r.vital;
-  sp.ausdauerMax = h.ausdauer + 15 * r.atem;
-  sp.manaMax = (h.mana || MANA_MAX) + 15 * r.geist;
+  sp.lebenMax = h.leben + r.vital + SUD.leben * sudBonus("leben");                                   // Afras Sude: verbessern.js
+  sp.ausdauerMax = h.ausdauer + 15 * r.atem + SUD.ausdauer * sudBonus("ausdauer");
+  sp.manaMax = (h.mana || MANA_MAX) + 15 * r.geist + SUD.mana * sudBonus("ausdauer");
   sp.tempo = Math.round(h.tempo * (1 + 0.04 * r.fuss));
   sp.schadenPlus = 0.5 * r.kraft;
   if (voll) { sp.leben = sp.lebenMax; sp.ausdauer = sp.ausdauerMax; sp.mana = sp.manaMax; return; }

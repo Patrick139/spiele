@@ -166,5 +166,5 @@ function itemPruefen(roh) {
   }
   var sel = Math.max(0, Math.min(2, Math.floor(roh.seltenheit) || 0));
   return { id: String(roh.id || "i0").slice(0, 40), slot: roh.slot, art: roh.art, name: roh.name.slice(0, 60), farbe: /^#[0-9a-f]{6}$/i.test(roh.farbe) ? roh.farbe : "#cfc8b0",
-           stufe: Math.max(1, Math.min(5, Math.floor(roh.stufe) || 1)), seltenheit: sel, werte: werte };
+           stufe: Math.max(1, Math.min(5, Math.floor(roh.stufe) || 1)), seltenheit: sel, plus: Math.max(0, Math.min(3, Math.floor(roh.plus) || 0)), werte: werte };      // plus: wie oft Brandt es ausgebessert hat
 }

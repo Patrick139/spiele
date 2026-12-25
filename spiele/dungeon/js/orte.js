@@ -35,7 +35,7 @@ function fundErledigt(z, f) { f.verbraucht = true; f.gelesen = true; }
 function beuteHin(z, x, y, quelle) { beuteFallen(z, x, y, quelle || "truhe"); }
 
 function orteWaehlen(nr, n) {
-  var fest = [], frei = []; Object.keys(ORTE).forEach(function (o) { if (ORTE[o].ebene !== nr) return; (ORTE[o].immer ? fest : frei).push(o); });
+  var fest = [], frei = []; Object.keys(ORTE).forEach(function (o) { if (ORTE[o].ebene !== nr || ORTE[o].halle) return; (ORTE[o].immer ? fest : frei).push(o); });
   while (fest.length < n && frei.length) fest.push(frei.splice(zufall(0, frei.length - 1), 1)[0]);
   return fest;
 }
@@ -133,7 +133,7 @@ var ORTE = {
 
   schaedelwand: { ebene: 2, mass: [6, 7, 4, 5],
     bauen: function (e, r) {
-      for (var x = r.x + 1; x < r.x + r.w - 1; x++) moebel(e, "schaedelwand", x + 0.5, r.y + 1, 0, false, { nr: x });
+      kahleWand(e, r); for (var x = r.x + 1; x < r.x + r.w - 1; x++) moebel(e, "schaedelwand", x + 0.5, r.y + 1, 0, false, { nr: x });
       r.dahinter = function () { return r.still ? undefined : { text: "Dahinter flüstern viele durcheinander.", ton: null, pause: 6, fn: function () { sprechen(["schaedel_1", "schaedel_2", "schaedel_3"][zufall(0, 2)], { dumpf: true, still: true, laut: 0.8 }); } }; };
       var f = ortFund(e, r.cx, r.y + 1, "Das Ohr an die Schädel legen", function (z) {
         fundErledigt(z, f); r.still = true; sprechen("schaedel_1", { x: f.x - 40, y: f.y, still: true }); setTimeout(function () { sprechen("schaedel_2", { x: f.x + 50, y: f.y, still: true }); }, 1500); setTimeout(function () { sprechen("schaedel_3", { x: f.x, y: f.y, still: true }); }, 2600);
@@ -144,7 +144,7 @@ var ORTE = {
   // ================= 3. Die Sakristei =================
   spiegelsaal: { ebene: 3, mass: [6, 8, 5, 6],
     bauen: function (e, r) {
-      for (var x = r.x + 1; x < r.x + r.w - 1; x++) if (x !== r.cx && !vorTuer(e, x, r.y + 1)) moebel(e, "spiegel", x + 0.5, r.y + 1.12, 0, false, { nr: x });
+      kahleWand(e, r); for (var x = r.x + 1; x < r.x + r.w - 1; x++) if (x !== r.cx && !vorTuer(e, x, r.y + 1)) moebel(e, "spiegel", x + 0.5, r.y + 1.12, 0, false, { nr: x });
       var m = moebel(e, "spiegel", r.cx + 0.5, r.y + 1.12, 0, false, { gross: true });
       r.dahinter = function (z) { return r.still ? undefined : { text: "Dahinter steht jemand. Er atmet genauso wie du.", ton: null }; };
       var f = ortFund(e, r.cx, r.y + 1, "In den großen Spiegel schauen", function (z) {

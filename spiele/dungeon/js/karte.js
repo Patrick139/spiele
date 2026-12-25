@@ -5,7 +5,7 @@
 // verstellen den Blick, und in den Nischen steht manchmal etwas.
 //
 // Raster: 50 x 50 Kacheln zu 32 px. Kachelwerte: 0 = Fels, 1 = Boden, 2 = Treppe, 3 = Boden, auf dem etwas Schweres steht (man sieht
-// darueber hinweg, kommt aber nicht durch), 8 = Tuer. Ob eine Tuer offen ist, steht in ebene.tueren (tueren.js).
+// darueber hinweg, kommt aber nicht durch), 8 = Tuer, 9 = Abgrund (hallen.js). Ob eine Tuer offen ist, steht in ebene.tueren (tueren.js).
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
 var KACHEL = 32;          // Kantenlaenge einer Kachel in Pixeln
@@ -15,14 +15,14 @@ var SPERRE = 3;           // Kachelwert: Boden mit etwas Schwerem darauf (Tisch,
 var TUER = 8;             // Kachelwert: Tuer in der Raumwand
 // Innenmasse der Raeume je Rolle: [Breite von, bis, Hoehe von, bis]
 var RAUM_MASS = { start: [4, 5, 3, 4], treppe: [7, 8, 6, 7], schluessel: [6, 7, 5, 6], schatz: [4, 5, 4, 4], kapelle: [5, 6, 5, 5], horde: [9, 10, 7, 8],
-                  unhold: [9, 10, 7, 8], gemach: [8, 8, 6, 6], normal: [4, 8, 4, 6], zelle: [3, 3, 3, 3], geheim: [5, 6, 4, 5], keller: [7, 7, 5, 5] };
+                  unhold: [9, 10, 7, 8], gemach: [8, 8, 6, 6], normal: [4, 8, 4, 6], zelle: [3, 3, 3, 3], geheim: [5, 6, 4, 5], keller: [7, 7, 5, 5] };                                   // "halle": Masse in hallen.js
 // Was es auf jeder Ebene gibt (Reihenfolge = Bauabfolge, Grosses zuerst). "ort" = besonderer Raum (orte.js sucht aus, welcher).
 var RAUM_PLAN = [null,
-  ["unhold", "treppe", "start", "gemach", "horde", "ort", "ort", "schluessel", "kapelle", "keller", "geheim", "normal", "normal", "schatz", "normal", "zelle", "zelle", "zelle", "zelle"],
-  ["unhold", "treppe", "start", "horde", "ort", "ort", "ort", "schluessel", "kapelle", "normal", "normal", "schatz", "normal", "zelle", "zelle", "zelle"],
-  ["unhold", "treppe", "start", "horde", "ort", "ort", "ort", "schluessel", "kapelle", "horde", "normal", "schatz", "normal", "zelle", "zelle", "zelle", "zelle", "zelle"],
-  ["unhold", "treppe", "start", "horde", "ort", "ort", "ort", "schluessel", "kapelle", "horde", "normal", "schatz", "normal", "normal", "zelle", "zelle"]];
-var RAUM_PFLICHT = { unhold: 1, treppe: 1, start: 1, gemach: 1, schluessel: 1, kapelle: 1, schatz: 1, horde: 1, ort: 1 };     // ohne die wird neu gewuerfelt (von "ort" reichen zwei)
+  ["unhold", "halle", "treppe", "start", "gemach", "horde", "ort", "ort", "schluessel", "kapelle", "keller", "geheim", "normal", "schatz", "normal", "zelle", "zelle", "zelle"],
+  ["unhold", "halle", "treppe", "start", "horde", "ort", "ort", "ort", "schluessel", "kapelle", "normal", "schatz", "normal", "zelle", "zelle"],
+  ["unhold", "halle", "treppe", "start", "horde", "ort", "ort", "ort", "schluessel", "kapelle", "normal", "schatz", "normal", "zelle", "zelle", "zelle", "zelle"],
+  ["unhold", "halle", "treppe", "start", "horde", "ort", "ort", "ort", "schluessel", "kapelle", "normal", "schatz", "normal", "normal", "zelle", "zelle"]];
+var RAUM_PFLICHT = { unhold: 1, halle: 1, treppe: 1, start: 1, gemach: 1, schluessel: 1, kapelle: 1, schatz: 1, horde: 1, ort: 1, geheim: 1, keller: 1 };     // ohne die wird neu gewuerfelt (von "ort" darf einer fehlen)
 var RAUM_BLATT = { unhold: 1, zelle: 1, schatz: 1 };                         // haengen mit einer einzigen Tuer am naechsten Gang
 var RAUM_VERBORGEN = { geheim: 1, keller: 1 };                               // ohne Tuer nach aussen (kammer.js fuehrt hinein)
 // Gangart je Ebene: krumm = wie sehr der Gang dem Zufall folgt, knick = Scheu vor dem Abbiegen, breit = Anteil der verbreiterten Kacheln
@@ -38,8 +38,7 @@ function zufall(min, max) { // ganzzahlig, beide Grenzen inklusive
 
 // ---- Zugriff ------------------------------------------------------------------------------
 function kachelAn(ebene, gx, gy) {
-  if (gx < 0 || gy < 0 || gx >= RASTER || gy >= RASTER) return 0; // ausserhalb = Fels
-  return ebene.feld[gy][gx];
+  var zeile = ebene.feld[gy]; return (zeile && zeile[gx]) || 0;      // ausserhalb = Fels; das Dorf ist breiter als RASTER (dorf.js)
 }
 function keinFels(ebene, gx, gy) { return kachelAn(ebene, gx, gy) !== 0; }
 function tuerAn(ebene, gx, gy) { return ebene.tuerFeld ? ebene.tuerFeld[gy * RASTER + gx] || null : null; }
@@ -59,7 +58,7 @@ function weglaengen(feld, sx, sy) {
     var cx = q[i][0], cy = q[i][1], r = [[1, 0], [-1, 0], [0, 1], [0, -1]];
     for (var k = 0; k < 4; k++) {
       var nx = cx + r[k][0], ny = cy + r[k][1];
-      if (nx < 0 || ny < 0 || nx >= RASTER || ny >= RASTER || d[ny][nx] >= 0 || !feld[ny][nx] || feld[ny][nx] === SPERRE) continue;
+      if (nx < 0 || ny < 0 || nx >= RASTER || ny >= RASTER || d[ny][nx] >= 0 || !feld[ny][nx] || feld[ny][nx] === SPERRE || feld[ny][nx] === ABGRUND) continue;
       d[ny][nx] = d[cy][cx] + 1; q.push([nx, ny]);
     }
   }
@@ -160,7 +159,7 @@ function erzeugeEbene(ebenenNr) {
   var raeume = [], start = null, treppe = null, plan = RAUM_PLAN[ebenenNr], orte = orteWaehlen(ebenenNr, plan.filter(function (t) { return t === "ort"; }).length), fehlt = 0, ortNr = 0;
   var ecke = [[8, 8], [RASTER - 9, 8], [8, RASTER - 9], [RASTER - 9, RASTER - 9]][zufall(0, 3)];
   for (i = 0; i < plan.length; i++) {
-    var typ = plan[i], ort = typ === "ort" ? orte[ortNr++] : null, m = ort ? ORTE[ort].mass : RAUM_MASS[typ], w = zufall(m[0], m[1]) + 2, h = zufall(m[2], m[3]) + 2, wunsch = null;
+    var typ = plan[i], ort = typ === "ort" ? orte[ortNr++] : (typ === "halle" ? HALLEN[ebenenNr] : null), m = ort ? ORTE[ort].mass : RAUM_MASS[typ], w = zufall(m[0], m[1]) + 2, h = zufall(m[2], m[3]) + 2, wunsch = null;
     if (typ === "start") wunsch = function (p) { return -Math.hypot(p.cx - ecke[0], p.cy - ecke[1]); };
     else if (typ === "treppe") wunsch = function (p) { return Math.hypot(p.cx - ecke[0], p.cy - ecke[1]) + Math.random() * 8; };
     else if (typ === "unhold") wunsch = function (p) { return -Math.abs(Math.hypot(p.cx - ecke[0], p.cy - ecke[1]) - 24) + Math.random() * 6; };      // weder am Anfang noch am Ende: man kommt an seiner Tuer vorbei
@@ -209,8 +208,8 @@ function erzeugeEbene(ebenenNr) {
   // 4. Pruefen: alles muss erreichbar sein, auch zwischen den Moebeln
   weit = weglaengen(feld, start.cx, start.cy);
   var zu = {}; ebene.verborgen.forEach(function (r) { for (y = r.y; y < r.y + r.h; y++) for (x = r.x; x < r.x + r.w; x++) zu[y * RASTER + x] = 1; });
-  for (y = 0; y < RASTER; y++) for (x = 0; x < RASTER; x++) if (feld[y][x] > 0 && feld[y][x] !== SPERRE && weit[y][x] < 0 && !zu[y * RASTER + x]) return null;
-  ebene.weit = weit;
+  for (y = 0; y < RASTER; y++) for (x = 0; x < RASTER; x++) if (feld[y][x] > 0 && feld[y][x] !== SPERRE && feld[y][x] !== ABGRUND && weit[y][x] < 0 && !zu[y * RASTER + x]) return null;
+  ebene.weit = weit; sondergaenge(ebene, bau);                 // hallen.js
   return ebene;
 }
 

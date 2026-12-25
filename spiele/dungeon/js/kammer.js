@@ -128,7 +128,7 @@ function kammerFertig(z, f) {
   if (f.sorte === "tuer" && z.schluessel && g.hinten) return function () { kammerWechsel(z, g.hinten.einX, g.hinten.einY); };
   if (f.sorte === "tuerzu") return function () { kammerWechsel(z, g.hinten.ausX, g.hinten.ausY); };
   if (f.sorte === "klappe" && g.keller) return function () { sfx("tuerauf"); kammerWechsel(z, g.keller.einX, g.keller.einY); };
-  if (f.sorte === "leiter") return function () { if (g.keller.zu === 2) return; kammerWechsel(z, g.keller.ausX, g.keller.ausY); };
+  if (f.sorte === "leiter") return function () { if (g.keller.zu === 2) return; kammerWechsel(z, g.keller.ausX, g.keller.ausY); if (g.keller.zu === 3) { g.keller.zu = 4; mantelKommt(z); } };
   return null;
 }
 function kammerWechsel(z, x, y) {
@@ -138,7 +138,7 @@ function kammerWechsel(z, x, y) {
 function leiterSeiten(z) {
   var k = z.ebene.geheim.keller;
   if (k.zu === 1) { k.zu = 2; return [S("", "Die Klappe ist zu. Oben geht jemand langsam durch das Zimmer. Dann ist es still, direkt über dir.")]; }
-  if (k.zu === 2) { k.zu = 3; merken("klappe"); return [S("", "Der Riegel ist wieder offen. Oben ist keiner."), S("", "Neben der Klappe liegt ein Zettel in seiner ordentlichen Schrift: „Das nächste Mal klopf bitte an.“")]; }
+  if (k.zu === 2) { k.zu = 3; merken("klappe"); return [S("", "Der Riegel ist wieder offen. Du hörst nichts mehr und steigst hinauf.")]; }          // oben steht einer (orte2.js mantelKommt)
   return [S("", "Du steigst hinauf und legst die Klappe leise wieder zu.")];
 }
 // Laeuft mit (spiel.js): Schritte ueber einem, dann faellt der Riegel.
@@ -277,7 +277,7 @@ function kammerZeichnen(ctx, f, camX, camY) {
       rc(ctx, sx + 6, sy - 19, 8, 6, "#8a6b3a"); for (var bk = 0; bk < 3; bk++) rc(ctx, sx + 6.6 + bk * 2.2, sy - 22 - bk % 2, 2.6, 4, "#e2d4ac");
       break;
     case "mantel":                                                   // langer grauer Mantel am Haken
-      rc(ctx, sx - 7, sy - 36, 14, 2.4, "#4a3626"); kr(ctx, sx, sy - 33, 1.4, "#c9a24a");
+      rc(ctx, sx - 7, sy - 36, 14, 2.4, "#4a3626"); kr(ctx, sx, sy - 33, 1.4, "#c9a24a"); if (f.leer) { ell(ctx, sx, sy + 1, 11, 4, "rgba(10,12,18,0.7)"); break; }
       poly(ctx, [sx - 4, sy - 32, sx + 4, sy - 32, sx + 9, sy - 2, sx - 9, sy - 2], "#6e7078"); poly(ctx, [sx - 4, sy - 32, sx, sy - 24, sx + 4, sy - 32], "#54565e");
       lin(ctx, sx, sy - 24, sx, sy - 3, "#4c4e56", 1.2); lin(ctx, sx - 5, sy - 29, sx - 10, sy - 14, "#62646c", 3); lin(ctx, sx + 5, sy - 29, sx + 10, sy - 14, "#62646c", 3);
       for (var kn = 0; kn < 4; kn++) kr(ctx, sx + 1.8, sy - 21 + kn * 4.4, 0.8, "#c8ccd6");

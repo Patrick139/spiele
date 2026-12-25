@@ -45,7 +45,7 @@
     for (const m of e.moebel || []) { if (!MO[m.art]) continue; n.mit(q => MO[m.art](q, m), w => { G3.M.schiebe(w, m.x, 0, m.y); if (m.w) G3.M.drehY(w, -m.w); });
       if (!lichter) continue; const c = Math.cos(m.w || 0), s = Math.sin(m.w || 0), an = (x, y, z, g, li) => { const X = m.x + x * c - z * s, Z = m.y + x * s + z * c; flammen.push({ x: X, y: y, z: Z, s: g, g: Math.floor(r(X * 9, Z * 7, 3) * 4) }); if (li) lichter.push({ x: X, y: y + 0.25, z: Z, r: li[0], i: li[1], g: Math.floor(r(X * 5, Z * 3, 4) * 4), warm: 1 }); };
       if (m.art === "kerzen") { an(0, 0.27, 0, 0.055, [3.3, 0.72]); an(0.09, 0.17, 0.05, 0.045); an(-0.09, 0.21, 0.04, 0.05); an(0.03, 0.13, -0.09, 0.04); }
-      else if (m.art === "schreibpult") an(-0.33, 0.8, -0.17, 0.05, [2.5, 0.5]); else if (m.art === "tafel" && m.nr % 2) an(0.22, 0.77, 0, 0.05, [2.6, 0.45]); }
+      else if (m.art === "schreibpult") an(-0.33, 0.8, -0.17, 0.05, [2.5, 0.5]); else if (m.art === "tafel" && m.nr % 2) an(0.22, 0.77, 0, 0.05, [2.6, 0.45]); else if (m.art === "lesetisch" && m.nr % 2) an(0.36, 0.77, m.sued ? 0.12 : -0.12, 0.05, [2.9, 0.55]); else if (m.art === "grossesbuch") { an(0.62, 1.04, -0.5, 0.06, [3.8, 0.8]); an(-0.62, 1.04, -0.5, 0.06, [3.8, 0.8]); } }
     return n.p.length ? n.fertig() : null;
   };
 
@@ -135,6 +135,7 @@
     else if (v.pose === "kniet") { m(W, 4, -0.27); m(BL, 0, -0.12); m(BR, 0, -0.12); m(KL, 0, 1.62); m(KR, 0, 1.62); m(RU, 0, 0.36 + (v.leblos ? 0.1 : a * 0.05)); m(KO, 0, 0.55); m(OL, 0, -0.85); m(OR, 0, -0.85); m(UL, 0, -1.7); m(UR, 0, -1.7); m(OL, 2, -0.2); m(OR, 2, 0.2); }
     else if (v.pose === "frisst") { const b = Math.sin(v.t * 5.2 + (v.id || 0)); m(W, 4, -0.29); m(BL, 0, -0.5); m(BR, 0, -0.35); m(KL, 0, 1.9); m(KR, 0, 1.75); m(RU, 0, 1.0 + b * 0.07); m(KO, 0, 0.1 + b * 0.16); m(OL, 0, -1.35); m(OR, 0, -1.3 + b * 0.1); m(UL, 0, -0.8); m(UR, 0, -0.8); }
     else if (v.pose === "schlaeft") { m(W, 4, -0.44); m(W, 0, -0.18); m(BL, 0, -1.35); m(BR, 0, -1.2); m(KL, 0, 0.9); m(KR, 0, 0.5); m(RU, 0, 0.3 + a * 0.05); m(KO, 0, 0.75); m(OL, 0, -0.1); m(OR, 0, -0.15); m(OL, 2, 0.35); m(OR, 2, -0.35); }
+    else if (v.pose === "traegt") { m(OL, 0, -0.62); m(OR, 0, -0.62); m(OL, 2, -0.16); m(OR, 2, 0.16); m(UL, 0, -0.95); m(UR, 0, -0.95); m(UL, 2, -0.3); m(UR, 2, 0.3); m(RU, 0, 0.08); m(KO, 0, 0.34); }      // geht und haelt eine Kerze vor sich
     else if (v.pose === "bett") { m(W, 0, -1.55); m(W, 4, -0.2); m(OL, 2, 0.1); m(OR, 2, -0.1); m(KO, 0, 0.12); }
     return R;
   };

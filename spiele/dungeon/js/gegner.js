@@ -80,7 +80,7 @@ function erzeugeGegner(ebene, ebeneNr, startPunkt) {
   var gegner = [], trupp = 0;
   ebene.raeume.forEach(function (raum) {
     if (raum.typ === "start" || raum.typ === "kapelle" || raum.typ === "unhold" || raum.typ === "gemach" || (startPunkt.x >= raum.x && startPunkt.x < raum.x + raum.w && startPunkt.y >= raum.y && startPunkt.y < raum.y + raum.h)) return;
-    if (raum.typ === "ort") { trupp++; (ORTE[raum.ort].besetzen ? ORTE[raum.ort].besetzen(ebene, raum, ebeneNr) : []).forEach(function (g) { g.trupp = trupp; g.heim = raum; gegner.push(g); }); return; }
+    if (raum.ort) { trupp++; (ORTE[raum.ort].besetzen ? ORTE[raum.ort].besetzen(ebene, raum, ebeneNr) : []).forEach(function (g) { g.trupp = trupp; g.heim = raum; gegner.push(g); }); return; }
     var arten = raumBesatzung(raum, ebeneNr), eliteNoch = raum.typ === "schluessel", erste = gegner.length; trupp++;
     for (var i = 0; i < arten.length; i++) {
       var p = freiePlatz(ebene, raum, gegner); if (!p) continue;
@@ -200,6 +200,7 @@ function gegnerSchritt(z, ebene, dt) {
 
     // Rueckstoß (dritter Komboschlag) klingt ab
     if (g.art !== "ambros" && (g.kvx !== 0 || g.kvy !== 0)) {
+      if (ebene.ebenenNr === 4 && abgrundSturz(z, g)) continue;                    // hallen.js
       bewegeGegner(g, ebene, g.kvx * dt, g.kvy * dt);
       var k = Math.exp(-KNOFF_REIBUNG * dt);
       g.kvx *= k; g.kvy *= k;

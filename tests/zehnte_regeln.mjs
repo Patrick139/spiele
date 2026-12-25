@@ -16,8 +16,8 @@ export function zehnteRegeln(lies, melde, dateien) {
   for (const [n, l] of Object.entries(wer)) if (l.length > 1) melde(ordner + l[l.length - 1], "Name „" + n + "“ gibt es schon in " + l[0]);
 
   const k = vm.createContext({ console, window: {}, localStorage: { getItem: () => null, setItem() {} }, sfx() {}, spielSpeichern() {} });
-  ["held", "geschichte", "dorfleute", "aufgaben", "ambros", "enden", "kammer", "haendler"].forEach(d => vm.runInContext(lies(ordner + "js/" + d + ".js"), k, { filename: d }));
-  vm.runInContext("var KACHEL = 32, EBENEN_MAX = 4; var zustand = { aufgaben: {}, bekannt: {}, lichter: [], beweise: {}, wahlen: [], kerben: 0, tiefste: 3, tode: 0, geld: 0, phase: 'dorf' };", k);
+  ["held", "geschichte", "dorfleben", "verbessern", "dorfleute", "aufgaben", "ambros", "enden", "kammer", "haendler"].forEach(d => vm.runInContext(lies(ordner + "js/" + d + ".js"), k, { filename: d }));
+  vm.runInContext("var KACHEL = 32, EBENEN_MAX = 4; var zustand = { aufgaben: {}, bekannt: {}, lichter: [], beweise: {}, wahlen: [], kerben: 0, tiefste: 3, tode: 0, geld: 0, phase: 'dorf', kraeuter: {}, sude: {} }, STAT_NAMEN = { schaden: 'Schaden' }, zahlText = String; function unholdTot() { return !!zustand.bekannt.unhold2; } function fp() { return { ausruestung: { waffe: { slot: 'waffe', name: 'Schwert', werte: {} } } }; }", k);
   const r = vm.runInContext(`(function () {
     var fehlt = [], seiten = 0, worte = 0, gesehen = {};
     function gehe(l, tiefe, wo) { if (typeof l === "function") l = l(); l.forEach(function (s) {
@@ -26,12 +26,16 @@ export function zehnteRegeln(lies, melde, dateien) {
       if (!gesehen[s.text]) { gesehen[s.text] = 1; seiten++; worte += s.text.split(/\\s+/).length; }
       (s.wahl || []).forEach(function (w) { if (!w.text) fehlt.push(wo + ": Antwort ohne Text"); if (tiefe < 9) gehe(w.antwort || [], tiefe + 1, wo); }); }); }
     AUFGABEN_FOLGE.forEach(function (id) { ["offen", "fund", "fertig", "erbrochen", "veruntreut", "behalten"].forEach(function (st) {
-      zustand.aufgaben = {}; zustand.aufgaben[id] = st; var nur = { erbrochen: "kraxe", veruntreut: "kraxe", behalten: "acker" }[st]; if ((nur && nur !== id) || (st === "fund" && (id === "licht" || id === "gegenholz"))) return;
+      zustand.aufgaben = {}; zustand.aufgaben[id] = st; var nur = { erbrochen: "kraxe", veruntreut: "kraxe", behalten: "acker" }[st]; if ((nur && nur !== id) || (st === "fund" && ["licht", "gegenholz", "kraut"].indexOf(id) >= 0)) return;
       if (!buchText(id)) fehlt.push("Aufgabenbuch: " + id + " " + st + " hat keinen Text"); }); });
     var ids = {}; FUNDE.forEach(function (l, e) { if (l.length < 4) fehlt.push("Ebene " + (e + 1) + " hat nur " + l.length + " Dinge zum Lesen"); l.forEach(function (f) {
       if (ids[f.id] || !f.hinweis || ["buch", "zettel", "schild"].indexOf(f.form) < 0) fehlt.push("Fund " + f.id + ": doppelt, ohne Hinweis oder mit unbekannter Form"); ids[f.id] = 1; gehe(f.seiten, 0, "Fund " + f.id); }); });
     for (var h = 0; h < 3; h++) { HELD = h; gehe(prologSeiten(h), 0, "Vorgeschichte");
       Object.keys(DORF_REDEN).forEach(function (wer) { ["", "offen", "fund", "fertig", "erbrochen", "veruntreut", "behalten"].forEach(function (st) { var id = AUFGABE_VON[wer]; zustand.aufgaben = {}; if (id && st) zustand.aufgaben[id] = st; zustand.bekannt = {}; gehe(DORF_REDEN[wer](h), 0, wer); zustand.bekannt[wer] = true; gehe(DORF_REDEN[wer](h), 0, wer); }); });
+      // Was es im Dorf ausser den Leuten gibt: vor und nach dem Keller des Pfarrers, jedes Mal so oft, bis nichts Neues mehr kommt
+      [{}, { k_riemen: true, k_bank: true, k_wanne: true }].forEach(function (b, nr) { zustand.beweise = b; zustand.bekannt = nr ? { utz: true, afra: true, unhold1: true, unhold2: true, klopf_unten: true, mantelmann: true, suppe_ja: true } : { utz: true }; zustand.aufgaben = {};
+        [wirtshausSeiten, thalerSeiten, brueckeSeiten, wagenSeiten, ziegeSeiten, hausSeiten].forEach(function (f) { for (var i = 0; i < 9; i++) gehe(f(h), 0, "Dorf"); if (nr) zustand.bekannt.suppe_spaeter = true; }); gehe(suppeSatz(), 0, "Dorf"); gehe(hausSeiten(h), 0, "Dorf"); [0, 1, 2].forEach(function (n) { gehe(spurSeiten(n)(h), 0, "Spuren"); });
+        ["", "offen", "fund"].forEach(function (st) { zustand.aufgaben.spuren = st; gehe(utzSpuren(h), 0, "Spuren"); }); [1, 2, 3, 4].forEach(function (n) { zustand.aufgaben.kraut = "offen"; zustand.kraeuter = {}; zustand.kraeuter[n] = "da"; gehe(afraKocht(h), 7, "Afra"); }); zustand.kraeuter = {}; });
       zustand.beweise = {}; KAMMER_DINGE_OBEN.concat(KAMMER_DINGE_GEHEIM, KAMMER_DINGE_KELLER).forEach(function (k) { zustand.beweise[k] = true; }); gehe(konfrontation(h), 0, "Zur Rede stellen"); ["dorf", "treppe"].forEach(function (ort) { gehe(reizKette(h, ort), 0, "Zur Rede stellen"); }); [["pult"], ["k_riemen"], ["g_briefe"], ["schrank"]].forEach(function (l) { zustand.beweise = {}; zustand.beweise[l[0]] = true; gehe(reizKette(h, "dorf"), 0, "Zur Rede stellen"); gehe(konfrontation(h), 0, "Zur Rede stellen"); }); zustand.beweise = {};
       zustand.aufgaben = {}; [false, true].forEach(function (war) { zustand.bekannt = {}; for (var n = 1; n <= 4; n++) { if (war) zustand.bekannt["treppe" + n] = zustand.bekannt["jagd" + n] = true; gehe(begegnungSeiten(n, h), 0, "Treppe " + n); gehe(verfolgerVor(n, h).concat(verfolgerFlucht(n, h)), 0, "Verfolgung " + n); }
       if (war) zustand.bekannt.kammer = true; gehe(kammerVor(h), 0, "Kammer"); gehe(kammerVorVerfolgt(h), 0, "Kammer"); }); zustand.bekannt = {};
@@ -39,7 +43,7 @@ export function zehnteRegeln(lies, melde, dateien) {
     return { fehlt: fehlt, seiten: seiten, worte: worte }; })()`, k);
   [...new Set(r.fehlt)].forEach(f => melde("spiele/dungeon", f));
   // Die Räume unten: ihre Texte stehen mitten in den Funktionen, deshalb hier nur die Satzzeichen
-  for (const d of ["kammer", "orte", "unholde", "stimmung", "stimmen", "tueren", "aufgaben", "dorf"]) for (const m of lies(ordner + "js/" + d + ".js").matchAll(/"((?:[^"\\\n]|\\.)*)"/g)) {
+  for (const d of ["kammer", "orte", "orte2", "hallen", "dorfleben", "verbessern", "unholde", "stimmung", "stimmen", "tueren", "aufgaben", "dorf"]) for (const m of lies(ordner + "js/" + d + ".js").matchAll(/"((?:[^"\\\n]|\\.)*)"/g)) {
     const t = m[1].replace(/^E {2}— {2}/, ""); if (/[a-zäöüß]{3,} [a-zäöüß]{2,}/i.test(t) && (/ {2}| [,;:!?]| \.(?!\.)|[a-zäöüß][.,!?][A-ZÄÖÜa-zäöüß]/.test(t.replace(/\\n/g, " ")))) melde(ordner + "js/" + d + ".js", "Satzzeichen in „" + t.slice(0, 50) + "…“");
   }
   // Stimmen: Tabelle, Töne und Aufrufe passen zusammen

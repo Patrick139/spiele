@@ -33,7 +33,8 @@ var ALTE_BEWEISE = { riemen: "mantel", g_bank: "g_briefe", g_wanne: "g_spiegel" 
 function standNeu() {
   return { tode: 0, wahlen: [], ambrosGesprochen: false, zauber: { nova: false, gewaehlt: "axt" }, schluessel: false, bertaVersuche: 0,
            beweise: {}, konfrontiert: 0, verfolgung: false, aufgaben: {}, bekannt: {}, lichter: [], tiefste: 0, zuletzt: 0,
-           geld: 0, kerben: 0, gurt: 0, wachs: false, wein: false, auslage: null, lohnOffen: [] };
+           geld: 0, kerben: 0, gurt: 0, wachs: false, wein: false, auslage: null, lohnOffen: [],
+           kraeuter: {}, sude: {} };                          // Afra (verbessern.js): kraeuter[Ebene] = "da" oder "weg", sude = wie oft welcher Sud
 }
 var STAND_FELDER = Object.keys(standNeu());
 
@@ -80,6 +81,7 @@ function spielstandLesen(h) {
   r.gurt = zahl(roh.gurt, r.aufgaben.kraxe === "fertig" ? GURT_GROSS : GURT_PLAETZE); r.wachs = roh.wachs === true; r.wein = roh.wein === true;
   r.auslage = Array.isArray(roh.auslage) ? roh.auslage.slice(0, AUSLAGE).map(itemPruefen).filter(Boolean) : null;
   r.lohnOffen = liste(roh.lohnOffen).slice(0, 6).map(itemPruefen).filter(Boolean);
+  var kr = objekt(roh.kraeuter), su = objekt(roh.sude); for (var n = 1; n <= EBENEN_MAX; n++) if (kr[n] === "da" || kr[n] === "weg") r.kraeuter[n] = kr[n]; ["leben", "ausdauer", "trank"].forEach(function (w) { if (zahl(su[w], EBENEN_MAX)) r.sude[w] = zahl(su[w], EBENEN_MAX); });
   return r;
 }
 

@@ -140,6 +140,7 @@ function erzeugeFunde(ebene, ebeneNr) {
   }
   funde = funde.concat(raumFunde(ebene));                // Schluessel, Truhe, Altar (raeume.js)
   if (ebeneNr === 1) funde = funde.concat(kammerErzeugen(ebene, HELD));               // sein Zimmer, der Raum dahinter, der Keller (kammer.js)
+  funde = funde.concat(klopfStelle(ebene, ebeneNr, funde));                           // unter dem Haus der Thalers (orte2.js)
   funde = funde.concat(ebene.ortFunde || []);                                         // was man in den besonderen Raeumen ansehen kann (orte.js)
   funde = funde.concat(aufgabenFunde(ebene, ebeneNr, funde));                         // was fuer Nebenaufgaben hier liegt (aufgaben.js)
   if (ebeneNr <= EBENEN_MAX) {                           // Ambros steht neben der Treppe (Begegnung oder, nach dem Angriff, Kampf)
@@ -181,13 +182,13 @@ function weltHolen(z) {
   // was sich oben inzwischen geaendert hat: neue Aufgaben, der Pfarrer auf der Flucht
   z.funde = z.funde.concat(aufgabenFunde(z.ebene, z.ebenenNr, z.funde).filter(function (f) { return !z.funde.some(function (g) { return g.art === "aufgabe" && g.sorte === f.sorte; }); }));
   z.funde.forEach(function (f) { if (f.art === "ambros" && z.verfolgung && !f.flucht) { f.flucht = true; f.gelesen = false; } });
-  z.banner = { titel: EBENEN_NAMEN[z.ebenenNr - 1][0], sub: "Alles ist noch so, wie du es verlassen hast.", t: 4.2, dauer: 4.2 };
+  z.banner = { titel: EBENEN_NAMEN[z.ebenenNr - 1][0], sub: rueckkehrEreignis(z) ? "Fast alles ist noch so, wie du es verlassen hast." : "Alles ist noch so, wie du es verlassen hast.", t: 4.2, dauer: 4.2 };      // hallen.js
   z.blendeT = 0.7; spielSpeichern();
 }
 
 function insDorf() {
   if (!DORF) DORF = baueDorf();
-  var von = zustand; if (von.phase === "dungeon") { von.zuletzt = von.ebenenNr; von.unten = von.tot || von.ziel || von.ebene.kammer ? null : weltMerken(von); } else von.unten = null;
+  var von = zustand; if (von.phase === "dungeon") { von.zuletzt = von.ebenenNr; von.unten = von.tot || von.ziel || von.ebene.kammer ? null : weltMerken(von); if (kennt("suppe_ja") || kennt("suppe_nein")) merken("suppe_spaeter"); } else von.unten = null;
   if (zustand.phase === "ende") delete zustand.bekannt.kammer;      // nach einem Ausgang geht es vor den letzten Abstieg zurueck: Ambros kennt einen noch nicht
   ZOOM = ZOOM_DORF;
   DREI_D = false;                     // Dorf ist immer 2D: Steuerung nach Tod/Respawn korrekt (Bugfix)
@@ -197,7 +198,7 @@ function insDorf() {
   weltLeeren(zustand);
   zustand.pause = false; zustand.ziel = false; zustand.tot = false;
   zustand.dialog = null; zustand.hinweis = ""; zustand.blutMs = 0;
-  zustand.banner = { titel: "HOLLENFURT", sub: "Eine Woche nach dem Martinstag", t: 4.2, dauer: 4.2 };
+  zustand.banner = { titel: "HOLLENFURT", sub: hausNeu() ? (kennt("besuch") ? "Aus deinem Kamin kommt Rauch." : "In deinem Haus brennt Licht. Du hast keins angemacht.") : "Eine Woche nach dem Martinstag", t: 4.2, dauer: 4.2 };
   zustand.blendeT = 0.7;
   zustand.gestartet = true;
   spielSpeichern();                                     // Ankunft im Dorf: Checkpoint (speicher.js)
@@ -323,7 +324,7 @@ function dungeonSchritt() {
   kampfSchritt(sp, z.ebene, z, SCHRITT);
   novaSchritt(z, sp, z.ebene, SCHRITT);
   gegnerSchritt(z, z.ebene, SCHRITT);
-  tuerenSchritt(z, SCHRITT); orteSchritt(z, SCHRITT); kellerSchritt(z, SCHRITT); stimmungSchritt(z, SCHRITT);      // tueren.js, orte.js, kammer.js, stimmung.js
+  tuerenSchritt(z, SCHRITT); orteSchritt(z, SCHRITT); gaengeSchritt(z, SCHRITT); orte2Schritt(z, SCHRITT); kellerSchritt(z, SCHRITT); stimmungSchritt(z, SCHRITT);      // tueren.js, orte.js, kammer.js, stimmung.js
   if (z.untertitel && (z.untertitel.t -= SCHRITT) <= 0) z.untertitel = null;
   dingeSchritt(z, sp);                                   // Faesser und Kruege (dinge.js)
   beuteSchritt(z, sp);                                   // Gegenstaende aufheben (itemgrafik.js)

@@ -26,7 +26,7 @@ function fensterZeichnen(ctx, x, y, w, h, seed, farbe) {
 function zeichneHaus(ctx, b, camX, camY) {
   var X = b.x * KACHEL - camX, Y = b.y * KACHEL - camY, W = b.w * KACHEL, H = b.h * KACHEL;
   var FH = 42, rt = Y - 12, rb = Y + H - FH + 4;         // Dachoberkante / -unterkante
-  var kap = b.art === "kapelle", sch = b.art === "schmiede";
+  var kap = b.art === "kapelle", sch = b.art === "schmiede", hut = b.art === "huette", wirt = b.art === "wirtshaus";
   rc(ctx, X - 4, Y + H - 2, W + 8, 7, "rgba(0,0,0,0.35)");
   if (kap) {                                             // Glockenturm hinter dem Dach
     var tx = X + W / 2 - 26;
@@ -37,7 +37,7 @@ function zeichneHaus(ctx, b, camX, camY) {
     kr(ctx, tx + 26, rt - 18, 5, "#a08a4a");
   }
   // Dachflaeche (leicht perspektivisch) mit Schindelreihen
-  var dach = sch ? [74, 62, 60] : (kap ? [60, 58, 70] : [112, 56, 46]);
+  var dach = sch ? [74, 62, 60] : (kap ? [60, 58, 70] : (hut ? [70, 80, 48] : (wirt ? [104, 64, 40] : (b.dunkel ? [84, 54, 50] : [112, 56, 46]))));
   poly(ctx, [X + 16, rt, X + W - 16, rt, X + W + 8, rb, X - 8, rb], rgb(dach, 0));
   poly(ctx, [X + 16, rt, X + W / 2, rt, X + W / 2 + 4, rb, X - 8, rb], "rgba(0,0,0,0.18)");
   for (var r = 1; r * 9 < rb - rt; r++) {
@@ -49,13 +49,13 @@ function zeichneHaus(ctx, b, camX, camY) {
   if (!kap) {                                            // Schornstein mit Rauch
     var cx = X + W * 0.72;
     rc(ctx, cx, rt - 14, 12, 28, "#5a5048"); rc(ctx, cx - 2, rt - 16, 16, 4, "#3a322c");
-    rauch(ctx, cx + 6, rt - 16);
+    if (!b.dunkel && (!b.meins || hausNeu())) rauch(ctx, cx + 6, rt - 16);
   }
   // Wandflaeche
-  var wand = sch ? [96, 92, 88] : (kap ? [136, 132, 120] : [128, 110, 84]);
+  var wand = sch ? [96, 92, 88] : (kap ? [136, 132, 120] : (hut ? [86, 66, 48] : [128, 110, 84]));
   rc(ctx, X, Y + H - FH, W, FH, rgb(wand, 0));
   rc(ctx, X, Y + H - FH, W, 3, "rgba(0,0,0,0.35)");
-  if (b.art === "haus") {                                // Fachwerk
+  if (b.art === "haus" || wirt) {                        // Fachwerk
     for (var f = 0; f <= b.w; f++) rc(ctx, X + f * KACHEL - (f === b.w ? 3 : 0), Y + H - FH, 3, FH, "#3a281a");
     rc(ctx, X, Y + H - FH + 2, W, 3, "#3a281a");
   }
@@ -77,9 +77,15 @@ function zeichneHaus(ctx, b, camX, camY) {
   if (kap) {
     fensterZeichnen(ctx, X + 24, Y + H - 36, 14, 24, 1, "rgba(120,100,230,0.85)");
     fensterZeichnen(ctx, X + W - 38, Y + H - 36, 14, 24, 2, "rgba(210,70,80,0.85)");
+  } else if (b.dunkel) {                                 // Laeden zu, ein Brett quer
+    [X + 14, X + W - 30].forEach(function (q) { rc(ctx, q - 1, Y + H - 35, 17, 17, "#4a3526"); rc(ctx, q + 7, Y + H - 35, 1, 17, "#1c120a"); lin(ctx, q - 3, Y + H - 21, q + 18, Y + H - 32, "#6a4c34", 3); });
+  } else if (hut) {
+    fensterZeichnen(ctx, X + 16, Y + H - 34, 15, 13, 7, null); fensterZeichnen(ctx, X + W - 34, Y + H - 34, 15, 13, 11, null);
+    for (var bu = 0; bu < 9; bu++) { var bx = X + 6 + bu * 18; if (bx > dx - 4 && bx < dx + dw + 2) continue; lin(ctx, bx, Y + H - FH + 2, bx, Y + H - FH + 6, "#6a5a3a", 1.4); poly(ctx, [bx - 3, Y + H - FH + 14, bx + 3, Y + H - FH + 14, bx, Y + H - FH + 5], ["#5c703e", "#8e8446", "#70527a", "#80603e"][bu % 4]); }
   } else if (!sch) {
-    fensterZeichnen(ctx, X + 14 + (b.tuer > 1 ? 0 : 60), Y + H - 34, 14, 14, b.x, null);
-    if (b.w >= 5) fensterZeichnen(ctx, X + W - 30, Y + H - 34, 14, 14, b.x + 5, null);
+    if (wirt) { [160, 208].forEach(function (q, i) { fensterZeichnen(ctx, X + q, Y + H - 34, 15, 14, b.x + i, null); }); var sx0 = dx + dw + 12; lin(ctx, sx0 - 8, Y + H - 40, sx0 + 10, Y + H - 40, "#1c1a1e", 2); rc(ctx, sx0 - 4, Y + H - 38, 14, 12, "#8a6a44"); ell(ctx, sx0 + 3, Y + H - 32, 4.4, 2.8, "#e6dfcc"); lichtMerken(sx0 + 4, Y + H - 26, 60, "255,190,110", 0.4); }
+    if (b.meins && !hausNeu()) { [X + 14, X + W - 30].forEach(function (q) { rc(ctx, q - 2, Y + H - 36, 18, 18, "#2a1f16"); rc(ctx, q, Y + H - 34, 14, 14, "#161c28"); }); }
+    else { fensterZeichnen(ctx, X + 14 + (b.tuer > 1 ? 0 : 60), Y + H - 34, 14, 14, b.x, null); if (b.w >= 5) fensterZeichnen(ctx, X + W - 30, Y + H - 34, 14, 14, b.x + 5, null); }
     if (b.x === 8 && b.y === 31) {                       // dein Haus: Laterne an der Tuer
       lin(ctx, dx + dw + 6, Y + H - 34, dx + dw + 6, Y + H - 28, "#2a1c12", 1.5);
       rc(ctx, dx + dw + 3, Y + H - 28, 6, 7, "#ffd890"); lichtMerken(dx + dw + 6, Y + H - 24, 40, "255,200,120", 0.5);

@@ -53,6 +53,7 @@ function wiederSeiten(nr, h) {
 }
 function begegnungSeiten(nr, h) {
   if (h === undefined) h = HELD;
+  if (nr <= 3 && !zustand.verfolgung) { var su = suppeSatz(); if (su.length) { var l = begegnungSeiten(nr, h); l.splice(1, 0, su[0]); return l; } }      // was er zu Hause hingestellt hat (dorfleben.js)
   if (kennt("treppe" + nr)) return wiederSeiten(nr, h);
   var s, k = zustand.kerben || 0;
   if (nr === 1) {
