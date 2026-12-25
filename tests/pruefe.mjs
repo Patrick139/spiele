@@ -345,7 +345,7 @@ console.log(zehnteRegeln(lies, melde, dateien));
     if (offen.length) melde(wo, ort + ": Bild, Tag <" + offen.pop() + "> bleibt offen");
   };
   // Zum Entdecken: Etwas Verstecktes ist auf jeder Seite dabei (Klasse im Bild; n zählt die Seiten ab 0). genau: so viele sind es auf dieser Seite, sonst mindestens eines
-  const SUCHE = { drache: { kl: "maus" }, schule: { kl: "schnecke" }, schwimmbad: { kl: "schlafi" }, sport: { kl: "kueken" }, planeten: { kl: "brot", genau: n => Math.max(0, 10 - n) }, mars: { kl: "wuerfel", genau: n => Math.max(0, n - 1) }, mond: { kl: "kuschelstein" }, jupiter: { kl: "juno" }, saturn: { kl: "ente" } };
+  const SUCHE = { drache: { kl: "maus" }, schule: { kl: "schnecke" }, schwimmbad: { kl: "schlafi" }, sport: { kl: "kueken" }, planeten: { kl: "brot", genau: n => Math.max(0, 10 - n) }, mars: { kl: "wuerfel", genau: n => Math.max(0, n - 1) }, mond: { kl: "kuschelstein" }, jupiter: { kl: "juno" }, saturn: { kl: "ente" }, insee: { kl: "krakenarm", genau: n => n === 11 ? 8 : 1 } };
   // Bewegungen: jede Klasse aus den Bildern steht in buch.css, und bei jedem der drei Male Antippen („eins|zwei|drei“) bewegt sich etwas
   const css = lies(ord + "buch.css"), bekannt = {}, regel = kl => bekannt[kl] === undefined ? (bekannt[kl] = new RegExp("\\." + kl + "(?![\\w-])").test(css)) : bekannt[kl];
   const bewegung = (h, ort, zuege) => {
@@ -383,6 +383,9 @@ console.log(zehnteRegeln(lies, melde, dateien));
   });
   // Musik: Akkorde vollständig, Töne im Umfang, die Glasstimme bleibt in ihrem Akkord
   Object.entries(k.MUSIK.STUECKE).forEach(([x, m]) => m.akkorde.forEach((a, i) => { const gl = a.glas || [], t = [a.bass, ...a.flaeche, ...a.perlen, ...gl.map(q => q[1])]; if (t.some(n => !(n >= 28 && n <= 96)) || a.flaeche.length < 3 || a.perlen.length !== 5 || gl.some(q => !(q[0] >= 0 && q[2] > 0 && q[0] + q[2] <= 16))) melde(wo, "Musik „" + x + "“, Akkord " + (i + 1) + " ist unvollständig oder ragt über seine zwei Takte"); }));
+  // Bretter im Regal: Jede Reihe hat einen Namen in jeder Sprache und die Nummern 1, 2, 3 … ohne Lücke; wer reihe angibt, braucht auch teil
+  B.BRETTER.forEach(x => { const r = L.filter(b => B.brettVon(b) === x), nr = r.map(b => b.teil).filter(Boolean).sort((a, b) => a - b); if (!r.length || SPR.some(s => !B.TEXTE[s][x]) || (x === "erde" ? nr.length : nr.join() !== r.map((b, i) => i + 1).join())) melde(wo, "Brett „" + x + "“: Name fehlt, leer oder Nummern falsch (" + nr + ")"); });
+  L.forEach(b => { if (!B.BRETTER.includes(B.brettVon(b)) || (b.reihe && !b.teil)) melde(wo, b.id + ": steht auf keinem Brett, oder zur Reihe fehlt der Teil"); });
   L.forEach(b => {
     if (ids[b.id]) melde(wo, "Kennung doppelt: " + b.id); ids[b.id] = 1; if (!b.farbe || !b.farbe2) melde(wo, b.id + ": Farben fehlen");
     if (b.seiten.length !== 12 || b.woerter.length !== 6 || b.raetsel.length !== 3) melde(wo, b.id + ": braucht zwölf Seiten, sechs Wörter und drei Rätselfragen (sonst geht der Druck nicht auf)");

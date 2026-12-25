@@ -1,9 +1,10 @@
 // buch.js — Mampfis Bücher: Bücherregal, Lesen, Leserätsel und Drucken. Kein Modul; globales Objekt BUCH.
 // Aufbau eines Buchs (drache.js, schule.js …), eingetragen mit BUECHER.push({ … }):
 //   id          Kennung, nie ändern (daran hängen Lesezeichen und Sterne)
-//   teil        nur bei der Weltraum-Reihe: der wievielte Teil es ist. Diese Bücher stehen im Regal oben, der Reihe nach und mit Nummer
+//   teil        nur bei einer Reihe: der wievielte Teil es ist; mit dieser Nummer steht das Buch im Regal. Ohne weitere Angabe ist es die Weltraum-Reihe
+//   reihe       "meer" = Meer-Reihe (eigenes Brett im Regal, siehe BRETTER)
 //   titel       zwei Zeilen fürs Titelbild; farbe, farbe2: Einband
-//   bild()      Titelbild; jedes Bild ist SVG-Text, 400 x 320 (Zeichenkasten: figuren.js, tiere.js, dinge.js, weltraum.js, park.js, kosmos.js, eis.js, mondland.js, jupiterland.js, saturnland.js)
+//   bild()      Titelbild; jedes Bild ist SVG-Text, 400 x 320 (Zeichenkasten: figuren.js, tiere.js, dinge.js, weltraum.js, park.js, kosmos.js, eis.js, mondland.js, jupiterland.js, saturnland.js, meerland.js)
 //   woerter     sechs Wörter [Deutsch, Englisch, Koreanisch, kleines Bild (120 x 120)], sie stehen vorne im Buch
 //   seiten      zwölf Seiten { de: [Zeilen], en: [Zeilen], ko: [Zeilen], bild(), ton, musik }; ton: drei Geräusche (klang.js), mit | getrennt ("landung|knack|klapper").
 //               Das Bild macht bei jedem Antippen etwas anderes, in der Reihenfolge des Textes, dann wieder von vorn.
@@ -23,20 +24,20 @@ var BUCH = {
   FLAGGEN: { de: "🇩🇪", en: "🇬🇧", ko: "🇰🇷" },
   // Feste Texte auf den Buchseiten (auch im Druck) und im Regal
   TEXTE: {
-    de: { reihe: "Mampfis Bücher", woerter: "Das kommt vor:", gehoert: "Das Buch gehört:", raetsel: "Leserätsel", stern: "Gelesen? Mal einen Stern an!", nach: "📖 Schau auf Seite % nach!", seite: "🔖 Seite %", neu: "neu", karte: "Karte", weltall: "Im Weltall", erde: "Auf der Erde", teil: "Teil %", blase: "Lies mir was vor!", gruss: "Such dir ein Buch aus und lies mir vor!", lob: null },
-    en: { reihe: "Mampfi’s Books", woerter: "In this book:", gehoert: "This book belongs to:", raetsel: "Quiz", stern: "Read it? Colour in a star!", nach: "📖 Look at page %!", seite: "🔖 Page %", neu: "new", karte: "Map", weltall: "In space", erde: "On Earth", teil: "Part %", blase: "Read to me!", gruss: "Pick a book and read it to me!", lob: null },
-    ko: { reihe: "맘피 그림책", woerter: "이 책에 나와요:", gehoert: "이 책의 주인:", raetsel: "퀴즈", stern: "다 읽었나요? 별을 색칠해요!", nach: "📖 %쪽을 봐요!", seite: "🔖 %쪽", neu: "새 책", karte: "지도", weltall: "우주에서", erde: "지구에서", teil: "%편", blase: "나한테 읽어 줘!", gruss: "책을 골라서 나한테 읽어 줘!", lob: ["잘했어!", "최고야!", "맞았어!", "대단해!"] }
+    de: { reihe: "Mampfis Bücher", woerter: "Das kommt vor:", gehoert: "Das Buch gehört:", raetsel: "Leserätsel", stern: "Gelesen? Mal einen Stern an!", nach: "📖 Schau auf Seite % nach!", seite: "🔖 Seite %", neu: "neu", karte: "Karte", weltall: "Im Weltall", meer: "Im Meer", erde: "Auf der Erde", teil: "Teil %", blase: "Lies mir was vor!", gruss: "Such dir ein Buch aus und lies mir vor!", lob: null },
+    en: { reihe: "Mampfi’s Books", woerter: "In this book:", gehoert: "This book belongs to:", raetsel: "Quiz", stern: "Read it? Colour in a star!", nach: "📖 Look at page %!", seite: "🔖 Page %", neu: "new", karte: "Map", weltall: "In space", meer: "In the sea", erde: "On Earth", teil: "Part %", blase: "Read to me!", gruss: "Pick a book and read it to me!", lob: null },
+    ko: { reihe: "맘피 그림책", woerter: "이 책에 나와요:", gehoert: "이 책의 주인:", raetsel: "퀴즈", stern: "다 읽었나요? 별을 색칠해요!", nach: "📖 %쪽을 봐요!", seite: "🔖 %쪽", neu: "새 책", karte: "지도", weltall: "우주에서", meer: "바다에서", erde: "지구에서", teil: "%편", blase: "나한테 읽어 줘!", gruss: "책을 골라서 나한테 읽어 줘!", lob: ["잘했어!", "최고야!", "맞았어!", "대단해!"] }
   },
   t: function (k, zahl, spr) { return String(this.TEXTE[spr || this.spr][k]).replace("%", zahl); },
   // Lautwörter, die die Stimme nicht sagen kann oder zu denen ein Geräusch gehört. Schlüssel: klein, Wiederholungen zusammengezogen.
   // sag: was gesprochen wird (leer = nur das Geräusch); fehlt es, wird das Wort selbst gesagt. nurLaut: nur, wenn das Wort als Lautwort dasteht („im Tor“ ist kein Ausruf).
   LAUTE: {
     de: { bum: { ton: "bumm", sag: "Bumm" }, plumps: { ton: "plumps" }, knack: { ton: "knack" }, hicks: { ton: "hicks" }, boing: { ton: "boing" }, platsch: { ton: "platsch" }, haps: { ton: "haps" },
-      mampf: { ton: "mampf" }, "rülps": { ton: "ruelps" }, piep: { ton: "knopf" }, pling: { ton: "toast" }, klick: { ton: "klick" }, schleck: { ton: "schleck" }, tor: { ton: "tor", nurLaut: true }, hui: { ton: "huii", sag: "Hui" }, ih: { ton: "schreck", sag: "Ih" }, chr: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "" }, mh: { ton: "mmm", sag: "" }, pft: { ton: "pfff", sag: "" }, ritsch: { ton: "saege" }, wusch: { ton: "rakete" }, hop: { ton: "hopp" }, br: { ton: "bohr", sag: "" }, klir: { ton: "klirr", sag: "Klirr" }, "schlürf": { ton: "schluerf" }, klong: { ton: "klong" }, rums: { ton: "bumm" }, plop: { ton: "plopps" }, knur: { ton: "magenknurr" }, autsch: { ton: "aua" }, blub: { ton: "blubb" }, zisch: { ton: "zisch" }, wuf: { ton: "wuff" }, schwup: { ton: "schwupp" } },
+      mampf: { ton: "mampf" }, "rülps": { ton: "ruelps" }, piep: { ton: "knopf" }, pling: { ton: "toast" }, klick: { ton: "klick" }, schleck: { ton: "schleck" }, tor: { ton: "tor", nurLaut: true }, hui: { ton: "huii", sag: "Hui" }, ih: { ton: "schreck", sag: "Ih" }, chr: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "" }, mh: { ton: "mmm", sag: "" }, pft: { ton: "pfff", sag: "" }, ritsch: { ton: "saege" }, wusch: { ton: "rakete" }, hop: { ton: "hopp" }, br: { ton: "bohr", sag: "" }, klir: { ton: "klirr", sag: "Klirr" }, "schlürf": { ton: "schluerf" }, klong: { ton: "klong" }, rums: { ton: "bumm" }, plop: { ton: "plopps" }, knur: { ton: "magenknurr" }, autsch: { ton: "aua" }, blub: { ton: "blubb" }, zisch: { ton: "zisch" }, wuf: { ton: "wuff" }, schwup: { ton: "schwupp" }, zwick: { ton: "zwick" }, piks: { ton: "piks" } },
     en: { bom: { ton: "bumm" }, bump: { ton: "plumps" }, crack: { ton: "knack" }, hic: { ton: "hicks" }, boing: { ton: "boing" }, splash: { ton: "platsch" }, gulp: { ton: "haps" }, munch: { ton: "mampf" }, burp: { ton: "ruelps" }, bep: { ton: "knopf", sag: "Beep" }, ping: { ton: "toast" }, click: { ton: "klick" }, slurp: { ton: "schleck" }, goal: { ton: "tor", nurLaut: true },
-      whe: { ton: "huii", sag: "Whee" }, ek: { ton: "schreck", sag: "Eek" }, z: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "", nurLaut: true }, pft: { ton: "pfff", sag: "" }, scratch: { ton: "saege" }, whosh: { ton: "rakete", sag: "Whoosh" }, hop: { ton: "hopp", nurLaut: true }, br: { ton: "bohr", sag: "" }, clink: { ton: "klirr" }, clonk: { ton: "klong" }, chomp: { ton: "haps" }, plop: { ton: "plumps" }, pop: { ton: "plopps" }, rumble: { ton: "magenknurr" }, ouch: { ton: "aua" }, blub: { ton: "blubb" }, his: { ton: "zisch", nurLaut: true }, wof: { ton: "wuff" }, swosh: { ton: "schwupp", sag: "Swoosh" } },
+      whe: { ton: "huii", sag: "Whee" }, ek: { ton: "schreck", sag: "Eek" }, z: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "", nurLaut: true }, pft: { ton: "pfff", sag: "" }, scratch: { ton: "saege" }, whosh: { ton: "rakete", sag: "Whoosh" }, hop: { ton: "hopp", nurLaut: true }, br: { ton: "bohr", sag: "" }, clink: { ton: "klirr" }, clonk: { ton: "klong" }, chomp: { ton: "haps" }, plop: { ton: "plumps" }, pop: { ton: "plopps" }, rumble: { ton: "magenknurr" }, ouch: { ton: "aua" }, blub: { ton: "blubb" }, his: { ton: "zisch", nurLaut: true }, wof: { ton: "wuff" }, swosh: { ton: "schwupp", sag: "Swoosh" }, nip: { ton: "zwick" }, slap: { ton: "piks" } },
     ko: { "쿵": { ton: "bumm" }, "뻥": { ton: "bumm" }, "꽈당": { ton: "plumps" }, "빠직": { ton: "knack" }, "똑": { ton: "klopf" }, "딸꾹": { ton: "hicks" }, "깡충": { ton: "boing" }, "풍덩": { ton: "platsch" }, "꿀꺽": { ton: "haps" }, "냠냠": { ton: "mampf" }, "꺼억": { ton: "ruelps" }, "삐": { ton: "knopf" }, "띵": { ton: "toast" }, "찰칵": { ton: "klick" }, "할짝": { ton: "schleck" }, "골": { ton: "tor" },
-      "슝": { ton: "huii" }, "슈웅": { ton: "huii" }, "앗": { ton: "schreck" }, "드르렁": { ton: "schnarch" }, "쿨쿨": { ton: "schnarch" }, "음": { ton: "mmm" }, "푸슈슈": { ton: "pfff" }, "쾅": { ton: "bumm" }, "쓱싹": { ton: "saege" }, "철퍽": { ton: "platsch" }, "슈우웅": { ton: "rakete" }, "폴짝": { ton: "hopp" }, "드르륵": { ton: "bohr" }, "달그락": { ton: "klirr" }, "후루룩": { ton: "schluerf" }, "땡": { ton: "klong" }, "털썩": { ton: "plumps" }, "덥석": { ton: "haps" }, "뿅": { ton: "plopps" }, "꼬르륵": { ton: "magenknurr" }, "뽀글뽀글": { ton: "blubb" }, "치익": { ton: "zisch" }, "멍멍": { ton: "wuff" }, "슈욱": { ton: "schwupp" } }
+      "슝": { ton: "huii" }, "슈웅": { ton: "huii" }, "앗": { ton: "schreck" }, "드르렁": { ton: "schnarch" }, "쿨쿨": { ton: "schnarch" }, "음": { ton: "mmm" }, "푸슈슈": { ton: "pfff" }, "쾅": { ton: "bumm" }, "쓱싹": { ton: "saege" }, "철퍽": { ton: "platsch" }, "슈우웅": { ton: "rakete" }, "폴짝": { ton: "hopp" }, "드르륵": { ton: "bohr" }, "달그락": { ton: "klirr" }, "후루룩": { ton: "schluerf" }, "땡": { ton: "klong" }, "털썩": { ton: "plumps" }, "덥석": { ton: "haps" }, "뿅": { ton: "plopps" }, "꼬르륵": { ton: "magenknurr" }, "뽀글뽀글": { ton: "blubb" }, "치익": { ton: "zisch" }, "멍멍": { ton: "wuff" }, "슈욱": { ton: "schwupp" }, "꼬집": { ton: "zwick" }, "휘휘": { ton: "ruehren" }, "철썩": { ton: "platsch" } }
   },
   LESUNG: { "ㅁ을": "미음을", "1학년이에요": "일 학년이에요" },                      // so spricht man es; geschrieben steht es anders
 
@@ -153,7 +154,9 @@ var BUCH = {
   sicher: function (t) { return String(t).replace(/[&<>"]/g, function (z) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[z]; }); },
 
   // ---------- Bücherregal ----------
-  // Zwei Bretter: oben die Reihe aus dem Weltall in ihrer Ordnung (Bücher mit teil), darunter die Geschichten auf der Erde
+  // Die Bretter, von oben nach unten: jede Reihe in ihrer Ordnung (Bücher mit teil), ganz unten die einzelnen Geschichten auf der Erde. Der Name steht in TEXTE
+  BRETTER: ["weltall", "meer", "erde"],
+  brettVon: function (b) { return b.teil ? b.reihe || "weltall" : "erde"; },
   // begruessen: nur, wer von der Übersicht kommt, wird angesprochen
   regal: function (begruessen) {
     var self = this, st = this.stand(), box = this.el("rgBuecher"), m = this.el("rgMampfi");
@@ -163,18 +166,18 @@ var BUCH = {
     MAMPFI.ruhe(m, null);
     this.sprachknoepfe(); this.el("rgTitel").textContent = this.t("reihe"); KARTE.eingang();
     box.innerHTML = "";
-    [["weltall", BUECHER.filter(function (b) { return b.teil; }).sort(function (a, b) { return a.teil - b.teil; })], ["erde", BUECHER.filter(function (b) { return !b.teil; })]].forEach(function (brett) {
-      var reihe = document.createElement("section"), buecher = document.createElement("div"); reihe.className = "rg-brett"; reihe.lang = self.spr;
-      reihe.innerHTML = "<h3>" + self.t(brett[0]) + "</h3>"; buecher.className = "rg-buecher"; reihe.appendChild(buecher); box.appendChild(reihe);
-      brett[1].forEach(function (b) { buecher.appendChild(self.buchImRegal(b, st)); });
+    this.BRETTER.forEach(function (brett) {
+      var reihe = document.createElement("section"), buecher = document.createElement("div"); reihe.className = "rg-brett " + brett; reihe.lang = self.spr;
+      reihe.innerHTML = "<h3>" + self.t(brett) + "</h3>"; buecher.className = "rg-buecher"; reihe.appendChild(buecher); box.appendChild(reihe);
+      BUECHER.filter(function (b) { return self.brettVon(b) === brett; }).sort(function (a, b) { return (a.teil || 0) - (b.teil || 0); }).forEach(function (b) { buecher.appendChild(self.buchImRegal(b, st)); });
     });
     MAMPFI.blase(m, this.t("blase"), 3200);
     if (begruessen) this.sprich(this.t("gruss"));
   },
-  // Ein Buch im Regal: Titelbild, darunter wie oft gelesen oder wo das Lesezeichen steckt; die Weltraum-Bücher tragen ihre Nummer
+  // Ein Buch im Regal: Titelbild, darunter wie oft gelesen oder wo das Lesezeichen steckt; die Bücher einer Reihe tragen ihre Nummer
   buchImRegal: function (b, st) {
     var self = this, k = document.createElement("button"), s = st[b.id] || { n: 0, s: 1 }, mitten = s.s > 1 && s.s < self.SEITEN;
-    k.className = "rg-buch"; k.setAttribute("data-buch", b.id); k.setAttribute("aria-label", (b.teil ? self.t("teil", b.teil) + ": " : "") + self.titel(b));
+    k.className = "rg-buch"; k.setAttribute("data-buch", b.id); k.setAttribute("aria-label", (b.teil ? self.t(self.brettVon(b)) + ", " + self.t("teil", b.teil) + ": " : "") + self.titel(b));
     k.innerHTML = '<span class="blatt">' + self.seite(b, 1, "regal") + "</span>" + (b.teil ? '<i class="rg-teil" aria-hidden="true">' + b.teil + "</i>" : "") + '<span class="rg-info">' + (mitten ? self.t("seite", s.s) : s.n ? "⭐ " + s.n + " " + self.SPRACHEN.filter(function (x) { return (s.in || ["de"]).indexOf(x) >= 0; }).map(function (x) { return self.FLAGGEN[x]; }).join("") : self.t("neu")) + "</span>";
     k.onclick = function () { self.oeffne(b.id, mitten ? s.s : 1); };
     return k;

@@ -10,6 +10,8 @@
 // „Sturmauge“ gehört zu Seite 10 und 11 im Jupiter-Buch (das rote Auge): 16 Takte, 63 Schläge je Minute, c-Moll, tief und mit viel Wind; die Perlen gehen im Kreis (3 + 3 + 2), am Schluss drängt G-Dur wieder zum Anfang.
 // „Ringe“ gehört zu Seite 5 und 8 im Saturn-Buch: 16 Takte, 84 Schläge je Minute, G-Dur mit einem hellen cis, wie eine Spieluhr. Jede Perle hat ihre eigene Bahn (kreise): Die höchste kommt alle drei Achtel, die tiefste alle acht.
 // So ist es auch am Saturn: Das Eis innen im Ring kreist schneller als das Eis außen. Alle zusammen treffen sie sich fast nie.
+// „Tiefe“ gehört zu Seite 12 und 13 im ersten Meer-Buch (die Kommandozentrale in der Wanne): 16 Takte, 56 Schläge je Minute, As-Dur und f-Moll. Die Perlen laufen hinauf und wieder hinunter wie eine Welle
+// (folge), ab und zu fällt ein Tropfen, und weit weg singt manchmal ein Wal (wal).
 // Töne als Nummern wie auf dem Klavier (MIDI): 60 = c', 62 = d', 69 = a'. Ein Akkord dauert zwei Takte, also 16 Achtel.
 
 var MUSIK = {
@@ -79,6 +81,19 @@ var MUSIK = {
         { bass: 33, flaeche: [55, 60, 64, 67], perlen: [88, 84, 79, 76, 69], glas: [[0, 76, 8], [10, 72, 5]] },
         { bass: 38, flaeche: [55, 57, 60, 64], perlen: [84, 81, 79, 74, 69], glas: [[4, 74, 10]] }
       ]
+    },
+    tiefe: {
+      achtel: 60 / 56 / 2, laut: 0.62, folge: [0, 1, 2, 3, 4, 3, 2, 1], tropfen: 19, wal: 48, wind: 1.7,      // folge: welche Perle in jedem Achtel kommt (sonst alle fünf im Kreis); wal: nach so vielen Achteln singt er
+      akkorde: [
+        { bass: 32, flaeche: [56, 60, 63, 67], perlen: [63, 68, 70, 72, 75], glas: [[0, 75, 8], [10, 72, 6]] },
+        { bass: 41, flaeche: [56, 60, 63, 67], perlen: [60, 65, 67, 72, 75] },
+        { bass: 37, flaeche: [56, 60, 65, 67], perlen: [61, 68, 72, 75, 79], glas: [[0, 79, 6], [6, 77, 4], [10, 75, 6]] },
+        { bass: 39, flaeche: [56, 58, 61, 65], perlen: [63, 68, 70, 73, 77] },
+        { bass: 36, flaeche: [55, 58, 63, 67], perlen: [60, 67, 70, 74, 79], glas: [[0, 74, 6], [8, 70, 8]] },
+        { bass: 41, flaeche: [56, 60, 63, 68], perlen: [65, 68, 72, 75, 80] },
+        { bass: 34, flaeche: [53, 61, 65, 68], perlen: [58, 65, 68, 72, 77], glas: [[0, 72, 8], [8, 77, 8]] },
+        { bass: 39, flaeche: [56, 61, 65, 68], perlen: [63, 68, 73, 77, 80], glas: [[4, 75, 10]] }
+      ]
     }
   },
   VORAUS: 1.4,                                                                     // so viele Sekunden im Voraus wird eingeplant (Zeitgeber laufen am Handy ungenau)
@@ -134,9 +149,10 @@ var MUSIK = {
     while (L.zeit < L.c.currentTime + this.VORAUS) {
       nr = Math.floor(L.achtel / 16) % S.akkorde.length; a = S.akkorde[nr]; i = L.achtel % 16;
       if (i === 0) this.akkord(L, a, L.zeit, 16 * S.achtel);
-      if (!S.muster || S.muster[L.achtel % S.muster.length]) this.perle(L, a.perlen[L.achtel % a.perlen.length], L.zeit, L.achtel);
+      if (!S.muster || S.muster[L.achtel % S.muster.length]) this.perle(L, a.perlen[S.folge ? S.folge[L.achtel % S.folge.length] : L.achtel % a.perlen.length], L.zeit, L.achtel);
       (S.kreise || []).forEach(function (n, k) { if (L.achtel % n === 0) MUSIK.perle(L, a.perlen[k], L.zeit, k < 2 ? 1 : 2); });
       if (S.tropfen && L.achtel % S.tropfen === 6) this.tropfen(L, L.zeit, L.achtel);
+      if (S.wal && L.achtel % S.wal === 14) this.wal(L, L.zeit, a);
       (a.glas || []).forEach(function (g) { if (g[0] === i) MUSIK.glas(L, g[1], L.zeit, g[2] * S.achtel); });
       if (L.achtel % 21 === 11) this.funkeln(L, a, L.zeit);
       L.zeit += S.achtel; L.achtel++;
@@ -175,6 +191,13 @@ var MUSIK = {
   tropfen: function (L, t, i) {
     var o = L.c.createOscillator(), g = L.c.createGain(), f = 880 + (i * 7919) % 380; o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.9, t + 0.07);
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.06, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16); o.connect(g); [L.hall, L.echo, L.platz].forEach(function (z) { g.connect(z); }); o.start(t); o.stop(t + 0.2);
+  },
+  // Weit weg singt ein Wal: Der Ton steigt langsam, kippt und sinkt, fast nur Hall
+  wal: function (L, t, a) {
+    var c = L.c, f = this.frequenz(a.bass + 24), o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), leise = c.createGain();
+    [[o, 1], [o2, 2.01]].forEach(function (q) { var w = q[0].frequency; q[0].type = "sine"; w.setValueAtTime(f * 0.84 * q[1], t); w.linearRampToValueAtTime(f * 1.5 * q[1], t + 1.7); w.linearRampToValueAtTime(f * 1.26 * q[1], t + 2.5); w.linearRampToValueAtTime(f * 0.75 * q[1], t + 4.2); });
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 1.3); g.gain.setValueAtTime(0.05, t + 2.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 4.3); leise.gain.value = 0.22;
+    o.connect(g); o2.connect(leise); leise.connect(g); g.connect(L.hall); g.connect(L.echo); [o, o2].forEach(function (x) { x.start(t); x.stop(t + 4.4); });
   },
   // Zufallsrauschen, jedes Mal gleich: für den Sternenwind (vier Sekunden im Kreis, am Übergang geglättet)
   rauschen: function (c) {

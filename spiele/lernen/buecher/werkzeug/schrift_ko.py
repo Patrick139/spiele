@@ -5,7 +5,8 @@ Beide Schriften sind frei (SIL Open Font License, siehe LIZENZ.md). Vollständig
 Büchern vorkommen (Liste: werkzeug/zeichen_ko.txt; tests/pruefe.mjs meldet, wenn eines fehlt). Einrichten: pip install fonttools brotli. Die Originale laden:
   https://github.com/google/fonts/raw/main/ofl/gowundodum/GowunDodum-Regular.ttf
   https://github.com/google/fonts/raw/main/ofl/jua/Jua-Regular.ttf
-Geht das nicht, liegen dieselben Schriften in den npm-Paketen @fontsource/gowun-dodum und @fontsource/jua (files/…-korean-400-normal.woff2); das Werkzeug nimmt auch woff2.
+Geht das nicht, liegen dieselben Schriften in den npm-Paketen @fontsource/gowun-dodum@5 und @fontsource/jua@5 (files/…-korean-400-normal.woff2); das Werkzeug nimmt auch woff2.
+Nicht die Fassung 6 nehmen: Dort fehlen in dieser Datei Satzzeichen, Ziffern und Anführungszeichen. Das Werkzeug bricht dann ab.
 Aufruf im Ordner spiele/lernen/buecher:  python3 werkzeug/schrift_ko.py GowunDodum-Regular.ttf Jua-Regular.ttf
 """
 import json, os, subprocess, sys
@@ -21,6 +22,8 @@ for quelle, ziel in zip(sys.argv[1:3], ("gowundodum-buecher.woff2", "jua-buecher
     o.name_IDs, o.name_languages = ["*"], ["*"]                      # Urheber- und Lizenzangaben bleiben in der Datei
     font = subset.load_font(quelle, o)
     fehlt = [z for z in ZEICHEN if ord(z) not in font.getBestCmap()]
+    if any(ord(z) not in font.getBestCmap() for z in "0123456789.,!?"):
+        sys.exit(quelle + ": Satzzeichen oder Ziffern fehlen, siehe oben (Einrichten)")
     s = subset.Subsetter(o)
     s.populate(text=ZEICHEN + SONST)
     s.subset(font)
