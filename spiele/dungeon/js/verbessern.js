@@ -64,7 +64,7 @@ var AFRA_KRAUT = [null,
   "Sie hat geschrien, gell? Meine auch. Nach einer Stunde hört man es nicht mehr."];
 function afraKocht(h) {
   var n = krautDa()[0]; if (!n) return krautFehlt().length ? [S(AFRA, "So. Und jetzt schau, dass du den Rest auch noch findest.")] :
-    [mitTun(S(AFRA, "Das war das Letzte. Mehr kann ich nicht für dich tun, den Rest musst du selber machen. Und wenn einer fragt, wer dir geholfen hat, dann sag es ihm ruhig."), function () { aufgabeFertig("kraut"); })];
+    [mitTun(S(AFRA, "Das war das vierte. Mehr kann ich nicht für dich tun, den Rest musst du selber machen. Und wenn einer fragt, wer dir geholfen hat, dann sag es ihm ruhig."), function () { aufgabeFertig("kraut"); })];
   function dann(text) { return function () { return [S("", text)].concat(afraKocht(h)); }; }
   return [S(AFRA, AFRA_KRAUT[n]), mitWahl(S(AFRA, "Was soll ich dir daraus kochen?"), [
     { text: "„Etwas, das mich zäher macht.“ (für immer " + SUD.leben + " Leben mehr)", tun: sudKochen(n, "leben"), antwort: dann("Es ist heiß und schmeckt nach Erde. Dein Herz schlägt zweimal schnell hintereinander, und dann ruhiger als vorher.") },
@@ -75,7 +75,7 @@ function afraSeiten(h) {
   var st = aufgabe("kraut"), s = [];
   if (st === "fertig") return [zustand.verfolgung ?
     S(AFRA, "Gerannt ist er, hör ich. Bei mir hat er damals noch gelächelt.") :
-    S(AFRA, "Der Kessel ist leer, und du bist fertig gekocht. Geh jetzt, bevor es kalt wird.")];
+    S(AFRA, "Der Kessel ist leer, mehr hab ich nicht für dich. Geh jetzt, bevor es noch kälter wird.")];
   if (!kennt("afra")) s.push(
     S("", "Am Feuer steht eine große Frau mit offenen grauen Haaren und rührt in einem Kessel. Sie dreht sich nicht um."),
     S(AFRA, "Setz dich oder geh wieder, aber steh nicht herum, das macht die Ziege nervös. Zu mir kommt keiner über die Brücke, außer er will was. Also, was willst du?"));
