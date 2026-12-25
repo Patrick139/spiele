@@ -31,11 +31,11 @@
   function schatten(x, y, b) { return e(x, y, b, b * 0.17, "rgba(120,80,10,.24)"); }
 
   BUECHER.push({
-    id: "mond", ort: "mond", farbe: "#ff9fc0", farbe2: "#b03a6b",
+    id: "mond", teil: 4, ort: "mond", farbe: "#ff9fc0", farbe2: "#b03a6b",
     titel: { de: ["Mamp-fi", "am Mond"], en: ["Mamp-fi", "on the Moon"], ko: ["달에 간", "맘피"] },
     bild: function () {
       return F.mondhimmel(33, [52, 50, 24], [[226, 120, 90], [330, 60, 34]]) + F.mondboden(238, 24) + F.krater(196, 296, 26) + F.krater(284, 262, 11) + F.krater(372, 304, 18) +
-        rakete({ x: 338, y: 246, s: 0.44, dreh: 6 }, { augen: "zu", mund: null }, handstand({ augen: "froh", mund: "lach" })) + KS(330, 62, 0.95, { dreh: 14 }) +
+        rakete({ x: 338, y: 246, s: 0.44, dreh: 6 }, null, handstand({ augen: "froh", mund: "lach" })) + KS(330, 62, 0.95, { dreh: 14 }) +
         schatten(222, 262, 34) + g(helm(lang({ x: 222, y: 216, s: 0.66, dreh: 5, augen: "froh", mund: "zaehne", armL: [4, 66], armR: [196, 66], beine: "sprung", schatten: false })) + F.nudel("M120 214 C150 250 176 172 196 200 S 227 190 229 158", 7) + F.biss(lang({ x: 222, y: 216, s: 0.66, dreh: 5 })) +
           X("blinki", { x: 78, y: 300, s: 0.86, augen: "auf", blick: [7, -8], mund: "auf", armL: [20, 120], armR: [176, 104] }), "", "a-huepf");
     },

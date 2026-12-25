@@ -38,7 +38,7 @@
   function schlitten(x, y, s) { return g(l("M-46 4 H34 Q50 4 52 -14 M-30 4 V-14 M22 4 V-14", "#8a5a34", 7) + r(-46, -22, 92, 9, 4, "#e5735f") + r(-46, -31, 92, 7, 3.5, "#ff9a86") + l("M52 -14 Q62 -34 78 -30", "#ffcf3d", 4), "translate(" + x + " " + y + ") scale(" + s + ")"); }
 
   BUECHER.push({
-    id: "mars", ort: "mars", farbe: "#ffab73", farbe2: "#b9482e",
+    id: "mars", teil: 3, ort: "mars", farbe: "#ffab73", farbe2: "#b9482e",
     titel: { de: ["Mamp-fi", "am Mars"], en: ["Mamp-fi", "on Mars"], ko: ["화성에 간", "맘피"] },
     bild: function () {
       return F.marsland(178, { sonne: false }) + F.kartoffel(56, 44, 1.15, -8) + F.kartoffel(352, 36, 0.7, 24) + rakete({ x: 366, y: 192, s: 0.4, dreh: 7 }, null, handstand({ augen: "froh", mund: "lach" })) +

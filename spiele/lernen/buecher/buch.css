@@ -21,15 +21,18 @@
 #regal .regal-kopf { display: flex; align-items: center; gap: 14px; margin-top: 26px; }
 @media (max-width: 480px) { #regal .sprachen { gap: 6px; } #regal .spr[data-buchspr] { padding: 9px 11px; font-size: 15px; } }
 #rgMampfi { width: 84px; } #regal h2 { font-size: clamp(25px, 7vw, 36px); }
-.rg-buecher { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; width: 100%; max-width: 440px; }
-@media (max-width: 699px) { .rg-buch:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 8px); } }      /* bleibt am Handy eines übrig, liegt es in der Mitte */
-@media (min-width: 700px) and (orientation: portrait) { .rg-buecher { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 680px; gap: 26px 28px; } .rg-info { font-size: 17px; } }      /* drei mal drei */
-@media (min-width: 700px) and (orientation: landscape) { .rg-buecher { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 860px; } }
-@media (min-width: 1300px) and (orientation: landscape) { .rg-buecher { grid-template-columns: repeat(9, minmax(0, 1fr)); max-width: 1560px; } }      /* alle neun Bücher nebeneinander, ohne Rollen */
+/* Zwei Bretter mit je fünf Büchern. --sp: so viele nebeneinander, --lu: Abstand; bleibt eine Reihe halb leer, stehen ihre Bücher in der Mitte. Breite wie der Streifen zur Sternenkarte (karte.css) */
+.rg-bretter { --sp: 2; --lu: 16px; display: flex; flex-direction: column; align-items: center; gap: 28px; width: 100%; max-width: 440px; margin-top: 6px; }
+.rg-brett { width: 100%; } .rg-brett h3 { margin: 0 0 12px; padding: 0 0 7px; text-align: center; font-size: clamp(20px, 5.4vw, 25px); line-height: 1.2; border-bottom: 5px solid var(--rand); border-radius: 0 0 6px 6px; } .rg-brett h3:lang(ko) { font-family: Jua, Andika, sans-serif; font-weight: 400; }
+.rg-buecher { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px var(--lu); } .rg-buch { width: calc((100% - (var(--sp) - 1) * var(--lu)) / var(--sp) - .1px); }
+@media (min-width: 700px) and (orientation: portrait) { .rg-bretter { --sp: 3; --lu: 28px; max-width: 680px; } .rg-info { font-size: 17px; } }
+@media (min-width: 700px) and (orientation: landscape) { .rg-bretter { --sp: 5; max-width: 860px; } }
+@media (min-width: 1300px) and (orientation: landscape) { .rg-bretter { flex-direction: row; align-items: flex-start; gap: 44px; max-width: 1640px; } }      /* beide Bretter nebeneinander, ohne Rollen */
 .rg-buch { position: relative; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform .12s; }
 .rg-buch:active { transform: translateY(4px) scale(.98); }
 .rg-buch .blatt { display: block; height: auto; aspect-ratio: 105 / 142; border-radius: 6px 16px 16px 6px; overflow: hidden; box-shadow: inset 9px 0 0 rgba(0, 0, 0, .10), 0 8px 0 rgba(120, 80, 20, .16), 0 14px 22px rgba(120, 80, 20, .20); }
 .rg-buch .blatt::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .16), rgba(255, 255, 255, .28) 3.5%, rgba(0, 0, 0, 0) 8%); pointer-events: none; }
+.rg-teil { position: absolute; left: -7px; top: -9px; min-width: 32px; height: 32px; border-radius: 99px; display: grid; place-items: center; font: 800 18px/1 Andika, sans-serif; color: #fff; background: #2a3370; box-shadow: 0 0 0 3px #fffdf7, 0 4px 6px rgba(20, 16, 60, .35); }
 .rg-info { font-size: 15px; font-weight: 800; color: var(--sanft); padding: 3px 12px; border-radius: 999px; background: var(--karte); box-shadow: 0 3px 0 var(--rand); }
 .rg-eltern { width: 100%; max-width: 640px; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 6px; }
 .rg-wahr { width: 100%; font-size: 15px; line-height: 1.45; color: var(--sanft); } .rg-wahr summary { min-height: 44px; display: flex; align-items: center; justify-content: center; font-weight: 800; cursor: pointer; } .rg-wahr summary::after { content: "▾"; margin-left: 7px; } .rg-wahr[open] summary::after { content: "▴"; } .rg-wahr ul { margin: 0; padding: 12px 18px 12px 34px; background: var(--karte); border-radius: 18px; box-shadow: 0 4px 0 var(--rand); } .rg-wahr li + li { margin-top: 7px; }
@@ -249,6 +252,23 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 .bild.los .a-verhaspel { animation: bVerhaspel 1.9s ease-in-out 1; } @keyframes bVerhaspel { 0%, 13%, 19%, 32%, 37%, 50%, 74%, 100% { transform: none; } 4%, 22%, 40% { transform: scale(1.02, .96); } 9%, 27%, 45% { transform: rotate(-2deg); } 58% { transform: translateY(-9px) rotate(3deg); } 66% { transform: rotate(-2deg); } }      /* sagt es dreimal, dann fährt ihm der Knoten in die Zunge */
 .bild.los .a-zunge { transform-origin: 0 20%; animation: bZunge .9s ease-out 1.04s 1 backwards; } @keyframes bZunge { 0% { transform: scale(.05); } 40% { transform: scale(1.25, .9); } 62% { transform: scale(.9, 1.1); } 82% { transform: scale(1.05, .97); } }
 .bild.los .a-aufschweb { animation: bAufschweb 3s cubic-bezier(.3, 0, .3, 1) 1 backwards; } @keyframes bAufschweb { 0%, 12% { transform: translateY(var(--dy)); } 72% { transform: translateY(-10px); } }
+/* Jupiter: Dort ist alles schwer, und alles dreht sich. --dx, --dy wie oben */
+.bild.los .a-riesig { transform-origin: 50% 50%; animation: bRiesig 2.6s ease-in-out 1; } @keyframes bRiesig { 0% { transform: scale(.25); } 40% { transform: scale(1.42); } 52% { transform: scale(1.32); } 64%, 80% { transform: scale(1.42); } }
+.bild.los .a-aufwind { animation: bAufwind .95s linear 3; } @keyframes bAufwind { to { transform: translateY(-320px); } }      /* genau so weit, wie sich die Wolken auf Seite 4 wiederholen */
+.bild.los .a-flatter { animation: bFlatter .15s linear 19; } @keyframes bFlatter { 25% { transform: translate(2px, -5px) rotate(1.4deg); } 75% { transform: translate(-2px, 4px) rotate(-1.4deg); } }
+.bild.los .a-schwebt { animation: bSchwebt 1.5s ease-in-out 2; } @keyframes bSchwebt { 50% { transform: translateY(-15px) rotate(1.5deg); } }
+.bild.los .a-aufblasen { animation: bAufblasen 2.7s ease-in-out 1; } @keyframes bAufblasen { 0%, 6% { transform: scale(.26, .2); } 28% { transform: scale(.6, .54); } 35% { transform: scale(.52, .48); } 57% { transform: scale(.9, .84); } 65% { transform: scale(.82, .78); } 86% { transform: scale(1.07, 1.05); } }
+.bild.los .a-plattsch { animation: bPlattsch 1.7s linear 1 backwards; } @keyframes bPlattsch { 0%, 20% { transform: scale(.58, 2.6); animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 34% { transform: scale(1.1, .62); } 50% { transform: scale(.96, 1.24); } 66% { transform: scale(1.03, .9); } }
+.bild.los .a-draufplatsch { animation: bDraufplatsch 1.7s linear 1 backwards; } @keyframes bDraufplatsch { 0%, 12% { transform: translateY(-230px) scale(.62, 2.4); animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 38% { transform: scale(1.1, .62); } 54% { transform: scale(.96, 1.24); } 70% { transform: scale(1.03, .9); } }
+.bild.los .a-kriech { animation: bKriech 2.9s ease-in-out 1; } @keyframes bKriech { 0%, 6% { transform: translateX(-84px); } 17% { transform: translateX(-74px) scale(1.08, .86); } 30% { transform: translateX(-54px) scale(.94, 1.12); } 41% { transform: translateX(-46px) scale(1.08, .86); } 54% { transform: translateX(-26px) scale(.94, 1.12); } 65% { transform: translateX(-18px) scale(1.08, .86); } 80% { transform: scale(.94, 1.12); } }
+.bild.los .a-aufgang { animation: bAufgang 1.8s cubic-bezier(.2, .7, .4, 1) 1 backwards; } @keyframes bAufgang { 0% { transform: translate(-30px, 190px); } }
+.bild.los .a-schnapp { transform-origin: 50% 50%; animation: bSchnapp 1s linear 1 both; } @keyframes bSchnapp { 0% { transform: none; animation-timing-function: cubic-bezier(.6, 0, .9, .7); } 70%, 100% { transform: translate(var(--dx), var(--dy)) scale(.12) rotate(60deg); } }
+.bild.los .a-pirouette { transform-origin: 50% 50%; animation: bPirouette .6s linear 5; } @keyframes bPirouette { 25% { transform: scaleX(.06); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(-.06); } }
+.bild.los .a-schwindel { animation: bSchwindel 3s ease-in-out 1; } @keyframes bSchwindel { 14% { transform: translate(-12px, 5px) rotate(-13deg); } 32% { transform: translate(11px, -4px) rotate(12deg); } 50% { transform: translate(-9px, 5px) rotate(-10deg); } 67% { transform: translate(8px, 0) rotate(8deg); } 84% { transform: translate(-4px, 2px) rotate(-4deg); } }
+.bild.los .a-hagel { transform-origin: 50% 50%; animation: bHagel 1.3s linear 1 backwards; } @keyframes bHagel { 0% { transform: translateY(-250px); animation-timing-function: cubic-bezier(.4, 0, .8, .6); } 55% { transform: none; } 62% { transform: translateY(5px) scale(1.12, .8); } 76% { transform: translateY(-9px); } }
+.bild.los .a-nudelwirbel { transform-origin: 50% 100%; animation: bNudelwirbel .42s linear 7; } @keyframes bNudelwirbel { 25% { transform: scale(.7, 1.05) rotate(-2deg); } 50% { transform: scale(-1, 1.08); } 75% { transform: scale(-.7, 1.05) rotate(2deg); } }
+.bild.los .a-pusten { animation: bPusten 1.5s ease-in-out 2; } @keyframes bPusten { 28% { transform: translateX(-7px) scale(1.1, 1.05); } 45%, 82% { transform: translateX(6px) scale(.95, 1.02); } }
+.bild.los .a-kauen { transform-origin: 50% 50%; animation: bKauen .42s ease-in-out 5; } @keyframes bKauen { 50% { transform: scale(1.05, .86); } }
 /* Weltraum */
 .bild.los .a-lande { animation: bLande 1.7s linear 1; } @keyframes bLande { 0% { transform: translateY(-290px) rotate(-9deg); animation-timing-function: cubic-bezier(.3, 0, .85, .7); } 50% { transform: none; } 57% { transform: scale(1.12, .82); } 68% { transform: translateY(-16px) scale(.96, 1.05); } 80% { transform: scale(1.04, .95); } }
 .bild.los .a-biss { animation: bBiss .5s ease-in-out 3; } @keyframes bBiss { 40% { transform: rotate(5deg) scale(1.03, .94) translateY(4px); } 70% { transform: rotate(-3deg) translateY(-5px); } }
@@ -296,6 +316,9 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 #buBlatt svg .i-blink { animation: iBlink 1.9s ease-in-out infinite; } #buBlatt svg .i-blink + .i-blink { animation-delay: -.95s; } @keyframes iBlink { 50% { opacity: .15; } }
 #buBlatt svg .i-flacker { animation: iFlacker 5.3s linear infinite; } @keyframes iFlacker { 0%, 46%, 54%, 80%, 100% { opacity: 1; } 50%, 77% { opacity: .35; } 78.5% { opacity: .9; } }
 #buBlatt svg .i-atmen { transform-origin: 50% 100%; animation: iAtmen 3.6s ease-in-out infinite; } @keyframes iAtmen { 50% { transform: scale(1.03, 1.06); } }
+#buBlatt svg .i-schwebt { animation: iSchwebt 5s ease-in-out infinite; } @keyframes iSchwebt { 50% { transform: translateY(-4px); } }
+#buBlatt svg .i-wirbelt { animation: iWirbelt 1.5s linear infinite; } @keyframes iWirbelt { to { transform: translateX(62px); } }
+#buBlatt svg .i-strudel { transform-box: view-box; transform-origin: 0 0; animation: iDreh 11s linear infinite; } #buBlatt svg .mittel { animation-duration: 18s; } #buBlatt svg .langsam { animation-duration: 28s; }
 #buBlatt svg .i-strahl { animation: iStrahl 4.4s ease-in-out infinite; } @keyframes iStrahl { 50% { opacity: .62; } }
 @media (prefers-reduced-motion: reduce) { .weg-klappen, .her-klappen { animation-duration: .01s; } .bild.los svg [class^="a-"] { animation-iteration-count: 1; } #buBlatt svg [class^="i-"] { animation: none; } }
 
