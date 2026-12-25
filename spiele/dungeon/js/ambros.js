@@ -53,12 +53,13 @@ function wiederSeiten(nr, h) {
 }
 function begegnungSeiten(nr, h) {
   if (h === undefined) h = HELD;
+  if (nr <= 3 && !zustand.verfolgung) { var su = suppeSatz(); if (su.length) { var l = begegnungSeiten(nr, h); l.splice(1, 0, su[0]); return l; } }      // was er zu Hause hingestellt hat (dorfleben.js)
   if (kennt("treppe" + nr)) return wiederSeiten(nr, h);
   var s, k = zustand.kerben || 0;
   if (nr === 1) {
     s = [S("", "Neben der Treppe steht Pfarrer Ambros. Er hat die Hände gefaltet, als hätte er auf dich gewartet. Im Staub unter seinen Schuhen ist kein Abdruck. Die Kerzen brennen hinter ihm, und sein Schatten fällt trotzdem nach hinten."),
-      S(PFANDHERR, "Du hast in meinem Buch gelesen. Das freut mich. Ich habe es nie versteckt. Es stand all die Jahre im Regal, und keiner hat es aufgemacht."),
-      S(PFANDHERR, "Die Margit hat auch gern gelesen. Erinnerst du dich an meine Grabrede? Das halbe Dorf hat geweint. Nachher haben sie mir alle die Hand gegeben. Auch die, denen sie vorher etwas erzählen wollte.")];
+      S(PFANDHERR, "Du liest, was hier herumliegt. Das freut mich. Versteckt habe ich nie etwas. Es ist nur keiner nachschauen gekommen."),
+      S(PFANDHERR, "Die Margit hat auch gern gelesen. Bei meiner Grabrede hat das halbe Dorf geweint. Nachher haben sie mir alle die Hand gegeben. Auch die, denen sie vorher etwas erzählen wollte.")];
     s[2].wahl = [
       wahlDrohen("„Ihr habt sie auf dem Gewissen.“", [S(PFANDHERR, "Das Wasser hat sie geholt. Und ihr habt alle zugeschaut, wie sie immer stiller geworden ist. Soll ich dir sagen, wer am nächsten dran war?")]),
       wahlFragen("„Was wollte sie ihnen erzählen?“", [S(PFANDHERR, "Siehst du, jetzt fragst du. Fünfzehn Jahre zu spät. Geh zur alten Agnes. Frag sie, warum sie dem Kind den Mund zugehalten hat.")]),
@@ -67,8 +68,8 @@ function begegnungSeiten(nr, h) {
   } else if (nr === 2) {
     s = [S("", "Wieder steht er neben der Treppe. Im Dorf reicht er dir bis zur Schulter. Hier musst du zu ihm aufschauen. Seine linke Hand ist schwarz, bis über das Gelenk."),
       S(PFANDHERR, "Erschrick nicht, ich bin es nur. Hier unten muss ich mich nicht so klein machen."),
-      S(PFANDHERR, "Einmal war der Bischof selber da, weil ihm jemand geschrieben hatte. Er hat meinen Wein getrunken und die Kerzen gelobt. Beim Abschied hat er mich umarmt. Am selben Abend habe ich mir hier unten zum ersten Mal den Kopf angestoßen."),
-      S(PFANDHERR, "Den Mann im grauen Mantel hast du in meinem Buch gefunden, nicht wahr? Er hat nie etwas von mir verlangt. Er sitzt nur hinten und nickt.")];
+      S(PFANDHERR, "Einmal war der Bischof selber da, weil ihm jemand geschrieben hatte. Er hat meinen Wein getrunken und mich zum Abschied umarmt. Am selben Abend habe ich mir hier unten zum ersten Mal den Kopf angestoßen."),
+      S(PFANDHERR, "Und der Mann im grauen Mantel? Der hat nie etwas von mir verlangt. Er sitzt nur hinten und nickt.")];
     s[3].wahl = [
       wahlDrohen("„Ihr seid ein Teufel.“", [S(PFANDHERR, "Ach, mein Kind. Einen Teufel hätten sie davongejagt. Ich war der Pfarrer.")]),
       wahlFragen("„Ihr hättet aufhören können.“", [S(PFANDHERR, "Jeden Abend. Ich habe mir gedacht: Wenn mich morgen einer fragt, nur ein Einziger, dann sage ich ihm alles. Und am Morgen stand frisches Brot vor meiner Tür.")]),
@@ -76,7 +77,7 @@ function begegnungSeiten(nr, h) {
     s.nach = S("", "Er stößt den Hirtenstab auf den Boden, gar nicht fest. Du spürst es bis in die Zähne. In den Nischen fangen die Knochen an, sich zu bewegen.");
   } else if (nr === 3) {
     s = [S("", "Er muss sich bücken, damit er unter den Bogen passt. Das weiße Hemd ist an den Schultern aufgeplatzt, und darunter ist er schwarz. Aus der Stirn wachsen ihm zwei Hörner. Nur die Stimme ist noch dieselbe."),
-      S(PFANDHERR, "Schau mich ruhig an, ich schäme mich nicht mehr. Jedes Mal, wenn oben einer weggesehen hat, bin ich hier unten ein Stück gewachsen. Ihr habt mich großgezogen. Alle miteinander."),
+      S(PFANDHERR, "Schau mich ruhig an. Jedes Mal, wenn oben einer weggesehen hat, bin ich hier unten ein Stück gewachsen. Ihr habt mich großgezogen. Alle miteinander."),
       S(PFANDHERR, "Hinter dieser Tür dort hat mich nie jemand gestört. " + (h === 2 ? "Du bist draußen gestanden, Anselm, und hast gewartet." : "Der Mesner ist draußen gestanden und hat gewartet.") + " Berta hat den Gang gekehrt. Und wenn im Dorf doch einmal geredet wurde, habe ich über die Verleumdung gepredigt. Dann war wieder ein Jahr Ruhe.")];
     s[2].wahl = [
       wahlDrohen("„Ich hol Euch schon herunter von da oben.“", [S(PFANDHERR, "Da brauchst du eine Leiter, mein Kind. Und bis du sie geholt hast, bin ich wieder größer.")]),
@@ -114,32 +115,38 @@ function beweiseZaehlen() {
 }
 function konfrontMoeglich() { var n = beweiseZaehlen(); return n.oben + n.geheim + n.keller > 0; }
 
+// Zu jedem Raum sagt er einen Satz und dazu etwas zu einem oder zwei Dingen, die man dort gesehen hat: zuerst zu denen, ueber die man noch
+// nicht geredet hat. So bleibt es kurz, und beim naechsten Mal sagt er etwas anderes.
+var AMBROS_ZU = {
+  oben: [
+    ["mantel", S(PFANDHERR, "Ein Mantel, sagst du. Ein grauer? … Der hängt wieder da?"), S("", "Er schaut kurz über die Schulter. Zum ersten Mal siehst du, dass er Angst hat.")],
+    ["pult", S(PFANDHERR, "Das Buch auf dem Pult, das sind meine Ausgaben. Du glaubst nicht, was es kostet, damit die Leute Ruhe geben. Manche haben gar nichts verlangt.")],
+    ["schrank", S(PFANDHERR, "Der leere Haken mit dem Namen? Ich schreibe mir auf, für wen ich bete. Hast du den Zettel noch? Den brauche ich wieder.")],
+    ["werktisch", S(PFANDHERR, "Die Briefe habe ich nur aufgehoben. Die Leute schreiben so viel, wenn sie aufgeregt sind. Hinterher tut es ihnen leid.")]],
+  keller: [
+    ["k_riemen", S(PFANDHERR, "Den Ring hebe ich für seine Frau auf. Sie fragt jeden Sonntag, ob ich etwas von ihm gehört habe.")],
+    ["k_bank", S(PFANDHERR, "Der Bote war stur. Aber am dritten Abend ist ihm eingefallen, dass er sich alles nur ausgedacht hat.")],
+    ["k_wanne", S(PFANDHERR, "Beim Fuhrmann hat ein Vaterunser gereicht. Den Rest habe ich für ihn fertig gebetet.")]],
+  geheim: [
+    ["g_kratzer", S(PFANDHERR, "Der Name an der Wand, ja. Die Margit hat immer so fest aufgedrückt beim Schreiben.")],
+    ["g_spiegel", S(PFANDHERR, "Du hast in den Spiegel geschaut? Dann kennt er dich jetzt. Das tut mir leid für dich.")],
+    ["g_briefe", S(PFANDHERR, "Die Briefe hätte ich verbrennen sollen. Aber sie haben sich solche Mühe gegeben mit den Buchstaben.")]]
+};
+function ambrosZu(raum, b, wieViele) {
+  var da = AMBROS_ZU[raum].filter(function (q) { return b[q[0]]; }), neu = da.filter(function (q) { return !kennt("zu_" + q[0]); });
+  return (neu.length ? neu : da).slice(0, wieViele).reduce(function (a, q) { merken("zu_" + q[0]); return a.concat(q.slice(1)); }, []);
+}
 function konfrontation(h) {
-  var n = beweiseZaehlen(), b = n.b, s = [];
-  s.push(S("", "Du sagst ihm, was du in seinem Zimmer gefunden hast, eins nach dem anderen. Er hört dir zu, den Kopf ein bisschen schief, die Hände gefaltet."));
-  if (n.oben > 0) s.push(S(PFANDHERR, "Mein Zimmer, ja. Ein Sessel, ein paar Decken, ein Krug Wein. Das wird man einem alten Mann doch gönnen."));
-  if (b.pult) s.push(S(PFANDHERR, "Das Buch auf dem Pult, das sind meine Ausgaben. Du glaubst nicht, was es kostet, damit die Leute Ruhe geben. Manche haben gar nichts verlangt."));
-  if (b.werktisch) s.push(S(PFANDHERR, "Die Briefe habe ich nur aufgehoben. Die Leute schreiben so viel, wenn sie aufgeregt sind. Hinterher tut es ihnen leid."));
-  if (b.schrank) s.push(S(PFANDHERR, "Der leere Haken mit dem Namen? Ich schreibe mir auf, für wen ich bete. Hast du den Zettel noch? Den brauche ich wieder."));
-  if (b.mantel) s.push(S(PFANDHERR, "Ein Mantel, sagst du. Ein grauer? … Der hängt wieder da?"), S("", "Er schaut kurz über die Schulter. Zum ersten Mal siehst du, dass er Angst hat."));
-  if (n.keller > 0) {                                      // der Keller unter dem Teppich: dorthin kam, wer geredet hat
-    s.push(S("", "Dann sagst du ihm, dass du unter dem Teppich warst. Er nickt, als hätte er darauf gewartet."));
-    s.push(S(PFANDHERR, "Dort hinunter kommt nur, wer im Wirtshaus zu viel redet. Man muss ja wissen, wem er es noch erzählt hat."));
-    if (b.k_riemen) s.push(S(PFANDHERR, "Den Ring hebe ich für seine Frau auf. Sie fragt jeden Sonntag, ob ich etwas von ihm gehört habe."));
-    if (b.k_bank) s.push(S(PFANDHERR, "Der Bote war stur. Aber am dritten Abend ist ihm eingefallen, dass er sich alles nur ausgedacht hat."));
-    if (b.k_wanne) s.push(S(PFANDHERR, "Beim Fuhrmann hat ein Vaterunser gereicht. Den Rest habe ich für ihn fertig gebetet."));
-  }
-  if (n.geheim > 0) {
-    s.push(S("", "Dann sagst du ihm, dass du hinter der Tür warst. Er lächelt weiter. Aber du siehst, dass es ihn Mühe kostet."));
-    s.push(S(PFANDHERR, "Dort drin warst du also auch. Die Berta und ihre Schlüssel. Ich hätte ihr den zweiten wegnehmen sollen."));
-    if (b.g_kratzer) s.push(S(PFANDHERR, "Der Name an der Wand, ja. Die Margit hat immer so fest aufgedrückt beim Schreiben."));
-    if (b.g_briefe) s.push(S(PFANDHERR, "Die Briefe hätte ich verbrennen sollen. Aber sie haben sich solche Mühe gegeben mit den Buchstaben."));
-    if (b.g_spiegel) s.push(S(PFANDHERR, "Du hast in den Spiegel geschaut? Dann kennt er dich jetzt. Das tut mir leid für dich."));
-  }
-  if (n.geheim + n.keller > 0) {
-    s.push(S(PFANDHERR, "Und jetzt stehst du da und weißt das alles. Und du hörst mir immer noch zu. Das haben die anderen auch gemacht."));
-    s.push(S("", "Er hat nichts zugegeben. Er hat auch nichts abgestritten. Aber die Hände hat er nicht mehr gefaltet."));
-  } else s.push(S(PFANDHERR, "Du siehst ein Zimmer und denkst dir eine Geschichte dazu aus. Das machen die Leute gern im Winter."));
+  var n = beweiseZaehlen(), b = n.b, nur = (n.oben > 0) + (n.keller > 0) + (n.geheim > 0) === 1 ? 2 : 1, s = [];
+  s.push(S("", "Du sagst ihm, was du bei ihm gefunden hast. Er hört dir zu, den Kopf ein bisschen schief, die Hände gefaltet."));
+  if (n.oben > 0) s = s.concat(S(PFANDHERR, "Mein Zimmer, ja. Ein Sessel, ein paar Decken, ein Krug Wein. Das wird man einem alten Mann doch gönnen."), ambrosZu("oben", b, nur));
+  if (n.keller > 0) s = s.concat(                          // der Keller unter dem Teppich: dorthin kam, wer geredet hat
+    S("", "Du sagst ihm, dass du unter dem Teppich warst. Er nickt, als hätte er darauf gewartet."),
+    S(PFANDHERR, "Dort hinunter kommt nur, wer im Wirtshaus zu viel redet. Man muss ja wissen, wem er es noch erzählt hat."), ambrosZu("keller", b, nur));
+  if (n.geheim > 0) s = s.concat(
+    S("", "Du sagst ihm, dass du hinter der Tür warst. Er lächelt weiter. Aber du siehst, dass es ihn Mühe kostet."), ambrosZu("geheim", b, nur));
+  if (n.geheim + n.keller > 0) s.push(S(PFANDHERR, "Und jetzt stehst du da und weißt das alles. Und du hörst mir immer noch zu. Das haben die anderen auch gemacht."));
+  else s.push(S(PFANDHERR, "Du siehst ein Zimmer und denkst dir eine Geschichte dazu aus. Das machen die Leute gern im Winter."));
   return s;
 }
 
@@ -295,7 +302,7 @@ function kammerVor(h) {
     S(PFANDHERR, "Da bist du ja wieder. Im Dorf haben sie gesagt, sie haben dich schon begraben. Wartet es ab, habe ich gesagt.")
   ].concat(zeugenZeile(), [angebotSeite(h, true)]);
   return ENDE_ANFANG.concat([ENDE_HELD_FUND[h]], [
-    S("", "In der Mitte kniet ein alter Mann im weißen Chorhemd. Er ist kleiner als du. Er kratzt mit dem Daumennagel einen Wachsfleck vom Boden."),
+    neueSeite(S("", "In der Mitte kniet ein alter Mann im weißen Chorhemd. Er ist kleiner als du. Er kratzt mit dem Daumennagel einen Wachsfleck vom Boden.")),
     S(PFANDHERR, "Grüß Gott. Du bist früh dran, ich habe noch gar nicht aufgeräumt. Und verzeih, wie ich mich dort oben benommen habe."),
     haltungsZeile()], zeugenZeile(), [
     S(PFANDHERR, "Einunddreißig Jahre bin ich für dieses Dorf aufgestanden, bei jedem Wetter. Wer so viel gibt, dem steht auch etwas zu. Ihr habt mir das nie gesagt. Aber abgestritten habt ihr es auch nicht."),
@@ -308,7 +315,7 @@ function kammerVorVerfolgt(h) {
     S("", "Neun Kerzen brennen im Kreis. In der Mitte steht er und atmet schwer. Wo das Gewand zerrissen ist, glüht es."),
     S(PFANDHERR, "Also noch einmal. Ich habe hier unten nichts anderes vor.")].concat(zeugenZeile());
   return ENDE_ANFANG.concat([ENDE_HELD_FUND[h],
-    S("", "In der Mitte steht er. Er tut nicht mehr so, als wäre er ein alter Mann. Das Gewand hängt in Fetzen an ihm, und darunter atmet etwas.")], zeugenZeile(), [
+    neueSeite(S("", "In der Mitte steht er. Er tut nicht mehr so, als wäre er ein alter Mann. Das Gewand hängt in Fetzen an ihm, und darunter atmet etwas."))], zeugenZeile(), [
     S(PFANDHERR, "Du hast mich durch jedes Stockwerk gejagt. In jedem habe ich etwas liegen lassen. Die Haut, die Hände, das Gesicht. Bist du nicht müde?"),
     S(PFANDHERR, "Dann hol dir " + person + ". Wenn du kannst.")]);
 }

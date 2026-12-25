@@ -39,10 +39,10 @@ function nebelAktualisieren(nebel, sp) {
 // Kameraposition in Weltpixeln (ohne Wackeln). Sichtfeld = Bild / ZOOM.
 // Auch fuer die Maus-Zielrechnung in kampf.js: Welt = Bild / ZOOM + kamera.
 function kamera(breite, hoehe, sp) {
-  var welt = RASTER * KACHEL, sb = breite / ZOOM, sh = hoehe / ZOOM;
+  var f = zustand.ebene && zustand.ebene.feld, weltB = (f ? f[0].length : RASTER) * KACHEL, weltH = (f ? f.length : RASTER) * KACHEL, sb = breite / ZOOM, sh = hoehe / ZOOM;
   function einrasten(v) { return Math.round(v * ZOOM) / ZOOM; }   // Bildpixel-genau: keine Nahtlinien
-  return { x: einrasten(Math.max(0, Math.min(sp.x - sb / 2, welt - sb))),
-           y: einrasten(Math.max(0, Math.min(sp.y - sh / 2, welt - sh))) };
+  return { x: einrasten(Math.max(0, Math.min(sp.x - sb / 2, weltB - sb))),
+           y: einrasten(Math.max(0, Math.min(sp.y - sh / 2, weltH - sh))) };
 }
 
 // Ankuendigungen der Gegner: roter Hiebbogen (Zombie), rote Ziellinie (Skelett).
@@ -73,7 +73,7 @@ function zeichneAnkkuendigung(ctx, camX, camY, g) {
 
 // Fackel an einer Mauerkachel, die einen Boden unter sich hat (deterministisch).
 function fackelAn(ebene, gx, gy) {
-  return kachelAn(ebene, gx, gy) === 0 && keinFels(ebene, gx, gy + 1) && kachelAn(ebene, gx, gy + 1) !== TUER &&
+  return !(ebene.kahl && ebene.kahl[gy * RASTER + gx]) && kachelAn(ebene, gx, gy) === 0 && keinFels(ebene, gx, gy + 1) && kachelAn(ebene, gx, gy + 1) !== TUER &&
          rausch(gx, gy, 9) > (raumTypAn(ebene, gx, gy + 1) ? 0.84 : 0.92) && (gx % 3 !== 0);
 }
 
@@ -93,6 +93,7 @@ function kachelZeichnen(ctx, ebene, gx, gy, camX, camY, alpha) {
   }
   else if (k === 0) SPRITES.wand.zeichnen(ctx, sx, sy, info);
   else if (k === 2) SPRITES.treppe.zeichnen(ctx, sx, sy, info);
+  else if (k === ABGRUND) abgrundZeichnen(ctx, sx, sy, ebene, gx, gy);       // hallenbild.js
   else SPRITES.boden.zeichnen(ctx, sx, sy, info);
   ctx.restore();
 }
@@ -138,6 +139,7 @@ function zeichne(ctx, breite, hoehe, ebene, sp, nebel, z) {
       if (gx >= 0 && gy >= 0 && gx < RASTER && gy < RASTER) kachelZeichnen(ctx, ebene, gx, gy, camX, camY, 1);
 
   spurenZeichnen(ctx, ebene, camX, camY);               // ortebild.js
+  if (ebene.gaenge) gaengeZeichnen(ctx, z, ebene, camX, camY);             // hallenbild.js
   var ents = [];                                       // alles mit Tiefe: nach y sortiert zeichnen
   for (var mo = 0; ebene.moebel && mo < ebene.moebel.length; mo++) ents.push({ y: ebene.moebel[mo].y * KACHEL + (MOEBEL_FLACH[ebene.moebel[mo].art] ? -14 : 8), f: moebelZeichnen, a: ebene.moebel[mo] });
   for (var le = 0; ebene.leichen && le < ebene.leichen.length; le++) ents.push({ y: ebene.leichen[le].y * KACHEL - (ebene.leichen[le].pose === "bett" ? -9 : 6), f: leicheZeichnen, a: ebene.leichen[le] });
@@ -145,6 +147,7 @@ function zeichne(ctx, breite, hoehe, ebene, sp, nebel, z) {
     for (var i = 0; i < z.gegner.length; i++) {
       var g = z.gegner[i];
       if (g.tot && g.art === "ambros") { bossLeiche(ctx, g.x - camX, g.y - camY); continue; }
+      if (g.fort || g.gefallen) continue;              // hallen.js
       if (g.tot) {                                     // Leiche bleibt als dunkler Fleck liegen
         ell(ctx, g.x - camX, g.y - camY + 2, 12, 5, "rgba(70,10,12,0.55)");
         if (g.art === "skelett") lin(ctx, g.x - camX - 6, g.y - camY, g.x - camX + 7, g.y - camY + 3, "#bdb7a2", 2);
@@ -160,6 +163,7 @@ function zeichne(ctx, breite, hoehe, ebene, sp, nebel, z) {
     zeichneGefahren(ctx, camX, camY, z);
     zeichneFeuerUndMuenzen(ctx, camX, camY, z);         // brennendes Pech, Toepfe, Kreuzer (gegnerbilder2.js)
   }
+  if (ebene.mantel && !ebene.mantel.weg) ents.push({ y: ebene.mantel.y, f: mantelZeichnen, a: ebene.mantel });
   ents.push({ y: sp.y, f: spielerZeichnen, a: sp });
   ents.sort(function (a, b) { return a.y - b.y; });
   for (var e = 0; e < ents.length; e++) ents[e].f(ctx, ents[e].a, camX, camY);
@@ -219,7 +223,7 @@ function fundZeichnen(ctx, f, camX, camY) {
   else if (f.art === "ambros") begegnungZeichnen(ctx, f, camX, camY);
   else if (f.art === "zauber") zauberBuchZeichnen(ctx, f, camX, camY);
   else if (f.art === "kammer" || f.art === "teppich") kammerZeichnen(ctx, f, camX, camY);
-  else SPRITES.buch.zeichnen(ctx, f.x - camX, f.y - camY, f);
+  else SPRITES[f.form || "buch"].zeichnen(ctx, f.x - camX, f.y - camY, f);
 }
 function spielerZeichnen(ctx, sp, camX, camY) {
   var px = sp.x - camX, py = sp.y - camY;

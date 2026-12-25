@@ -16,9 +16,11 @@ var AUFGABEN = {
   kraxe:     { titel: "Walburgas Kraxe",         wer: "Walburga", ebene: 3, zeuge: "walburga", ep: 50, hinweis: "Die Kraxe ansehen" },
   acker:     { titel: "Das Blatt über den Acker", wer: "Marthe",   ebene: 3, zeuge: "marthe",   ep: 50, hinweis: "Die Lade öffnen" },
   berta:     { titel: "Die verschlossene Tür",    wer: "Berta",              zeuge: "berta",    ep: 50 },
+  spuren:    { titel: "Spuren im Schnee",         wer: "Utz",                                   ep: 35 },
+  kraut:     { titel: "Was unten wächst",         wer: "Afra",                                  ep: 60 },
   gegenholz: { titel: "Das Kerbholz von Hollenfurt", wer: "Walburga", ebene: 4,                 ep: 60, hinweis: "Das Kerbholz ansehen" }
 };
-var AUFGABEN_FOLGE = ["briefe", "tafel", "kater", "licht", "kraxe", "acker", "berta", "gegenholz"];
+var AUFGABEN_FOLGE = ["briefe", "tafel", "kater", "licht", "kraxe", "acker", "berta", "spuren", "kraut", "gegenholz"];
 var AUFGABEN_STAENDE = ["offen", "fund", "fertig", "erbrochen", "veruntreut", "behalten"];
 var ZEUGEN_FOLGE = ["agnes", "brandt", "ilse", "walburga", "berta", "marthe"];     // so reden sie am Brunnen
 
@@ -31,7 +33,9 @@ function merken(id) { if (!zustand.bekannt[id]) { zustand.bekannt[id] = true; sp
 var AUFGABE_VON = { agnes: "tafel", brandt: "briefe", ilse: "licht", tilda: "kater", walburga: "kraxe", marthe: "acker", berta: "berta" };
 function hatNeues(wer) {
   if (wer === "ambros") return !zustand.ambrosGesprochen;
-  if (wer === "utz") return !kennt("utz") || (zustand.verfolgung && !kennt("utz_flucht"));
+  if (wer === "utz") return !kennt("utz") || (zustand.verfolgung && !kennt("utz_flucht")) || aufgabe("spuren") === "" || aufgabe("spuren") === "fund";
+  if (wer === "afra") return aufgabe("kraut") === "" || krautDa().length > 0;
+  if (wer.indexOf("spur") === 0) return true;
   if (!AUFGABE_VON[wer]) return false;
   var st = aufgabe(AUFGABE_VON[wer]);
   return st === "" || st === "fund" || st === "erbrochen" || (wer === "ilse" && st === "offen" && zustand.lichter.length >= 3) ||
@@ -59,6 +63,8 @@ function aufgabeLohn(id) {
   else if (id === "licht") text = "Du hast jetzt Ilses Licht.";
   else if (id === "kraxe") text = "Sechs Flaschen am Gurt, und bei Walburga zahlst du weniger.";
   else if (id === "berta") text = "Bertas Schlüsselbund öffnet jedes Gitter.";
+  else if (id === "spuren") { lohnStueck(besonderesStueck("kopf", "helm", "Haube des Nachtwächters", "#6f7480", { vert: 2, leben: 2, licht: 30 })); text = "Du bekommst die Haube des Nachtwächters."; }
+  else if (id === "kraut") text = "Afra hat alles, was sie braucht.";
   else text = "Erledigt: " + AUFGABEN[id].titel;
   if (window.UI) UI.meldung(text);
 }
@@ -84,12 +90,13 @@ function aufgabenFunde(ebene, nr, belegt) {
     var p = fundPlatz(ebene, belegt.concat(liste));
     if (p) liste.push({ x: p.x, y: p.y, art: "aufgabe", sorte: id, gelesen: false, text: aufgabenText(id) });
   });
+  var k = krautFund(ebene, nr, belegt.concat(liste)); if (k) liste.push(k);                  // fuer Afra (verbessern.js)
   return liste;
 }
 // Freie Kachel in einem Raum, weit genug von anderen Fundstuecken, nicht im Zimmer des Pfarrers.
 function fundPlatz(ebene, belegt) {
   var g = zustand.gemach, raeume = ebene.raeume.filter(function (r) {
-    if (["start", "treppe", "kapelle", "schluessel", "unhold", "ort", "gemach"].indexOf(r.typ) >= 0) return false;
+    if (["start", "treppe", "kapelle", "schluessel", "unhold", "ort", "halle", "gemach"].indexOf(r.typ) >= 0) return false;
     var cx = (r.cx + 0.5) * KACHEL, cy = (r.cy + 0.5) * KACHEL;
     return !(g && ebene.ebenenNr === 1 && cx > g.x0 && cx < g.x1 && cy > g.y0 && cy < g.y1);
   });
@@ -156,7 +163,7 @@ function hauptText() {
   var z = zustand, H = HELDEN[HELD], t = z.tiefste || 0;
   if (z.verfolgung) return "Ambros ist vor dir geflohen. An jeder Treppe wartet er auf dich. " + H.person + " ist ganz unten, in der Kammer der Kerzen.";
   return (t === 0 ? "Du suchst " + je(HELD, "deine Tochter Elsa", "deinen Bruder Jonas", "Lene, die du aufgezogen hast") + ". Das Tor der Abtei ist offen. Die Treppe führt hinunter ins Archiv." :
-    "Du suchst " + H.person + ". Weiter als bis " + ["ins Archiv", "ins Beinhaus", "in die Sakristei", "ins Pfandgewölbe"][t - 1] + " bist du noch nicht gekommen.") +
+    "Du suchst " + H.person + ". Weiter als bis " + EBENEN_IN[t - 1] + " bist du noch nicht gekommen.") +
     " Vor jeder Treppe ist ein Gitter. Der Schlüssel dafür liegt irgendwo in demselben Gewölbe.";
 }
 function buchText(id) {
@@ -186,6 +193,10 @@ function buchText(id) {
     berta: { offen: "Berta hat dir den Ersatzschlüssel gegeben. Im Zimmer des Pfarrers unten im Archiv ist eine Tür zugesperrt. Berta will wissen, ob es dahinter ordentlich ist.",
       fund: "Im Schrank hinter der Tür hing ein Zettel mit Bertas eigenem Namen. Zeig ihn ihr.",
       fertig: "Berta hat dir den ganzen Schlüsselbund gegeben. Damit geht jedes Gitter auf. Zum Brunnen kommt sie auch." },
+    spuren: { offen: ["Jede Nacht gehen Spuren vom Friedhof weg. Utz will wissen, wo sie hinführen. Sie fangen bei den Kreuzen neben der Kapelle an.", "Die Spuren gehen vom Friedhof zum Brunnen hinunter.", "Vom Brunnen führen die Spuren weiter den Hauptweg hinunter und nach links."][spurStand()],
+      fund: "Die Spuren enden vor deiner Tür. Dort stecken zwei Stecken im Schnee. Sag es Utz.",
+      fertig: "Jemand hat vor deiner Tür Maß genommen. Utz hat dir seine Haube gegeben." },
+    kraut: (function () { var da = krautDa(), fehlt = krautFehlt(), t = (fehlt.length ? "Afra wohnt am anderen Ufer der Hollen. Für ihre Sude braucht sie noch: " + fehlt.map(function (n) { return KRAEUTER[n] + " (" + EBENEN_NAMEN[n - 1][0].replace(/^D(as|ie) /, "") + ")"; }).join(", ") + "." : "") + (da.length ? (fehlt.length ? " " : "") + "Bring ihr, was du schon hast: " + da.map(function (n) { return KRAEUTER[n]; }).join(", ") + "." : ""); return { offen: t, fund: t || "Geh zu Afra.", fertig: "Afra hat dir vier Sude gekocht. Was sie gekocht hat, bleibt dir." }; })(),
     gegenholz: { offen: "Irgendwo ganz unten hängt das Kerbholz von Hollenfurt. Walburga sagt, du sollst es zerbrechen.",
       fertig: "Das Kerbholz von Hollenfurt ist zerbrochen. Der Pfandherr kann vom Dorf nichts mehr verlangen." }
   }[id] || {})[st] || "";

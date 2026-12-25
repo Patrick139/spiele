@@ -21,7 +21,13 @@ function auftauchen(z, x, y, art, verzug) {
   var g = gegnerBasis(x, y, art, z.ebenenNr); g.zustand = "jagd"; g.auftritt = 0.6 + (verzug || 0); g.traege = 1.2; z.gegner.push(g); return g;
 }
 function raumTueren(z, r) { return z.ebene.tueren.filter(function (t) { return t.raum === r; }); }
-function tuerenZuschlagen(z, r) { raumTueren(z, r).forEach(function (t) { tuerSchliessen(z, t, "wind"); }); }
+// Die Falle schnappt zu. Sobald in dem Raum keiner mehr hinter einem her ist, gehen die Tueren von selbst wieder auf (falleSchritt).
+function tuerenZuschlagen(z, r) { raumTueren(z, r).forEach(function (t) { tuerSchliessen(z, t, "wind"); }); r.falle = 5; }
+function falleSchritt(z, r, dt) {
+  r.falle -= dt; if (r.falle > 0) return;
+  if (z.gegner.some(function (g) { return !g.tot && (g.zustand !== "idle" || g.weckT > 0) && inRaum(r, g.x, g.y); })) { r.falle = 0.6; return; }
+  r.falle = 0; raumTueren(z, r).forEach(function (t) { tuerOeffnen(z, t, "wind"); });
+}
 function sitzendeWecken(z, r, n, von, bis) {                            // die ersten n im Raum stehen auf, einer nach dem anderen
   z.gegner.filter(function (g) { return !g.tot && g.zustand === "idle" && inRaum(r, g.x, g.y); }).slice(0, n).forEach(function (g) { g.weckT = von + Math.random() * (bis - von); });
 }
@@ -29,7 +35,7 @@ function fundErledigt(z, f) { f.verbraucht = true; f.gelesen = true; }
 function beuteHin(z, x, y, quelle) { beuteFallen(z, x, y, quelle || "truhe"); }
 
 function orteWaehlen(nr, n) {
-  var fest = [], frei = []; Object.keys(ORTE).forEach(function (o) { if (ORTE[o].ebene !== nr) return; (ORTE[o].immer ? fest : frei).push(o); });
+  var fest = [], frei = []; Object.keys(ORTE).forEach(function (o) { if (ORTE[o].ebene !== nr || ORTE[o].halle) return; (ORTE[o].immer ? fest : frei).push(o); });
   while (fest.length < n && frei.length) fest.push(frei.splice(zufall(0, frei.length - 1), 1)[0]);
   return fest;
 }
@@ -127,7 +133,7 @@ var ORTE = {
 
   schaedelwand: { ebene: 2, mass: [6, 7, 4, 5],
     bauen: function (e, r) {
-      for (var x = r.x + 1; x < r.x + r.w - 1; x++) moebel(e, "schaedelwand", x + 0.5, r.y + 1, 0, false, { nr: x });
+      kahleWand(e, r); for (var x = r.x + 1; x < r.x + r.w - 1; x++) moebel(e, "schaedelwand", x + 0.5, r.y + 1, 0, false, { nr: x });
       r.dahinter = function () { return r.still ? undefined : { text: "Dahinter flüstern viele durcheinander.", ton: null, pause: 6, fn: function () { sprechen(["schaedel_1", "schaedel_2", "schaedel_3"][zufall(0, 2)], { dumpf: true, still: true, laut: 0.8 }); } }; };
       var f = ortFund(e, r.cx, r.y + 1, "Das Ohr an die Schädel legen", function (z) {
         fundErledigt(z, f); r.still = true; sprechen("schaedel_1", { x: f.x - 40, y: f.y, still: true }); setTimeout(function () { sprechen("schaedel_2", { x: f.x + 50, y: f.y, still: true }); }, 1500); setTimeout(function () { sprechen("schaedel_3", { x: f.x, y: f.y, still: true }); }, 2600);
@@ -138,7 +144,7 @@ var ORTE = {
   // ================= 3. Die Sakristei =================
   spiegelsaal: { ebene: 3, mass: [6, 8, 5, 6],
     bauen: function (e, r) {
-      for (var x = r.x + 1; x < r.x + r.w - 1; x++) if (x !== r.cx && !vorTuer(e, x, r.y + 1)) moebel(e, "spiegel", x + 0.5, r.y + 1.12, 0, false, { nr: x });
+      kahleWand(e, r); for (var x = r.x + 1; x < r.x + r.w - 1; x++) if (x !== r.cx && !vorTuer(e, x, r.y + 1)) moebel(e, "spiegel", x + 0.5, r.y + 1.12, 0, false, { nr: x });
       var m = moebel(e, "spiegel", r.cx + 0.5, r.y + 1.12, 0, false, { gross: true });
       r.dahinter = function (z) { return r.still ? undefined : { text: "Dahinter steht jemand. Er atmet genauso wie du.", ton: null }; };
       var f = ortFund(e, r.cx, r.y + 1, "In den großen Spiegel schauen", function (z) {
@@ -245,7 +251,7 @@ var ORTE = {
 // ---- Laeuft in jedem Schritt: was die Raeume von selbst tun ------------------------------------------------------------
 function orteSchritt(z, dt) {
   var sp = z.spieler, l = z.ebene.raeume;
-  for (var i = 0; i < l.length; i++) { var r = l[i]; if (r.schritt) r.schritt(z, dt, Math.hypot((r.cx + 0.5) * KACHEL - sp.x, (r.cy + 0.5) * KACHEL - sp.y)); }
+  for (var i = 0; i < l.length; i++) { var r = l[i]; if (r.falle > 0) falleSchritt(z, r, dt); if (r.schritt) r.schritt(z, dt, Math.hypot((r.cx + 0.5) * KACHEL - sp.x, (r.cy + 0.5) * KACHEL - sp.y)); }
 }
 // Einer verraet den Weg: Schluessel und Treppe sind danach auf der Karte (oberflaeche.js).
 function wegZeigen(z) { z.ebene.verraten = true; popup(z, z.spieler.x, z.spieler.y - 46, "Schlüssel und Treppe stehen jetzt auf der Karte", "#cfe0ff"); sfx("buch"); }

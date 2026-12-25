@@ -6,6 +6,7 @@
 //   Berta     Haushaelterin, haelt eisern zu Hochwuerden
 //   Walburga  Kraxentragerin (Hausiererin mit Rueckentrage), redet viel, verkauft und schreibt an (haendler.js)
 //   Marthe    die Mutter der Margit, spricht wenig
+//   Afra      Kraeuterfrau jenseits der Bruecke, keiner besucht sie; trocken, laesst sich nichts gefallen (verbessern.js)
 //   Utz       Nachtwaechter, war Soldat, sieht alles, sagt, worauf man unten achten muss
 //
 // Jede Funktion liefert die Seiten zum Stand der Dinge. Aufgaben, Zeugen und "kennt" stehen in aufgaben.js.
@@ -258,17 +259,21 @@ function utzSeiten(h) {
   var z = zustand, zeugen = zeugenZahl(), s = [], t = z.tiefste || 0;
   if (!kennt("utz")) s.push(S(UTZ, "Halt, wer da? Ach, du. Fragen muss ich, das gehört dazu. Utz, Nachtwächter. Seit einer Woche bin ich in der Nacht nicht mehr der Einzige, der wach ist. In jedem Haus brennt Licht, und keiner redet."));
   if (z.verfolgung && !kennt("utz_flucht")) { s.push(mitTun(S(UTZ, "Er ist gerannt! Einunddreißig Jahre lang hab ich den nur schreiten sehen. Und jetzt rennt er über den Platz und hält sich den Rock hoch. Dass ich das noch erleben darf."), function () { merken("utz_flucht"); })); return s; }
+  if (aufgabe("spuren") === "fund") return s.concat(utzSpuren(h));
   if (zeugen >= 5) s.push(S(UTZ, "Heut Nacht haben sie in den Häusern gestritten, laut, bei offenem Fenster. Wer was gewusst hat und seit wann. Das hab ich hier noch nie gehört."));
   else if (zeugen >= 3) s.push(S(UTZ, "Am Brunnen reden sie jetzt. Wenn ich mit der Laterne komm, reden sie schnell vom Wetter. Aber sie reden."));
   else if (z.tode >= 3 && !kennt("utz_tode")) s.push(mitTun(S(UTZ, "Ein paarmal bist du jetzt schon tot vor der Kapelle gelegen. Und am Abend stehst du wieder da. Ich frag nicht, wie das geht. Ich schreib es nur auf."), function () { merken("utz_tode"); }));
-  s.push(S(UTZ, ["Das Tor ist offen, seit er es hat aufsperren lassen. Da kommt warme Luft heraus, mitten im Winter. Das gefällt mir nicht. Geh vorher zum Brandt, der weiß, wie man zuschlägt. Und zur Walburga am Brunnen, die hat was gegen das Bluten.",
+  var stufe = Math.max(0, Math.min(4, t)), rat = S(UTZ, ["Das Tor ist offen, seit er es hat aufsperren lassen. Da kommt warme Luft heraus, mitten im Winter. Das gefällt mir nicht. Geh vorher zum Brandt, der weiß, wie man zuschlägt. Und zur Walburga am Brunnen, die hat was gegen das Bluten.",
     "Im Archiv geht der alte Aufseher um, groß wie ein Kasten. Wenn er aufstampft, spring zurück. Und wenn du wen Fässer rollen hörst, das ist der Kellermeister. Um den machst du besser einen Bogen. Wenn es nicht anders geht: Nach drei Schlägen ist er außer Atem. Dann bist du dran.",
     "Im Beinhaus liegt mein Vater, der dritte von links. Die mit den Bocksfüßen springen dich an, und hinten stehen welche, die werfen mit brennendem Pech. Die nimmst du dir zuerst vor. Und der Totengräber gräbt sich unter dir durch. Wenn der Boden sich bewegt, lauf.",
     "Kleine Rote, die dir in den Beutel greifen? Zinswichte heißen die. Wenn du einen erschlägst, rennen die anderen davon, aber nicht lang. Und der Glöckner ist blind, der hört dich nur. Wenn du still stehst, findet er dich nicht. Und solang seine Glocke läutet, hört er gar nichts.",
-    "Unter der Sakristei geht es noch weiter? Dann stimmt es also. Da hängen die Pfänder, von jedem Haus im Dorf eins. Und einer passt darauf auf, mit einer Kette. Lauf quer zu ihm, nie gerade weg. Den alten Abt sollen sie auch dort hinuntergebracht haben. Ein Grab hat er jedenfalls keins."][Math.max(0, Math.min(4, t))]));
-  return s;
+    "Unter der Sakristei geht es noch weiter? Dann stimmt es also. Da hängen die Pfänder, von jedem Haus im Dorf eins. Und einer passt darauf auf, mit einer Kette. Lauf quer zu ihm, nie gerade weg. Den alten Abt sollen sie auch dort hinuntergebracht haben. Ein Grab hat er jedenfalls keins."][stufe]);
+  if (!kennt("utz_rat" + stufe)) { merken("utz_rat" + stufe); s.push(rat); }                        // jeden Rat nur einmal, ausser er hat sonst nichts zu sagen
+  if (kennt("utz") && !kennt("afra") && !kennt("utz_afra")) s.push(mitTun(S(UTZ, "Warst du schon bei der Afra, drüben über der Brücke? Geh ruhig hin. Die Leute sagen, sie beißt. Ich hab ihr dreißig Jahre lang guten Abend gesagt, und gebissen hat sie mich nie."), function () { merken("utz_afra"); }));
+  s = s.concat(utzSpuren(h));                                          // dorfleben.js
+  return s.length ? s : [rat];
 }
 
 // Zuordnung Name -> Gespraech (dorf.js). merken: beim naechsten Mal kennt man sich.
-var DORF_REDEN = { agnes: agnesSeiten, brandt: brandtSeiten, ilse: ilseSeiten, tilda: tildaSeiten, berta: bertaSeiten, walburga: walburgaSeiten, marthe: martheSeiten, utz: utzSeiten };
+var DORF_REDEN = { agnes: agnesSeiten, brandt: brandtMitWerkstatt, ilse: ilseSeiten, tilda: tildaSeiten, berta: bertaSeiten, walburga: walburgaSeiten, marthe: martheSeiten, utz: utzSeiten, afra: afraSeiten };
 function dorfSeiten(id, h) { var s = DORF_REDEN[id](h); merken(id); return s; }

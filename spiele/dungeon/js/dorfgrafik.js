@@ -3,8 +3,8 @@
 
 function dorfBoden(ctx, gx, gy, sx, sy, k, weg) {
   var r = rausch(gx, gy, 1), d = rausch(gx, gy, 2), K1 = KACHEL + 1;   // +1: kein Spalt zwischen Kacheln
-  if (gx >= FLUSS_X) {                                   // die Hollen
-    rc(ctx, sx, sy, K1, K1, rgb([24, 38, 52], (r - 0.5) * 6)); if (gx === FLUSS_X) rc(ctx, sx, sy, 5, K1, "#3a3a34");
+  if (k === 6) {                                         // die Hollen, an den Raendern Eis
+    rc(ctx, sx, sy, K1, K1, rgb([24, 38, 52], (r - 0.5) * 6)); if (!imWasser(gx - 0.5, gy + 0.5, 0.25)) { rc(ctx, sx, sy, 5, K1, "#3a3a34"); rc(ctx, sx + 5, sy + 3, 6 + r * 7, K1 - 6, "rgba(170,196,216,0.55)"); } if (!imWasser(gx + 1.5, gy + 0.5, 0.25)) rc(ctx, sx + 20 + r * 6, sy + 4, 13 - r * 6, K1 - 8, "rgba(170,196,216,0.55)");
     var wy = (sy + 40 + ANIM * 9 + d * 60) % 32; rc(ctx, sx + 6 + r * 14, sy + wy, 8 + d * 8, 1.4, "rgba(170,200,230,0.22)"); return;
   }
   if (gx >= ACKER.x && gx < ACKER.x + ACKER.w && gy >= ACKER.y && gy < ACKER.y + ACKER.h) {      // Marthes Acker: Furchen, Ruebenkraut
@@ -80,7 +80,7 @@ function zeichneDorf(ctx, breite, hoehe, z) {
   var sp = z.spieler, ebene = z.ebene, cam = kamera(breite, hoehe, sp), camX = cam.x, camY = cam.y;
   var sb = breite / ZOOM, sh = hoehe / ZOOM;
   var gx0 = Math.max(0, Math.floor(camX / KACHEL) - 1), gy0 = Math.max(0, Math.floor(camY / KACHEL) - 1);
-  var gx1 = Math.min(RASTER - 1, Math.ceil((camX + sb) / KACHEL) + 1), gy1 = Math.min(RASTER - 1, Math.ceil((camY + sh) / KACHEL) + 3);
+  var gx1 = Math.min(DORF_B - 1, Math.ceil((camX + sb) / KACHEL) + 1), gy1 = Math.min(DORF_H - 1, Math.ceil((camY + sh) / KACHEL) + 3);
   var gx, gy, i;
   ctx.fillStyle = "#0b100e"; ctx.fillRect(0, 0, breite, hoehe);
   ctx.save(); ctx.scale(ZOOM, ZOOM);
@@ -94,13 +94,14 @@ function zeichneDorf(ctx, breite, hoehe, z) {
       fg.addColorStop(0, fr > 0.5 ? "rgba(255,240,200,0.05)" : "rgba(0,0,0,0.14)"); fg.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = fg; ctx.fillRect(fx - 130, fy - 130, 260, 260);
     }
+  brueckeZeichnen(ctx, camX, camY); trittspurenZeichnen(ctx, camX, camY);
   if (camY < 230) zeichneAbtei(ctx, camX, camY);
 
   var ents = [];
   for (gy = gy0; gy <= gy1; gy++) {
     for (gx = gx0; gx <= gx1; gx++) {
       var k = ebene.feld[gy][gx];
-      if (k === 5 || (k === 0 && gx < FLUSS_X && !(gy < 7 && gx >= 15 && gx <= 35)))
+      if (k === 5 || (k === 0 && !(gy < 7 && gx >= 15 && gx <= 35)))
         ents.push({ y: (gy + 1) * KACHEL, f: baumZeichnen, a: { gx: gx, gy: gy, wald: k === 0 } });
     }
   }
@@ -109,6 +110,7 @@ function zeichneDorf(ctx, breite, hoehe, z) {
     if ((b.x + b.w) * KACHEL > camX - 40 && b.x * KACHEL < camX + sb + 40 && (b.y + b.h) * KACHEL > camY - 100 && b.y * KACHEL < camY + sh + 140)
       ents.push({ y: (b.y + b.h) * KACHEL, f: zeichneHaus, a: b });
   }
+  ostZeichnen(ctx, ents, camX, camY, sb, sh);              // Bruecke, Kessel, Fuhrwerk (dorfgrafik2.js)
   ents.push({ y: 24 * KACHEL, f: brunnenZeichnen, a: null }, { y: (STAND.y + 1) * KACHEL, f: standZeichnen, a: null });
   for (i = 0; i < GRAEBER.length; i++) ents.push({ y: GRAEBER[i][1] * KACHEL, f: grabkreuzZeichnen, a: GRAEBER[i] });
   for (i = 0; i < DORF_DINGE.length; i++) {

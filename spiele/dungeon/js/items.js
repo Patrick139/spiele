@@ -106,6 +106,11 @@ function itemSumme(ausr) {
   return s;
 }
 
+// Grobe Gesamtnote: jeder Wert in ganzen Stufen (AFFIX_WERT), gewichtet. Nur fuer den Pfeil "besser als das Angelegte".
+var NOTE_GEWICHT = { schaden: 1.5, vert: 1.5, leben: 1.2, licht: 0.5, reich: 0.8 };
+function itemNote(it) { var s = 0; if (it) for (var k in it.werte) s += it.werte[k] / AFFIX_WERT[k] * (NOTE_GEWICHT[k] || 1); return s; }
+function itemBesser(it) { var d = itemNote(it) - itemNote(fp().ausruestung[it.slot]); return d > 0.25 ? 1 : (d < -0.25 ? -1 : 0); }
+
 // Textzeilen eines Gegenstands ("+1,5 Schaden").
 function itemZeilen(it) {
   var z = [];
@@ -161,5 +166,5 @@ function itemPruefen(roh) {
   }
   var sel = Math.max(0, Math.min(2, Math.floor(roh.seltenheit) || 0));
   return { id: String(roh.id || "i0").slice(0, 40), slot: roh.slot, art: roh.art, name: roh.name.slice(0, 60), farbe: /^#[0-9a-f]{6}$/i.test(roh.farbe) ? roh.farbe : "#cfc8b0",
-           stufe: Math.max(1, Math.min(5, Math.floor(roh.stufe) || 1)), seltenheit: sel, werte: werte };
+           stufe: Math.max(1, Math.min(5, Math.floor(roh.stufe) || 1)), seltenheit: sel, plus: Math.max(0, Math.min(3, Math.floor(roh.plus) || 0)), werte: werte };      // plus: wie oft Brandt es ausgebessert hat
 }

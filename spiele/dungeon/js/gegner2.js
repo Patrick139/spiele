@@ -84,7 +84,7 @@ function schrittBrecher(g, z, ebene, sp, d, dt) {
     var dx = sp.x - g.x, dy = sp.y - g.y;
     if (!g.getroffen && Math.sqrt(dx * dx + dy * dy) < g.radius + sp.radius + 4) {
       g.getroffen = true;
-      if (playerTreffer(sp, g.schaden + 1, z, g)) { sp.x += Math.cos(g.zielW) * 14; sp.y += Math.sin(g.zielW) * 14; }
+      if (playerTreffer(sp, g.schaden + 1, z, g)) bewegeSpieler(sp, ebene, Math.cos(g.zielW) * 14, Math.sin(g.zielW) * 14);      // nicht in die Wand hinein
     }
     if (bewegt < s * 0.4) {                                                    // Wand: benommen
       g.zustand = "benommen"; g.t = BRECHER_BENOMMEN; g.benommen = true; z.schuettelMs = 220;

@@ -115,6 +115,6 @@ function beuteSchritt(z, sp) {
     if (dx * dx + dy * dy > BEUTE_RADIUS * BEUTE_RADIUS) continue;
     if (!beutelPlatz(fp())) { if (!z.beutelVollMs || z.beutelVollMs < performance.now()) { popup(z, sp.x, sp.y - 44, "Dein Beutel ist voll", "#c88a8a"); z.beutelVollMs = performance.now() + 1500; } continue; }
     beutelAufnehmen(z, b.item); z.beute.splice(i, 1);
-    popup(z, sp.x, sp.y - 44, b.item.name, SELTENHEIT[b.item.seltenheit].farbe); sfx("buch");
+    popup(z, sp.x, sp.y - 44, b.item.name + (itemBesser(b.item) > 0 ? " ▲" : ""), SELTENHEIT[b.item.seltenheit].farbe); sfx("buch");
   }
 }
