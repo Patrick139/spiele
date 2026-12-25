@@ -317,7 +317,7 @@ console.log(zehnteRegeln(lies, melde, dateien));
   vm.runInContext("this.L = BUECHER; this.B = BUCH; this.K = KLANG; this.T = TOENE; this.F = FIGUREN; this.MUSIK = MUSIK; this.KARTE = KARTE;", k);
   const { L, B, K, T, F } = k, ids = {}, zahl = {}, SPR = B.SPRACHEN;
   // Grenzen je Sprache: zeile = Zeichen (im Koreanischen Silben), dazu Wörter je Seite und je Satz; zeichen = was im Text nicht vorkommen darf
-  const REGEL = { de: { zeile: 26, seite: 20, satz: 7, zeichen: /[^A-Za-zÄÖÜäöüß0-9 .,:!?…„“-]/, zitat: ["„", "“"] }, en: { zeile: 26, seite: 20, satz: 7, zeichen: /[^A-Za-z0-9 .,:!?…“”’-]/, zitat: ["“", "”"] }, ko: { zeile: 12, seite: 16, satz: 5, zeichen: /[^가-힣ㄱ-ㅎ0-9 .,!?…“”*]/, zitat: ["“", "”"] } };
+  const REGEL = { de: { zeile: 26, seite: 20, satz: 7, zeichen: /[^A-Za-zÄÖÜäöüß0-9 .,:!?…„“=-]/, zitat: ["„", "“"] }, en: { zeile: 26, seite: 20, satz: 7, zeichen: /[^A-Za-z0-9 .,:!?…“”’=-]/, zitat: ["“", "”"] }, ko: { zeile: 12, seite: 16, satz: 5, zeichen: /[^가-힣ㄱ-ㅎ0-9 .,!?…“”*]/, zitat: ["“", "”"] } };
   const VOKALE = { de: /(?:aa|ai|au|äu|ee|ei|eu|ie|oi|oo|ui|[aeiouäöüy])/g, en: /[aeiouy]+/g };
   const getrennt = { de: {}, en: {}, ko: {} };
   // Deutsch: Jede Silbe hat genau einen Vokal oder Zwielaut (Lautwörter ohne Vokal wie „CHRRR“ ausgenommen). Englisch: jede Silbe einen Vokal, und ein Wort ohne Strich ist einsilbig
@@ -334,7 +334,7 @@ console.log(zehnteRegeln(lies, melde, dateien));
   };
   const zeile = (z, ort, spr) => {
     if (typeof z !== "string" || !z) { melde(wo, ort + ": Text fehlt"); return []; }
-    if (z !== z.trim() || / {2}/.test(z) || /-( |$)|(^| )-|--/.test(z) || /[^“ ]\*|\*( |$)/.test(z)) melde(wo, ort + ": Leerzeichen, Silbenstrich oder Stern falsch: „" + z + "“");
+    if (z !== z.trim() || / {2}/.test(z) || /[-=]( |$)|(^| )[-=]|[-=][-=]/.test(z) || /[^“ ]\*|\*( |$)/.test(z)) melde(wo, ort + ": Leerzeichen, Silbenstrich oder Stern falsch: „" + z + "“");
     if (REGEL[spr].zeichen.test(z)) melde(wo, ort + ": Zeichen, das im Buch nicht vorgesehen ist: „" + z + "“");
     const w = B.zerlege(z, spr); w.forEach(x => silben(x, ort, spr)); return w;
   };
@@ -345,7 +345,7 @@ console.log(zehnteRegeln(lies, melde, dateien));
     if (offen.length) melde(wo, ort + ": Bild, Tag <" + offen.pop() + "> bleibt offen");
   };
   // Zum Entdecken: Etwas Verstecktes ist auf jeder Seite dabei (Klasse im Bild; n zählt die Seiten ab 0). genau: so viele sind es auf dieser Seite, sonst mindestens eines
-  const SUCHE = { drache: { kl: "maus" }, schule: { kl: "schnecke" }, schwimmbad: { kl: "schlafi" }, sport: { kl: "kueken" }, planeten: { kl: "brot", genau: n => Math.max(0, 10 - n) }, mars: { kl: "wuerfel", genau: n => Math.max(0, n - 1) } };
+  const SUCHE = { drache: { kl: "maus" }, schule: { kl: "schnecke" }, schwimmbad: { kl: "schlafi" }, sport: { kl: "kueken" }, planeten: { kl: "brot", genau: n => Math.max(0, 10 - n) }, mars: { kl: "wuerfel", genau: n => Math.max(0, n - 1) }, mond: { kl: "kuschelstein" } };
   // Bewegungen: jede Klasse aus den Bildern steht in buch.css, und bei jedem der drei Male Antippen („eins|zwei|drei“) bewegt sich etwas
   const css = lies(ord + "buch.css"), bekannt = {}, regel = kl => bekannt[kl] === undefined ? (bekannt[kl] = new RegExp("\\." + kl + "(?![\\w-])").test(css)) : bekannt[kl];
   const bewegung = (h, ort, zuege) => {
