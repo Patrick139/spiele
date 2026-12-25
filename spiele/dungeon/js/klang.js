@@ -1,7 +1,7 @@
 // klang.js — Effekte (SFX) und Anbindung ans Spiel. Das Spiel selbst bleibt unberuehrt:
 // klangUpdate(zustand) wird einmal pro Bild aus spiel.js gerufen und vergleicht den Zustand
 // mit dem letzten Bild. Aenderung (Leben weniger, Nova da, Kill, ...) -> passender Effekt.
-// Setzt audio.js, instrumente.js, musik.js und kampfmusik.js voraus. Feuer, Wind, Kehlen und der Beginn der Kampfmusik: umgebung.js.
+// Setzt audio.js, instrumente.js, musik.js und kampfmusik.js voraus. Feuer, Wind, Kehlen und der Beginn der Kampfmusik: umgebung.js. Wie die Faehigkeiten klingen: klang2.js.
 
 var KL = { sp: null, leben: 0, toet: 0, schlag: 0, axt: false, nova: false, zauber: false, banner: null,
            stufe: 0, tot: false, szene: null, stufeAuf: 0, ort: null, zeit: 0 };
@@ -175,7 +175,7 @@ function klangInnen(z) {
     if (sp.leben < KL.leben) sfx("hurt");
     if (z.toetungen > KL.toet) sfx("treffer");
     if (sp.schlagAktiv > 0 && KL.schlag <= 0) sfx(sp.kombo === 3 ? "schwung3" : "schwung");
-    if (z.axt && !KL.axt) sfx("axt");
+    if (z.axt && !KL.axt) sfx("wurf"); if (!z.axt && KL.axt && !z.tot) sfx("fang");
     if (z.nova && !KL.nova) sfx("nova");
     if (z.zauber.nova && !KL.zauber) sfx("buch");
     var b = z.ebene && z.ebene.kammer ? bossVon(z) : null;
@@ -189,7 +189,7 @@ function klangInnen(z) {
   KL.sp = sp; KL.leben = sp.leben; KL.toet = z.toetungen; KL.schlag = sp.schlagAktiv;
   KL.axt = !!z.axt; KL.nova = !!z.nova; KL.zauber = !!z.zauber.nova; KL.banner = z.banner;
   KL.stufe = bb ? bb.stufe : 0; KL.tot = !!z.tot;
-  var jetzt = performance.now(), dt = Math.min(0.1, (jetzt - KL.zeit) / 1000); KL.zeit = jetzt; if (!z.pause) umgebungSchritt(z, dt);      // Feuer, Wind, Unruhe, Kampfmusik (umgebung.js)
+  var jetzt = performance.now(), dt = Math.min(0.1, (jetzt - KL.zeit) / 1000); KL.zeit = jetzt; if (!z.pause) { umgebungSchritt(z, dt); voegelSchritt(z, dt); }      // Feuer, Wind, Unruhe, Kampfmusik (umgebung.js), Voegel (klang2.js)
 }
 
 // ---- Fuer Tests: ein Musikstueck ohne Lautsprecher berechnen und messen --------------------

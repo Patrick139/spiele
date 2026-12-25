@@ -3,7 +3,10 @@
 #
 # Gesprochen wird mit Piper und der freien Stimme "Thorsten, emotional" (thorsten-voice.de, CC0 = gemeinfrei). Danach zerlegt der
 # Vocoder WORLD die Stimme in Tonhoehe, Klangfarbe und Atem; so laesst sie sich tiefer und groesser machen, ohne dass man sie nicht
-# mehr versteht. Auch das Lachen ist so gemacht. Nichts davon laeuft im Spiel, dort liegen nur die fertigen Toene.
+# mehr versteht. Nichts davon laeuft im Spiel, dort liegen nur die fertigen Toene.
+#
+# Lachen kann die Stimme nicht. Das Lachen der Figuren sind deshalb Aufnahmen von Menschen, die wirklich lachen (freesound.org, CC0, aus der
+# Sammlung ESC-50: github.com/karolpiczak/ESC-50), tiefer und langsamer. Die Umgebungsvariable ESC50 nennt den Ordner "audio" daraus.
 #
 #   pip install piper-tts pyworld scipy numpy          (und ffmpeg mit libmp3lame)
 #   python3 werkzeug/stimmen.py <Ordner mit de_DE-thorsten_emotional-medium.onnx> [Name ...]
@@ -117,14 +120,15 @@ WAHL = {                                                             # die am be
     "fluester_1": ("whisper", 0.74, 892), "fluester_2": ("whisper", 0.90, 577), "fluester_3": ("whisper", 0.74, 897), "fluester_4": ("whisper", 0.82, 525),
 }
 
-# ---- Lachen: aus einem zornig gesprochenen "Ha ha ha" gemacht; Text, Tempo und Saat sind ausgesucht, weil das am ehesten nach Lachen klingt
-def lachen(silben, tempo, saat, knurr, tief, nassheit=0.0, dehnen=1.0, **k):
-    np.random.seed(saat); sprich("Ha.", "angry"); from piper import SynthesisConfig
-    np.random.seed(saat); x = np.concatenate([c.audio_float_array for c in _stimme.synthesize("Ha" + " ha" * (silben - 1) + "!", SynthesisConfig(speaker_id=ART["angry"], length_scale=dehnen / tempo, noise_scale=0.8, noise_w_scale=1.0))]).astype(np.float64); x = zerlegen(x / np.abs(x).max() * .9)
-    y, f = stimme(x, zitter=.012, **k); y = nass(knurren(y, f, knurr), nassheit); k = dict(k, hoch=k["hoch"] * .55, gross=k["gross"] * .86); z, fz = stimme(x, **k); return praesenz(saett(legen((y, 0, 1), (filt(z, "low", 420), .012, tief)), 1.6), 5)
-LACHEN = {
-    "keller_lacht": lambda: lachen(9, 1.0, 3, .45, .4, .22, hoch=.62, gross=.86, atem=.06), "graeber_lacht": lambda: lachen(5, 1.0, 3, .3, .15, hoch=.78, gross=.94, atem=.36), "glocke_lacht": lambda: lachen(9, 1.0, 3, .3, .5, hoch=.56, gross=.87, atem=.12),
-    "ambros_lacht": lambda: lachen(7, .7, 3, .2, .3, hoch=.70, gross=.9, atem=.05), "pfand_lacht": lambda: lachen(9, 1.0, 3, .45, .75, dehnen=1.12, hoch=.55, gross=.86, atem=.05),
+# ---- Lachen und Atmen: Aufnahme, von, bis (s), Band (0.6 = nur 60 % so schnell, dafuer tiefer und groesser), Knurren -----------------------------------
+def band(n, von, bis, k, knurr=0.0):
+    import glob, soundfile as sf
+    x, sr = sf.read(glob.glob(os.path.join(os.environ.get("ESC50", "."), n + "-*.wav"))[0]); x = ss.resample_poly(x[int(von * sr):int(bis * sr)], SR, sr); m = int(.012 * SR); x[:m] *= np.linspace(0, 1, m); x[-m:] *= np.linspace(1, 0, m)
+    x = ss.resample(x / np.abs(x).max() * .9, int(len(x) / k)); return knurren(x, pw.harvest(x, SR, f0_floor=40.0, f0_ceil=500.0, frame_period=TAKT)[0], knurr)
+LACHEN = {                                                          # Eneasz, scottemoil, UncleSigmund, dlovere; der Pfandherr ist der Pfarrer, nur viel tiefer, und noch einer lacht mit
+    "keller_lacht": lambda: hell(saett(nass(band("3-119459-A", .02, 1.75, .6, .5), .25), 1.8), 4), "graeber_lacht": lambda: hell(saett(filt(band("5-263775-A", 0, 2.25, .66, .3), "high", 60), 1.6), 5),
+    "glocke_lacht": lambda: hell(filt(band("1-30709-A", 0, 2.4, .62), "high", 50), 4), "ambros_lacht": lambda: hell(saett(band("4-167571-A", 0, 2.36, .86, .1), 1.4), 5),
+    "pfand_lacht": lambda: hell(saett(legen((band("4-167571-A", 0, 2.36, .6, .2), 0, 1), (band("4-167571-A", 0, 2.36, .9), .07, .5), (band("3-119459-A", 1.95, 3.9, .52), .25, .8)), 1.7), 7),
 }
 
 def ton(name, wer, text, *wahl): return rand(pegel(LACHEN[name]() if name in LACHEN else globals()["W_" + wer](text, *(wahl or WAHL.get(name, ())))))

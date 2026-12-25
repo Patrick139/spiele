@@ -35,7 +35,7 @@ function skillAusfuehren(sp, z, id) {
       g.kvx += Math.cos(wg) * 380; g.kvy += Math.sin(wg) * 380;
     }
     fxNeu(z, { art: "bogen", x: sp.x, y: fy, w: w, halb: wb, r: (sp.reichweite || KOMBO_REICHWEITE) + 8, dauer: 0.3, farbe: "255,210,110", breite: 5 });
-    trefferFeedback(z); sfx("schwung3");
+    trefferFeedback(z); sfx("wucht");
   } else if (id === "wirbelklinge") {                    // Rundumschlag
     var rr = (sp.reichweite || KOMBO_REICHWEITE) + 26;
     var traf = false;
@@ -48,7 +48,7 @@ function skillAusfuehren(sp, z, id) {
     }
     fxNeu(z, { art: "ring", wirbel: true, x: sp.x, y: fy, r0: rr * 0.55, r1: rr, dauer: 0.35, farbe: "225,230,245", breite: 5 });
     if (traf) trefferFeedback(z);
-    sfx("schwung3");
+    sfx("wirbel");
   } else if (id === "bruellen") {                        // Schrei: Gegner erstarren, drei Schallringe
     var dauer = STUN_DAUER * r;
     for (i = 0; i < z.gegner.length; i++) {
@@ -58,7 +58,7 @@ function skillAusfuehren(sp, z, id) {
       if (bx * bx + by * by < 200 * 200) { g.gebRem = Math.max(g.gebRem || 0, dauer); }
     }
     for (i = 0; i < 3; i++) fxNeu(z, { art: "ring", x: sp.x, y: fy, r0: 14 + i * 10, r1: 200 - i * 20, dauer: 0.45 + i * 0.1, farbe: "255,165,80", breite: 4 });
-    z.schuettelMs = 160; sfx("wandlung");
+    z.schuettelMs = 160; sfx("gebruell");
   } else if (id === "todesstoss") {                      // Vernichtungsschlag: langer Stoss
     for (i = 0; i < z.gegner.length; i++) {
       g = z.gegner[i];
@@ -66,7 +66,7 @@ function skillAusfuehren(sp, z, id) {
       schadenGegner(g, 6 + r, z, { bricht: true });
     }
     fxNeu(z, { art: "bogen", x: sp.x, y: fy, w: w, halb: KOMBO_BOGEN + 0.4, r: (sp.reichweite || KOMBO_REICHWEITE) + 14, dauer: 0.4, farbe: "255,80,60", breite: 6 });
-    trefferFeedback(z); z.schuettelMs = 140; sfx("schwung3");
+    trefferFeedback(z); z.schuettelMs = 140; sfx("stoss");
   } else if (id === "wurzelklinge") {                    // Wurzeln brechen unter den Gegnern auf
     var rw = (sp.reichweite || KOMBO_REICHWEITE) + 20;
     for (i = 0; i < z.gegner.length; i++) {
@@ -80,11 +80,11 @@ function skillAusfuehren(sp, z, id) {
       fxNeu(z, { art: "wurzeln", x: g.x, y: g.y, dauer: 0.6 });
     }
     fxNeu(z, { art: "ring", x: sp.x, y: sp.y, r0: 10, r1: rw, dauer: 0.3, farbe: "120,160,70", breite: 3 });
-    trefferFeedback(z); sfx("schwung3");
+    trefferFeedback(z); sfx("wurzeln");
   } else if (id === "heilkraut" || id === "lambertsegen") {
     var heil = id === "heilkraut" ? 1 + r : r;
     sp.leben = Math.min(sp.lebenMax, sp.leben + heil);
-    popup(z, sp.x, sp.y - 40, "+" + heil, "#7ad06a"); sfx("buch");
+    popup(z, sp.x, sp.y - 40, "+" + heil, "#7ad06a"); sfx(id === "heilkraut" ? "heilen" : "segen");
     fxNeu(z, { art: "funken", x: sp.x, y: sp.y, dauer: 0.9, farbe: id === "heilkraut" ? "130,230,120" : "255,225,130" });
   } else if (id === "blaetterwurf") {                    // 3 Projektile
     var winkel = sp.blick - 0.35;
@@ -92,7 +92,7 @@ function skillAusfuehren(sp, z, id) {
       z.pfeile.push({ x: sp.x, y: sp.y - 8, vx: Math.cos(winkel + k * 0.35) * 380, vy: Math.sin(winkel + k * 0.35) * 380,
                       schaden: 1 + Math.floor(r / 2), blatt: true, vonSpieler: true });
     }
-    sfx("axt");
+    sfx("blaetter");
   } else if (id === "baerenschlag") {                    // Verwandlung in den Baeren (baer.js)
     baerStart(sp, z);
   } else if (id === "wolfsprung") {                      // Raubtiersprung: Bogen zum Zielpunkt, Prankenhieb im Flug, Erschuetterung bei der Landung
@@ -100,7 +100,7 @@ function skillAusfuehren(sp, z, id) {
     var sw = sd > 8 ? Math.atan2(sdy, sdx) : w, weite = Math.max(SPRUNG_MIN, Math.min(reach, sd));
     sp.sprung = { t: 0, dauer: SPRUNG_DAUER, vx: Math.cos(sw) * weite / SPRUNG_DAUER, vy: Math.sin(sw) * weite / SPRUNG_DAUER, r: r, getroffen: [], w: sw };
     sp.blick = sw; sp.unverw = Math.max(sp.unverw, SPRUNG_DAUER + 0.1);
-    popup(z, sp.x, sp.y - 40, "Sprung", "#b08a4a"); sfx("wandlung");
+    popup(z, sp.x, sp.y - 40, "Sprung", "#b08a4a"); sfx("sprung");
   } else if (id === "blitzstrahl") {                     // Strahl entlang der Zielrichtung, durchschlaegt alle Gegner auf der Linie
     var len = BLITZ_REICHWEITE + 30 * r;
     var s = strahlLinie(z, sp.x, sp.y, w, len, 4);
@@ -110,7 +110,7 @@ function skillAusfuehren(sp, z, id) {
     }
     fxNeu(z, { art: "strahl", x: sp.x, y: fy, ex: s.ex, ey: s.ey - 12, dauer: 0.22, farbe: "150,190,255", breite: 3 });
     if (s.getroffen.length) trefferFeedback(z);
-    sfx("nova");
+    sfx("blitz");
   } else if (id === "arkanwell") {                       // Druckwelle im Kegel nach vorn, wirft Gegner zurueck
     var rk = WELLE_REICHWEITE + 10 * r;
     for (i = 0; i < z.gegner.length; i++) {
@@ -123,7 +123,7 @@ function skillAusfuehren(sp, z, id) {
       if (g.art !== "ambros") { g.kvx += ax / (ad || 1) * 300; g.kvy += ay / (ad || 1) * 300; }
     }
     fxNeu(z, { art: "kegel", x: sp.x, y: fy, w: w, halb: WELLE_HALB, r: rk, dauer: 0.5, farbe: "170,110,255" });
-    z.schuettelMs = 100; sfx("nova");
+    z.schuettelMs = 100; sfx("welle");
   } else if (id === "heiligenlicht") {                   // Lichtkranz: Schaden an allem Nahen, Untote erstarren
     var schaden = 2 * r;
     for (i = 0; i < z.gegner.length; i++) {
@@ -135,12 +135,12 @@ function skillAusfuehren(sp, z, id) {
       if (g.art !== "spinne") g.gebRem = Math.max(g.gebRem || 0, STUN_DAUER * r);
     }
     fxNeu(z, { art: "kranz", x: sp.x, y: sp.y, r: 190, dauer: 0.6, farbe: "255,225,140" });
-    z.blitzMs = 0.1; sfx("nova");
+    z.blitzMs = 0.1; sfx("licht");
   } else if (id === "sperrkreis") {                      // Runenkreis am Zielpunkt: Schaden im Takt, drueckt Gegner hinaus
     var zp = zielPunkt(sp), zdx = zp.x - sp.x, zdy = zp.y - sp.y, zd = Math.min(SPERR_REICHWEITE, Math.sqrt(zdx * zdx + zdy * zdy)), zw = Math.atan2(zdy, zdx), zl = 0;
     while (zl < zd && begehbar(z.ebene, Math.floor((sp.x + Math.cos(zw) * (zl + 8)) / KACHEL), Math.floor((sp.y + Math.sin(zw) * (zl + 8)) / KACHEL))) zl += 8;
     fxNeu(z, { art: "zone", x: sp.x + Math.cos(zw) * zl, y: sp.y + Math.sin(zw) * zl, r: 58 + 5 * r, dauer: SPERR_DAUER, tick: 0.1, schaden: r, rueck: 420, farbe: "255,190,90" });
-    sfx("nova");
+    sfxOrt("bannkreis", sp.x + Math.cos(zw) * zl, sp.y + Math.sin(zw) * zl, 1.2);
   } else if (id === "sturmkontakt") {                    // Blitze von oben auf alle Gegner in Sicht
     var eb = z.ebene, sch = 4 + r, n = 0;
     for (i = 0; i < z.gegner.length; i++) {
@@ -152,7 +152,7 @@ function skillAusfuehren(sp, z, id) {
       fxNeu(z, { art: "himmel", x: g.x, y: g.y - 10, dauer: 0.35 + n * 0.02, farbe: "180,200,255" });
     }
     z.blitzMs = 0.12; z.schuettelMs = 160; if (n) trefferFeedback(z);
-    sfx("nova");
+    sfx("sturm");
   }
 }
 
@@ -190,5 +190,5 @@ function sprungSchritt(sp, z, ebene, dt) {
   }
   fxNeu(z, { art: "ring", x: sp.x, y: sp.y, r0: 10, r1: SPRUNG_LANDUNG, dauer: 0.35, farbe: "200,160,100", breite: 5 });
   fxNeu(z, { art: "ring", x: sp.x, y: sp.y, r0: 6, r1: SPRUNG_LANDUNG * 0.7, dauer: 0.25, farbe: "255,235,200", breite: 3 });
-  z.schuettelMs = 120; sfx("schwung3"); if (tr) trefferFeedback(z);
+  z.schuettelMs = 120; sfx("landung"); if (tr) trefferFeedback(z);
 }

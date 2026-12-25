@@ -94,13 +94,12 @@ function eine(l) { return l[Math.floor(Math.random() * l.length)]; }
 function dazu(name, fn) { var alt = EFFEKTE[name]; EFFEKTE[name] = function (o, t) { alt(o, t); if (klangDa("stoehn1")) fn(o, t); }; }
 var KEHLE = [1, 3, 5, 6, 7, 8, 9, 10], KEHLE_GROSS = [4, 11, 12, 13], KEHLE_KURZ = [2, 9, 12];
 function stoehnen(o, t, l, v, w) { w = w || {}; schlag(o, "stoehn" + eine(l), t, v * (0.85 + Math.random() * 0.3), { tief: (w.tief || 0) + Math.random() * 3 - 1.5, nass: w.nass === undefined ? 0.45 : w.nass, trocken: w.trocken, hell: w.hell }); }
-dazu("schlurfen", function (o, t) { if (Math.random() < 0.8) stoehnen(o, t + 0.35, KEHLE, 0.17); }); dazu("ruf_zombie", function (o, t) { stoehnen(o, t, KEHLE, 0.24); });
+dazu("schlurfen", function (o, t) { if (Math.random() < 0.8) stoehnen(o, t + 0.35, KEHLE, 0.17); }); dazu("ruf_zombie", function (o, t) { stoehnen(o, t, KEHLE, 0.2); });
 dazu("schnaufen", function (o, t) { stoehnen(o, t + 0.1, KEHLE_GROSS, 0.2, { tief: 2 }); }); dazu("ruf_brecher", function (o, t) { stoehnen(o, t, KEHLE_GROSS, 0.3, { tief: 1 }); });
 dazu("ruf_schildtraeger", function (o, t) { stoehnen(o, t + 0.08, KEHLE_KURZ, 0.22); }); dazu("ruf_buettel", function (o, t) { stoehnen(o, t, KEHLE_GROSS, 0.3, { tief: 4 }); });
 dazu("knochen", function (o, t) { for (var k = 0; k < 6; k++) schlag(o, k % 2 ? "knochen1" : "klotz2", t + k * 0.12 + Math.random() * 0.08, 0.07 + Math.random() * 0.07, { tief: Math.random() * 7 - 1 }); });
 dazu("beten", function (o, t) { if (klangDa("sum")) { klingen(o, "sum", t, 38, 1.7, 0.18, { an: 0.4, aus: 0.7 }); klingen(o, "sum", t + 0.1, 45, 1.6, 0.15, { an: 0.4, aus: 0.7 }); } });
-dazu("glockeTief", function (o, t) { if (klangDa("glo")) klingen(o, "glo", t, 47, 8, 0.6); }); dazu("glocke", function (o, t) { if (klangDa("glo")) { klingen(o, "glo", t, 64, 5, 0.25); klingen(o, "glo", t + 1.5, 64, 5, 0.22); } });
-dazu("schmiede", function (o, t) { [0, 0.5, 1].forEach(function (d) { schlag(o, "amboss", t + d, 0.2, { tief: 2 }); }); }); dazu("tuereisen", function (o, t) { schlag(o, "eisen2", t, 0.25, { tief: 9, nass: 0.8 }); });
+dazu("schmiede", function (o, t) { [0, 0.5, 1].forEach(function (d) { schlag(o, "amboss", t + d, 0.2, { tief: 2 }); }); });
 dazu("tod", function (o, t) { schlag(o, "gong1", t, 0.25, { tief: 5, nass: 0.8 }); }); dazu("wandlung", function (o, t) { schlag(o, "gong1", t, 0.36, { tief: 7, nass: 0.6 }); if (klangDa("orl")) [38, 50, 53, 56, 59, 62].forEach(function (m) { klingen(o, "orl", t + 0.05, m, 1.9, 0.2, { an: 0.03, aus: 0.7 }); }); });
 (function () {                                             // die Orgel in der Sakristei: spielt als Musik (orgelStellen); hier nur, wenn die gerade eine andere ist
   var alt = EFFEKTE.orgel; EFFEKTE.orgel = function (o, t) { if (KL.szene === "ebene3" && UMG.orgel && klangDa("org")) return; if (!klangDa("org")) { alt(o, t); return; } [[45, 57, 60, 64], [44, 56, 59, 65]].forEach(function (a, i) { a.forEach(function (m) { klingen(o, "org", t + i * 1.5, m, 1.42, 0.26, { an: 0.05, aus: 0.3 }); }); }); };

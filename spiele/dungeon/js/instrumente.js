@@ -7,14 +7,14 @@
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
 var KLANG_FASSUNG = 1;                                     // Nummer der Dateien in ton/ (gitarre1.js ...)
-var KLANG_RATE = { gitarre: 32000, saiten: 28000, trommeln: 32000, kirche: 24000, dunkel: 24000, luft: 24000 };      // Abtastrate im Speicher: halb so viel wie 48000 reicht hier
+var KLANG_RATE = { gitarre: 32000, saiten: 28000, trommeln: 32000, kirche: 24000, dunkel: 24000, luft: 24000, natur: 32000 };      // Abtastrate im Speicher: halb so viel wie 48000 reicht hier
 var KLANG_WARTEN = 5;                                      // s: so lange wartet ein Musikstueck auf seine Instrumente
 var KLANG_BRAUCHT = {                                      // je Musikstueck. Beim Wechsel in ein GROSSES wird vergessen, was es nicht braucht, damit das Handy nicht voll wird
-  titel: ["gitarre", "saiten", "luft"], dorf: ["gitarre", "saiten", "trommeln", "luft"], ende: ["gitarre", "saiten", "kirche"], tod: ["saiten", "dunkel"],
-  ebene1: ["gitarre", "saiten", "trommeln", "dunkel", "luft", "kirche"], ebene2: ["saiten", "trommeln", "dunkel", "luft", "kirche"], ebene3: ["kirche", "saiten", "trommeln", "dunkel", "luft"], ebene4: ["trommeln", "saiten", "kirche", "dunkel", "luft"],
-  kammer: ["kirche", "saiten", "trommeln", "dunkel", "luft"], gemach: ["kirche", "saiten"], gemach2: ["kirche", "saiten", "dunkel"], unhold: [], waechter: [], boss1: ["kirche"], boss2: ["kirche"], boss3: ["kirche"] };
+  titel: ["gitarre", "saiten", "luft"], dorf: ["gitarre", "saiten", "trommeln", "luft", "natur"], ende: ["gitarre", "saiten", "kirche"], tod: ["saiten", "dunkel"],
+  ebene1: ["gitarre", "saiten", "trommeln", "dunkel", "luft", "natur", "kirche"], ebene2: ["saiten", "trommeln", "dunkel", "luft", "natur", "kirche"], ebene3: ["kirche", "saiten", "trommeln", "dunkel", "luft", "natur"], ebene4: ["trommeln", "saiten", "kirche", "dunkel", "luft", "natur"],
+  kammer: ["kirche", "saiten", "trommeln", "dunkel", "luft", "natur"], gemach: ["kirche", "saiten"], gemach2: ["kirche", "saiten", "dunkel"], unhold: [], waechter: [], boss1: ["kirche"], boss2: ["kirche"], boss3: ["kirche"] };
 var KLANG_GROSS = { dorf: 1, ebene1: 1, ebene2: 1, ebene3: 1, ebene4: 1, kammer: 1 };
-var KLANG_NEBENBEI = { luft: 1, dunkel: 1 };               // darauf wartet kein Musikstueck
+var KLANG_NEBENBEI = { luft: 1, dunkel: 1, natur: 1 };               // darauf wartet kein Musikstueck
 // -----------------------------------------------------------------------
 
 var KLANGDATEN = {}, KLANG = { puffer: {}, geholt: {}, da: {}, fertig: {} };
@@ -28,7 +28,7 @@ function klangGruppeDa(gruppe) {                           // das ruft jede Date
   if (AUDIO.aktiv && (KLANG_BRAUCHT[AUDIO.aktiv.name] || []).indexOf(gruppe) >= 0) klangAuspacken(gruppe);
 }
 function klangVorladen() {                                 // was spaeter gebraucht wird, eins nach dem anderen, im Hintergrund
-  var l = ["gitarre", "saiten", "luft", "trommeln", "dunkel", "kirche"]; (function weiter() { var g = l.shift(); if (g) klangHolen(g, weiter); })();
+  var l = ["gitarre", "saiten", "luft", "natur", "trommeln", "dunkel", "kirche"]; (function weiter() { var g = l.shift(); if (g) klangHolen(g, weiter); })();
 }
 function klangAuspacken(gruppe) {
   if (!KLANG.da[gruppe] || KLANG.fertig[gruppe]) return; KLANG.fertig[gruppe] = "arbeitet"; var offen = 0, c = klangEntpacker(gruppe);

@@ -29,14 +29,14 @@ function baerStart(sp, z) {
     var dx = g.x - sp.x, dy = g.y - sp.y;
     if (dx * dx + dy * dy < 110 * 110) g.gebRem = Math.max(g.gebRem || 0, BAER_BRUELL);
   }
-  sfx("wandlung");
+  sfx("baer");
 }
 
 // Pro Schritt (klassenSchritt ruft): Ueberblendung, Reichweite, Tempo, Ende melden.
 function baerSchritt(sp, z, dt) {
   var an = baerAktiv(sp), war = !!sp.baerWar;
   sp.baerWar = an;
-  if (war && !an) { popup(z, sp.x, sp.y - 48, "Menschengestalt", "#b9b196"); sfx("wandlung"); }
+  if (war && !an) { popup(z, sp.x, sp.y - 48, "Menschengestalt", "#b9b196"); sfx("mensch"); }
   sp.baerWeich = Math.max(0, Math.min(1, (sp.baerWeich || 0) + (an ? 1 : -1) * dt / BAER_WANDEL));
   sp.reichweite = sp.held.reichweite + (sp.itemReich || 0) + (sp.baerWeich > 0.5 ? BAER_REICHWEITE : 0);
   sp.formTempo = sp.baerWeich > 0.5 ? BAER_TEMPO : 1;

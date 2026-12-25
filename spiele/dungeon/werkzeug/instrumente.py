@@ -6,10 +6,12 @@
 #   Streicher, grosse Trommel, Metall  VSCO 2 Community Edition, github.com/sgossner/VSCO-2-CE
 #   Orgel, Psalter, Rahmentrommel, Darbuka, Gong, Glocken, Didgeridoo, gestrichenes Trommelfell   VCSL, github.com/sgossner/VCSL
 #   Moenche und Stoehnen             gesprochen von der freien Stimme "Thorsten, emotional", zerlegt und neu gebaut wie in stimmen.py
+#   Blitz, Donner, Tiere, Tueren, Klopfen, Holz, Glas, Kirchenglocke   einzelne Aufnahmen von freesound.org, von ihren Urhebern als CC0 freigegeben;
+#                                    geholt aus der Sammlung ESC-50 (github.com/karolpiczak/ESC-50, dort steht in LICENSE zu jeder Datei Urheber und Lizenz)
 #   Feuer, Wind, Gruft               hier gerechnet
 #
 #   pip install piper-tts pyworld scipy numpy soundfile       (und ffmpeg mit libmp3lame)
-#   python3 werkzeug/instrumente.py <Ordner mit den drei Sammlungen> <Ordner mit de_DE-thorsten_emotional-medium.onnx> [Gruppe ...]
+#   python3 werkzeug/instrumente.py <Ordner mit den Sammlungen, je als Besitzer/Name wie bei GitHub> <Ordner mit de_DE-thorsten_emotional-medium.onnx> [Gruppe ...]
 #
 # Lange Toene bekommen eine Schleife: Der Ton laeuft ab Stelle a bis b und springt nach a zurueck; vor b ist er in das ueberblendet, was
 # auf a folgt. Der Ablageort heisst nach der Fassung (gitarre1.js): Die Offline-Ablage (sw.js) holt eine Datei in ton/ nur einmal, eine
@@ -120,6 +122,27 @@ def gruppe_dunkel():
 def gruppe_luft():
     return {"feuer": [(None,) + schleife(feuer(21.6))], "wind": [(None,) + schleife(wind(26))], "gruft": [(None,) + schleife(gruft(22))]}, 6, 32000
 
+# ---- Natur: Blitz und Donner, Tiere, Holz, Tueren ... Nummer der Aufnahme bei freesound.org steckt im Dateinamen (5-156999-A -> 156999) --------------
+def roh(n, von, bis, halb=0, ein=.004, hinten=.15):                 # Ausschnitt; halb: Halbtoene hoeher oder tiefer, wie ein Tonband, das schneller oder langsamer laeuft
+    x = filt(aus("esc", n + "-*.wav")[int(von * SR):int(bis * SR)], "high", 35); x = ss.resample(x, int(len(x) * 2 ** (-halb / 12))) if halb else x; return raender(x / np.abs(x).max() * .95, ein, hinten)
+def mischen(*l):                                                   # (Ton, Beginn in s, Anteil)
+    y = np.zeros(max(int(v * SR) + len(x) for x, v, _ in l))
+    for x, v, p in l: y[int(v * SR):int(v * SR) + len(x)] += x * p
+    return y / np.abs(y).max() * .95
+def riss(dauer, saat, dichte, rauh, tief, brumm):                   # eine Entladung in der Luft: dichtes Knistern, dessen Staerke wild schwankt, dazu ein flackerndes Brummen
+    g = np.random.default_rng(saat); n = int(dauer * SR); t = np.arange(n) / SR; lp = lambda f: (lambda q: q / q.std())(ss.sosfiltfilt(ss.butter(1, f / (SR / 2), output="sos"), g.normal(0, 1, n))); h = np.exp(-t / (dauer * .4)) * np.clip(np.exp(.9 * lp(rauh)), 0, 6); y = np.zeros(n + 4000)
+    for _ in range(g.poisson(dichte * dauer)): i = int(g.beta(1, 1.8) * n); l = int(np.exp(g.normal(np.log(26), .7))) + 3; m = l * 6; y[i:i + m] += g.normal(0, 1, m)[:len(y) - i] * np.exp(-np.arange(m) / l)[:len(y) - i] * g.exponential(1)
+    y = y[:n] * h; y = filt(y, "high", tief) + .3 * filt(y, "band", [250, 1500]); b = np.sign(np.sin(2 * np.pi * np.cumsum(100 * (1 + .12 * lp(40))) / SR)) * h; return raender((lambda q: q / np.abs(q).max())(y / np.abs(y).max() + brumm * filt(b, "band", [300, 5000]) / np.abs(b).max()), .0005, .05)
+def gruppe_natur():
+    r = {}; donner = lambda bis, halb, hinten: roh("5-156999-A", 1.0, bis, halb, .001, hinten)                                     # chrscrwfrd18
+    def s(name, *l): r[name] = [(None, l[0] if len(l) == 1 else mischen(*l), None)]
+    s("blitz1", (riss(.5, 338, 1900, 109, 2170, .2), 0, .82), (donner(2.2, -1.2, .8), .1, .51)); s("blitz2", (riss(.47, 358, 2100, 90, 2520, .5), 0, .99), (donner(2.1, -1.2, .8), .03, .72)); s("donner", roh("5-156999-A", .95, 5, -2, .003, 1.8))
+    s("baer", roh("2-158746-C", 0, 1.7, -11, .01, .35)); s("wolf", roh("1-208757-E", 3.2, 4.1, -4, .01, .2)); s("bruell", (roh("1-208757-E", 3.2, 4.1, -6, .01, .3), 0, .9), (roh("2-158746-C", 0, 1.1, -7, .01, .3), .03, .8)); s("grunz", roh("3-257858-A", 2.75, 3.75, -4))      # Schweine von felix.blume und tompallant
+    s("holz", roh("3-158476-A", 2.6, 3.8, -12, .002, .4)); s("glas", roh("2-173618-A", 0, 1.6, 0, .001, .5)); s("klopf", roh("5-235644-A", .1, 1.8, -2)); s("poch", roh("3-144510-A", .03, .95, -4))                                           # SoundCollectah, gevaroy, Coonick, FreqMan
+    s("tuer1", roh("2-91912-B", 1.2, 2.4, -8, .02, .2)); s("tuer2", roh("1-51805-G", 2.0, 3.2, -10, .02, .4))                                                                          # Filipe Chagas, kyles
+    s("turm", roh("5-219044-A", 1.45, 4.9, 0, .002, 2)); s("kraehe1", roh("1-75162-A", .02, .95)); s("kraehe2", roh("4-188287-A", 0, 1.5)); s("eule", roh("2-117271-A", 0, .55, -5, .004, .12))       # JarredGibb, nigelcoop, pepv, polipa (ein Hund, tiefer: klingt wie eine Eule)
+    return r, 5, 32000
+
 # ---- Moenche: zwoelf Kehlen auf einem Ton ------------------------------------------------------------------------------------------
 _mund = {}
 def mund(text, art="sleepy"):
@@ -209,6 +232,6 @@ def schreiben(gruppe):
         z.append("KLANGDATEN.%s = [%s];" % (name, ",\n  ".join(t)))
     z.append("klangGruppeDa(\"%s\");" % gruppe); os.makedirs(os.path.join(HIER, "..", "ton"), exist_ok=True); p = os.path.join(HIER, "..", "ton", "%s%d.js" % (gruppe, FASSUNG)); open(p, "w").write("\n".join(z) + "\n"); print("%-9s %3d Toene, %5.0f s, %4d KB MP3" % (gruppe, sum(len(l) for l in r.values()), dauer, summe // 1024))
 if __name__ == "__main__":
-    q = sys.argv[1]; QUELLE.update(martin=os.path.join(q, "sfzinstruments/Discord-SFZ-GM-Bank/Discord GM/Melodic/026-Acoustic Guitar (steel)"), vsco=os.path.join(q, "sgossner/vsco-2-ce"), vcsl=os.path.join(q, "sgossner/vcsl"))
+    q = sys.argv[1]; QUELLE.update(martin=os.path.join(q, "sfzinstruments/Discord-SFZ-GM-Bank/Discord GM/Melodic/026-Acoustic Guitar (steel)"), vsco=os.path.join(q, "sgossner/vsco-2-ce"), vcsl=os.path.join(q, "sgossner/vcsl"), esc=os.path.join(q, "karolpiczak/ESC-50/audio"))
     import stimmen; stimmen.MODELL = os.path.join(sys.argv[2], "de_DE-thorsten_emotional-medium.onnx")
-    for gr in sys.argv[3:] or ["gitarre", "saiten", "trommeln", "kirche", "dunkel", "luft"]: schreiben(gr)
+    for gr in sys.argv[3:] or ["gitarre", "saiten", "trommeln", "kirche", "dunkel", "luft", "natur"]: schreiben(gr)

@@ -73,6 +73,10 @@ export function zehnteRegeln(lies, melde, dateien) {
     }
     klagen.forEach(q => melde(ordner + "js/musik.js", "Stück „" + n + "“ (" + wo + "): " + q));
   }
-  for (const d of ["umgebung", "klang", "musik", "kampfmusik"]) for (const m of lies(ordner + "js/" + d + ".js").matchAll(/(?:schlag|klingen)\(o, "(\w+)"(?! \+)/g)) if (!gruppeVon[m[1]]) melde(ordner + "js/" + d + ".js", "Klang „" + m[1] + "“ gibt es nicht");
+  // Geräusche: Was irgendwo gespielt wird, muss es auch geben
+  mu.KACHEL = 32; ["klang", "umgebung", "klang2"].forEach(d => vm.runInContext(lies(ordner + "js/" + d + ".js"), mu, { filename: d }));
+  const zaehlt = n => typeof mu.EFFEKTE[n] === "function"; for (const l of mu.FERN || []) for (const n of l || []) if (!zaehlt(n)) melde(ordner + "js/stimmung.js", "Geräusch „" + n + "“ gibt es nicht");
+  for (const d of skripte) for (const m of lies(ordner + d).matchAll(/\bsfx(?:Ort|Hinter)?\("(\w+)"\s*[,)]/g)) if (!zaehlt(m[1])) melde(ordner + d, "Geräusch „" + m[1] + "“ gibt es nicht");
+  for (const d of ["umgebung", "klang", "klang2", "musik", "kampfmusik"]) for (const m of lies(ordner + "js/" + d + ".js").matchAll(/(?:schlag|klingen)\(o, "(\w+)"(?! \+)/g)) if (!gruppeVon[m[1]]) melde(ordner + "js/" + d + ".js", "Klang „" + m[1] + "“ gibt es nicht");
   return "Der Zehnte: " + skripte.length + " Skripte mit " + Object.keys(wer).length + " Namen, " + r.seiten + " Gesprächsseiten (" + r.worte + " Wörter), " + Object.keys(st.STIMMEN).length + " gesprochene Sätze";
 }
