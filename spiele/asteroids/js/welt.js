@@ -130,7 +130,7 @@
     if (w.form === "schrot") {
       const n = 6 + (w.salve - 1) * 3; for (let i = 0; i < n; i++) { const [x, y] = ab(zuf(-7, 7), 24); V.kugel(x, y, a + (i / (n - 1) - 0.5) * 0.52 + zuf(-0.03, 0.03), w.v * zuf(0.82, 1.1), w.schaden * (w.salve > 1 ? 0.86 : 1) * k, { brand: brand && i % 3 === 1, r: 4.4 * w.dicke }); }
     } else {
-      s.seite = -s.seite; for (let i = 0; i < w.salve; i++) { const [x, y] = ab(w.salve === 1 ? s.seite * 9.5 : (i - (w.salve - 1) / 2) * 12, 22); V.kugel(x, y, a + (w.form === "nadel" ? zuf(-0.045, 0.045) : 0), w.v, d, { brand: brand && i === 0 }); }
+      if (q === s) s.seite = -s.seite; for (let i = 0; i < w.salve; i++) { const [x, y] = ab(w.salve === 1 ? s.seite * 9.5 : (i - (w.salve - 1) / 2) * 12, 22); V.kugel(x, y, a + (w.form === "nadel" ? zuf(-0.045, 0.045) : 0), w.v, d, { brand: brand && i === 0 }); }
     }
     for (let j = 1; j <= w.faecher; j++) for (const u of [-1, 1]) { const [x, y] = ab(u * 8, 14); V.kugel(x, y, a + u * (0.1 + 0.15 * j), w.v * 0.95, w.schaden * (w.form === "schrot" ? 0.9 : 0.5) * k, {}); }
     for (let j = 0; j < w.heck; j++) { const [x, y] = ab(w.heck === 1 ? 0 : (j - 0.5) * 16, -22); V.kugel(x, y, a + Math.PI, w.v * 0.95, w.schaden * (w.form === "schrot" ? 1.6 : 0.8) * k, {}); }
@@ -151,13 +151,15 @@
     if (o.typ === "g") return A.Gegner.schade(o, d, a, stoss, quelle);
     return V.boss ? V.boss.schade(o, d, a, quelle) : false;
   };
+  // Stärke dessen, was Module an die Waffe hängen. Die Lanze sticht selten und hart zu; ihr voller Wert würde Raketen und Splitter vervielfachen.
+  const neben = (w, mind, lanze) => w.form === "lanze" ? w.grund * lanze : Math.max(w.schaden, w.grund * mind);
   V.flaeche = (x, y, r, d, quelle, ausser) => { const L = []; V.jedesZiel(o => { if (o !== ausser && Math.hypot(o.x - x, o.y - y) < r + o.r * 0.8) L.push(o); }); for (const o of L) V.schade(o, d * (1 - 0.45 * klemme((Math.hypot(o.x - x, o.y - y) - o.r) / r, 0, 1)), Math.atan2(o.y - y, o.x - x), 1.5, quelle); return L.length; };
 
   // Ein Treffer mit allem, was die eingebauten Module daran hängen (auch für Blitzwerfer, Lanze und Bienen)
   V.treffer = (o, d, x, y, a, brand, stoss) => {
     const w = V.s.w; E.treffer(x, y, a, o.typ === "b" ? o.art : -1, d > 1.4); if (w.frost) A.Waffen.kuehlen(o, [0, 0.17, 0.24, 0.33][w.frost] * Math.min(2.6, d / w.grund)); V.schade(o, d * (V.s.ueber > 0 ? 1.25 : 1), a, stoss, "schuss"); if (o.typ !== "b" || o.r > 20) ton("treffer", { r: o.r, art: o.typ === "b" ? o.art : -1 });
-    if (brand) { E.explosion(x, y, 46 + 6 * w.brand, [4.5, 1.6, 0.4]); ton("knall", { r: 40 }); V.flaeche(x, y, 74 + 10 * w.brand, Math.max(w.schaden, w.grund * 0.7) * 2.4, "brand", o); }
-    if (w.blitz && ++V.s.treffer % (w.form === "lanze" ? 2 : 4) === 0) V.kettenblitz(o, w.blitz + 1, Math.max(w.schaden, w.grund * 0.7) * 1.5);
+    if (brand) { E.explosion(x, y, 46 + 6 * w.brand, [4.5, 1.6, 0.4]); ton("knall", { r: 40 }); V.flaeche(x, y, 74 + 10 * w.brand, neben(w, 0.7, 3.2) * 2.4, "brand", o); }
+    if (w.blitz && ++V.s.treffer % (w.form === "lanze" ? 2 : 4) === 0) V.kettenblitz(o, w.blitz + 1, neben(w, 0.7, 1.7) * 1.5);
   };
   function kugelTrifft(k, o, x, y) {
     const w = V.s.w, a = Math.atan2(k.vy, k.vx); if (!k.hits) k.hits = new Set(); k.hits.add(o);
@@ -232,7 +234,7 @@
       const d = Math.hypot(s.x - x, s.y - y); if (d < r * 0.72 && !s.tot) { E.bogen(x, y, s.x, s.y, 1.4, 2.4, 5, 0.3, 2.2); V.schiffTreffer(1, x, y, "eine Entladung"); } if (L.length || d < r) ton("entladung"); }); }
     if (o.starr > 0 || o.frost > 0.6) A.Waffen.eisbruch(o);
     // Splitterhagel
-    if (s.w.hagel && quelle !== "hagel" && o.gr >= 1) for (let i = 0; i < s.w.hagel + 2; i++) { const a = i / (s.w.hagel + 2) * TAU + zuf(-0.4, 0.4); V.kugel(o.x + Math.cos(a) * o.r * 0.6, o.y + Math.sin(a) * o.r * 0.6, a, 520, s.w.schaden * 0.55, { form: "splitter", t: 0.3, durch: 0, prall: 0, ziel: 0, r: 4, hits: new Set([o]), hagel: true }); }
+    if (s.w.hagel && quelle !== "hagel" && o.gr >= 1) for (let i = 0; i < s.w.hagel + 2; i++) { const a = i / (s.w.hagel + 2) * TAU + zuf(-0.4, 0.4); V.kugel(o.x + Math.cos(a) * o.r * 0.6, o.y + Math.sin(a) * o.r * 0.6, a, 520, neben(s.w, 0, 1) * 0.55, { form: "splitter", t: 0.3, durch: 0, prall: 0, ziel: 0, r: 4, hits: new Set([o]), hagel: true }); }
     if (V.station && V.station.brockenWeg) V.station.brockenWeg(o, quelle);
   };
 
@@ -315,7 +317,7 @@
       const zw = r.z ? Math.atan2(r.z.y - r.y, r.z.x - r.x) : r.a, k = r.t < (r.klein ? 0.1 : 0.16) ? 0 : 1; r.a += klemme(winkelDiff(r.a, zw), -7 * dt, 7 * dt) * k; r.vx += Math.cos(r.a) * 1500 * dt * k; r.vy += Math.sin(r.a) * 1500 * dt * k; const b = Math.exp(-2.6 * dt); r.vx *= b; r.vy *= b; r.x += r.vx * dt; r.y += r.vy * dt;
       E.teil(r.x - Math.cos(r.a) * 9, r.y - Math.sin(r.a) * 9, 0, zuf(-15, 15), zuf(-15, 15), 0, 0.34, 6.5, 2, 2.2, 1, 0.3, 0, 0, 0, 0, 0, 0); let hit = r.t > 3.2;
       if (r.t > 0.12) V.jedesZiel(o => { if (!hit && Math.hypot(o.x - r.x, o.y - r.y) < o.r + 9) hit = true; });
-      if (hit) { const g = r.klein ? 0.5 : 1; r.weg = true; E.explosion(r.x, r.y, 48 * (0.4 + 0.6 * g)); ton("knall", { r: 50 * g }); V.flaeche(r.x, r.y, 78 * (0.4 + 0.6 * g), Math.max(w.schaden, w.grund * 0.75) * 4.2 * g, "rakete");
+      if (hit) { const g = r.klein ? 0.5 : 1; r.weg = true; E.explosion(r.x, r.y, 48 * (0.4 + 0.6 * g)); ton("knall", { r: 50 * g }); V.flaeche(r.x, r.y, 78 * (0.4 + 0.6 * g), neben(w, 0.75, 1) * 4.2 * g, "rakete");
         if (w.schwarm && !r.klein) for (let i = 0; i < 4; i++) { const b = r.a + Math.PI + (i - 1.5) * 0.9; neu.push({ x: r.x, y: r.y, vx: Math.cos(b) * 260, vy: Math.sin(b) * 260, a: b, t: 0, z: null, klein: true }); } }
     }
     for (const r of neu) V.raketen.push(r);

@@ -77,10 +77,10 @@
   function liste(max) { return { d: new Float32Array(max * 12), n: 0, max }; }
   const vorn = liste(9000), hinten = liste(700), striche = liste(5000), stricheH = liste(400);
   function rein(L, a, b, c, d, e, f, g, h, i, j, k, l) {
-    if (L.n >= L.max) return; const o = L.n++ * 12, x = L.d;
+    if (L.n >= L.max || !(a + b + c + d + e + f + g + h + i + j + k + l < 1e12)) return; const o = L.n++ * 12, x = L.d;      // ungültige Zahlen gar nicht erst zeichnen
     x[o] = a; x[o + 1] = b; x[o + 2] = c; x[o + 3] = d; x[o + 4] = e; x[o + 5] = f; x[o + 6] = g; x[o + 7] = h; x[o + 8] = i; x[o + 9] = j; x[o + 10] = k; x[o + 11] = l;
   }
-  // Sorten: 0 Glühen, 1 Funke (gestreckt), 2 Rauch, 3 Ring, 4 Stern, 5 Scheibe, 6 weicher Fleck; deck = 0 leuchtet, 1 deckt ab
+  // Sorten: 0 Glühen, 1 Funke (gestreckt), 2 Rauch, 3 Ring, 4 Stern, 5 Scheibe, 6 weicher Fleck, 7 Feuerballen (deck = Alter); sonst deck = 0 leuchtet, 1 deckt ab
   G.bild = (x, y, z, g, r, gr, b, deck, sorte, dreh, streck, saat) => rein(vorn, x - ox, y - oy, z, g, r, gr, b, deck, sorte, dreh || 0, streck || 1, saat || 0);
   G.bildHinten = (x, y, z, g, r, gr, b, deck, sorte, dreh, streck, saat) => rein(hinten, x - ox, y - oy, z, g, r, gr, b, deck, sorte, dreh || 0, streck || 1, saat || 0);
   G.strich = (x1, y1, z1, x2, y2, z2, breite, schein, r, g, b, spitz) => rein(striche, x1 - ox, y1 - oy, z1, breite, x2 - ox, y2 - oy, z2, schein, r, g, b, spitz === undefined ? 1 : spitz);
@@ -90,7 +90,7 @@
   const lichter = []; let lichterN = 0;
   for (let i = 0; i < 96; i++) lichter.push({ x: 0, y: 0, z: 0, w: 0, r: 0, g: 0, b: 0, k: 0 });
   G.licht = (x, y, z, weite, r, g, b) => {
-    if (lichterN >= lichter.length) return; const l = lichter[lichterN++], dx = x - G.kam.x, dy = y - G.kam.y;
+    if (lichterN >= lichter.length || !(x + y + z + weite + r + g + b < 1e12)) return; const l = lichter[lichterN++], dx = x - G.kam.x, dy = y - G.kam.y;
     l.x = x - ox; l.y = y - oy; l.z = z; l.w = weite; l.r = r; l.g = g; l.b = b; l.k = (r + g + b) * weite / (1 + Math.max(0, Math.hypot(dx, dy) - G.feldB * 0.35) * 0.02);
   };
 

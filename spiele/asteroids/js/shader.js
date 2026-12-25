@@ -204,6 +204,10 @@ void main() {
   else if (s == 3) { m = exp(-quad((r - 0.86) * 13.0)) + 0.18 * smoothstep(0.35, 0.86, r) * step(r, 0.86); }    // Ring
   else if (s == 4) { vec2 a = abs(vP); m = max(0.0, 1.0 - r) * (0.03 / (a.y + 0.03) + 0.03 / (a.x + 0.03)) + hoch(1.0 - r, 4.0) * 1.5; }   // Stern
   else if (s == 5) { m = 1.0 - smoothstep(0.72, 1.0, r); }                                                          // Scheibe
+  else if (s == 7) {                                                                                                // Feuerballen: vTon.a = Alter 0..1. Der Rand wird zerfressen, die Glut fällt von Weiß über die Farbe ins Dunkle, zuletzt bleibt Ruß.
+    if (r > 1.0) discard; float t = vTon.a; vec2 u = vP * 0.17 + vArt.w * vec2(5.3, 2.7); float h = texture(uRausch, u).b * 0.62 + texture(uRausch, u * 2.6 - t * 0.21).b * 0.38, k = smoothstep(1.0, 0.25, r + (0.5 - h) * (1.5 + 1.6 * t) + t * 0.5), w = k * (1.5 - 1.35 * t) * (0.55 + 0.9 * h);
+    vec3 satt = vTon.rgb / max(max(vTon.r, vTon.g), max(vTon.b, 0.01)); vec3 f = vTon.rgb * smoothstep(0.1, 0.85, w) * mix(vec3(1.0), satt, min(1.0, t * 1.5)) + (vTon.rgb * 0.45 + 2.0) * smoothstep(0.85, 1.35, w); aus = vec4(f * k * (0.6 + 0.8 * h), k * (0.35 + 0.45 * t) * (1.0 - t * t)); return;
+  }
   else { if (r > 1.0) discard; float k = 1.0 - r; m = k * k; }                                                      // Schatten und Dunst
   aus = vec4(vTon.rgb * m, vTon.a * m);
 }`;

@@ -15,7 +15,7 @@
   let werft = lies(K.werft, {}), einst = Object.assign(EINST0(), lies(K.einst, {})), rekord = 0, lauf = null; try { rekord = parseInt(localStorage.getItem(K.high) || "0", 10) || 0; if (!lies(K.einst, null) && localStorage.getItem(K.stumm) === "1") { einst.musik = 0; einst.klang = 0; } } catch (e) { /* kein Speicher */ }
   // Stände aus älteren Fassungen anheben. 1 → 2: Vor dem Loch kamen zwei Sektoren dazu, es hat seither die Nummer 6 statt 4.
   const standAnheben = (w, l) => { if (w && (w.v || 1) < 2) { if (w.sektorMax >= 4) w.sektorMax = 6; w.v = 2; } if (l && (l.v || 1) < 2) { if (l.sektor === 4) l.sektor = 6; if (l.ab === 4) l.ab = 6; l.v = 2; } return l; };
-  standAnheben(werft); werft = Object.assign(WERFT0(), werft); werft.ausbau = werft.ausbau || {};      // erst anheben, dann ergänzen: ein alter Stand hat noch keine Nummer werft.gesehen = werft.gesehen || {}; if (!Array.isArray(werft.schiffe) || !werft.schiffe.length) werft.schiffe = [0];
+  standAnheben(werft); werft = Object.assign(WERFT0(), werft); werft.ausbau = werft.ausbau || {}; werft.gesehen = werft.gesehen || {}; if (!Array.isArray(werft.schiffe) || !werft.schiffe.length) werft.schiffe = [0];      // erst anheben, dann ergänzen: ein alter Stand hat noch keine Nummer
   const werftSichern = () => schreib(K.werft, werft), einstSichern = () => schreib(K.einst, einst);
   function laufSichern() {
     if (!lauf) return; const s = V.s; if (s && !s.tot) { lauf.rumpf = s.rumpf; lauf.nova = s.nova; } lauf.punkte = V.punkte; lauf.kristalle = V.kristalle; lauf.besteSerie = V.besteSerie; lauf.zerlegt = V.zerlegt; schreib(K.lauf, Object.assign({}, lauf, { werft: undefined }));

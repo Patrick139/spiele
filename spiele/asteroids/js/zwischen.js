@@ -1,7 +1,7 @@
 // zwischen.js — die neueren Zwischenlevel: Abrissbirne, Torlauf, Sprungkette, Hexenkessel. Aufbau einer Station: siehe stationen.js.
 "use strict";
 (function (A) {
-  const { TAU, klemme, zuf, winkelDiff, annaeh, Q } = A, V = A.Welt, E = A.Effekte, SK = A.Sektoren, ton = V.ton, Z = A.Stationen.ZWISCHEN, { liefern } = A.Stationen.hilfe, q = [0, 0, 0, 1], q2 = [0, 0, 0, 1];
+  const { klemme, zuf, winkelDiff, Q } = A, V = A.Welt, E = A.Effekte, SK = A.Sektoren, ton = V.ton, Z = A.Stationen.ZWISCHEN, { liefern } = A.Stationen.hilfe, q = [0, 0, 0, 1];
 
   // Zeit um: alles, was noch fliegt, zerspringt; danach ist die Station geschafft
   function aufraeumen(st, dt) {
@@ -81,7 +81,7 @@
     st.zeichnen = G => {                                     // wohin der nächste Sprung ginge
       if (s.tot || s.sprungN < 1 || s.sprungT > 0 || st.t > D.zeit) return; const d = st.sprungHilfe(Math.hypot(s.vx, s.vy) > 60 ? s.ri : [Math.cos(s.a), Math.sin(s.a)]), p = 0.7 + 0.3 * Math.sin(st.t * 10); for (let i = 0; i < 3; i++) { const l = 52 + i * 22; for (const u of [2.4, -2.4]) { const w = Math.atan2(d[1], d[0]) + u; G.strich(s.x + d[0] * l, s.y + d[1] * l, 0, s.x + d[0] * l + Math.cos(w) * 13, s.y + d[1] * l + Math.sin(w) * 13, 0, 1.8, 1.1, 0.8 * p, 2.4 * p, 4.2 * p, 1); } }
     };
-    st.springen = () => s.sprungN >= 1 && s.sprungT <= 0; return st;
+    return st;
   };
 
   // ---------- Hexenkessel: Drohnen von allen Seiten, Dauerfeuer ----------
@@ -93,5 +93,4 @@
       for (const [t, art, n] of [[10, "jaeger", 2], [20, "untertasse", 2], [28, "jaeger", 3]]) if (st.t >= t && st.t - dt < t) A.Gegner.schicken(art, n); liefern(st, dt, 9, [[5, 2], [3, 1]], 0);
     }; return st;
   };
-  void annaeh; void TAU; void q2;
 })(window.AST);

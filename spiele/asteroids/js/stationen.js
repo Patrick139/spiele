@@ -73,11 +73,14 @@
     st.schritt = dt => { st.t += dt; if (!b.weg && (art === "koloss" || art === "wurm")) liefern(st, dt, art === "wurm" ? 13 : 9, V.sektor.arten, 0); if (b.weg) { st.wegT = (st.wegT || 0) + dt; V.boss = null; for (const k of V.brocken) if (!k.zuende) { k.zuende = true; V.nach(zuf(0.1, 0.9), () => { if (!k.tot) V.schade(k, 9999, null, 0, "ende"); }); } if (st.wegT > 1.5) for (const k of V.brocken.slice()) if (!k.tot) V.schade(k, 9999, null, 0, "ende"); if (st.wegT > 2.7) st.fertig = true; } }; return st;
   }
 
+  // Wer weiter hinten beginnt, hat weniger Module als nach einem ganzen Flug; dafür hält dort alles etwas weniger aus (höchstens 45 %)
+  const milde = (sektor, stufe) => { let n = 0; for (const k in V.flug.module) n += V.flug.module[k]; return V.runde ? 1 : klemme(1 - 0.028 * (5.4 * sektor + stufe - n - 3), 0.55, 1); };
+
   // sektor ab 0, stufe 0..4, runde = wie oft das Ende schon erreicht wurde (Endlosflug), zwischen = gewähltes Zwischenlevel (sonst das des Sektors)
   A.Stationen = {
     ZWISCHEN, hilfe: { liefern, masseDa, welle },
     start(sektor, stufe, runde, zwischen) {
-      const sk = SK.SEKTOREN[sektor]; V.sektor = sk; V.sektorNr = sektor; V.stufe = stufe; V.runde = runde || 0; V.sektorLeben = sk.leben * (1 + 0.9 * V.runde) * (1 + 0.05 * stufe); V.sektorTempo = sk.tempo * (1 + 0.06 * V.runde); V.sektorKristalle = sk.kristalle * (1 + 0.5 * V.runde) * (V.flug.schwer === 2 ? 1.3 : V.flug.schwer === 0 ? 0.85 : 1);
+      const sk = SK.SEKTOREN[sektor]; V.sektor = sk; V.sektorNr = sektor; V.stufe = stufe; V.runde = runde || 0; V.sektorLeben = sk.leben * (1 + 0.9 * V.runde) * (1 + 0.05 * stufe) * milde(sektor, stufe); V.sektorTempo = sk.tempo * (1 + 0.06 * V.runde); V.sektorKristalle = sk.kristalle * (1 + 0.5 * V.runde) * (V.flug.schwer === 2 ? 1.3 : V.flug.schwer === 0 ? 0.85 : 1);
       V.leeren(); V.W = A.Zeichnen.weltmass(false); V.sturm = null; V.alleMuerbe = false; V.s.unver = 2; V.s.schild = V.s.w.schildMax; V.kindSorte = null; V.kristallMal = 1; V.leuchtturm = sk.himmel.planet === "pulsar" && stufe !== 4 && zwischen !== "finsternis";
       V.station = stufe === 2 ? ZWISCHEN[zwischen || sk.zwischen](sk) : stufe === 4 ? boss(sk.boss) : welle(sk, sk.wellen[stufe === 3 ? 2 : stufe]); if (stufe === 4) { V.auftritt = 2.6; V.s.unver = 3.4; } return V.station;
     },

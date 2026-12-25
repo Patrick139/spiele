@@ -94,7 +94,7 @@
       g.a += winkelDiff(g.a, Math.atan2(p.y - g.y, p.x - g.x)) * annaeh(8, dt); if (!g.fuehrt && p.fuehrt) return; g.fuehrt = true; if (g.mx === undefined) { g.mx = (g.x + p.x) / 2; g.my = (g.y + p.y) / 2; }
       const dx = s.x - g.mx, dy = s.y - g.my, d = Math.hypot(dx, dy) || 1, v = (d > 70 ? 88 : 20) * V.sektorTempo, weit = klemme(Math.min(V.sicht.b, V.sicht.h) * 0.24, 130, 190); g.mx += dx / d * v * dt; g.my += dy / d * v * dt; g.dreh += 0.42 * g.seite * V.sektorTempo * dt;
       for (const [z, u] of [[g, 1], [p, -1]]) steuern(z, g.mx + Math.cos(g.dreh) * weit * u, g.my + Math.sin(g.dreh) * weit * u, 330, 900, dt);
-      g.zaunT -= dt; if (g.zaunAn ? g.zaunT <= 0 : g.zaunT <= 0) { g.zaunAn = g.zaunAn ? 0 : 1; g.zaunT = g.zaunAn ? 2.9 : 1.7 * druck(); if (g.zaunAn) ton("zaun"); }
+      g.zaunT -= dt; if (g.zaunT <= 0) { g.zaunAn = g.zaunAn ? 0 : 1; g.zaunT = g.zaunAn ? 2.9 : 1.7 * druck(); if (g.zaunAn) ton("zaun"); }
       if (g.zaunAn && !(g.starr > 0) && !(p.starr > 0)) { const S = V.s, ex = p.x - g.x, ey = p.y - g.y, l = ex * ex + ey * ey || 1, ab = (x, y) => { const t = klemme(((x - g.x) * ex + (y - g.y) * ey) / l, 0.06, 0.94); return Math.hypot(g.x + ex * t - x, g.y + ey * t - y); }; if (ab(S.x, S.y) < 5 + S.r * 0.62) V.schiffTreffer(1, S.x - Math.cos(g.dreh + Math.PI / 2) * 10, S.y - Math.sin(g.dreh + Math.PI / 2) * 10, "ein Laserzaun"); for (const b of V.brocken) if (!b.tot && ab(b.x, b.y) < b.r) V.schade(b, 5 * dt * (V.sektorLeben || 1), null, 0, "zaun"); }
     },
     echo(g, dt, s) {                                         // fliegt wie der Spieler: umkreist, springt aus der Schusslinie, schießt mit denselben Modulen

@@ -54,7 +54,7 @@
     { name: "Friedhof der Monde", kurz: "Mondfriedhof", komet: 9, ton: [1, 0.82, 0.62],
       funk: "Dutzende Monde, einer neben dem anderen abgelegt wie Fundstücke. Jeder fehlt irgendwo an einem Himmel.",
       danach: "In seinem Bau lag von jedem Mond ein Stück. Das von unserem war noch warm.",
-      leben: 4.7, start: 9, kristalle: 1.75, tempo: 1.38, arten: [[0, 36], [9, 28], [4, 14], [6, 7], [3, 8], [7, 7]],
+      leben: 4.9, start: 9, kristalle: 1.75, tempo: 1.38, arten: [[0, 36], [9, 28], [4, 14], [6, 7], [3, 8], [7, 7]],
       wellen: [
         { masse: 142, dichte: 58, gegner: [["einsiedler", 0.06, 2], ["drohne", 0.24, 8], ["einsiedler", 0.44, 2], ["schirmer", 0.62, 1], ["jaeger", 0.64, 3]] },
         { masse: 156, dichte: 60, gegner: [["jaeger", 0.06, 3], ["einsiedler", 0.2, 3], ["schirmer", 0.38, 1], ["lanze", 0.4, 2], ["mine", 0.6, 6], ["einsiedler", 0.78, 2]] },
@@ -64,7 +64,7 @@
     { name: "Der Leuchtturm", kurz: "Leuchtturm", komet: 8, ton: [0.62, 0.8, 1],
       funk: "Ein toter Stern, nicht größer als Wien. Er dreht sich noch immer, und sein Licht streicht seit Jahrtausenden über dieselbe Stelle.",
       danach: "Die Flotte hielt das Licht für einen Wegweiser. Es war eine Warnung.",
-      leben: 6.2, start: 12, kristalle: 1.9, tempo: 1.44, arten: [[8, 36], [0, 22], [5, 10], [4, 14], [1, 11], [3, 7]],
+      leben: 7.6, start: 12, kristalle: 1.9, tempo: 1.44, arten: [[8, 36], [0, 22], [5, 10], [4, 14], [1, 11], [3, 7]],
       wellen: [
         { masse: 146, dichte: 58, gegner: [["zaun", 0.06, 1], ["drohne", 0.25, 9], ["zaun", 0.46, 1], ["lanze", 0.66, 2]] },
         { masse: 160, dichte: 62, gegner: [["jaeger", 0.05, 3], ["zaun", 0.2, 1], ["schirmer", 0.38, 1], ["traeger", 0.4, 1], ["zaun", 0.64, 2]] },
@@ -74,7 +74,7 @@
     { name: "Wo alles hinfällt", kurz: "Das Loch", komet: 5, ton: [0.78, 0.5, 1],
       funk: "Am Ende der Spur liegt kein Ort. Nur ein Loch, in das alles fällt. Und darin schlägt etwas.",
       danach: "",
-      leben: 8, start: 15, kristalle: 2.05, tempo: 1.5, arten: [[6, 14], [0, 18], [1, 15], [2, 15], [4, 12], [5, 8], [8, 7], [9, 5], [3, 6]],
+      leben: 10.5, start: 15, kristalle: 2.05, tempo: 1.5, arten: [[6, 14], [0, 18], [1, 15], [2, 15], [4, 12], [5, 8], [8, 7], [9, 5], [3, 6]],
       wellen: [
         { masse: 152, dichte: 60, gegner: [["jaeger", 0.06, 3], ["zaun", 0.22, 1], ["lanze", 0.4, 2], ["drohne", 0.55, 9], ["schirmer", 0.7, 1], ["traeger", 0.72, 1]] },
         { masse: 168, dichte: 64, gegner: [["traeger", 0.06, 1], ["einsiedler", 0.22, 3], ["lanze", 0.4, 3], ["mine", 0.56, 7], ["schirmer", 0.68, 1], ["jaeger", 0.7, 4], ["drohne", 0.86, 10]] },
