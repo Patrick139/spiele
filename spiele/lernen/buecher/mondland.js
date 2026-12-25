@@ -45,4 +45,9 @@
   // ---------- Wer zu Besuch am Mond ist ----------
   // Angaben einer Figur für den Mond: lang und schmal; w: wie sehr (1 = so wie auf der Sternenkarte)
   F.lang = function (o, w) { var z = F.verformt(1 - (1 - F.SCHWERE.mond) * (w === undefined ? 0.7 : w)); return F.mit({ sx: n(z[0] * 100) / 100, sy: n(z[1] * 100) / 100 }, o); };
+  // Mampfi beißt zu: die obere Zahnreihe seines Munds („zaehne“) noch einmal, zuletzt gezeichnet. Was vorher bis zu seinem Mund geht, steckt damit zwischen den Zähnen. o: x, y, s, dreh, sx, sy wie bei der Figur
+  F.biss = function (o) {
+    var m = F.ARTEN.mampfi.mund;
+    return setze(g(p("M-24 7 V6 Q-24 -2 -16 -2 H16 Q24 -2 24 6 V7 Z", "#fff", 'stroke="' + T + '" stroke-width="4" stroke-linejoin="round"') + l("M-12 -1 V6 M0 -1 V6 M12 -1 V6", T, 2.4), "translate(" + m[0] + " " + m[1] + ") scale(" + m[2] + ")"), o, 100, 200);
+  };
 })(FIGUREN);
