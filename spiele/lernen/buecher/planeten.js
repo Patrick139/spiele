@@ -3,14 +3,14 @@
 // Auf Seite 5, 6 und 14 (musik) läuft leise Musik (musik.js) und die Karte bewegt sich von selbst; von dort geht es auch auf die große Sternenkarte (karte.js), auf Seite 6 auch mit einem Tipp auf einen Planeten.
 // Jeder findet seinen Planeten: Dampfi die heiße Venus, Blinki das Auge des Jupiter, Mampfi das Eis des Saturn, Schlafi den Uranus, der auch auf der Seite liegt.
 // Zum Entdecken: Von den zehn Broten aus Teil 1 ist auf jeder Seite eines weniger da (Seite 3: zehn … Seite 12: eines, dann keines mehr; tests/pruefe.mjs zählt mit).
-// Die letzte Seite zeigt zur Milchstraße. Teil 3 (mars.js) beginnt dort: Unterwegs geht der Rakete das Wasser aus, und so kommen alle noch einmal zum Mars und zum Roboter.
+// Die letzte Seite zeigt zur Milchstraße. Danach geht es heim, und unterwegs fällt Blinki sein Kuschelstein ein: Damit beginnt Teil 3 (mond.js).
 
 (function (F) {
   "use strict";
   var e = F.e, k = F.k, r = F.r, p = F.p, l = F.l, g = F.g, n = F.n, nur = F.nur, rand = F.rand, X = F.monster, M = function (o) { return X("mampfi", o); }, T = F.TINTE, A = F.ARTEN;
 
   // ---------- Bausteine für dieses Buch ----------
-  var mit = F.mit, helm = F.siebmampfi, rakete = F.reiserakete, handstand = F.handstand;                             // stehen in kosmos.js, Teil 3 (mars.js) nimmt sie auch
+  var mit = F.mit, helm = F.siebmampfi, rakete = F.reiserakete, handstand = F.handstand;                             // stehen in kosmos.js, Teil 3 und 4 (mond.js, mars.js) nehmen sie auch
   function gabel(x, y, dreh, drauf, f) { f = f || "#aab6c2"; return g(l("M0 34 V-26", f, 7) + l("M-9 -48 V-32 Q-9 -24 0 -24 Q9 -24 9 -32 V-48 M0 -48 V-26", f, 5) + (drauf || ""), "translate(" + x + " " + y + ") rotate(" + dreh + ")"); }
   function brot(x, y, s, dreh) { return '<g class="brot">' + F.laib(x, y, s, dreh) + "</g>"; }
   // Haufen aus zahl Broten: Mitte unten (x, y), jedes b breit
@@ -25,7 +25,20 @@
   function schweiss(liste, kl) { return g(liste.map(function (q) { return F.tropfen(q[0], q[1], q[2]); }).join(""), "", kl); }
   function arm(d, wer, dick) { return l(d, A[wer].f.arm, dick); }
 
-  // Namen auf der Sternenkarte (Seite 6), in der Reihenfolge der Sprachen
+  // Die acht Planeten in einer Reihe, von der Sonne nach außen, für den Merkspruch: [Mitte x, Halbmesser]. Der Name steht abwechselnd darüber und darunter, gegenüber die Nummer.
+  // Ab dem Mond-Buch ist das dieselbe Nummer wie auf dem Buch im Regal. Die Größen sind nicht maßstäblich, aber wer größer ist, ist auch hier größer
+  var REIHE = { merkur: [58, 7.5], venus: [94, 11], erde: [131, 12], mars: [165, 9.5], jupiter: [206, 25], saturn: [265, 17.5], uranus: [315, 14], neptun: [360, 14.5] }, REIHE_Y = 133;
+  function planetenreihe() {
+    var i = BUCH.SPRACHEN.indexOf(F.spr), h = F.schein(200, REIHE_Y, 250, "#49c4ff", 0.42, 0.42) + F.weltsonne(-10, REIHE_Y, 36, 18, "i-sonne");
+    F.PLANETEN.forEach(function (art, nr) { var R = REIHE[art][0] + 10; h += g(e(-10, REIHE_Y, R, R * 0.6, "none", rand("#a5efff", 1.5) + ' opacity=".45"'), "", "a-bahn w" + (nr + 1) + "||"); });
+    F.PLANETEN.forEach(function (art, nr) {
+      var x = REIHE[art][0], R = REIHE[art][1], oben = nr % 2 === 0, hoch = oben ? -1 : 1, halb = art === "saturn" ? R * 0.95 : art === "uranus" ? R * 1.5 : R, name = BUCH.ohneStriche(KARTE.NAME[art][i]), yn = REIHE_Y + (oben ? -40 : 57), yz = REIHE_Y - hoch * (halb + 12);
+      h += '<g class="pl" data-pl="' + nr + '">' + r(x - 24, REIHE_Y - 66, 48, 132, 12, "transparent") + l("M" + x + " " + n(REIHE_Y + hoch * (halb + 3)) + " V" + (REIHE_Y + (oben ? -35 : 41)), "#a5efff", 1.6, 'opacity=".7"') + '<g class="pl-schein">' + F.schein(x, REIHE_Y, R * 1.5 + 16, "#ffe27a", 0.95) + "</g>" +
+        '<g class="pl-kugel">' + g(F.planet(art, x, REIHE_Y, R), "", "a-pop w" + (nr + 1) + "|a-huepf" + (nr % 2 ? "2" : "") + "|a-weg d3") + "</g>" + nur(F.knoedel(x, REIHE_Y, Math.max(R, 13)), 3, "d3") +
+        g(k(x, yz, 8.6, "#262a63", rand("#fff", 1.8)) + F.t(x, yz + 4.3, String(nr + 1), 12, "#fff") + '<text class="pl-name" x="' + x + '" y="' + n(yn) + '" font-size="' + (F.spr === "ko" ? 21 : 18.5) + '" font-weight="700" fill="#fff" text-anchor="middle"><tspan fill="#ffcf3d">' + name.charAt(0) + "</tspan>" + name.slice(1) + "</text>", "", "a-pop w" + (nr + 1) + "||") + "</g>";
+    });
+    return h;
+  }
 
   BUECHER.push({
     id: "planeten", teil: 2, ort: "mond", farbe: "#6f8cf0", farbe2: "#2f48b3",
@@ -207,10 +220,22 @@
         bild: function () {
           return F.zentrale({ brote: 0, strahl: 0.55, fensterR: 86, fensterY: 92, fenster: F.weltall("#0f1a4a", "#26398a") + F.sternenfeld(200, 9) + F.planet("neptun", 192, 146, 35) + nur(l("M150 118 q26 -14 52 0 t44 2 M144 146 q30 -12 60 2 t40 0 M156 176 q24 -12 48 0 t36 2", "#e8f0ff", 5), 1, "d2 wehen"),
             karte: g(X("schlafi", { x: 26, y: 118, s: 0.46, dreh: 86, schatten: false }), "", "i-atmen") + g(F.schein(200, 176, 178, "#060a26", 0.95, 0.56) + F.galaxie({ x: 200, y: 176, b: 168, flach: 0.46, kl: "|a-galaxie|" }), "", "||a-weg v3 d3") + nur(F.schein(200, 170, 90, "#fff", 0.55) + g(F.milch(200, 224, 0.92), "", "a-plopp"), 3, "v3 d3"),
-            vorne: X("blinki", { x: 196, y: 316, s: 0.46, glimmt: true, augen: "stern", mund: "auf", armL: [14, 110], armR: [186, 110], schatten: false }) + g(X("dampfi", { x: 74, y: 310, s: 0.78, blick: [6, -6], mund: "auf", armR: [196, 66], armRvorn: true, biegR: [10, 0] }), "", "|a-lach|") +
+            vorne: X("blinki", { x: 196, y: 316, s: 0.46, glimmt: true, augen: "stern", mund: "auf", armL: [14, 110], armR: [186, 110], schatten: false }) + F.raumschnecke(142, 319, 0.62, { ohneHelm: true }) + g(X("dampfi", { x: 74, y: 310, s: 0.78, blick: [6, -6], mund: "auf", armR: [196, 66], armRvorn: true, biegR: [10, 0] }), "", "|a-lach|") +
               g(helm({ x: 316, y: 312, s: 0.88, augen: "auf", blick: [-7, -5], mund: "auf", armL: [54, 164], armR: [146, 164], armLvorn: true, armRvorn: true, biegL: [-22, 6], biegR: [22, 6], bauch: F.keksdose(100, 196, 1.06, "||a-huepf2"), mienen: [[3, { augen: "froh", mund: "gross" }, "d3"]] }), "", "||a-huepf") });
         } }
     ],
+    // Merkspruch: die Seite nach der Geschichte (siehe buch.js). Zuerst der Spruch, den man in der Schule lernt, dann der von Mampfi. Je Wort ein Planet, in der Reihenfolge von F.PLANETEN, mit demselben Anfangsbuchstaben
+    // (im Koreanischen mit derselben ersten Silbe). Jede Zeile ist eine Sorte: vier Planeten aus Stein, zwei aus Gas, zwei Eisriesen
+    merk: { ton: "bahnen|kreisel|plopps", musik: "karte",
+      de: { kopf: "So merkst du dir die Pla-ne-ten:", kopf2: "Mamp-fi merkt es sich so:", spruch: ["Mein Va-ter er-klärt mir", "je-den Sonn-tag", "un-se-ren Nacht-him-mel."], mampfi: ["Mamp-fi ver-putzt elf Me-lo-nen,", "je-de Sem-mel", "und Nu-deln!"] },
+      en: { kopf: "How to re-mem-ber the plan-ets:", kopf2: "Mamp-fi has his own way:", spruch: ["My ver-y ed-u-cat-ed moth-er", "just served", "us noo-dles."], mampfi: ["Mamp-fi’s ver-y e-nor-mous mouth", "just swal-lowed", "un-cooked noo-dles!"] },
+      ko: { kopf: "행성 순서는 이렇게 외워요.", kopf2: "맘피는 이렇게 외워요.", spruch: ["수 금 지 화", "목 토", "천 해!"], mampfi: ["수박, 금귤, 지렁이젤리, 화채,", "목살, 토마토,", "천도복숭아, 해물파전!"] },
+      bild: function () {
+        return g(F.zentrale({ ohnePult: true, strahl: 0.75, fenster: F.weltall() }), "translate(200 262) scale(1.5) translate(-200 -238)") + r(0, 0, 400, 320, 0, "#0a0f33", 'opacity=".7"') + F.schein(200, 124, 230, "#2f9be8", 0.5, 0.7) + F.kartentisch(200, 284, 1.18, 0.5, "i-strahl") + planetenreihe() +
+          X("schlafi", { x: 258, y: 334, s: 0.46, dreh: 6, schatten: false }) + X("blinki", { x: 198, y: 336, s: 0.5, glimmt: true, augen: "stern", mund: "auf", schatten: false }) +
+          g(M({ x: 66, y: 352, s: 0.8, augen: "auf", blick: [7, -8], mund: "zunge", armR: [178, 74], handR: gabel(180, 66, 14, "", "#cfe0ee"), schatten: false }), "", "||a-huepf") +
+          g(X("dampfi", { x: 342, y: 352, s: 0.76, blick: [-6, -8], mund: "auf", armL: [10, 56], handL: g(l("M0 26 V-52", "#d9a566", 6) + k(0, -54, 5, "#ff6b6b"), "translate(10 52) rotate(-24)"), schatten: false }), "", "a-lach|a-lach|");
+      } },
     raetsel: [
       { seite: 1, de: ["Wo-raus ist der Mond?", "aus Stein", "aus Kä-se", "aus Eis"],
         en: ["What is the moon made of?", "stone", "cheese", "ice"],

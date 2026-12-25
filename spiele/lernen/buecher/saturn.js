@@ -19,7 +19,7 @@
 //   Seite 14  Im Ring gibt es Lücken. In der Encke-Lücke, 325 Kilometer breit, zieht Pan alle 14 Stunden eine Runde und hält sie frei.
 //
 // Der Bogen zu den anderen Teilen: In Teil 2 ist Mampfis Zunge am Ring festgeklebt. „Das war ich nicht!“ hat er schon am Mars gesagt; hier stimmt es zuerst (Seite 4), dann nicht mehr (Seite 9), und am Schluss gibt er es zu.
-// Am Jupiter waren alle platt, deshalb legen sie sich auf Seite 6 gleich hin. Der Eiswürfel im Glas ist der, der am Ende von Teil 3 mitwollte. Stampfi ist daheim; an Bord sind Mampfi, Dampfi, Schlafi, Wirbli und der Würfel.
+// Am Jupiter waren alle platt, deshalb legen sie sich auf Seite 6 gleich hin. Der Eiswürfel im Glas ist der, der am Ende von Teil 4 mitwollte. Stampfi ist daheim; an Bord sind Mampfi, Dampfi, Schlafi, Wirbli und der Würfel.
 // Zum Entdecken: eine gelbe Badeente (Klasse ente). Sie schwimmt, weil sie leichter ist als Wasser, wie der Saturn. Die NASA hat 2008 neunzig Badeenten in einen Gletscher in Grönland gesetzt, um zu sehen, wohin das Schmelzwasser rinnt.
 
 (function (F) {

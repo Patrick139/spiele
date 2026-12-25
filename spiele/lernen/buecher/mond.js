@@ -1,5 +1,5 @@
-// mond.js — Buch „Mampfi am Mond“ (Weltraum, Teil 4). Beginnt dort, wo mars.js aufhört: auf dem Heimflug vom Mars. Aufbau eines Buchs: siehe buch.js.
-// Jedes Bild hat drei Bewegungen, eine je Antippen, in der Reihenfolge des Textes; dazu drei Geräusche. Mondboden, Kuschelstein, Nudeln und die langen Figuren stehen in mondland.js, der Schwerkraft-Egalisator in kosmos.js.
+// mond.js — Buch „Mampfi am Mond“ (Weltraum, Teil 3). Beginnt dort, wo planeten.js aufhört: auf dem Heimflug von der Reise zu den Planeten. Aufbau eines Buchs: siehe buch.js.
+// Jedes Bild hat drei Bewegungen, eine je Antippen, in der Reihenfolge des Textes; dazu drei Geräusche. Mondboden, Kuschelstein, Schnecke, Nudeln und die langen Figuren stehen in mondland.js, der Schwerkraft-Egalisator in kosmos.js.
 // Auf Seite 3 läuft die Musik der Sternenkarte, auf Seite 8 eine eigene (musik.js).
 //
 // Was davon stimmt und was erfunden ist:
@@ -11,18 +11,16 @@
 //   Seite 11  Schwerkraft kann niemand ein- und ausschalten.
 //   Seite 14  Blinki ist am Mond daheim. Auf der Erde ist er sechsmal so schwer, deshalb wird er platt (schon auf Seite 12 und 13, neben dem Schwerkraft-Egalisator).
 //
-// Der Bogen zu den anderen Teilen: Das Nudelwasser ist das Wasser aus dem See unter dem Mars (Teil 3). Der Eiswürfel im Glas ist der, der mitwollte. Mampfi ist Ingenieur (Teil 1).
-// Zum Entdecken: der Kuschelstein (Klasse kuschelstein). Blinki wirft ihn auf Seite 4 hoch, und dann fliegt er auf jeder Seite irgendwo herum, bis er auf Seite 13 landet. Nur der Eiswürfel merkt es.
+// Der Bogen zu den anderen Teilen: Blinki ist seit Teil 2 dabei; den Kuschelstein hat er damals am Mond vergessen. Mampfi ist Ingenieur (Teil 1). Den Schwerkraft-Egalisator gibt es seit diesem Buch in jedem weiteren Teil.
+// Zum Entdecken: der Kuschelstein (Klasse kuschelstein). Blinki wirft ihn auf Seite 4 hoch, und dann fliegt er auf jeder Seite irgendwo herum, bis er auf Seite 13 landet. Nur die Schnecke merkt es: Sie ist in Teil 1 neben der Rakete gesessen und seither mitgeflogen. Am Schluss ist sie wieder daheim auf der Wiese.
 
 (function (F) {
   "use strict";
   var e = F.e, k = F.k, r = F.r, p = F.p, l = F.l, g = F.g, n = F.n, nur = F.nur, weg = F.weg, statt = F.statt, rand = F.rand, X = F.monster, M = function (o) { return X("mampfi", o); }, T = F.TINTE, A = F.ARTEN;
-  var mit = F.mit, helm = F.siebmampfi, rakete = F.reiserakete, handstand = F.handstand, W = F.wuerfel, KS = F.kuschelstein, lang = F.lang;
+  var mit = F.mit, helm = F.siebmampfi, rakete = F.reiserakete, handstand = F.handstand, SN = F.raumschnecke, KS = F.kuschelstein, lang = F.lang;
 
   // ---------- Bausteine für dieses Buch ----------
   function platt(o) { return mit({ sx: 1.24, sy: 0.64 }, o); }                       // Blinki, wo er schwer ist
-  // Der Eiswürfel im Glas; schaut (blick) meistens nach oben
-  function glas(x, y, s, o) { return F.saftglas(x, y, s, W(-2, 6, 0.98, mit({ augen: "gross", mund: "auf", arme: true, blick: [2, -8] }, o)), false, true); }
   // Gepunkteter Umriss von Mampfi ohne Helm: Füße bei (x, y); sx, sy: gestreckt
   function umriss(x, y, s, sx, sy) {
     return g('<g fill="rgba(255,255,255,.16)" stroke="#fff" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round" stroke-linejoin="round"><path d="M66 54 L56 20 L86 45 M134 54 L144 20 L114 45"/><path d="M100 38 C150 38 173 80 173 123 C173 170 140 194 100 194 C60 194 27 170 27 123 C27 80 50 38 100 38 Z"/></g>', "translate(" + x + " " + y + ") scale(" + n(s * (sx || 1) * 100) / 100 + " " + n(s * (sy || 1) * 100) / 100 + ") translate(-100 -200)");
@@ -31,7 +29,7 @@
   function schatten(x, y, b) { return e(x, y, b, b * 0.17, "rgba(120,80,10,.24)"); }
 
   BUECHER.push({
-    id: "mond", teil: 4, ort: "mond", farbe: "#ff9fc0", farbe2: "#b03a6b",
+    id: "mond", teil: 3, ort: "mond", farbe: "#ff9fc0", farbe2: "#b03a6b",
     titel: { de: ["Mamp-fi", "am Mond"], en: ["Mamp-fi", "on the Moon"], ko: ["달에 간", "맘피"] },
     bild: function () {
       return F.mondhimmel(33, [52, 50, 24], [[226, 120, 90], [330, 60, 34]]) + F.mondboden(238, 24) + F.krater(196, 296, 26) + F.krater(284, 262, 11) + F.krater(372, 304, 18) +
@@ -59,7 +57,7 @@
             g(X("dampfi", { x: 330, y: 286, s: 0.76, augen: "gross", brauen: "sorge", blick: [-8, 0], mund: "o", armL: [14, 120], handL: g(l("M0 44 V-34", "#d9a566", 8), "translate(12 128) rotate(20)"), armR: [186, 160], schatten: false, mienen: [[1, { augen: "froh", mund: "lach" }, "d3"]] }), "", "a-lach||") + F.dampf(276, 226, 0.5, "a-steig||") + F.dampf(306, 214, 0.42, "a-steig v3||") + F.kochtopf(300, 320, 0.8, F.nudelhaufen(0, -5, 1.05)) +
             g(gedanke, "", "||a-lach") +
             g(X("blinki", { x: 82, y: 318, s: 0.88, augen: "zu", mund: "gross", traenen: true, armL: [40, 168], armR: [160, 168], schatten: false, mienen: [[1, { augen: "auf", mund: "klein", blick: [8, -6] }, "d3"], [3, { augen: "gross", brauen: "sorge", mund: "traurig", blick: [2, -8], traenen: true }, "d3"]] }), "", "|a-schnauf|") + weg(F.tropfen(38, 266, 0.9, "", "|a-tropf|") + F.tropfen(128, 266, 0.9, "", "|a-tropf v3|"), 1, "d3") + nur(e(82, 316, 56, 6, "#8fdcf7"), 2, "v5 d3") +
-            helm({ x: 200, y: 320, s: 0.72, augen: "gross", brauen: "sorge", blick: [-8, 0], mund: "voll", armL: [14, 156], armR: [178, 128], handR: g(l("M0 34 V-26", "#aab6c2", 7) + l("M-9 -48 V-32 Q-9 -24 0 -24 Q9 -24 9 -32 V-48 M0 -48 V-26", "#aab6c2", 5), "translate(180 118) rotate(10)"), schatten: false, mienen: [[1, { augen: "herz", mund: "zunge" }, "d3"]] }) + F.nudel("M195 268 q-6 10 1 18 t-2 16", 4) + glas(146, 319, 0.33, { blick: [-7, -2], mund: "o" });
+            helm({ x: 200, y: 320, s: 0.72, augen: "gross", brauen: "sorge", blick: [-8, 0], mund: "voll", armL: [14, 156], armR: [178, 128], handR: g(l("M0 34 V-26", "#aab6c2", 7) + l("M-9 -48 V-32 Q-9 -24 0 -24 Q9 -24 9 -32 V-48 M0 -48 V-26", "#aab6c2", 5), "translate(180 118) rotate(10)"), schatten: false, mienen: [[1, { augen: "herz", mund: "zunge" }, "d3"]] }) + F.nudel("M195 268 q-6 10 1 18 t-2 16", 4) + SN(146, 319, 0.66, { ohneHelm: true, spiegel: true, blick: [2, -1.4], mund: "o" });
         } },
       // 4: Der Stein fliegt
       { de: ["BUMM! Da ist der Mond.", "Und da ist der Stein!", "Blin-ki wirft ihn hoch.", "Er fliegt und fliegt."],
@@ -85,7 +83,7 @@
             schatten(92, 306, 66) + g(F.siebhelm(-8, true), "translate(30 312) scale(.34) translate(-100 -68)") + F.kochtopf(98, 304, 1, g(M({ x: 0, y: -54, s: 0.7, dreh: 180, sx: 0.9, sy: 1.26, schatten: false, armL: [-6, 148], armR: [206, 148] }), "", "|a-zappel|") + F.nudel("M-30 -74 q-14 6 -14 20 t-8 20", 5) + F.nudel("M30 -86 q14 8 8 24", 5), "a-wackel|a-zitter|") + F.nudel("M58 232 q-10 14 -2 28 t-4 22", 6) + F.nudel("M138 233 q12 12 4 26", 6) + nur(F.nudel("M40 178 q-16 -14 -8 -34", 5) + F.nudel("M158 170 q18 -10 12 -32", 5) + F.nudel("M64 128 q-10 -14 4 -26", 5), 2, "d2") +
             F.krater(344, 290, 47, X("dampfi", { x: 344, y: 233, s: 0.64, dreh: 180, sx: 0.88, sy: 1.22, schatten: false, armL: null, armR: null }), "a-wackel|a-zappel|") + nur(F.qualm([[304, 258, 9], [382, 254, 11], [344, 240, 8]]).replace(/#fff"/g, '#ffec9e"').replace(/#b7c8d8/g, "#e0b64a"), 2, "d2") +
             schatten(232, 311, 34) + g(X("blinki", { x: 232, y: 311, s: 0.7, augen: "auf", brauen: "sorge", blick: [-3, 9], mund: "klein", armL: [40, 70], armR: [160, 70], schatten: false, vorne: F.stein(100, 74, 1.1, "#e9c65f", "#fff0b0") }), "", "a-guck||") +
-            glas(288, 318, 0.36, { kl: "||a-huepf" }) + frage(26, 172, 38) + frage(276, 180, 34, "2") + frage(382, 196, 38);
+            SN(292, 318, 0.72, { spiegel: true, kl: "||a-huepf" }) + frage(26, 172, 38) + frage(276, 180, 34, "2") + frage(382, 196, 38);
         } },
       // 6: leicht und lang
       { de: ["Mamp-fi will ge-hen.", "BOING! Er hüpft.", "Am Mond ist er leicht.", "Am Mond ist er lang!", "Ge-hen geht hier nicht."],
@@ -110,7 +108,7 @@
             g(X("schlafi", { x: 292, y: 254, s: 0.86, dreh: -90, schatten: false, armL: [22, 142], armR: [178, 142] }), "", "a-schnarch|a-mulde|a-mulde") + F.zzz(70, 220, 0.62, "a-steig||") +
             g(helm(lang({ x: 206, y: 168, s: 0.52, augen: "froh", mund: "gross", armL: [4, 60], armR: [196, 60], beine: "sprung", schatten: false })), "", "|a-trampolin|a-hochhinaus") +
             g(X("blinki", { x: 48, y: 312, s: 0.62, augen: "froh", mund: "auf", blick: [6, -8], armL: [20, 100], armR: [180, 100], schatten: false, mienen: [[3, { augen: "gross", mund: "o", blick: [7, -9] }, "d4"]] }), "", "|a-huepf|") +
-            g(X("dampfi", lang({ x: 356, y: 308, s: 0.56, augen: "auf", brauen: "hoch", mund: "auf", blick: [-6, -8], armL: [16, 100], armR: [184, 100], schatten: false, mienen: [[3, { augen: "gross", brauen: "sorge", mund: "o", blick: [-5, -9] }, "d4"]] })), "", "|a-huepf2|") + glas(118, 318, 0.36, { blick: [7, -8], kl: "|a-huepf|" });
+            g(X("dampfi", lang({ x: 356, y: 308, s: 0.56, augen: "auf", brauen: "hoch", mund: "auf", blick: [-6, -8], armL: [16, 100], armR: [184, 100], schatten: false, mienen: [[3, { augen: "gross", brauen: "sorge", mund: "o", blick: [-5, -9] }, "d4"]] })), "", "|a-huepf2|") + SN(110, 318, 0.76, { kl: "|a-huepf|" });
         } },
       // 8: zu hoch
       { de: ["Da hüpft Mamp-fi zu hoch.", "Der Mond wird ganz klein.", "Mamp-fi ruft: „Hil-fe!", "Ich flie-ge ins Welt-all!“"],
@@ -134,7 +132,7 @@
             schatten(204, 312, 52) + F.nudel("M176 212 C160 236 196 236 192 262", 7, "a-zappel||") + F.kochtopf(204, 312, 0.78, F.nudelhaufen(0, -6, 1.05)) +
             g(X("blinki", { x: 96, y: 310, s: 0.96, augen: "auf", brauen: "boese", mund: "auf", blick: [8, -7], armL: [22, 150], armR: [184, 96], mienen: [[1, { augen: "auf", mund: "zunge", blick: [8, 4] }, "d3"], [3, { augen: "froh", mund: "gross" }, "d3"]] }), "", "a-schnauf|a-druecken|a-huepf") +
             nur(F.nudel("M178 214 C164 262 176 296 132 298 S 96 262 72 282 S 60 312 100 310 S 190 292 214 308 S 262 320 250 302 S 120 276 46 296 S 40 318 8 306", 6.5, "a-nudelwurf"), 1, "d3") +
-            X("dampfi", lang({ x: 276, y: 314, s: 0.5, augen: "gross", brauen: "sorge", mund: "o", blick: [5, -8], armL: [44, 138], armR: [156, 138], armLvorn: true, armRvorn: true, biegL: [-14, 8], biegR: [14, 8], schatten: false, mienen: [[3, { augen: "froh", mund: "auf" }, "d3"]] })) + glas(30, 318, 0.4, { blick: [4, -9] });
+            X("dampfi", lang({ x: 276, y: 314, s: 0.5, augen: "gross", brauen: "sorge", mund: "o", blick: [5, -8], armL: [44, 138], armR: [156, 138], armLvorn: true, armRvorn: true, biegL: [-14, 8], biegR: [14, 8], schatten: false, mienen: [[3, { augen: "froh", mund: "auf" }, "d3"]] })) + SN(34, 318, 0.78);
         } },
       // 10: alle ziehen
       { de: ["Un-ten zie-hen al-le.", "O-ben schlürft Mamp-fi.", "SCHLÜRF! SCHLÜRF!", "So kommt er her-un-ter.", "Jetzt ist er satt."],
@@ -145,9 +143,9 @@
           return F.mondhimmel(106, [40, 38, 17], [[300, 70, 100], [122, 66, 36]]) + F.mondboden(250, 12) + F.krater(262, 288, 18) + F.krater(384, 276, 11) + KS(122, 66, 0.88, { dreh: 150 }) + X("schlafi", { x: 392, y: 306, s: 0.42, dreh: -86, schatten: false }) + F.zzz(300, 294, 0.32) +
             weg(g(helm(lang({ x: 402, y: 96, s: 0.7, dreh: -78, augen: "froh", mund: "voll", armL: [10, 172], armR: [198, 92], beine: "lauf", schatten: false, mienen: [[1, { augen: "gross", brauen: "hoch", mund: "voll", blick: [0, 6] }, "d3"]] }, 0.6)) + g(F.tropfen(310, 128, 0.7, "#ffcf5c") + F.tropfen(334, 140, 0.55, "#ffcf5c") + F.tropfen(290, 104, 0.55, "#ffcf5c"), "", "|a-tropf|"), "", "|a-schluck|"), 3, "d4") +
             weg(g(F.nudel("M8 312 Q50 296 108 276 Q160 262 206 252 L334 82", 7), "", "a-ruck|a-zitter|"), 3, "d4") +
-            g(W(32, 312, 0.86, { augen: "kneif", mund: "zaehne", beine: true, dreh: -14 }), "", "a-ruck v2||a-huepf") + g(X("dampfi", lang(zieht({ x: 88, y: 308, s: 0.58, armL: [128, 168], armR: [172, 160], biegL: [10, 12], mienen: [[3, { augen: "froh", mund: "auf" }, "d4"]] }))), "", "a-ruck v1||a-huepf2") +
+            g(SN(45, 317, 0.9, { augen: "kneif", mund: "zaehne", spiegel: true, dreh: 6 }), "", "a-ruck v2||a-huepf") + g(X("dampfi", lang(zieht({ x: 88, y: 308, s: 0.58, armL: [128, 168], armR: [172, 160], biegL: [10, 12], mienen: [[3, { augen: "froh", mund: "auf" }, "d4"]] }))), "", "a-ruck v1||a-huepf2") +
             g(X("blinki", zieht({ x: 172, y: 308, s: 0.84, armL: [118, 168], armR: [166, 158], biegL: [14, 14], mienen: [[3, { augen: "froh", mund: "gross" }, "d4"]] })), "", "a-ruck||a-huepf") +
-            nur(g(schatten(300, 308, 60) + helm({ x: 300, y: 306, s: 0.92, sx: 1.14, beine: "sitz", augen: "froh", mund: "zunge", armL: [58, 156], armR: [142, 156], armLvorn: true, armRvorn: true, biegL: [-34, 10], biegR: [34, 10], schatten: false }) + F.nudel("M306 230 q6 10 -1 18 t3 14", 4.5), "", "a-plumps"), 3, "d4") + F.saftglas(240, 318, 0.34, "", false, true);
+            nur(g(schatten(300, 308, 60) + helm({ x: 300, y: 306, s: 0.92, sx: 1.14, beine: "sitz", augen: "froh", mund: "zunge", armL: [58, 156], armR: [142, 156], armLvorn: true, armRvorn: true, biegL: [-34, 10], biegR: [34, 10], schatten: false }) + F.nudel("M306 230 q6 10 -1 18 t3 14", 4.5), "", "a-plumps"), 3, "d4");
         } },
       // 11: die Erfindung
       { de: ["Mamp-fi baut ein Ge-rät.", "Damp-fi sagt: „Das ist ein", "Schwer-kraft=E-ga-li-sa-tor!“", "Mamp-fi sagt es drei-mal.", "Kno-ten in der Zun-ge!"],
@@ -162,7 +160,7 @@
             g(F.sprechblase(24, 32, 352, 46, 108, 128, F.t(200, wort[2], "SCHWERKRAFT-EGALISATOR", wort[0], T, 'textLength="' + wort[1] + '" lengthAdjust="spacingAndGlyphs"')), "", "|a-schreib|") +
             X("dampfi", lang({ x: 72, y: 296, s: 0.66, augen: "auf", mund: "auf", blick: [6, -6], armL: [16, 150], armR: [184, 76], schatten: false, mienen: [[2, { augen: "froh", mund: "gross" }, "d3"], [3, { augen: "gross", brauen: "hoch", mund: "o", blick: [9, 0] }, "d4"]] })) +
             g(helm(lang({ x: 334, y: 304, s: 0.72, augen: "gross", brauen: "hoch", mund: "knoten", blick: [6, 8], armL: [-10, 74], armR: [186, 140], armLvorn: true, handL: g(F.hammer(-8, 62, -40, 0.9), "", "a-klopfen||"), schatten: false, mienen: [[1, { augen: "auf", mund: "zunge", blick: [-8, 2] }, "d3"], [2, { augen: "wirr", mund: "schief" }, "d3"], [3, { augen: "auf", mund: "auf", blick: [-7, 0] }, "d1"]] }, 0.55)), "", "||a-verhaspel") +
-            X("blinki", { x: 290, y: 318, s: 0.4, augen: "stern", mund: "auf", blick: [-4, -8], armL: [16, 100], armR: [184, 100], schatten: false }) + glas(116, 319, 0.32, { blick: [8, -9] });
+            X("blinki", { x: 290, y: 318, s: 0.4, augen: "stern", mund: "auf", blick: [-4, -8], armL: [16, 100], armR: [184, 100], schatten: false }) + SN(114, 319, 0.7, { blick: [2.2, -2.4] });
         } },
       // 12: PLUMPS
       { de: ["Mamp-fi drückt den He-bel.", "PLUMPS! Al-le am Po-po!", "Kei-ner ist mehr lang.", "Jetzt kön-nen al-le ge-hen.", "Links! Rechts! Links!"],
@@ -172,10 +170,10 @@
           var ringe = [150, 112, 74].map(function (b, i) { return e(140, 292, b, b * 0.2, "none", rand("#7bf08a", 4) + ' opacity="' + [0.35, 0.55, 0.8][i] + '"'); }).join("");
           var sitzt = g(helm({ x: 272, y: 306, s: 0.84, beine: "sitz", augen: "gross", brauen: "hoch", mund: "auf", blick: [-6, 2], armL: [13, 104], armR: [180, 160], armLvorn: true, schatten: false }), "", "a-plumpslang|a-nick|") + g(X("dampfi", { x: 362, y: 304, s: 0.58, beine: "sitz", augen: "gross", brauen: "hoch", mund: "o", armL: [16, 176], armR: [184, 176], schatten: false }), "", "a-plumpslang v1|a-nick|") + g(X("blinki", platt({ x: 46, y: 306, s: 0.66, beine: "sitz", augen: "gross", mund: "o", blick: [0, -6], armL: [10, 176], armR: [190, 176], schatten: false })), "", "a-plumpslang v2|a-nick|") + nur(g(umriss(272, 304, 0.84, 1, 1), "", "a-schrumpf") + g(umriss(362, 302, 0.62, 1, 1), "", "a-schrumpf"), 2, "d2");
           var geht = function (inhalt, v) { return g(inhalt, "", "a-marsch" + (v || "")); };
-          var reihe = geht(helm({ x: 326, y: 306, s: 0.8, beine: "lauf", augen: "froh", mund: "auf", armL: [6, 110], armR: [190, 128], schatten: false })) + geht(X("dampfi", { x: 226, y: 306, s: 0.68, beine: "lauf", augen: "froh", mund: "auf", armL: [10, 116], armR: [188, 132], schatten: false }), "2") + geht(X("blinki", platt({ x: 126, y: 306, s: 0.72, beine: "lauf", augen: "froh", mund: "auf", armL: [10, 130], armR: [188, 146], schatten: false }))) + geht(W(40, 306, 0.86, { beine: true, augen: "froh", mund: "auf", arme: true }), "2");
+          var reihe = geht(helm({ x: 326, y: 306, s: 0.8, beine: "lauf", augen: "froh", mund: "auf", armL: [6, 110], armR: [190, 128], schatten: false })) + geht(X("dampfi", { x: 226, y: 306, s: 0.68, beine: "lauf", augen: "froh", mund: "auf", armL: [10, 116], armR: [188, 132], schatten: false }), "2") + geht(X("blinki", platt({ x: 126, y: 306, s: 0.72, beine: "lauf", augen: "froh", mund: "auf", armL: [10, 130], armR: [188, 146], schatten: false }))) + geht(SN(42, 306, 0.9, { augen: "froh" }), "2");
           return F.mondhimmel(128, [360, 40, 18], [[272, 44, 40]]) + F.mondboden(226) + F.krater(330, 252, 12) + F.krater(26, 246, 10) + F.krater(210, 246, 9) + ringe +
             KS(272, 50, 0.98, { dreh: 180 }) + l("M254 20 V6 M272 14 V-4 M290 20 V6", "#fff", 4.5, 'opacity=".8"') +
-            weg(schatten(46, 306, 44) + schatten(272, 306, 56) + schatten(362, 304, 38) + g(F.egalisator({ x: 140, y: 290, s: 1.16, an: true, zahl: 20 }), "", "a-zitter||") + glas(212, 318, 0.32, { mund: "o", kl: "a-plumpslang||" }) + sitzt, 3, "d4") + nur(F.egalisator({ x: 60, y: 248, s: 0.6, an: true, zahl: 20 }) + reihe, 3, "d4");
+            weg(schatten(46, 306, 44) + schatten(272, 306, 56) + schatten(362, 304, 38) + g(F.egalisator({ x: 140, y: 290, s: 1.16, an: true, zahl: 20 }), "", "a-zitter||") + SN(180, 319, 0.72, { mund: "o", kl: "a-plumpslang||" }) + sitzt, 3, "d4") + nur(F.egalisator({ x: 60, y: 248, s: 0.6, an: true, zahl: 20 }) + reihe, 3, "d4");
         } },
       // 13: KLONG
       { de: ["Da plumpst noch et-was.", "KLONG! Auf den Helm!", "Der Ku-schel-stein ist da.", "Blin-ki drückt ihn fest.", "Mamp-fi sagt: „Au-a!“"],
@@ -187,7 +185,7 @@
             g(helm({ x: 168, y: 316, s: 1.1, augen: "wirr", mund: "schief", armL: [16, 150], armR: [184, 150], mienen: [[1, { augen: "auf", brauen: "hoch", mund: "o", blick: [2, -8] }, "d0"], [2, { augen: "halb", brauen: "hoch", mund: "schief", blick: [9, 0] }, "d4"], [3, { augen: "kneif", mund: "gross" }, "d4"]] }), "", "a-schnauf v5||a-zitter") +
             weg(weg(g(F.sternchen(168, 58, 78, 6, ""), "", "a-dreh v5||"), 1, "d0"), 2, "d4") + weg(g(KS(168, 64, 1.5, { dreh: -8 }), "", "a-steinfall||a-lach"), 2, "d4") + nur(beule, 2, "d4") + nur(l("M104 44 L88 34 M116 24 L106 8 M232 44 L248 34 M220 24 L230 8", "#fff", 6), 1, "v5 d1") +
             weg(X("blinki", platt({ x: 326, y: 312, s: 0.96, augen: "herz", mund: "gross", armL: [6, 84], armR: [190, 90] })), 2, "d4") +
-            nur(g(X("blinki", platt({ x: 326, y: 312, s: 0.96, augen: "zu", mund: "lach", armL: null, armR: null })) + KS(326, 292, 1.08) + l("M272 268 Q288 308 316 302 M380 268 Q364 308 338 302", A.blinki.f.arm, 15), "", "a-wackel") + F.herz(270, 196, 0.8) + F.herz(372, 184, 0.6, "", "#ff9ec4") + F.herz(326, 170, 0.7), 2, "d4") + glas(98, 318, 0.4, { augen: "froh", kl: "a-huepf||" });
+            nur(g(X("blinki", platt({ x: 326, y: 312, s: 0.96, augen: "zu", mund: "lach", armL: null, armR: null })) + KS(326, 292, 1.08) + l("M272 268 Q288 308 316 302 M380 268 Q364 308 338 302", A.blinki.f.arm, 15), "", "a-wackel") + F.herz(270, 196, 0.8) + F.herz(372, 184, 0.6, "", "#ff9ec4") + F.herz(326, 170, 0.7), 2, "d4") + SN(88, 318, 0.86, { augen: "froh", kl: "a-huepf||" });
         } },
       // 14: daheim
       { de: ["Da-heim ist Blin-ki platt.", "Hier ist er schwer.", "Mamp-fi hebt den He-bel.", "HUIII! Wie am Mond!", "So-gar Stamp-fi fliegt."],
@@ -203,7 +201,7 @@
             schwebt(X("huepfi", { x: 92, y: 138, s: 0.52, augen: "froh", mund: "auf", armL: [20, 70], armR: [180, 70], schatten: false }), 124, 92, 262, 26, " v1") + schwebt(X("stumpfi", { x: 292, y: 150, s: 0.46, dreh: 12, augen: "gross", mund: "auf", armL: [14, 96], armR: [186, 96], beine: "sprung", schatten: false }), 116, 292, 264, 28, " v3") + schwebt(F.huhn({ x: 372, y: 118, s: 0.4 }).replace("rgba(60,40,20,.14)", "none"), 140, 372, 262, 18, " v2") +
             statt(F.egalisator({ x: 254, y: 312, s: 1.02, hoch: true, mond: true }), F.egalisator({ x: 254, y: 312, s: 1.02, zahl: 20 }), 1, "d4") + g(helm({ x: 360, y: 314, s: 0.72, augen: "froh", mund: "auf", armL: [24, 78], armR: [186, 110], armLvorn: true, mienen: [[1, { augen: "auf", brauen: "sorge", mund: "o", blick: [-9, 2] }, "d4"]] }), "", "|a-schnauf|") +
             statt(schwebt(X("blinki", { x: 146, y: 288, s: 0.82, augen: "froh", mund: "gross", armL: [14, 92], armR: [160, 150], schatten: false, vorne: KS(142, 158, 1.1, { dreh: 10 }) + l("M152 146 Q176 168 156 180", A.blinki.f.arm, 17) }), 20, 146, 308, 44, " v1"),
-              X("blinki", { x: 146, y: 312, s: 0.9, sx: 1.36, sy: 0.34, augen: "wirr", mund: "o", armL: [0, 190], armR: [200, 190], beine: "" }) + KS(146, 246, 1), 1, "d4") + glas(38, 314, 0.5, { augen: "froh", kl: "|a-huepf|a-huepf" });
+              X("blinki", { x: 146, y: 312, s: 0.9, sx: 1.36, sy: 0.34, augen: "wirr", mund: "o", armL: [0, 190], armR: [200, 190], beine: "" }) + KS(146, 246, 1), 1, "d4") + schwebt(SN(44, 292, 0.96, { ohneHelm: true, augen: "froh", dreh: -8 }), 22, 42, 312, 28, " v3");
         } }
     ],
     raetsel: [

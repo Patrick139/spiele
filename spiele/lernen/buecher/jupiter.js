@@ -19,7 +19,7 @@
 //   Seite 13  Vom Jupiter kommt man nur mit fast 60 Kilometern in der Sekunde weg. Das schafft kein Rülpser.
 //   Seite 14  Auf Io gibt es hunderte Vulkane, mehr als irgendwo sonst im Sonnensystem. Schwefel färbt ihn gelb, rot und schwarz; mit einer Pizza vergleicht ihn auch die NASA.
 //
-// Der Bogen zu den anderen Teilen: Das rote Auge hat in Teil 2 schon einmal zurückgeblinzelt. Schlafi war in Teil 3 der Schlitten und in Teil 4 das Trampolin, hier ist er der Ballon.
+// Der Bogen zu den anderen Teilen: Das rote Auge hat in Teil 2 schon einmal zurückgeblinzelt. Schlafi war in Teil 3 das Trampolin und in Teil 4 der Schlitten, hier ist er der Ballon.
 // Blinki ist daheim am Mond und winkt auf Seite 3 durchs Fenster. Der Pizza-Mond ist schon auf Seite 7 am Himmel zu sehen.
 // Zum Entdecken: die Sonde Juno (Klasse juno). Sie kreist seit 2016 um den Jupiter; drei Figuren aus Metall fahren wirklich mit. Am 30. Dezember 2023 kam sie auch an Io ganz nah vorbei.
 

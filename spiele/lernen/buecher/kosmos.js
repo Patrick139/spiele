@@ -174,7 +174,7 @@
     return dreh ? g(h, "rotate(" + dreh + " 100 50)") : h;
   };
 
-  // ---------- Unterwegs: für Teil 2 und Teil 3 ----------
+  // ---------- Unterwegs: für Teil 2 bis 4 ----------
   F.mit = function (a, o) { var b = {}, x; for (x in a) b[x] = a[x]; for (x in o) b[x] = o[x]; return b; };                       // Angaben a, ergänzt oder ersetzt durch o
   F.siebmampfi = function (o) { return F.monster("mampfi", F.mit({ kopf: F.siebhelm() }, o)); };                                  // Mampfi mit Nudelsieb
   // Mampfis Rakete wie am Ende von Teil 1: Schlafi schaut oben heraus, von den Pizza-Flügeln ist nur ein Rest übrig. wer: Gesicht im Fenster (bleibt aufrecht); unten: Dampfi macht unten den Dampf
