@@ -26,6 +26,7 @@ Für sie gelten ihre eigenen Lizenzen:
 - `js/qrcode.js` von Kazuhiko Arase: MIT-Lizenz
 - Volkslieder und klassische Stücke: gemeinfrei
 - Koreanische Aufnahmen: maschinell gesprochen, erzeugt mit Supertonic (BigScience Open RAIL-M)
+- Stimmen in „Der Zehnte“: maschinell gesprochen, erzeugt mit Piper und der freien Stimme „Thorsten“ (CC0)
 
 ## English
 
