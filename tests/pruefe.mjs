@@ -345,7 +345,7 @@ console.log(zehnteRegeln(lies, melde, dateien));
     if (offen.length) melde(wo, ort + ": Bild, Tag <" + offen.pop() + "> bleibt offen");
   };
   // Zum Entdecken: Etwas Verstecktes ist auf jeder Seite dabei (Klasse im Bild; n zählt die Seiten ab 0). genau: so viele sind es auf dieser Seite, sonst mindestens eines
-  const SUCHE = { drache: { kl: "maus" }, schule: { kl: "schnecke" }, schwimmbad: { kl: "schlafi" }, sport: { kl: "kueken" }, planeten: { kl: "brot", genau: n => Math.max(0, 10 - n) }, mars: { kl: "wuerfel", genau: n => Math.max(0, n - 1) }, mond: { kl: "kuschelstein" }, jupiter: { kl: "juno" } };
+  const SUCHE = { drache: { kl: "maus" }, schule: { kl: "schnecke" }, schwimmbad: { kl: "schlafi" }, sport: { kl: "kueken" }, planeten: { kl: "brot", genau: n => Math.max(0, 10 - n) }, mars: { kl: "wuerfel", genau: n => Math.max(0, n - 1) }, mond: { kl: "kuschelstein" }, jupiter: { kl: "juno" }, saturn: { kl: "ente" } };
   // Bewegungen: jede Klasse aus den Bildern steht in buch.css, und bei jedem der drei Male Antippen („eins|zwei|drei“) bewegt sich etwas
   const css = lies(ord + "buch.css"), bekannt = {}, regel = kl => bekannt[kl] === undefined ? (bekannt[kl] = new RegExp("\\." + kl + "(?![\\w-])").test(css)) : bekannt[kl];
   const bewegung = (h, ort, zuege) => {

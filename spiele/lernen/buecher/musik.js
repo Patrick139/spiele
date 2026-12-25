@@ -8,6 +8,8 @@
 // „Eis“ gehört zu den Eishöhlen im Mars-Buch: 16 Takte, 60 Schläge je Minute, fis-Moll und A-Dur, alles höher und mit mehr Luft; die Perlen lassen Lücken (muster), dazwischen tropft es (tropfen).
 // „Schweben“ gehört zu Seite 8 im Mond-Buch (Mampfi treibt ins Weltall): 16 Takte, 52 Schläge je Minute, Dur-Akkorde mit großer Septime, die nirgends ankommen; wenige Perlen, eine weite Glasstimme.
 // „Sturmauge“ gehört zu Seite 10 und 11 im Jupiter-Buch (das rote Auge): 16 Takte, 63 Schläge je Minute, c-Moll, tief und mit viel Wind; die Perlen gehen im Kreis (3 + 3 + 2), am Schluss drängt G-Dur wieder zum Anfang.
+// „Ringe“ gehört zu Seite 5 und 8 im Saturn-Buch: 16 Takte, 84 Schläge je Minute, G-Dur mit einem hellen cis, wie eine Spieluhr. Jede Perle hat ihre eigene Bahn (kreise): Die höchste kommt alle drei Achtel, die tiefste alle acht.
+// So ist es auch am Saturn: Das Eis innen im Ring kreist schneller als das Eis außen. Alle zusammen treffen sie sich fast nie.
 // Töne als Nummern wie auf dem Klavier (MIDI): 60 = c', 62 = d', 69 = a'. Ein Akkord dauert zwei Takte, also 16 Achtel.
 
 var MUSIK = {
@@ -63,6 +65,19 @@ var MUSIK = {
         { bass: 37, flaeche: [56, 60, 61, 65], perlen: [73, 80, 77, 84, 75] },
         { bass: 44, flaeche: [56, 60, 63, 67], perlen: [75, 80, 79, 87, 72], glas: [[0, 72, 6], [6, 75, 2], [8, 80, 7]] },
         { bass: 43, flaeche: [55, 59, 62, 65], perlen: [74, 79, 77, 83, 71], glas: [[4, 71, 10]] }
+      ]
+    },
+    ringe: {
+      achtel: 60 / 84 / 2, laut: 0.6, muster: [0], kreise: [3, 4, 5, 7, 8],                    // muster 0: keine Perlen im Takt; kreise: alle so viele Achtel kommt die erste, zweite … Perle des Akkords
+      akkorde: [
+        { bass: 43, flaeche: [55, 59, 62, 66], perlen: [86, 83, 78, 74, 67], glas: [[0, 74, 6], [8, 78, 6]] },
+        { bass: 40, flaeche: [55, 59, 62, 66], perlen: [86, 83, 79, 71, 64] },
+        { bass: 36, flaeche: [55, 59, 64, 66], perlen: [88, 83, 78, 76, 67], glas: [[0, 79, 4], [4, 78, 4], [8, 76, 7]] },
+        { bass: 38, flaeche: [54, 57, 61, 64], perlen: [88, 81, 78, 73, 69], glas: [[2, 73, 4], [6, 76, 8]] },
+        { bass: 35, flaeche: [54, 57, 62, 66], perlen: [86, 81, 78, 74, 66] },
+        { bass: 40, flaeche: [55, 57, 59, 62], perlen: [88, 83, 81, 74, 67], glas: [[0, 71, 6], [6, 74, 2], [8, 79, 7]] },
+        { bass: 33, flaeche: [55, 60, 64, 67], perlen: [88, 84, 79, 76, 69], glas: [[0, 76, 8], [10, 72, 5]] },
+        { bass: 38, flaeche: [55, 57, 60, 64], perlen: [84, 81, 79, 74, 69], glas: [[4, 74, 10]] }
       ]
     }
   },
@@ -120,6 +135,7 @@ var MUSIK = {
       nr = Math.floor(L.achtel / 16) % S.akkorde.length; a = S.akkorde[nr]; i = L.achtel % 16;
       if (i === 0) this.akkord(L, a, L.zeit, 16 * S.achtel);
       if (!S.muster || S.muster[L.achtel % S.muster.length]) this.perle(L, a.perlen[L.achtel % a.perlen.length], L.zeit, L.achtel);
+      (S.kreise || []).forEach(function (n, k) { if (L.achtel % n === 0) MUSIK.perle(L, a.perlen[k], L.zeit, k < 2 ? 1 : 2); });
       if (S.tropfen && L.achtel % S.tropfen === 6) this.tropfen(L, L.zeit, L.achtel);
       (a.glas || []).forEach(function (g) { if (g[0] === i) MUSIK.glas(L, g[1], L.zeit, g[2] * S.achtel); });
       if (L.achtel % 21 === 11) this.funkeln(L, a, L.zeit);

@@ -378,7 +378,7 @@ const ANSPIELEN = {
       B.zu(7); if (M.name || B.blatt.querySelector(".bild-musik")) aus.push("Musik läuft auf Seite 7 weiter"); B.zu(14); if (M.name !== "karte") aus.push("auf Seite 14 spielt keine Musik"); B.halt(); B.regal(); if (M.name || M.lauf) aus.push("Musik läuft im Regal weiter"); return aus; });
     planeten.forEach(t => pruefe(false, wo + ": Bücher, Planeten: " + t));
     // Mars: auf Seite 4 dieselbe Musik wie bei der Sternenkarte, in den Eishöhlen (9 und 12) eine andere, sonst Stille. Mond: auf Seite 3 die der Sternenkarte, auf Seite 8 (weit draußen) eine eigene
-    for (const [id, soll] of [["mars", "- karte - - - - eis - - eis - -"], ["mond", "karte - - - - schweben - - - - - -"], ["jupiter", "karte - - - - - - sturmauge sturmauge - - -"]]) {
+    for (const [id, soll] of [["mars", "- karte - - - - eis - - eis - -"], ["mond", "karte - - - - schweben - - - - - -"], ["jupiter", "karte - - - - - - sturmauge sturmauge - - -"], ["saturn", "karte - ringe - - ringe - - - - - -"]]) {
       const ist = await seite.evaluate(id => { const B = window.BUCH, M = window.MUSIK, da = []; B.sperre = 0; B.oeffne(id, 3); for (let nr = 3; nr <= 14; nr++) { B.zu(nr); da.push((M.name || "-") + (M.name && !(M.lauf && M.lauf.achtel > 0) ? " (spielt nicht)" : "")); } B.halt(); B.regal(); return da.join(" ") + (M.name || M.lauf ? ", im Regal läuft sie weiter" : ""); }, id);
       pruefe(ist === soll, wo + ": Bücher, " + id + ": Musik auf den Seiten 3 bis 14: " + ist);
     }

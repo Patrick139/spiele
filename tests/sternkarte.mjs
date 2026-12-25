@@ -53,7 +53,7 @@ async function anspielen(seite, wo, pruefe, handy) {
     }, art);
   }
   // Flüge: Die Rakete bleibt im Bild und landet im richtigen Buch; danach steht sie dort
-  for (const [art, buch, nr] of [["neptun", "planeten", 14], ["mars", "mars", 1], ["mond", "mond", 1], ["erde", "rakete", 1], ["jupiter", "jupiter", 1]].slice(0, handy ? 5 : 2)) {
+  for (const [art, buch, nr] of [["neptun", "planeten", 14], ["mars", "mars", 1], ["mond", "mond", 1], ["erde", "rakete", 1], ["jupiter", "jupiter", 1], ["saturn", "saturn", 1]].slice(0, handy ? 6 : 2)) {
     await seite.click('#kaPult [data-art="' + art + '"]'); if (await seite.evaluate(art => KARTE.S.an !== art, art)) await seite.click('#kaPult [data-art="' + art + '"]'); await seite.evaluate(() => vor(3));
     await seite.click(await seite.$("#kaKarte .ka-los") ? "#kaKarte .ka-los" : "#kaKarte .ka-buch");      // gibt es dort mehrere Bücher, fliegt die Rakete zum angetippten
     await liste(art => { const aus = [], S = KARTE.S, e = document.getElementById("kaRakete"); let n = 0, schlecht = 0; while (S.flug && !S.flug.ende && n++ < 400) { KARTE.schritt(0.05); if (S.flug.stufe !== "flug") continue; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (e.style.visibility !== "visible" || x < 20 || x > S.w - 20 || y < 0 || y > S.h) schlecht++; }
@@ -63,12 +63,16 @@ async function anspielen(seite, wo, pruefe, handy) {
     sagt(da.join() === [true, buch, nr, art].join(), "Flug nach " + art + " endet bei " + da); await seite.click("#rgKarte"); await seite.evaluate(() => vor(2.5));
   }
   // Antippen im Bild, Ziehen, weit hinaus und mit dem Rad wieder hinein
-  const mars = await seite.evaluate(() => kugel("mars")); await seite.mouse.click(mars.x, mars.y); sagt(await seite.evaluate(() => KARTE.S.an) === "mars", "Antippen im Bild sucht den Mars nicht aus");
+  const mars = await seite.evaluate(() => {      // an manchen Tagen steht der Mars gerade hinter einem Knopf oder vor der Sonne: dann die Karte zuerst ein Stück drehen
+    const S = KARTE.S, frei = k => { const e = document.elementFromPoint(k.x, k.y), so = kugel("sonne"); return e && !e.closest("button, .ka-zoom, #kaPult") && k.y > S.frei.y && Math.hypot(k.x - so.x, k.y - so.y) > so.r + k.r + 12; };
+    let k = kugel("mars"); for (let i = 0; i < 24 && !frei(k); i++) { KARTE.kam.w += 0.26; vor(0.05); k = kugel("mars"); } return k; }); await seite.mouse.click(mars.x, mars.y); sagt(await seite.evaluate(() => KARTE.S.an) === "mars", "Antippen im Bild sucht den Mars nicht aus");
   await seite.evaluate(() => { vor(2); KARTE.zurueck(); vor(2.5); }); const w0 = await seite.evaluate(() => KARTE.kam.w), m = await seite.evaluate(() => [KARTE.S.w / 2, KARTE.S.frei.y + KARTE.S.frei.h * 0.7]);
   await seite.mouse.move(m[0] - 60, m[1]); await seite.mouse.down(); await seite.mouse.move(m[0] + 60, m[1], { steps: 6 }); await seite.mouse.up(); sagt(await seite.evaluate(w0 => KARTE.S.an === null && Math.abs(KARTE.kam.w - w0) > 0.4, w0), "Ziehen dreht die Karte nicht");
   await liste(() => { const aus = []; for (let i = 0; i < 9; i++) { document.getElementById("kaWeit").click(); vor(0.8); } vor(1); if (Math.abs(KARTE.kam.D - 105) > 1) aus.push("Der Knopf − führt nicht ganz hinaus (" + KARTE.kam.D.toFixed(1) + ")");
-    const da = [...document.querySelectorAll(".ka-name.da")].map(e => [e.textContent, e.getBoundingClientRect()]), namen = da.map(x => x[0]); if (!namen.includes("Neptun") || !namen.includes("Uranus")) aus.push("ganz draußen fehlen die Namen von Uranus und Neptun: " + namen);
-    da.forEach(([a, r], i) => da.slice(i + 1).forEach(([b, q]) => { if (r.left + 3 < q.right && q.left + 3 < r.right && r.top + 3 < q.bottom && q.top + 6 < r.bottom) aus.push("Namen liegen übereinander: " + a + ", " + b); })); return aus; });
+    let namen; const schau = () => { const da = [...document.querySelectorAll(".ka-name.da")].map(e => [e.textContent, e.getBoundingClientRect()]); namen = da.map(x => x[0]);
+      da.forEach(([a, r], i) => da.slice(i + 1).forEach(([b, q]) => { if (r.left + 3 < q.right && q.left + 3 < r.right && r.top + 3 < q.bottom && q.top + 6 < r.bottom) aus.push("Namen liegen übereinander: " + a + ", " + b); })); return namen.includes("Neptun") && namen.includes("Uranus"); };
+    // an manchen Tagen stehen draußen alle so eng beisammen, dass ein Name keinen Platz hat: dann ein Stück drehen
+    let ok = schau(); for (let i = 0; i < 12 && !ok; i++) { KARTE.kam.w += 0.5; vor(0.1); ok = schau(); } if (!ok) aus.push("ganz draußen fehlen die Namen von Uranus und Neptun: " + namen); return aus; });
   await seite.evaluate(() => { const p = KARTE.S.wo.jupiter.p; KARTE.kam.D = 11; KARTE.kam.w = Math.atan2(-p[2], -p[0]); vor(0.1); }); const ju = await seite.evaluate(() => kugel("jupiter")); await seite.mouse.move(ju.x, ju.y); await seite.mouse.wheel(0, -200); await seite.waitForTimeout(60);
   sagt(await seite.evaluate(() => KARTE.S.an) === "jupiter", "Rad auf dem Jupiter zoomt nicht zu ihm");
   // aus dem Buch auf die Karte: Planet auf der gezeichneten Karte, Knopf im Bild; zurück mit dem Knopf oben und mit der Zurück-Geste
