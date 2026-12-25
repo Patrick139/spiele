@@ -1,6 +1,6 @@
 // pruefe.mjs — Prüfungen ohne Browser und ohne fremde Pakete. Aufruf im Hauptverzeichnis: node tests/pruefe.mjs
 //   1. Syntax aller Skripte (Dateien und Skripte in den HTML-Seiten)
-//   2. Verweise in den HTML-Seiten (src, href) zeigen auf vorhandene Dateien
+//   2. Verweise in den HTML-Seiten (src, href) zeigen auf vorhandene Dateien, und jeder Bereich (details, ul, div …) ist richtig geschlossen
 //   3. Liste DATEIEN in sw.js stimmt mit den vorhandenen Dateien überein
 //   4. Lieder: Takte voll (Auftakt und Schlusstakt ergänzen sich), Töne auf der Gitarre spielbar (Übungen in einer Lage bleiben in dieser Lage),
 //      Stufe 1 nur Stammtöne, zu jedem Akkord ein Griff, linke Hand so lang wie die Melodie und unter ihr; der leichte Satz für die
@@ -66,6 +66,20 @@ seiten.forEach(s => {
     const ziel = path.posix.normalize(path.posix.join(path.posix.dirname(s), m[1]));
     if (!gibt(ziel)) melde(s, "Verweis auf fehlende Datei " + m[1]);
   }
+});
+
+// ---------- 2b. Offene Bereiche ----------
+// Fehlt ein Ende (</details>, </ul>, </div> …), rutscht der nächste Bereich in den vorigen hinein und ist auf der Seite nicht zu sehen; der Browser meldet das nicht.
+seiten.forEach(s => {
+  const t = lies(s).replace(/<!--[\s\S]*?-->|<(script|style|svg|textarea)\b[\s\S]*?<\/\1>/g, x => x.replace(/[^\n]/g, " ")), offen = [];
+  const re = /<(\/?)(html|head|body|main|header|footer|nav|section|article|aside|details|summary|div|ul|ol|dl|table|form|select|button|h[1-6])\b(?:"[^"]*"|'[^']*'|[^>"'])*>/g; let m;
+  while ((m = re.exec(t))) {
+    const zeile = t.slice(0, m.index).split("\n").length;
+    if (!m[1]) { offen.push([m[2], zeile]); continue; }
+    const [n, z] = offen.pop() || [];
+    if (n !== m[2]) return melde(s, "Zeile " + zeile + ": </" + m[2] + "> passt nicht" + (n ? ", offen ist noch <" + n + "> aus Zeile " + z : ", nichts ist offen"));
+  }
+  if (offen.length) melde(s, "<" + offen[offen.length - 1][0] + "> aus Zeile " + offen[offen.length - 1][1] + " wird nicht geschlossen");
 });
 
 // ---------- 3. Offline-Ablage ----------
