@@ -16,7 +16,7 @@
   function laeuft(x, y, s) { return l("M" + x + " " + y + " q-7 9 0 18 q7 9 0 18", "#fff", 4.5 * (s || 1)); }
 
   BUECHER.push({
-    id: "rakete", ort: "erde", farbe: "#b79cff", farbe2: "#6d4fc4",
+    id: "rakete", teil: 1, ort: "erde", farbe: "#b79cff", farbe2: "#6d4fc4",
     titel: { de: ["Mamp-fi baut", "ei-ne Ra-ke-te"], en: ["Mamp-fi builds", "a Rock-et"], ko: ["맘피의", "로켓 만들기"] },
     bild: function () {
       return nachtwiese(236, [0, 1, 2, 6]) + F.mond(62, 62, 34) + g(X("huepfi", { x: 356, y: 290, s: 0.62, augen: "froh", mund: "auf", armL: [16, 88], armR: [180, 60], handL: F.pinsel(16, 88, -30, "#ff6b6b", 1.1), beine: "sprung" }), "", "a-huepf2") +

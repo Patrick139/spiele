@@ -116,7 +116,7 @@
     return m + p("M" + n(x) + " " + n(y) + " L" + n(x + b) + " " + n(y + schief) + " V" + n(y + schief + h) + " L" + n(x) + " " + n(y + h) + " Z", f, 'opacity=".22"') + l("M" + n(x) + " " + n(y) + " L" + n(x + b) + " " + n(y + schief) + " V" + n(y + schief + h) + " L" + n(x) + " " + n(y + h) + " Z", f, 1.8) +
       (d ? g(l(d, f, art === "balken" ? b * 0.09 : art === "punkte" ? b * 0.12 : 2.6), "", "i-flacker") : "") + (art === "zzz" ? g(F.t(x + b / 2, y + schief / 2 + h * 0.68, "ZZZZZ", h * 0.44, f), "", "i-flacker") : "") + "</g>";
   }
-  // Bild 400 x 320. o: fenster (was man durch das runde Fenster sieht; fensterR, fensterY: größer, höher), brote (Zahl der Brote im Regal; fehlt die Angabe, gibt es kein Regal), hinten (Figuren hinter dem Tisch mit der Karte), strahl (Licht aus dem Tisch: 0 bis 1),
+  // Bild 400 x 320. o: fenster (was man durch das runde Fenster sieht; fensterR, fensterY: größer, höher), brote (Zahl der Brote im Regal; fehlt die Angabe, gibt es kein Regal), hinten (Figuren hinter dem Tisch mit der Karte), strahl (Licht aus dem Tisch: 0 bis 1; ohneTisch: nur der leere Boden),
   // karte (Zeichnung über dem Tisch), vorne (Figuren davor), dunkel (0 bis 1), schlafi (schläft auf den Tasten)
   F.zentrale = function (o) {
     var h = F.grund("#0c1130"), i, X0 = 200, Y0 = 122, reif = function (R, f, d, x) { return e(X0, Y0, R, R * 0.95, "none", rand(f, d) + (x || "")); };
@@ -130,7 +130,7 @@
     // links das Brotregal, rechts Bauplan und Pult mit Bildschirmen
     h += (o.brote === undefined ? "" : F.brotregal(22, 86, o.brote)) + (o.ohnePult ? "" : F.bauplan(350, 62, 0.42, 5) + schirm(302, 96, 44, 32, 6, "balken") + p("M296 164 L400 178 V204 L296 184 Z", "#2a3685") + p("M296 164 L306 152 L400 162 V178 Z", "#3a49a6") + l("M308 160 l8 1 M322 161.500 l8 1 M336 163 l8 1 M350 165 l8 1 M364 166.500 l8 1", "#ffb347", 4) + schirm(352, 104, 46, 32, 6, o.schlafi ? "zzz" : "kurve") + (o.schlafi || ""));
     h += o.ohnePult ? "" : schirm(2, 126, 40, 30, -6, "kurve") + schirm(50, 122, 34, 28, -4, "punkte", "#7bf0c0") + p("M104 164 L0 178 V204 L104 184 Z", "#2a3685") + p("M104 164 L94 152 L0 162 V178 Z", "#3a49a6") + l("M92 160 l-8 1 M78 161.500 l-8 1 M64 163 l-8 1 M50 165 l-8 1 M36 166.500 l-8 1", "#7bf0c0", 4);
-    h += (o.hinten || "") + F.kartentisch(200, 238, 1, o.strahl);
+    h += (o.hinten || "") + (o.ohneTisch ? "" : F.kartentisch(200, 238, 1, o.strahl));
     return h + (o.karte || "") + (o.vorne || "");
   };
   // Tisch, aus dem die Karte kommt: Mitte der Platte (x, y), rund 180 breit; strahl: Deckkraft des Lichts, klStrahl: Bewegung

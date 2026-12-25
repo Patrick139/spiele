@@ -82,8 +82,8 @@
     [[20, 40, "#ffcf3d"], [62, -30, "#6ab2f2"], [100, 70, "#fff"], [140, 10, "#7bd17b"], [185, -50, "#ffcf3d"], [225, 30, "#6ab2f2"], [262, 80, "#7bd17b"], [300, -20, "#ffcf3d"], [338, 60, "#fff"]].forEach(function (q) { var w = q[0] * Math.PI / 180; h += r(-R * 0.13, -R * 0.055, R * 0.26, R * 0.11, R * 0.055, q[2], 'transform="translate(' + n(x + Math.cos(w) * m) + " " + n(y + Math.sin(w) * m) + ") rotate(" + q[1] + ')"'); });
     return h;
   };
-  // Mampfis Gesicht im runden Fenster: Mitte (x, y), Halbmesser des Rings R
-  F.imFenster = function (x, y, R, o) { var a = { x: x, y: y + R * 1.32, s: R * 0.0136, schatten: false, armL: null, armR: null }; for (var q in o) a[q] = o[q]; return F.monster("mampfi", a); };
+  // Mampfis Gesicht im runden Fenster: Mitte (x, y), Halbmesser des Rings R; o.art: jemand anderer, z. B. "dampfi"
+  F.imFenster = function (x, y, R, o) { var a = { x: x, y: y + R * 1.32, s: R * 0.0136, schatten: false, armL: null, armR: null }; for (var q in o) a[q] = o[q]; return F.monster(o.art || "mampfi", a); };
   // Flügel: ein Stück Pizza, Spitze oben an der Tonne. seite: 1 rechts, -1 links; biss: 0 ganz, 1 bis 3 immer mehr abgebissen
   function pizzafluegel(seite, biss) {
     var form = ["M44 -88 L104 4 Q74 18 44 8 Z", "M44 -88 L80 -33 q-11 3 -9 13 q-10 2 -8 13 q-7 3 -5 18 L44 8 Z", "M44 -88 L68 -51 q-10 2 -9 11 q-9 2 -8 12 L44 -26 Z", "M44 -88 L56 -69 q-7 2 -7 9 L44 -58 Z"][biss || 0];

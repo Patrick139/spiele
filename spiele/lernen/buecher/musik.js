@@ -7,6 +7,7 @@
 // Dazu ein Hauch Sternenwind und ab und zu ein Funkeln.
 // „Eis“ gehört zu den Eishöhlen im Mars-Buch: 16 Takte, 60 Schläge je Minute, fis-Moll und A-Dur, alles höher und mit mehr Luft; die Perlen lassen Lücken (muster), dazwischen tropft es (tropfen).
 // „Schweben“ gehört zu Seite 8 im Mond-Buch (Mampfi treibt ins Weltall): 16 Takte, 52 Schläge je Minute, Dur-Akkorde mit großer Septime, die nirgends ankommen; wenige Perlen, eine weite Glasstimme.
+// „Sturmauge“ gehört zu Seite 10 und 11 im Jupiter-Buch (das rote Auge): 16 Takte, 63 Schläge je Minute, c-Moll, tief und mit viel Wind; die Perlen gehen im Kreis (3 + 3 + 2), am Schluss drängt G-Dur wieder zum Anfang.
 // Töne als Nummern wie auf dem Klavier (MIDI): 60 = c', 62 = d', 69 = a'. Ein Akkord dauert zwei Takte, also 16 Achtel.
 
 var MUSIK = {
@@ -50,6 +51,19 @@ var MUSIK = {
         { bass: 37, flaeche: [56, 60, 65, 68], perlen: [77, 84, 80, 89, 87], glas: [[0, 80, 6], [6, 79, 4], [10, 72, 6]] },
         { bass: 36, flaeche: [58, 60, 65, 67], perlen: [76, 84, 79, 89, 82], glas: [[4, 74, 10]] }
       ]
+    },
+    sturmauge: {
+      achtel: 60 / 63 / 2, laut: 0.6, muster: [1, 1, 0, 1, 1, 0, 1, 0], wind: 3.2,             // muster 3 + 3 + 2: Es dreht sich; wind: so viel mal mehr Wind als sonst
+      akkorde: [
+        { bass: 36, flaeche: [55, 60, 63, 67], perlen: [72, 79, 75, 82, 74] },
+        { bass: 44, flaeche: [56, 60, 63, 67], perlen: [72, 80, 75, 84, 79], glas: [[0, 75, 4], [4, 72, 4], [8, 67, 7]] },
+        { bass: 41, flaeche: [56, 60, 63, 67], perlen: [72, 77, 75, 80, 84] },
+        { bass: 43, flaeche: [55, 58, 60, 65], perlen: [74, 79, 77, 82, 72], glas: [[2, 74, 4], [6, 77, 2], [8, 74, 7]] },
+        { bass: 39, flaeche: [55, 58, 62, 67], perlen: [75, 82, 79, 86, 74], glas: [[0, 79, 6], [8, 77, 2], [10, 74, 5]] },
+        { bass: 37, flaeche: [56, 60, 61, 65], perlen: [73, 80, 77, 84, 75] },
+        { bass: 44, flaeche: [56, 60, 63, 67], perlen: [75, 80, 79, 87, 72], glas: [[0, 72, 6], [6, 75, 2], [8, 80, 7]] },
+        { bass: 43, flaeche: [55, 59, 62, 65], perlen: [74, 79, 77, 83, 71], glas: [[4, 71, 10]] }
+      ]
     }
   },
   VORAUS: 1.4,                                                                     // so viele Sekunden im Voraus wird eingeplant (Zeitgeber laufen am Handy ungenau)
@@ -85,7 +99,7 @@ var MUSIK = {
       L.echo.delayTime.value = S.achtel * 3; L.runde.gain.value = 0.42; L.echo.connect(L.runde); L.runde.connect(L.echo); L.runde.connect(L.platz); L.runde.connect(L.hall);
       L.flaeche.type = "lowpass"; L.flaeche.frequency.value = 1150; L.flaeche.Q.value = 0.6; L.flaeche.connect(L.platz); L.flaeche.connect(L.hall);
       var welle = c.createOscillator(), tiefe = c.createGain(); welle.frequency.value = 0.045; tiefe.gain.value = 560; welle.connect(tiefe); tiefe.connect(L.flaeche.frequency); welle.start(); L.welle = welle;      // die Fläche wird langsam heller und dunkler
-      var wind = L.wind = c.createBufferSource(), band = c.createBiquadFilter(), zart = c.createGain(), hub = c.createGain(); wind.buffer = this.rauschen(c); wind.loop = true; band.type = "bandpass"; band.frequency.value = 2100; band.Q.value = 0.9; zart.gain.value = 0.011; hub.gain.value = 0.007;
+      var wind = L.wind = c.createBufferSource(), band = c.createBiquadFilter(), zart = c.createGain(), hub = c.createGain(); wind.buffer = this.rauschen(c); wind.loop = true; band.type = "bandpass"; band.frequency.value = 2100; band.Q.value = 0.9; zart.gain.value = 0.011 * (S.wind || 1); hub.gain.value = 0.007 * (S.wind || 1);
       wind.connect(band); band.connect(zart); zart.connect(L.platz); zart.connect(L.hall); welle.connect(hub); hub.connect(zart.gain); wind.start();
       L.zeit = c.currentTime + 0.12;
       this.plane(L); L.takt = setInterval(function () { self.plane(L); }, 220);

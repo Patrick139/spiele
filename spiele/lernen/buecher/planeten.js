@@ -28,7 +28,7 @@
   // Namen auf der Sternenkarte (Seite 6), in der Reihenfolge der Sprachen
 
   BUECHER.push({
-    id: "planeten", ort: "mond", farbe: "#6f8cf0", farbe2: "#2f48b3",
+    id: "planeten", teil: 2, ort: "mond", farbe: "#6f8cf0", farbe2: "#2f48b3",
     titel: { de: ["Mamp-fi und", "die Pla-ne-ten"], en: ["Mamp-fi and", "the Plan-ets"], ko: ["맘피의", "행성 여행"] },
     bild: function () {
       return F.weltall() + F.sternenfeld(90, 21) + F.planet("neptun", 34, 38, 21) + F.planet("venus", 100, 30, 12) + F.planet("mars", 74, 88, 13) + F.planet("uranus", 370, 128, 17) + F.planet("merkur", 282, 22, 6) + F.planet("erde", 346, 34, 13) + F.planet("jupiter", 366, 290, 78) +
