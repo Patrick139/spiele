@@ -38,7 +38,7 @@
   function schlitten(x, y, s) { return g(l("M-46 4 H34 Q50 4 52 -14 M-30 4 V-14 M22 4 V-14", "#8a5a34", 7) + r(-46, -22, 92, 9, 4, "#e5735f") + r(-46, -31, 92, 7, 3.5, "#ff9a86") + l("M52 -14 Q62 -34 78 -30", "#ffcf3d", 4), "translate(" + x + " " + y + ") scale(" + s + ")"); }
 
   BUECHER.push({
-    id: "mars", farbe: "#ffab73", farbe2: "#b9482e",
+    id: "mars", ort: "mars", farbe: "#ffab73", farbe2: "#b9482e",
     titel: { de: ["Mamp-fi", "am Mars"], en: ["Mamp-fi", "on Mars"], ko: ["화성에 간", "맘피"] },
     bild: function () {
       return F.marsland(178, { sonne: false }) + F.kartoffel(56, 44, 1.15, -8) + F.kartoffel(352, 36, 0.7, 24) + rakete({ x: 366, y: 192, s: 0.4, dreh: 7 }, null, handstand({ augen: "froh", mund: "lach" })) +
@@ -78,7 +78,7 @@
           return g(F.zentrale({ ohnePult: true, strahl: 0.75, fenster: F.weltall() }), "translate(200 262) scale(1.5) translate(-200 -238)") + r(0, 0, 400, 320, 0, "#0a0f33", 'opacity=".62"') + F.schein(200, 124, 230, "#2f9be8", 0.55, 0.7) + F.kartentisch(200, 276, 1.18, 0.55, "i-strahl") +
             statt(g(mars, "", "a-sonne||"), F.schein(200, 122, 160, "#fff", 0.5) + g(eisbecher(200, 142, 1.12), "", "a-lach"), 3, "v3 d3") +
             nur([[262, 58, 13], [292, 92, 16], [297, 130, 12], [282, 164, 15], [262, 184, 9]].map(function (q, i) { return g(F.stern(q[0], q[1], q[2], q[2] * 0.28, 4, "#fff"), "", "a-blitz v" + [1, 3, 2, 5, 1][i]); }).join(""), 2, "d3") +
-            g(X("schlafi", { x: 18, y: 58, s: 0.44, dreh: 82, schatten: false }), "", "i-atmen") + F.zzz(96, 34, 0.42) + X("blinki", { x: 204, y: 336, s: 0.54, glimmt: true, augen: "stern", mund: "auf", schatten: false, mienen: [[2, { augen: "gross", mund: "o", blick: [3, -8] }, "d3"]] }) +
+            g(X("schlafi", { x: 18, y: 106, s: 0.44, dreh: 82, schatten: false }), "", "i-atmen") + F.zzz(96, 82, 0.42) + X("blinki", { x: 204, y: 336, s: 0.54, glimmt: true, augen: "stern", mund: "auf", schatten: false, mienen: [[2, { augen: "gross", mund: "o", blick: [3, -8] }, "d3"]] }) +
             g(X("dampfi", { x: 62, y: 344, s: 0.94, blick: [7, -8], mund: "auf", armL: [20, 168], armR: [184, 52], schatten: false, mienen: [[1, { augen: "auf", mund: "lach", blick: [7, -7] }, "d2"], [2, { augen: "stern", mund: "gross" }, "d3"], [3, { augen: "halb", brauen: "hoch", mund: "strich", blick: [9, 0] }, "v5 d3"]] }), "", "|a-huepf|") +
             g(helm({ x: 344, y: 346, s: 0.92, blick: [-7, -8], mund: "zunge", armL: [16, 62], armR: [182, 160], handL: g(l("M0 34 V-18", "#cfe0ee", 7) + e(0, -30, 11, 15, "#cfe0ee"), "translate(14 58) rotate(-14)"), schatten: false, mienen: [[1, { augen: "gross", brauen: "hoch", mund: "o", blick: [-7, -7] }, "d2"], [3, { augen: "herz", mund: "zunge" }, "d4"]] }), "", "||a-huepf");
         } },

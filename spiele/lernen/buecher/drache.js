@@ -37,7 +37,7 @@
   function schild(x, y) { return l("M" + x + " " + y + " v-46", "#a9774a", 7) + g(r(-39, -17, 78, 32, 7, "#e2b679", rand("#a9774a", 3)) + F.t(0, 6, "DRACHE", 17, "#6b4423"), "translate(" + x + " " + (y - 56) + ") rotate(-5)"); }
 
   BUECHER.push({
-    id: "drache", farbe: "#ff9a86", farbe2: "#d95a4c",
+    id: "drache", ort: "erde", farbe: "#ff9a86", farbe2: "#d95a4c",
     titel: { de: ["Mamp-fi", "und der Dra-che"], en: ["Mamp-fi", "and the Drag-on"], ko: ["맘피와", "빨간 용"] },
     // Titelbild
     bild: function () {

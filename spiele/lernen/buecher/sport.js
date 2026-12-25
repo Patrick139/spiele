@@ -12,7 +12,7 @@
   function bahn(y1, y2) { var h = p("M0 " + y1 + " H400 V" + y2 + " H0 Z", "#e58a62"), z = (y2 - y1) / 3; return h + l("M0 " + (y1 + 2) + " H400 M0 " + (y1 + z) + " H400 M0 " + (y1 + 2 * z) + " H400 M0 " + (y2 - 2) + " H400", "#fff", 3.5, 'opacity=".85"'); }
 
   BUECHER.push({
-    id: "sport", farbe: "#ffd64f", farbe2: "#d9912c",
+    id: "sport", ort: "erde", farbe: "#ffd64f", farbe2: "#d9912c",
     titel: { de: ["Mamp-fi", "macht Sport"], en: ["Mamp-fi’s", "Sports Day"], ko: ["맘피의", "운동회"] },
     bild: function () {
       return platz(206, true) + F.tor(214, 96, 176, 128) + F.wiese(236, "#93cf66", 5) + g(X("stampfi", { x: 66, y: 272, s: 0.7, mund: "auf", armL: [6, 70], armR: [194, 70] }), "", "a-huepf") + g(X("huepfi", { x: 330, y: 272, s: 0.72, augen: "froh", mund: "auf", armL: [20, 70], armR: [180, 70] }), "", "a-huepf2") +

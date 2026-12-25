@@ -22,7 +22,7 @@
   function glocke(x, y, zug) { return nur(g(g(l("M0 -14 V4", "#8a7a63", 5) + p("M-24 34 Q-22 2 0 2 Q22 2 24 34 Z", "#ffcf3d") + p("M-24 34 Q-22 2 0 2 Q-10 8 -11 34 Z", "#ffe59a") + r(-29, 31, 58, 8, 4, "#e0a91f") + k(0, 43, 6, "#b9790f"), "translate(" + x + " " + y + ")"), "", "a-klingel"), zug, "d2"); }
 
   BUECHER.push({
-    id: "schule", farbe: "#8cc6f7", farbe2: "#3b83c6",
+    id: "schule", ort: "erde", farbe: "#8cc6f7", farbe2: "#3b83c6",
     titel: { de: ["Mamp-fi geht", "in die Schu-le"], en: ["Mamp-fi goes", "to School"], ko: ["학교에 간", "맘피"] },
     bild: function () {
       return F.himmel() + F.sonne(352, 44, 20) + F.wolke(66, 46, 0.9) + F.huegel(60, 262, 180, 60, "#c3e99f") + F.schulhaus(200, 212, 1.02) + F.wiese(206, "#a9dc7c", 6) + p("M160 320 L186 206 H216 L262 320 Z", "#ecd9ae") +

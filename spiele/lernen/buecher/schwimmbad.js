@@ -13,7 +13,7 @@
   function rutsche(x, y, s) { return g(l("M20 170 V26 M62 170 V26 M20 146 H62 M20 118 H62 M20 90 H62 M20 62 H62", "#8fa3b8", 6) + r(8, 14, 70, 12, 5, "#e5735f") + p("M70 20 C120 20 116 78 158 90 C200 102 196 150 236 156 L232 176 C178 172 182 122 146 110 C100 94 108 42 70 42 Z", "#ffcf3d") + l("M70 20 C120 20 116 78 158 90 C200 102 196 150 236 156", "#e0a91f", 5) + p("M4 14 L43 -16 L82 14 Z", "#6ab2f2"), "translate(" + x + " " + y + ") scale(" + s + ")"); }
 
   BUECHER.push({
-    id: "schwimmbad", farbe: "#8fdcf7", farbe2: "#2b86ad",
+    id: "schwimmbad", ort: "erde", farbe: "#8fdcf7", farbe2: "#2b86ad",
     titel: { de: ["Mamp-fi", "im Schwimm-bad"], en: ["Mamp-fi", "at the Pool"], ko: ["수영장에 간", "맘피"] },
     bild: function () {
       return F.himmel() + F.sonne(56, 52, 24, true) + F.wolke(196, 40, 0.8) + F.huegel(90, 226, 190, 60, "#c3e99f") + F.wiese(188, "#a9dc7c", 6) + F.schirm(330, 196, 0.72) + schlafi(350, 200, 0.4, -86) + rutsche(150, 30, 0.96) + F.beckenrand(212) + F.wasser(214) + F.wellen([[30, 250], [320, 244], [350, 292], [40, 300, 34]]) +

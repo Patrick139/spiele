@@ -401,6 +401,7 @@
   @keyframes platzen { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0 } }
 </style>
 <link rel="stylesheet" href="buecher/buch.css">
+<link rel="stylesheet" href="buecher/karte.css">
 </head>
 <body>
 
@@ -504,10 +505,18 @@
     <button class="spr" data-buchspr="en" lang="en">🇬🇧 English</button>
     <button class="spr" data-buchspr="ko" lang="ko">🇰🇷 한국어</button>
   </div>
+  <button id="rgKarte" class="rg-karte"><span id="rgKarteBild" aria-hidden="true"></span><b></b></button>
   <div id="rgBuecher" class="rg-buecher"></div>
   <div class="rg-eltern">
     <button class="spr" id="rgDrucken">🖨️ Bücher drucken</button>
     <p class="hinweis">Für Eltern: Zuerst selbst lesen lassen. Bleibt es an einem Wort hängen, das Wort antippen: Es wird gesagt und in Silben gezeigt. Dasselbe Buch mehrmals zu lesen macht das Lesen flüssig. Die Flaggen im Buch zeigen dieselbe Seite in der anderen Sprache. Jedes Bild macht dreimal etwas anderes, und oft ist auf jeder Seite etwas Kleines versteckt.</p>
+    <details class="rg-wahr"><summary>🗺️ Für Eltern: Was auf der Sternenkarte stimmt</summary><ul>
+      <li><b>Stimmt:</b> Die Abstände zwischen Sonne und Planeten haben das richtige Verhältnis. Beim Öffnen stehen die Planeten dort, wo sie heute wirklich stehen; danach vergeht in jeder Sekunde ein Tag. Auch die Kilometer sind die von heute.</li>
+      <li><b>Stimmt:</b> Untereinander haben die Planeten die richtige Größe, und die Waage zeigt das richtige Gewicht: Was auf der Erde 20 Kilo hat, hat am Mond 3 und am Jupiter 47.</li>
+      <li><b>Übertrieben:</b> Die Planeten sind rund 1200-mal zu groß gezeichnet, sonst sähe man sie nicht. In Wirklichkeit passen zwischen Erde und Mond 30 Erdkugeln.</li>
+      <li><b>Übertrieben:</b> wie lang und wie platt Mampfi wird. Aber Astronauten werden im All wirklich ein wenig größer, bis zu 3 Prozent.</li>
+      <li><b>Erfunden:</b> der Plumps-O-Mat. Schwerkraft kann niemand ein- und ausschalten.</li>
+    </ul></details>
     <details class="rg-wahr"><summary>🪐 Für Eltern: Was im Mars-Buch stimmt</summary><ul>
       <li><b>Stimmt:</b> Unter dem Marsboden liegt viel Eis. Daraus könnte man Wasser machen und aus dem Wasser Treibstoff für Raketen.</li>
       <li><b>Stimmt:</b> Der Mars hat zwei kleine, knollige Monde. Man springt dort viel höher, denn alles wiegt nur gut ein Drittel.</li>
@@ -525,6 +534,22 @@
   <div class="leiste"><button class="rund" id="buRegal" aria-label="Zum Bücherregal">📚</button><button class="rund" id="buAnfang" aria-label="Zur ersten Seite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.4" width="4.2" height="15.2" rx="1.6"/><path d="M21 6.2v11.6c0 1.5-1.4 2.2-2.6 1.4l-8.3-5.7c-1.1-.8-1.1-2.2 0-3l8.3-5.7c1.2-.8 2.6-.1 2.6 1.4Z"/></svg></button><div class="bu-fort"><i id="buFort"></i></div><div class="bu-spr" role="group" aria-label="Sprache"><button data-buchspr="de" aria-label="Deutsch">🇩🇪</button><button data-buchspr="en" aria-label="English">🇬🇧</button><button data-buchspr="ko" aria-label="한국어">🇰🇷</button></div><button class="rund" id="buSilben" aria-label="Silben färben"><i>Sil</i><i>ben</i></button><button class="rund" id="buHoeren" aria-label="Seite vorlesen">🔊</button></div>
   <div id="buBuehne"><div id="buBlatt" class="blatt"></div><div id="buLupe" class="weg"></div></div>
   <div class="bu-nav"><button class="pfeil" id="buZurueck" aria-label="Zurückblättern">◀</button><button id="buRaetsel" class="weg">❓ Zum Rätsel</button><button class="pfeil" id="buVor" aria-label="Umblättern">▶</button></div>
+</section>
+
+<!-- Mampfis Bücher: Sternenkarte in der Kommandozentrale (buecher/karte.js) -->
+<section id="sternkarte" class="schirm weg">
+  <div id="kaRaum" aria-hidden="true"></div>
+  <canvas id="kaBild"></canvas>
+  <div id="kaFlach"></div>
+  <div id="kaNamen"></div>
+  <div id="kaRakete" aria-hidden="true"></div>
+  <div class="leiste"><button class="rund" id="kaZurueck">📚</button><h2 id="kaTitel"></h2><button class="rund" id="kaMusik" aria-label="Musik">🎵</button></div>
+  <div class="ka-zoom"><button id="kaNah" aria-label="Näher">+</button><button id="kaWeit" aria-label="Weiter weg">−</button></div>
+  <div id="kaCrew" aria-hidden="true"></div>
+  <button id="kaWaage" class="weg"></button>
+  <div id="kaKarte" class="weg"></div>
+  <div id="kaPult"></div>
+  <div id="kaBlende" aria-hidden="true"></div>
 </section>
 
 <!-- Mampfis Bücher: Drucken (für Eltern) -->
@@ -625,6 +650,8 @@
 <script src="buecher/klang.js"></script>
 <script src="buecher/musik.js"></script>
 <script src="buecher/buch.js"></script>
+<script src="buecher/karte3d.js"></script>
+<script src="buecher/karte.js"></script>
 <script src="js/lernen.js"></script>
 <script src="../../zurueck.js"></script>
 </body>
