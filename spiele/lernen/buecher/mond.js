@@ -36,8 +36,8 @@
     bild: function () {
       return F.mondhimmel(33, [52, 50, 24], [[226, 120, 90], [330, 60, 34]]) + F.mondboden(238, 24) + F.krater(196, 296, 26) + F.krater(284, 262, 11) + F.krater(372, 304, 18) +
         rakete({ x: 338, y: 246, s: 0.44, dreh: 6 }, { augen: "zu", mund: null }, handstand({ augen: "froh", mund: "lach" })) + KS(330, 62, 0.95, { dreh: 14 }) +
-        g(helm(lang({ x: 222, y: 216, s: 0.66, dreh: 5, augen: "froh", mund: "auf", armL: [4, 66], armR: [196, 66], beine: "sprung", schatten: false })), "", "a-huepf") + F.nudel("M120 214 C150 250 176 172 196 200 S 226 190 232 154", 7) + schatten(222, 262, 34) +
-        X("blinki", { x: 78, y: 300, s: 0.86, augen: "auf", blick: [7, -8], mund: "auf", armL: [20, 120], armR: [176, 104] });
+        schatten(222, 262, 34) + g(helm(lang({ x: 222, y: 216, s: 0.66, dreh: 5, augen: "froh", mund: "zaehne", armL: [4, 66], armR: [196, 66], beine: "sprung", schatten: false })) + F.nudel("M120 214 C150 250 176 172 196 200 S 227 190 229 158", 7) + F.biss(lang({ x: 222, y: 216, s: 0.66, dreh: 5 })) +
+          X("blinki", { x: 78, y: 300, s: 0.86, augen: "auf", blick: [7, -8], mund: "auf", armL: [20, 120], armR: [176, 104] }), "", "a-huepf");
     },
     woerter: [
       ["Mond", "moon", "달", function () { return r(5, 5, 110, 110, 16, "#1b2459") + F.sterne([[20, 24, 2], [100, 98, 2.2], [98, 22, 4.6]]) + F.mond(60, 60, 36); }],
@@ -130,7 +130,7 @@
         bild: function () {
           return F.mondhimmel(95, [42, 44, 18], [[300, 80, 96], [78, 118, 34]]) + F.mondboden(248, 16) + F.krater(262, 286, 20) + F.krater(356, 274, 11) + KS(78, 116, 0.82, { dreh: 110 }) + rakete({ x: 352, y: 262, s: 0.34, dreh: 8, schlafi: null }) + X("schlafi", { x: 398, y: 314, s: 0.42, dreh: -86, schatten: false }) + F.zzz(306, 300, 0.3) +
             g(helm(lang({ x: 400, y: 98, s: 0.7, dreh: -78, augen: "gross", brauen: "sorge", mund: "zaehne", blick: [-4, 6], armL: [2, 72], armR: [198, 96], beine: "lauf", schatten: false, mienen: [[1, { augen: "gross", brauen: "sorge", mund: "gross" }, "d3"], [2, { augen: "gross", brauen: "hoch", mund: "gross", blick: [-4, 7] }, "d3"]] }, 0.6)), "", "||a-biss") +
-            weg(F.nudel("M176 212 C206 246 222 152 256 180 S 302 164 332 86", 7, "|a-nudelwurf|"), 1, "d3") + nur(l("M308 62 L296 50 M330 54 L330 38 M352 64 L364 52", "#fff", 5), 3, "d2") +
+            weg(F.nudel("M176 212 C206 246 222 152 258 184 C 292 214 372 178 372 120 C 372 97 358 88 335 85", 7, "|a-nudelwurf|"), 1, "d3") + weg(weg(g(F.biss(lang({ x: 400, y: 98, s: 0.7, dreh: -78 }, 0.6)), "", "||a-biss"), 1, "d3"), 2, "d3") + nur(l("M308 62 L296 50 M330 54 L330 38 M352 64 L364 52", "#fff", 5), 3, "d2") +
             schatten(204, 312, 52) + F.nudel("M176 212 C160 236 196 236 192 262", 7, "a-zappel||") + F.kochtopf(204, 312, 0.78, F.nudelhaufen(0, -6, 1.05)) +
             g(X("blinki", { x: 96, y: 310, s: 0.96, augen: "auf", brauen: "boese", mund: "auf", blick: [8, -7], armL: [22, 150], armR: [184, 96], mienen: [[1, { augen: "auf", mund: "zunge", blick: [8, 4] }, "d3"], [3, { augen: "froh", mund: "gross" }, "d3"]] }), "", "a-schnauf|a-druecken|a-huepf") +
             nur(F.nudel("M178 214 C164 262 176 296 132 298 S 96 262 72 282 S 60 312 100 310 S 190 292 214 308 S 262 320 250 302 S 120 276 46 296 S 40 318 8 306", 6.5, "a-nudelwurf"), 1, "d3") +
