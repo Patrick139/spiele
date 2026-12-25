@@ -135,9 +135,9 @@
             nur(heiss, 1, "d3") + nur(F.dampf(214, 92, 0.6, "a-steig||") + F.dampf(180, 104, 0.46, "a-steig v3||"), 1, "d3") + nur(g(l("M196 214 v-26 l16 -5 v26 M226 196 v-24 l14 -4 v24", "#fff", 4.5) + e(190, 215, 7, 5.5, "#fff") + e(206, 210, 7, 5.5, "#fff") + e(221, 197, 6, 5, "#fff") + e(235, 193, 6, 5, "#fff"), "", "||a-steig"), 3, "d3");
         } },
       // 10: Flocki
-      { de: ["WUFF! Ein Ra-vi-o-li bellt!", "Nein, das ist Flo-cki.", "Er ist ein klei-ner Mond.", "Er passt auf das Eis auf."],
-        en: ["WOOF! A ra-vi-o-li barks!", "No, this is Flur-ry.", "He is a lit-tle moon.", "He looks af-ter the ice."],
-        ko: ["*멍멍! 만두가 짖어요!", "아니, 얘는 뭉치예요.", "뭉치는 작은 달이에요.", "얼음을 잘 지켜요."], ton: "wuff|hechel|herde",
+      { de: ["WUFF! Ein Ra-vi-o-li bellt!", "Nein, das ist Flo-cki.", "Er ist ein klei-ner", "Sa-turn=Mond.", "Er passt auf das Eis auf."],
+        en: ["WOOF! A ra-vi-o-li barks!", "No, this is Flur-ry.", "He is a lit-tle moon", "of Sat-urn.", "He looks af-ter the ice."],
+        ko: ["*멍멍! 만두가 짖어요!", "아니, 얘는 뭉치예요.", "뭉치는 토성의 작은 달이에요.", "얼음을 잘 지켜요."], ton: "wuff|hechel|herde",
         bild: function () {
           var herde = [[152, 292, 0.28, 3, -120, -190], [186, 302, 0.32, 11, 60, -230], [224, 306, 0.3, 5, -30, -120], [264, 307, 0.34, 8, 120, -210], [304, 306, 0.3, 17, 90, -90], [342, 301, 0.33, 21, 60, -260], [377, 291, 0.28, 14, 50, -140]];
           return all(47, [[276, 190, 120]]) + F.saturn(62, 64, 27, -13) + F.eisfeld(16, 15, 130, 10, 400, 70, 0.4, 1) + EN(130, 98, 0.42, { dreh: -10, kl: "|a-schwebt|" }) + nur(F.schein(276, 186, 168, "#fff3c4", 0.85) + k(276, 186, 118, "#fff6d8", 'opacity=".25"'), 2, "d3") +

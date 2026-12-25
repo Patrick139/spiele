@@ -174,6 +174,9 @@
     return dreh ? g(h, "rotate(" + dreh + " 100 50)") : h;
   };
 
+  // Bahn eines Monds: gestrichelte Linie rund um seinen Planeten (Mitte des Planeten x, y; R = Abstand des Monds). So sieht man, zu wem ein Mond gehört
+  F.mondbahn = function (x, y, R) { return k(x, y, n(R), "none", rand("#ffe9a8", 2.2) + ' stroke-dasharray="' + (R < 40 ? "4 4.5" : "9 9") + '" stroke-linecap="round" opacity=".62"'); };
+
   // ---------- Unterwegs: für Teil 2 bis 4 ----------
   F.mit = function (a, o) { var b = {}, x; for (x in a) b[x] = a[x]; for (x in o) b[x] = o[x]; return b; };                       // Angaben a, ergänzt oder ersetzt durch o
   F.siebmampfi = function (o) { return F.monster("mampfi", F.mit({ kopf: F.siebhelm() }, o)); };                                  // Mampfi mit Nudelsieb
