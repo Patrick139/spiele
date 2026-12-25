@@ -22,12 +22,12 @@
   // Fliesenwand bis zur Linie y, darunter der Boden
   F.bad = function (y, hinten) {
     var h = F.grund("#cdeef2", "#e4f7f9"), i;
-    for (i = 0; i <= 9; i++) h += l("M" + (i * 46 - 8) + " 0 V" + y, "#b5e0e7", 2.4);
-    for (i = 0; y - i * 46 > 0; i++) h += l("M0 " + (y - i * 46) + " H400", "#b5e0e7", 2.4);
-    h += r(0, y - 58, 400, 12, 0, "#7fcbd8"); for (i = 0; i < 18; i++) h += k(i * 23 + 8, y - 52, 3, "#e4f7f9");
-    h += (hinten || "") + r(0, y, 400, 320 - y, 0, "#f3d8ab") + r(0, y, 400, 7, 0, "#d9b77f");
+    for (i = 0; i <= 9; i++) h += l("M" + (i * 46 - 8) + " -12 V" + y, "#b5e0e7", 2.4);
+    for (i = 0; y - i * 46 > 0; i++) h += l("M-12 " + (y - i * 46) + " H412", "#b5e0e7", 2.4);
+    h += r(-12, y - 58, 424, 12, 0, "#7fcbd8"); for (i = 0; i < 18; i++) h += k(i * 23 + 8, y - 52, 3, "#e4f7f9");
+    h += (hinten || "") + r(-12, y, 424, 332 - y, 0, "#f3d8ab") + r(-12, y, 424, 7, 0, "#d9b77f");
     for (i = -3; i <= 11; i++) h += l("M" + (200 + (i - 4) * 46) + " " + (y + 7) + " L" + (200 + (i - 4) * 92) + " 320", "#e3c18c", 2.4);
-    h += l("M0 " + n(y + (320 - y) * 0.42) + " H400", "#e3c18c", 2.4);
+    h += l("M-12 " + n(y + (320 - y) * 0.42) + " H412", "#e3c18c", 2.4);
     return h;
   };
   // Klo von vorne: Mitte unten (x, y), rund 130 breit und 190 hoch. o: voll (Wasser bis zum Rand), deckel (false: keiner), wer (sitzt drauf, Nullpunkt: Mitte der Brille), druckt (Knopf gedrückt), kl
