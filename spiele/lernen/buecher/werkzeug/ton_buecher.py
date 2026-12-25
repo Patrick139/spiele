@@ -31,7 +31,7 @@ STIMME, TEMPO, SCHRITTE, VERSUCHE, PEGEL = 5, 0.92, 12, 14, -19.5       # Pegel 
 
 def klang(text):
     """Text in eine grobe Lautfolge: Bindung (받아 = 바다), gleich klingende Vokale, Auslaut, Angleichung der Nasale; gespannte Laute zählen wie einfache."""
-    for a, b in (("100", "백"), ("10", "열"), ("1학년", "일학년"), ("1개", "한개"), ("2", "이")):
+    for a, b in (("100", "백"), ("40", "사십"), ("10", "열"), ("1학년", "일학년"), ("1개", "한개"), ("2", "이")):
         text = text.replace(a, b)
     s = [[(ord(z) - 44032) // 588, (ord(z) - 44032) % 588 // 28, (ord(z) - 44032) % 28] for z in text if "가" <= z <= "힣"]
     doppelt = {3: (1, 9), 5: (4, 12), 6: (4, 18), 9: (8, 0), 10: (8, 6), 11: (8, 7), 12: (8, 9), 13: (8, 16), 14: (8, 17), 15: (8, 18), 18: (17, 9)}
@@ -130,8 +130,15 @@ def main():
             bericht[d["id"]] = "%s | %s | %s | %s | %d, %d" % (d["id"], d["ko"], beste[2][0], beste[2][1], beste[3][0], beste[3][1])
         x = gleich_laut(schneide(beste[1], aus.sample_rate))
         roh = (np.clip(x, -1, 1) * 32767).astype("<i2").tobytes()
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(aus.sample_rate), "-ac", "1", "-i", "-", "-af", "atempo=%.3f" % (TEMPO / beste[4]),
-                        "-ar", "24000", "-ac", "1", "-b:a", "48k", ziel], input=roh, check=True)
+        for noch in (2, 1, 0):                                    # ffmpeg bleibt ganz selten hängen; dann noch einmal von vorn
+            try:
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(aus.sample_rate), "-ac", "1", "-i", "-", "-af", "atempo=%.3f" % (TEMPO / beste[4]),
+                                "-ar", "24000", "-ac", "1", "-b:a", "48k", ziel], input=roh, check=True, timeout=60)
+                break
+            except subprocess.TimeoutExpired:
+                os.path.exists(ziel) and os.remove(ziel)
+                if not noch:
+                    raise
         neu += 1
         if neu % 25 == 0:
             print(neu, "erzeugt …", flush=True)
