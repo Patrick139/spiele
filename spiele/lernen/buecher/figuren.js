@@ -35,7 +35,7 @@ var FIGUREN = (function () {
   // Schrift in den Bildern steht in der Sprache des Buchs (FIGUREN.spr, gesetzt von buch.js). Eintrag: [Englisch, Größe, Koreanisch, Größe, tiefer]; Größe 1 = wie im Deutschen,
   // tiefer: so viel weiter unten (als Anteil der Größe), denn einzelne koreanische Buchstaben sitzen hoch über der Grundlinie
   var BILDTEXT = { SCHULE: ["SCHOOL", 1, "학교", 1.25], DRACHE: ["DRAGON", 0.95, "용의 집", 1.05], KEKSE: ["COOKIES", 0.82, "과자", 1.15], ZIEL: ["FINISH", 0.9, "도착", 1.05], "WÜRSTEL": ["SAUSAGES", 0.84, "소시지", 1.1],
-    AUS: ["BYE!", 1, "끝!", 1.1], "SCHWERKRAFT-EGALISATOR": ["GRAVITY EQUALISER", 1.15, "중력 평준화 장치", 1.35], GURKEN: ["PICKLES", 0.98, "피클", 1.2], MEERESLASER: ["SEA LASER", 1.12, "바다 레이저", 1.25], "Hallo!": ["Hello!", 1, "안녕!", 1.05], Aa: ["Aa", 1, "가", 1.1], M: ["M", 1, "ㅁ", 1.45, 0.14], A: ["A", 1, "ㄱ", 1], B: ["B", 1, "ㄴ", 1], C: ["C", 1, "ㄷ", 1] };
+    AUS: ["BYE!", 1, "끝!", 1.1], "SCHWERKRAFT-EGALISATOR": ["GRAVITY EQUALISER", 1.15, "중력 평준화 장치", 1.35], GURKEN: ["PICKLES", 0.98, "피클", 1.2], KUNST: ["ART", 1.1, "작품", 1.15], "KERNÖL": ["OIL", 1.15, "기름", 1.2], MEERESLASER: ["SEA LASER", 1.12, "바다 레이저", 1.25], "Hallo!": ["Hello!", 1, "안녕!", 1.05], Aa: ["Aa", 1, "가", 1.1], M: ["M", 1, "ㅁ", 1.45, 0.14], A: ["A", 1, "ㄱ", 1], B: ["B", 1, "ㄴ", 1], C: ["C", 1, "ㄷ", 1] };
   function t(x, y, text, groesse, farbe, x2) {
     var w = BILDTEXT[text], i = FIGUREN && FIGUREN.spr === "en" ? 0 : FIGUREN && FIGUREN.spr === "ko" ? 2 : -1;
     if (w && i >= 0) { text = w[i]; groesse = n(groesse * w[i + 1]); if (i && w[4]) y += groesse * w[4]; }
