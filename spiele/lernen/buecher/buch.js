@@ -10,24 +10,26 @@
 //               Das Bild macht bei jedem Antippen etwas anderes, in der Reihenfolge des Textes, dann wieder von vorn.
 //               Welche Figur sich wann bewegt, steht im Bild (Klassen wie "a-huepf||a-dreh", siehe figuren.js). musik: leise Musik, solange die Seite offen ist (musik.js)
 //   ort         wo die Geschichte spielt: "erde", "mond", "mars" …; so findet man das Buch auf der Sternenkarte (karte.js). Auch einzelne Seiten können einen ort haben; er zählt, solange es dort kein eigenes Buch gibt
+//   merk        nur im Planeten-Buch: ein Merkspruch als eigene Seite nach der Geschichte (und im Druck auf der Rückseite). Je Sprache kopf (Überschrift) und spruch (drei Zeilen, je Wort ein Planet),
+//               dazu kopf2 und mampfi (der Spruch, den Mampfi sich ausgedacht hat); bild(), ton und musik wie bei einer Seite. Im Bild hat jeder Planet die Klasse pl und seine Nummer (data-pl, ab 0)
 //   laute       nur wo nötig: Lautwörter, die in diesem Buch anders klingen als sonst, je Sprache { de: { wusch: "spuelung" } }; Schlüssel wie in LAUTE unten, dazu das Geräusch aus klang.js
 //   raetsel     drei Fragen { seite: zum Nachschauen (1 bis 12), de, en, ko: [Frage, richtige Antwort, falsch, falsch] }; malen: Aufgabe für die Rückseite im Druck
 // Jeder Text steht in allen Sprachen (SPRACHEN). Bindestriche im deutschen und englischen Text sind Silbengrenzen; im Koreanischen ist jedes Schriftzeichen eine Silbe,
 // dort kennzeichnet * ein Lautwort (im Deutschen und Englischen sind das die Wörter in Großbuchstaben). Ein echter Bindestrich steht als = im Text („Schwer-kraft=E-ga-li-sa-tor“).
 // Regeln für den Text stehen in README.md („Neue Bücher“); tests/pruefe.mjs prüft sie. Neue koreanische Texte brauchen Aufnahmen (werkzeug/ton_buecher.py).
-// Seitenzahlen wie im gedruckten Buch: 1 Titel, 2 Wörter, 3 bis 14 Geschichte, 15 Rätsel, 16 Rückseite (nur im Druck).
+// Seitenzahlen wie im gedruckten Buch: 1 Titel, 2 Wörter, 3 bis 14 Geschichte, 15 Rätsel, 16 Rückseite (nur im Druck). Der Merkspruch liegt dazwischen und hat die Nummer 14,5 (MERK).
 
 var BUCH = {
   b: null, nr: 1, frage: 0, liest: false, fertig: false, zurueckZumRaetsel: false, wischen: null, sperre: 0, tief: false,
-  ERSTE: 3, RAETSEL: 15, SEITEN: 16,
+  ERSTE: 3, MERK: 14.5, RAETSEL: 15, SEITEN: 16, merkWer: false,                  // merkWer: true = auf der Merkseite steht gerade Mampfis Spruch
   PAUSE: 320, geblaettert: 0,                                                     // so lange (ms) zählt nach dem Blättern kein zweites Tippen, sonst überspringt ein Doppeltipp eine Seite
   SPRACHEN: ["de", "en", "ko"], spr: "de",                                        // Sprache der Bücher; unabhängig von der Lernecke umschaltbar
   FLAGGEN: { de: "🇩🇪", en: "🇬🇧", ko: "🇰🇷" },
   // Feste Texte auf den Buchseiten (auch im Druck) und im Regal
   TEXTE: {
-    de: { reihe: "Mampfis Bücher", woerter: "Das kommt vor:", gehoert: "Das Buch gehört:", raetsel: "Leserätsel", stern: "Gelesen? Mal einen Stern an!", nach: "📖 Schau auf Seite % nach!", seite: "🔖 Seite %", neu: "neu", karte: "Karte", weltall: "Im Weltall", meer: "Im Meer", erde: "Auf der Erde", teil: "Teil %", blase: "Lies mir was vor!", gruss: "Such dir ein Buch aus und lies mir vor!", lob: null },
-    en: { reihe: "Mampfi’s Books", woerter: "In this book:", gehoert: "This book belongs to:", raetsel: "Quiz", stern: "Read it? Colour in a star!", nach: "📖 Look at page %!", seite: "🔖 Page %", neu: "new", karte: "Map", weltall: "In space", meer: "In the sea", erde: "On Earth", teil: "Part %", blase: "Read to me!", gruss: "Pick a book and read it to me!", lob: null },
-    ko: { reihe: "맘피 그림책", woerter: "이 책에 나와요:", gehoert: "이 책의 주인:", raetsel: "퀴즈", stern: "다 읽었나요? 별을 색칠해요!", nach: "📖 %쪽을 봐요!", seite: "🔖 %쪽", neu: "새 책", karte: "지도", weltall: "우주에서", meer: "바다에서", erde: "지구에서", teil: "%편", blase: "나한테 읽어 줘!", gruss: "책을 골라서 나한테 읽어 줘!", lob: ["잘했어!", "최고야!", "맞았어!", "대단해!"] }
+    de: { reihe: "Mampfis Bücher", woerter: "Das kommt vor:", gehoert: "Das Buch gehört:", raetsel: "Leserätsel", stern: "Gelesen? Mal einen Stern an!", nach: "📖 Schau auf Seite % nach!", seite: "🔖 Seite %", neu: "neu", karte: "Karte", weltall: "Im Weltall", meer: "Im Meer", erde: "Auf der Erde", teil: "Teil %", blase: "Lies mir was vor!", gruss: "Such dir ein Buch aus und lies mir vor!", merkMampfi: "Mampfis Spruch", merkSchule: "Der echte Spruch", lob: null },
+    en: { reihe: "Mampfi’s Books", woerter: "In this book:", gehoert: "This book belongs to:", raetsel: "Quiz", stern: "Read it? Colour in a star!", nach: "📖 Look at page %!", seite: "🔖 Page %", neu: "new", karte: "Map", weltall: "In space", meer: "In the sea", erde: "On Earth", teil: "Part %", blase: "Read to me!", gruss: "Pick a book and read it to me!", merkMampfi: "Mampfi’s way", merkSchule: "The real one", lob: null },
+    ko: { reihe: "맘피 그림책", woerter: "이 책에 나와요:", gehoert: "이 책의 주인:", raetsel: "퀴즈", stern: "다 읽었나요? 별을 색칠해요!", nach: "📖 %쪽을 봐요!", seite: "🔖 %쪽", neu: "새 책", karte: "지도", weltall: "우주에서", meer: "바다에서", erde: "지구에서", teil: "%편", blase: "나한테 읽어 줘!", gruss: "책을 골라서 나한테 읽어 줘!", merkMampfi: "맘피의 방법", merkSchule: "진짜 방법", lob: ["잘했어!", "최고야!", "맞았어!", "대단해!"] }
   },
   t: function (k, zahl, spr) { return String(this.TEXTE[spr || this.spr][k]).replace("%", zahl); },
   // Lautwörter, die die Stimme nicht sagen kann oder zu denen ein Geräusch gehört. Schlüssel: klein, Wiederholungen zusammengezogen.
@@ -62,9 +64,11 @@ var BUCH = {
       return { vor: m[1], silben: !m[3] ? [] : spr === "ko" ? m[3].split("") : m[3].replace(/=/g, "=-").split("-").map(function (s) { return s.replace("=", "-"); }), nach: m[4], rein: rein, sag: sag, ton: l ? eigen[kurz] || l.ton : "", laut: laut };
     });
   },
-  wortHtml: function (w) {
+  // pl: nur im Merkspruch, der wievielte Planet zu diesem Wort gehört (ab 0); dann ist der Anfangsbuchstabe hervorgehoben
+  wortHtml: function (w, pl) {
+    var merk = pl !== undefined;
     if (!w.rein) return '<span class="wz">' + w.vor + w.nach + "</span>";
-    return '<span class="w' + (w.laut ? " laut" : "") + '" role="button" data-w="' + w.rein + '" data-sag="' + w.sag + '" data-ton="' + w.ton + '" data-vor="' + w.vor + '" data-nach="' + w.nach + '">' + w.vor + w.silben.map(function (s) { return "<i>" + s + "</i>"; }).join("") + w.nach + "</span>";
+    return '<span class="w' + (w.laut ? " laut" : "") + '" role="button"' + (merk ? ' data-pl="' + pl + '"' : "") + ' data-w="' + w.rein + '" data-sag="' + w.sag + '" data-ton="' + w.ton + '" data-vor="' + w.vor + '" data-nach="' + w.nach + '">' + w.vor + w.silben.map(function (s, i) { return "<i>" + (merk && !i ? "<b>" + s.charAt(0) + "</b>" + s.slice(1) : s) + "</i>"; }).join("") + w.nach + "</span>";
   },
   zeileHtml: function (zeile, spr, b) { var self = this; return this.zerlege(zeile, spr, b).map(function (w) { return self.wortHtml(w); }).join(" "); },
   ohneStriche: function (t) { return String(t).replace(/[-*]/g, "").replace(/=/g, "-"); },
@@ -108,6 +112,7 @@ var BUCH = {
   holen: function () {
     var self = this, texte = {};
     this.teile().forEach(function (s) { texte[self.sprechtext(s).text] = 1; s.forEach(function (w) { texte[w.sag] = 1; }); });
+    if (this.nr === this.MERK) FIGUREN.PLANETEN.forEach(function (x, i) { texte[self.planetName(i)] = 1; });
     Object.keys(texte).filter(Boolean).forEach(function (t) { var d = self.tonDatei(t); if (self.geholt[d]) return; self.geholt[d] = true; fetch(d).catch(function () { self.geholt[d] = false; }); });
   },
   // Alle koreanischen Texte, die gesprochen werden können (für werkzeug/ton_buecher.py und tests/pruefe.mjs)
@@ -119,6 +124,7 @@ var BUCH = {
     BUECHER.forEach(function (b) {
       nimm(b.titel.ko); b.woerter.forEach(function (x) { nimm([x[2]]); }); b.seiten.forEach(function (s) { nimm(s.ko); });
       b.raetsel.forEach(function (q) { q.ko.forEach(function (z) { nimm([z]); aus[self.ohneStriche(z)] = 1; }); });
+      if (b.merk) { nimm([b.merk.ko.kopf]); nimm(b.merk.ko.spruch); nimm([b.merk.ko.kopf2]); nimm(b.merk.ko.mampfi); }
     });
     this.TEXTE.ko.lob.concat(this.TEXTE.ko.gruss, KARTE.gesprochen().map(this.ohneStriche)).forEach(function (z) { aus[z] = 1; });
     return Object.keys(aus).filter(Boolean).map(function (x) { return { id: self.kennung(x), ko: x }; });
@@ -139,19 +145,27 @@ var BUCH = {
       h = auf("bs-woerter") + "<h3>" + this.t("woerter", 0, spr) + '</h3><div class="bw-gitter">' + b.woerter.map(function (w) { return '<div class="bw"><div class="bw-bild">' + self.svg(w[3](), "0 0 120 120") + "</div><p>" + zeile(w[i]) + "</p></div>"; }).join("") + "</div>" +
         (druck || name ? '<div class="bw-name">' + this.t("gehoert", 0, spr) + " <b>" + (name ? self.sicher(name) : "") + "</b></div>" : "<div></div>") + '<div class="bs-nr">2</div></div>';
     } else if (nr >= this.ERSTE && nr < this.RAETSEL) {
-      s = b.seiten[nr - this.ERSTE];
+      var merk = nr === this.MERK; s = merk ? b.merk : b.seiten[nr - this.ERSTE];
       zuege = (s.ton || "").split("|").length;
-      h = auf("bs-szene") + '<div class="bild" data-ton="' + (s.ton || "tipp") + '">' + this.svg(s.bild()) + (druck ? "" : (zuege > 1 ? '<span class="bild-zuege">' + new Array(zuege + 1).join("<i></i>") + "</span>" : "") + (s.musik === "karte" ? '<button class="bild-karte" lang="' + spr + '">🪐 ' + this.t("karte", 0, spr) + "</button>" : "") + (s.musik ? '<button class="bild-musik" aria-label="Musik" aria-pressed="' + (this.wahl().musik !== false) + '">🎵</button>' : "")) + '</div><div class="bs-text">' + s[spr].map(function (z) { return "<p>" + zeile(z) + "</p>"; }).join("") + '</div><div class="bs-nr">' + nr + "</div></div>";
+      h = auf("bs-szene" + (merk ? " bs-merk" : "")) + '<div class="bild" data-ton="' + (s.ton || "tipp") + '">' + this.svg(s.bild()) + (druck ? "" : (zuege > 1 ? '<span class="bild-zuege">' + new Array(zuege + 1).join("<i></i>") + "</span>" : "") + (s.musik === "karte" ? '<button class="bild-karte" lang="' + spr + '">🪐 ' + this.t("karte", 0, spr) + "</button>" : "") + (s.musik ? '<button class="bild-musik" aria-label="Musik" aria-pressed="' + (this.wahl().musik !== false) + '">🎵</button>' : "")) + "</div>" +
+        (merk ? '<div class="bs-text">' + this.merkText(b, spr, this.merkWer) + '</div><button class="merk-wechsel">' + this.merkKnopf(spr) + "</button></div>" : '<div class="bs-text">' + s[spr].map(function (z) { return "<p>" + zeile(z) + "</p>"; }).join("") + '</div><div class="bs-nr">' + nr + "</div></div>");
     } else if (nr === this.RAETSEL) {
       if (druck) h = auf("bs-raetsel") + "<h3>" + this.t("raetsel", 0, spr) + '</h3><div class="br-alle">' + b.raetsel.map(function (q, i) {
         var a = [[1, 2, 3], [2, 1, 3], [3, 2, 1]][(i + b.id.length) % 3];                       // feste Reihenfolge, die richtige Antwort steht nicht immer oben
         return '<div class="br-frage"><p>' + zeile(q[spr][0]) + "</p>" + a.map(function (k) { return '<div class="br-antwort"><span class="br-kasten"></span><span>' + zeile(q[spr][k]) + "</span></div>"; }).join("") + "</div>"; }).join("") + '</div><div class="bs-nr">15</div></div>';
       else h = auf("bs-raetsel") + "<h3>" + this.t("raetsel", 0, spr) + '</h3><div class="br-punkte"></div><p class="br-gross"></p><div class="br-knoepfe"></div><div class="br-hilfe"></div></div>';
     } else if (nr === this.SEITEN) {
-      h = auf("bs-rueck", true) + "<h3>" + zeile(b.malen[spr]) + '</h3><div class="bk-rahmen"></div><p>' + this.t("stern", 0, spr) + '</p><div class="bk-sterne">' + [1, 2, 3, 4, 5].map(function () { return self.svg(FIGUREN.stern(60, 63, 52, 22, 5, "#fff", FIGUREN.rand("#c9a24a", 5)), "0 0 120 120"); }).join("") + "</div></div>";
+      h = auf("bs-rueck" + (b.merk ? " mit-merk" : ""), true) + (b.merk ? '<div class="bk-merk"><div class="bild">' + this.svg(b.merk.bild(), "0 68 400 129") + '</div><div class="bs-text">' + this.merkText(b, spr) + "</div></div>" : "") + "<h3>" + zeile(b.malen[spr]) + '</h3><div class="bk-rahmen"></div><p>' + this.t("stern", 0, spr) + '</p><div class="bk-sterne">' + [1, 2, 3, 4, 5].map(function () { return self.svg(FIGUREN.stern(60, 63, 52, 22, 5, "#fff", FIGUREN.rand("#c9a24a", 5)), "0 0 120 120"); }).join("") + "</div></div>";
     }
     return h;
   },
+  // Merkspruch: Überschrift und drei Zeilen; wer: true = der von Mampfi
+  merkText: function (b, spr, wer) {
+    var self = this, t = b.merk[spr], pl = 0;
+    return '<p class="merk-kopf">' + this.zeileHtml(wer ? t.kopf2 : t.kopf, spr) + "</p>" + (wer ? t.mampfi : t.spruch).map(function (z) { return '<p class="merk-zeile' + (wer ? " klein" : "") + '">' + self.zerlege(z, spr).map(function (w) { return self.wortHtml(w, pl++); }).join(" ") + "</p>"; }).join("");
+  },
+  merkKnopf: function (spr) { return this.merkWer ? "🏫 " + this.t("merkSchule", 0, spr) : "🍉 " + this.t("merkMampfi", 0, spr); },
+  planetName: function (nr) { return this.ohneStriche(KARTE.NAME[FIGUREN.PLANETEN[nr]][this.SPRACHEN.indexOf(this.spr)]); },
   sicher: function (t) { return String(t).replace(/[&<>"]/g, function (z) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[z]; }); },
 
   // ---------- Bücherregal ----------
@@ -187,7 +201,7 @@ var BUCH = {
   buchImRegal: function (b, st) {
     var self = this, k = document.createElement("button"), s = st[b.id] || { n: 0, s: 1 }, mitten = s.s > 1 && s.s < self.SEITEN;
     k.className = "rg-buch"; k.setAttribute("data-buch", b.id); k.setAttribute("aria-label", (b.teil ? self.t(self.brettVon(b)) + ", " + self.t("teil", b.teil) + ": " : "") + self.titel(b));
-    k.innerHTML = '<span class="blatt">' + self.seite(b, 1, "regal") + "</span>" + (b.teil ? '<i class="rg-teil" aria-hidden="true">' + b.teil + "</i>" : "") + '<span class="rg-info">' + (mitten ? self.t("seite", s.s) : s.n ? "⭐ " + s.n + " " + self.SPRACHEN.filter(function (x) { return (s.in || ["de"]).indexOf(x) >= 0; }).map(function (x) { return self.FLAGGEN[x]; }).join("") : self.t("neu")) + "</span>";
+    k.innerHTML = '<span class="blatt">' + self.seite(b, 1, "regal") + "</span>" + (b.teil ? '<i class="rg-teil" aria-hidden="true">' + b.teil + "</i>" : "") + '<span class="rg-info">' + (mitten ? self.t("seite", Math.floor(s.s)) : s.n ? "⭐ " + s.n + " " + self.SPRACHEN.filter(function (x) { return (s.in || ["de"]).indexOf(x) >= 0; }).map(function (x) { return self.FLAGGEN[x]; }).join("") : self.t("neu")) + "</span>";
     k.onclick = function () { self.oeffne(b.id, mitten ? s.s : 1); };
     return k;
   },
@@ -227,6 +241,7 @@ var BUCH = {
   zu: function (nr, tausch) {
     if (nr < 1 || nr > this.RAETSEL || (nr === this.nr && !tausch)) return;
     var blatt = this.el("buBlatt"), alt = blatt.lastElementChild, vor = nr > this.nr, erst = this.nr === 0 || tausch, neu, box = document.createElement("div");
+    if (!tausch) this.merkWer = false;
     this.halt(); this.nr = nr;
     box.innerHTML = this.seite(this.b, nr); neu = box.firstChild;
     if (tausch) { blatt.innerHTML = ""; neu.classList.add("frisch"); }
@@ -246,19 +261,47 @@ var BUCH = {
     if (!erst) TOENE.ton(300, 0.12, "triangle", 0.03, 700);
   },
   nachher: function (e, fn) { var weg = false, f = function () { if (!weg) { weg = true; fn(); } }; e.addEventListener("animationend", function (x) { if (x.target === e) f(); }); setTimeout(f, 700); },
-  blaettere: function (um) { if (Date.now() - this.geblaettert < this.PAUSE) return; this.geblaettert = Date.now(); this.zu(this.nr + um); },
+  blaettere: function (um) { if (Date.now() - this.geblaettert < this.PAUSE) return; this.geblaettert = Date.now(); this.zu(this.daneben(um)); },
+  // Die Seite davor oder danach: Hat das Buch einen Merkspruch, liegt er zwischen der letzten Seite der Geschichte und dem Rätsel
+  daneben: function (um) { var n = this.nr, m = this.b.merk ? this.MERK : 0; return um > 0 ? (Math.ceil(m) - 1 === n ? m : Math.floor(n) + 1) : Math.floor(m) + 1 === n ? m : Math.ceil(n) - 1; },
   vor: function () { this.blaettere(1); }, zurueck: function () { this.blaettere(-1); },
   anfang: function () { this.zu(1); },                                            // Knopf |◀ oben: gleich auf die erste Seite (das Lesezeichen wandert mit)
   halt: function () {
     LERNEN.gen++; STIMME.still(); this.liest = false; this.el("buHoeren").classList.remove("an"); this.el("buLupe").classList.add("weg");
     Array.prototype.forEach.call(document.querySelectorAll("#buch .w.an, #buch .w.satz, #buch .w.jetzt"), function (w) { w.classList.remove("an", "satz", "jetzt"); });
+    this.planet(-1);
   },
   // Ein Wort antippen: hören und groß in Silben sehen
   tippWort: function (w) {
     var self = this, sag = w.getAttribute("data-sag"), ton = w.getAttribute("data-ton");
     this.halt(); w.classList.add("an"); this.lupe(w);
+    if (w.hasAttribute("data-pl")) { this.planet(+w.getAttribute("data-pl")); LERNEN.nachAnsage(this.sprich(sag), function () { self.nenne(w); }, 200); return; }
     if (!sag) { this.klang(ton); LERNEN.spaeter(function () { w.classList.remove("an"); }, 1500); return; }
     LERNEN.nachAnsage(this.sprich(sag), function () { if (ton) self.klang(ton); w.classList.remove("an"); }, 120);
+  },
+  // ---------- Merkspruch: Zu jedem Wort gehört ein Planet. Ein Wort antippen: erst das Wort, dann der Planet; einen Planeten antippen: sein Name, und sein Wort leuchtet ----------
+  // Einen Planeten im Bild hervorheben (nr ab 0; -1: keinen)
+  planet: function (nr) {
+    var bild = this.blatt && this.blatt.querySelector(".bild"); if (!bild) return;
+    bild.classList.toggle("merkt", nr >= 0);
+    Array.prototype.forEach.call(bild.querySelectorAll(".pl"), function (p) { p.classList.toggle("an", +p.getAttribute("data-pl") === nr); });
+  },
+  // Den Planeten zu einem Wort hervorheben und beim Namen nennen; danach: was dann geschieht (sonst geht alles wieder aus)
+  nenne: function (w, danach) {
+    var self = this, nr = +w.getAttribute("data-pl");
+    w.classList.add("an"); this.planet(nr);
+    LERNEN.nachAnsage(this.sprich(this.planetName(nr)), function () { w.classList.remove("an"); self.planet(-1); if (danach) danach(); }, 180);
+  },
+  tippPlanet: function (nr) { var w = this.blatt.querySelector('.w[data-pl="' + nr + '"]'); this.halt(); TOENE.pling(nr + 1); if (w) this.nenne(w); },
+  // Nach dem Vorlesen: alle acht der Reihe nach
+  aufzaehlen: function () {
+    var self = this, w = this.blatt.querySelectorAll(".w[data-pl]"), i = 0;
+    (function weiter() { if (i >= w.length) { self.halt(); return; } self.nenne(w[i++], weiter); })();
+  },
+  merkWechsel: function () {
+    this.halt(); this.merkWer = !this.merkWer; this.klang(this.merkWer ? "kichern" : "tipp");
+    this.blatt.querySelector(".bs-text").innerHTML = this.merkText(this.b, this.spr, this.merkWer); this.blatt.querySelector(".merk-wechsel").textContent = this.merkKnopf(this.spr);
+    this.vorladen();
   },
   lupe: function (w, silben) {
     var l = this.el("buLupe"), box = this.el("buBuehne").getBoundingClientRect(), r = w.getBoundingClientRect(), x, self = this;
@@ -282,7 +325,7 @@ var BUCH = {
     if (this.nr >= this.ERSTE && !this.wahl().getippt) this.setzeWahl("getippt", true);
   },
   // Musik der offenen Seite; der Knopf im Bild schaltet sie aus und wieder ein (gemerkt für alle Seiten)
-  musik: function () { var s = this.b && this.nr >= this.ERSTE && this.nr < this.RAETSEL ? this.b.seiten[this.nr - this.ERSTE] : null; MUSIK.spiele(s && s.musik && this.wahl().musik !== false ? s.musik : ""); },
+  musik: function () { var s = this.b && this.nr >= this.ERSTE && this.nr < this.RAETSEL ? (this.nr === this.MERK ? this.b.merk : this.b.seiten[this.nr - this.ERSTE]) : null; MUSIK.spiele(s && s.musik && this.wahl().musik !== false ? s.musik : ""); },
   musikAnAus: function (knopf) { var an = this.wahl().musik === false; this.setzeWahl("musik", an); knopf.setAttribute("aria-pressed", an); this.musik(); },
   // Sätze der offenen Seite: Listen von Wörtern wie aus zerlege(), dazu el (das Element auf der Seite)
   teile: function () {
@@ -303,11 +346,11 @@ var BUCH = {
     (function weiter() {
       if (gen !== LERNEN.gen) return;
       if (i) saetze[i - 1].forEach(function (w) { w.el.classList.remove("satz", "jetzt"); });
-      if (i >= saetze.length) { self.halt(); return; }
+      if (i >= saetze.length) { if (self.nr === self.MERK) self.aufzaehlen(); else self.halt(); return; }
       var s = saetze[i++], q = self.sprechtext(s);
       s.forEach(function (w) { w.el.classList.add("satz"); });
       if (!q.text) { self.klang(q.ton); setTimeout(weiter, 1100); return; }
-      self.sprich(q.text, function (stelle) { if (gen !== LERNEN.gen) return; var j = -1; q.ab.forEach(function (a, k) { if (a >= 0 && a <= stelle) j = k; }); s.forEach(function (w, k) { w.el.classList.toggle("jetzt", k === j); }); })
+      self.sprich(q.text, function (stelle) { if (gen !== LERNEN.gen) return; var j = -1; q.ab.forEach(function (a, k) { if (a >= 0 && a <= stelle) j = k; }); s.forEach(function (w, k) { w.el.classList.toggle("jetzt", k === j); }); if (j >= 0 && s[j].el.hasAttribute("data-pl")) self.planet(+s[j].el.getAttribute("data-pl")); })
         .then(function () { if (gen !== LERNEN.gen) return; if (q.ton) self.klang(q.ton); setTimeout(weiter, q.ton ? 750 : 240); });
     })();
   },
@@ -413,7 +456,9 @@ var BUCH = {
       var w = e.target.closest(".w"), bild = e.target.closest(".bild, .bw-bild"), ding = e.target.closest(".ding"), note = e.target.closest(".bild-musik");
       if (note) { self.musikAnAus(note); return; }
       if (e.target.closest(".bild-karte")) { self.halt(); TOENE.tipp(); KARTE.oeffne({ id: self.b.id, nr: self.nr }); return; }
+      if (e.target.closest(".merk-wechsel")) { self.merkWechsel(); return; }
       if (e.target.closest("button")) return;                                     // Antworten im Rätsel sind Knöpfe, keine Wörter zum Hören
+      if (e.target.closest(".pl")) { self.tippPlanet(+e.target.closest(".pl").getAttribute("data-pl")); return; }
       if (ding) { self.halt(); KARTE.oeffne({ id: self.b.id, nr: self.nr }, ding.getAttribute("data-art")); return; }      // Planet auf der gezeichneten Karte: gleich groß ansehen
       if (w) self.tippWort(w); else if (bild && bild.classList.contains("bw-bild")) self.tippWort(bild.parentNode.querySelector(".w")); else if (bild) self.tippBild(bild);
     });

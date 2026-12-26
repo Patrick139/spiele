@@ -94,9 +94,9 @@
             g(WI({ x: 348, y: 318, s: 0.54, augen: "halb", mund: "strich", blick: [-7, 0], mienen: [an(1, { augen: "gross", mund: "o", blick: [-5, -7] })] }), "", "a-guck|a-ruck v12|") + EI(22, 104, 0.6, 2, { dreh: 20, kl: "a-wackel||" });
         } },
       // 6: das Riesenrad
-      { de: ["Sei-ne Rin-ge ste-hen.", "Die Mon-de fah-ren", "hin-auf und hin-un-ter.", "Das ist ein Rie-sen-rad!", "Al-le stei-gen ein."],
-        en: ["Its rings stand up.", "The moons go up", "and down a-gain.", "It is a Fer-ris wheel!", "All a-board!"],
-        ko: ["고리가 똑바로 서 있어요.", "달들이 오르락내리락해요.", "대관람차예요!", "모두 타요!"], ton: "aufrichten|radlauf|einsteigen", musik: "riesenrad",
+      { de: ["Sei-ne Rin-ge ste-hen.", "Sei-ne Mon-de fah-ren", "hin-auf und hin-un-ter.", "Das ist ein Rie-sen-rad!", "Al-le stei-gen ein."],
+        en: ["Its rings stand up.", "Its moons go up", "and down a-gain.", "It is a Fer-ris wheel!", "All a-board!"],
+        ko: ["고리가 똑바로 서 있어요.", "천왕성의 달들은", "오르락내리락해요.", "대관람차예요!", "모두 타요!"], ton: "aufrichten|radlauf|einsteigen", musik: "riesenrad",
         bild: function () {
           var fahrgast = { schatten: false, x: 0, y: 50 };
           return F.uhimmel(41, [[200, 146, 124]]) + nur(F.konfetti(3, 5), 3, "d3") + F.riesenrad(200, 148, 106, 42, [
@@ -169,9 +169,9 @@
               luft(WI({ x: 292, y: 318, s: 0.3, augen: "gross", mund: "o", blick: [2, 8] }), -160, -104, " v3") + luft(glas(378, 312, 0.42, { augen: "gross", mund: "o", blick: [0, 6] }), -150, -102, " v2"), [1, 2], "d3");
         } },
       // 12: der lange Fall
-      { de: ["Der Mond ist klein.", "Er zieht nur we-nig.", "Al-le fal-len lang-sam.", "Mamp-fi isst ein Brot.", "„Sind wir bald da?“"],
-        en: ["The moon is small.", "It on-ly pulls a bit.", "They fall slow-ly.", "Mamp-fi eats a sand-wich.", "“Are we there yet?”"],
-        ko: ["달이 아주 작아요.", "살짝만 당겨요.", "모두 천천히 떨어져요.", "맘피는 샌드위치를 먹어요.", "“아직 멀었어?”"], ton: "langerfall|brotzeit|wannda",
+      { de: ["Die-ser Mond ist klein.", "Er zieht nur we-nig.", "Al-le fal-len lang-sam.", "Mamp-fi isst ein Brot.", "„Sind wir bald da?“"],
+        en: ["This moon is small.", "It on-ly pulls a bit.", "They fall slow-ly.", "Mamp-fi eats a sand-wich.", "“Are we there yet?”"],
+        ko: ["이 달은 아주 작아요.", "살짝만 당겨요.", "모두 천천히 떨어져요.", "맘피는 샌드위치를 먹어요.", "“아직 멀었어?”"], ton: "langerfall|brotzeit|wannda",
         bild: function () {
           return F.weltall("#1a1f52", "#3f3a86") + F.sternenfeld(70, 83) + klippe() +
             g(helm({ x: 172, y: 166, s: 0.62, dreh: -8, augen: "froh", mund: "voll", armL: [0, 78], armR: [182, 104], beine: "sprung", schatten: false }), "", "a-schwebt|a-kauen|a-nein v8") + weg(F.jausenbrot(234, 106, 0.66, -12, 1), 2, "d3") + [["d0"], ["d0 v5"], ["d0 w4"], ["d1 w6"]].map(function (q, i) { return nur(F.jausenbrot(234, 106, 0.66, -12, i), 2, q[0]); }).join("") + g(X("schlafi", { x: 392, y: 152, s: 0.52, dreh: -82, mund: "o", schatten: false }), "", "a-schwebt||") + F.zzz(276, 128, 0.46, "||a-steig v8") + g(WI({ x: 330, y: 84, s: 0.36, augen: "wirr", mund: "gross" }), "", "a-schwebt||") +
