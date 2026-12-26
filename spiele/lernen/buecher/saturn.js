@@ -147,8 +147,8 @@
             g(helm({ x: 76, y: 316, s: 0.8, augen: "gross", brauen: "hoch", mund: "o", blick: [8, -3], armL: [6, 92], armR: [186, 72], schatten: false, mienen: [[1, { augen: "herz", mund: "zunge" }, "d1"], [2, { augen: "stern", mund: "auf" }, "d3"], [3, { augen: "froh", mund: "auf" }, "d3"]] }) + gabel(146, 208, 14, 0.9), "", "a-schreck v12||a-schnauf");
         } },
       // 11: Das Eis läuft davon
-      { de: ["Das Eis läuft da-von!", "Al-les rutscht durchs Loch.", "Flo-cki ruft: „Halt!“", "Schla-fi soll es zäh-len.", "Eins. Zwei. CHRRR!"],
-        en: ["The ice runs a-way!", "It slips through the hole.", "Flur-ry calls, “Stop!”", "Snooz-y has to count it.", "One. Two. ZZZZ!"],
+      { de: ["Das Eis läuft da-von!", "Al-les rutscht durchs Loch.", "Flo-cki ruft: „Halt!“", "Schla-fi soll es zäh-len.", "Eins. Zwei. Er schläft."],
+        en: ["The ice flees!", "It slips through the hole.", "Flur-ry calls, “Stop!”", "Snooz-y has to count it.", "One. Two. He sleeps."],
         ko: ["얼음이 도망가요!", "모두 구멍으로 빠져나가요.", "뭉치가 외쳐요. “멈춰!”", "쿨쿨이가 얼음을 세요.", "하나. 둘. *쿨쿨!"], ton: "eisrutsch|hetz|zaehlschlaf",
         bild: function () {
           var id = F.id("m"), zug = [[178, 92, 0.22, 3], [204, 104, 0.27, 11], [232, 118, 0.3, 5], [264, 134, 0.36, 8], [300, 146, 0.42, 17], [344, 152, 0.5, 21], [390, 150, 0.56, 12]];

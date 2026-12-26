@@ -128,8 +128,8 @@
             nur(F.dampf(190, 286, 0.62, "a-steig") + F.dampf(284, 286, 0.62, "a-steig"), 1) + weg(g(F.sprechblase(18, 34, 152, 54, 208, 136, F.t(94, 71, "100 + 100 = ?", 21, T)), "", "||a-huepf"), [1, 2], "d3") +
             X("huepfi", { x: 66, y: 298, s: 0.78, augen: "gross", brauen: "hoch", mund: "o", blick: [6, 1], armL: [20, 84], armR: [180, 84], mienen: [[1, { augen: "froh", mund: "auf" }, "d3"], [3, { augen: "wirr", mund: "schief" }, "d3"]] }) + F.drache({ x: 366, y: 306, s: 0.62, augen: "gross", mund: "schief", brauen: "hoch", blick: [-6, 2], mienen: [[1, { augen: "froh", mund: "auf" }, "d3"], [3, { augen: "wirr", mund: "schief" }, "d3"]] }) + e(237, 292, 50, 6, "rgba(20,40,40,.2)");
         } },
-      { de: ["Damp-fi denkt und denkt.", "Ihr Kopf dampft.", "PFFFFFT! WUSCH!", "Die Ra-ke-te fliegt!", "Damp-fi ruft: „200!“"],
-        en: ["Puff-y thinks and thinks.", "Her head puffs steam.", "PFFFFFT! WHOOSH!", "The rock-et flies!", "Puff-y shouts, “200!”"],
+      { de: ["Damp-fi denkt und denkt.", "Ihr Kopf dampft.", "Es zischt. WUSCH!", "Die Ra-ke-te fliegt!", "Damp-fi ruft: „200!“"],
+        en: ["Puff-y thinks and thinks.", "Her head puffs steam.", "It hiss-es. WHOOSH!", "The rock-et flies!", "Puff-y shouts, “200!”"],
         ko: ["모락이가 열심히 생각해요.", "머리에서 김이 나요.", "*푸슈슈! *슈우웅!", "로켓이 날아가요!", "모락이가 외쳐요. “이백!”"], ton: "brodel|rakete|stufe",
         bild: function () {
           return nachtwiese(262, [3, 4, 5, 6]) + F.mond(58, 58, 30) + weg(l("M124 44 V104 M98 104 V156 M292 30 V84 M318 58 V104 M138 146 V186 M268 196 V226", "#fff", 5, 'opacity=".7"'), 1, "d3") + nur(F.gedanke(92, 178, 132, 84, 172, 288, F.t(92, 186, "100 + 100", 20, T)), 1, "d3") +
@@ -138,8 +138,8 @@
             g(F.drache({ x: 312, y: 324, s: 0.42, augen: "froh", mund: "auf", armL: [30, 110], armR: [230, 110], schatten: false }), "", "||a-huepf") + g(X("stumpfi", { x: 108, y: 322, s: 0.44, augen: "froh", mund: "auf", armL: [10, 70], armR: [190, 70], schatten: false, mienen: [[1, { augen: "gross", brauen: "hoch", mund: "o", blick: [9, -3] }, "d3"]] }), "", "||a-huepf2") +
             g(X("stampfi", { x: 42, y: 318, s: 0.6, augen: "froh", mund: "auf", armL: [6, 60], armR: [194, 60], schatten: false, mienen: [[1, { augen: "gross", brauen: "hoch", mund: "o", blick: [7, -3] }, "d3"]] }), "", "|a-huepf|a-huepf") + g(X("huepfi", { x: 370, y: 318, s: 0.6, augen: "froh", mund: "auf", armL: [20, 60], armR: [180, 60], schatten: false, mienen: [[1, { augen: "gross", brauen: "hoch", mund: "o", blick: [-7, -3] }, "d3"]] }), "", "|a-huepf2|a-huepf2");
         } },
-      { de: ["Die Er-de ist ganz klein.", "Der Mond ist ganz groß.", "CHRRR!", "Wer schnarcht da?", "Schla-fi ist auch da-bei!"],
-        en: ["The Earth is ver-y small.", "The moon is ver-y big.", "ZZZZZ! Who is snor-ing?", "Snooz-y came, too!"],
+      { de: ["Die Er-de ist ganz klein.", "Der Mond ist ganz groß.", "Da schnarcht doch wer!", "Schla-fi ist auch da-bei!"],
+        en: ["The Earth is ver-y small.", "The moon is ver-y big.", "Who is snor-ing?", "Snooz-y came, too!"],
         ko: ["지구가 아주 작아요.", "달이 아주 커요.", "*드르렁! 누가 코를 골아요?", "쿨쿨이도 같이 왔어요!"], ton: "weite|staun|schnarch",
         bild: function () {
           var krater = function (x, y) { return e(x, y, 24, 17, "#e0a93a") + F.kreisschnitt(x, y - 9, 26, statt(k(x - 9, y - 5, 9, "#fff") + k(x + 10, y - 5, 9, "#fff") + k(x - 12, y - 3, 4.4, T) + k(x + 7, y - 3, 4.4, T), l("M" + (x - 16) + " " + (y - 5) + " q7 6 14 0 M" + (x + 3) + " " + (y - 5) + " q7 6 14 0", T, 3), 2, "lid") + l("M" + (x - 9) + " " + (y - 14) + " L" + (x - 14) + " " + (y - 26) + " M" + (x + 10) + " " + (y - 14) + " L" + (x + 15) + " " + (y - 26), "#8f7fd1", 3.4) + k(x - 14, y - 27, 4, "#ff9ec4") + k(x + 15, y - 27, 4, "#ff9ec4")) + p("M" + (x - 24) + " " + y + " A24 17 0 0 0 " + (x + 24) + " " + y + " Q" + x + " " + (y + 10) + " " + (x - 24) + " " + y + " Z", "#ffe27a"); };

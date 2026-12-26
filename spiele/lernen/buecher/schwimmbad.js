@@ -72,16 +72,16 @@
             F.wasser(250, "#8fdcf7", 0.95), [1, 2], "d4") + F.wasser(272, "#6fcbed") + g(X("huepfi", { x: 350, y: 330, s: 0.7, augen: "kneif", mund: "zaehne", ohrL: [20, 40], ohrR: [190, 60], schatten: false, mienen: [[1, { augen: "auf", mund: "lach", blick: [-7, -4] }, "d4"], [2, { augen: "gross", brauen: "hoch", mund: "o", blick: [-6, -4] }, "d4"]] }), "", "a-lach||a-zitter") + g(nass({ x: 58, y: 334, s: 0.84, augen: "kneif", mund: "zaehne", armL: [20, 70], armR: [180, 70], schatten: false, mienen: [[1, { augen: "auf", mund: "lach", blick: [4, -7] }, "d4"], [2, { augen: "gross", brauen: "hoch", mund: "o", blick: [4, -7] }, "d4"]] }), "", "a-lach||a-zitter") + F.wasser(296, "#6fcbed", 0.92) + F.wellen([[140, 300, 34], [226, 308, 34]]) +
             weg(g(F.tropfen(88, 158, 1.1) + F.tropfen(40, 188, 0.9) + F.tropfen(318, 178, 1) + F.tropfen(376, 176, 0.9) + F.tropfen(26, 128, 0.8), "", "||a-tropf"), [1, 2], "d4");
         } },
-      { de: ["Mamp-fi hat ei-nen Rei-fen.", "Der Rei-fen ist rund.", "Er sieht aus wie", "ein Krin-gel. Mmmh!"],
-        en: ["Mamp-fi has a ring.", "The ring is round.", "It looks like a do-nut.", "Mmmmm!"],
+      { de: ["Mamp-fi hat ei-nen Rei-fen.", "Der Rei-fen ist rund.", "Er sieht aus wie", "ein Krin-gel. Le-cker!"],
+        en: ["Mamp-fi has a ring.", "The ring is round.", "It looks like a do-nut.", "Yum-my!"],
         ko: ["맘피는 튜브가 있어요.", "튜브는 동그래요.", "꼭 도넛 같아요.", "*음! 맛있겠다!"], ton: "gluck|wirbel|mmm",
         bild: function () {
           return liegewiese(168) + F.schirm(54, 214, 0.86) + schlafi(88, 206, 0.42, -86) + F.beckenrand(212) + F.wasser(214) + F.wellen([[24, 246], [330, 240], [350, 284], [40, 292]]) +
             F.gedanke(318, 70, 124, 88, 246, 116, g(F.kringel(318, 70, 1.3), "", "||a-gluehen")) +
             g(F.reifen(196, 236, 106, 34, "hinten") + nass({ x: 196, y: 316, s: 1.22, blick: [4, 5], mund: "zunge", armL: [2, 92], armR: [198, 92], schatten: false, mienen: [[1, { augen: "froh", mund: "auf" }, "d3"], [2, { augen: "wirr", mund: "auf" }, "d3"], [3, { augen: "herz", mund: "zunge" }, "d3"]] }) + F.reifen(196, 240, 106, 34, "vorn"), "", "a-schaukeln|a-kreisen|a-lach") + F.wasser(284, "#6fcbed", 0.9) + F.wellen([[60, 304, 34], [170, 308, 40], [300, 302, 34]]);
         } },
-      { de: ["Mamp-fi beißt rein.", "PFFFFFT!", "Der Rei-fen saust los.", "Mamp-fi saust mit!"],
-        en: ["Mamp-fi takes a bite.", "PFFFFFT!", "The ring zooms off.", "Mamp-fi zooms off, too!"],
+      { de: ["Mamp-fi beißt rein.", "Die Luft zischt raus.", "Der Rei-fen saust los.", "Mamp-fi saust mit!"],
+        en: ["Mamp-fi takes a bite.", "The air hiss-es out.", "The ring zooms off.", "Mamp-fi zooms off, too!"],
         ko: ["맘피가 앙 깨물어요.", "*푸슈슈!", "튜브가 슝 날아가요.", "맘피도 슝 날아가요!"], ton: "haps|pfff|huii",
         bild: function () {
           return liegewiese(150) + F.beckenrand(190) + F.wasser(192) + F.wellen([[340, 222], [30, 300, 34], [300, 300, 34]]) + matratze(66, 224, 0.46) +

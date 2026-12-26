@@ -78,8 +78,8 @@
             paar(250, 316, 0.48, { augen: "gross", mund: "o", blick: [2, -9] }, { augen: "gross", brauen: "hoch", mund: "o", blick: [3, -9], mienen: [an(1, { augen: "froh", mund: "gross" })] }, "a-huepf2 v1|a-guck v1|") + g(WI({ x: 126, y: 318, s: 0.5, augen: "auf", mund: "o", blick: [6, -8] }), "", "a-huepf2|a-dreh|");
         } },
       // 4: Landung bei jemandem, der nicht will
-      { de: ["Die Ra-ke-te lan-det.", "Kei-ner winkt.", "Da ist nur ein Schild:", "„Zu! Bin be-lei-digt!“", "„Hal-lo?“ HMPF!"],
-        en: ["The rock-et lands.", "No-bod-y waves.", "There is on-ly a sign:", "“Shut! I am sulk-ing!”", "“Hel-lo?” HMPH!"],
+      { de: ["Die Ra-ke-te lan-det.", "Kei-ner winkt.", "Da ist nur ein Schild:", "„Zu! Bin be-lei-digt!“", "„Hal-lo?“ Es brummt."],
+        en: ["The rock-et lands.", "No-bod-y waves.", "There is on-ly a sign:", "“Shut! I am sulk-ing!”", "“Hel-lo?” A grunt."],
         ko: ["로켓이 명왕성에 내려요.", "아무도 안 나와요.", "팻말만 하나 있어요.", "“문 닫음! 나 삐졌음!”", "“안녕?” *흥!"], ton: "zwergland|schildknall|hallohmpf",
         bild: function () {
           return all(11, [[70, 50, 40], [330, 64, 50]]) + F.fernsonne(66, 48, 1, "a-blitz||") + F.charon(336, 58, 34) + F.plutoland(206, 5) + GZ(216, 203, 0.32, { ding: "angel", kl: "a-guck|a-schreck v5|a-guck" }) +
@@ -89,8 +89,8 @@
             g(F.schmolliHinten({ x: 344, y: 312, s: 0.62 }), "", "||a-schreck v5") + weg(weg(wort(338, 178, "HMPF!", 23, -6, "||a-pop v8") + g(F.sprechblase(164, 112, 80, 38, 172, 178, F.t(204, 138, "Hallo?", 19, T)), "", "||a-blase"), 1, "d3"), 2, "d3");
         } },
       // 5: Schmolli schmollt
-      { de: ["Das ist Schmol-li.", "Er ist sehr be-lei-digt:", "„Der Plu-to war ein Pla-net!", "Jetzt sa-gen al-le", "Zwerg=Pla-net! PAH!“"],
-        en: ["This is Sulk-y.", "He is ver-y up-set:", "“Plu-to was a plan-et!", "Now they all say", "dwarf plan-et! BAH!”"],
+      { de: ["Das ist Schmol-li.", "Er ist sehr be-lei-digt:", "„Der Plu-to war ein Pla-net!", "Jetzt sa-gen al-le", "Zwerg=Pla-net! Wie fies!“"],
+        en: ["This is Sulk-y.", "He is ver-y up-set:", "“Plu-to was a plan-et!", "Now they all say", "dwarf plan-et! Not fair!”"],
         ko: ["얘는 삐돌이예요.", "많이 삐졌어요.", "“명왕성은 행성이었어!", "이제 다들 꼬마 행성이래!", "*쳇!”"], ton: "umdrehschmoll|planetglanz|muetzenwurf",
         bild: function () {
           var ort = { x: 246, y: 314, s: 1.16 }, strich = l("M-48 -38 Q0 -2 48 34 M46 -40 Q0 2 -47 36", "#e5484d", 5.5);

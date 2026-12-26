@@ -58,8 +58,8 @@
     ],
     seiten: [
       // 3: kein Wasser mehr
-      { de: ["Mamp-fi isst ei-nen Keks.", "PFFFT! Die Ra-ke-te steht.", "Damp-fi ruft:", "„Kein Was-ser mehr!", "Kein Dampf mehr!“"],
-        en: ["Mamp-fi eats a cook-ie.", "Then it goes PFFFT!", "The rock-et stops.", "Puff-y cries, “No wa-ter!", "No wa-ter, no steam!”"],
+      { de: ["Mamp-fi isst ei-nen Keks.", "Die Ra-ke-te bleibt ste-hen.", "Damp-fi ruft:", "„Kein Was-ser mehr!", "Kein Dampf mehr!“"],
+        en: ["Mamp-fi eats a cook-ie.", "It hiss-es.", "The rock-et stops.", "Puff-y cries, “No wa-ter!", "No wa-ter, no steam!”"],
         ko: ["맘피가 과자를 먹어요.", "*푸슈슈! 로켓이 멈춰요.", "모락이가 외쳐요.", "“물이 없어!", "물이 없으면 김도 없어!”"], ton: "fang|stotter|tropf",
         bild: function () {
           var z = 7, wurf = function () { z = (z * 16807) % 2147483647; return z / 2147483647; }, sterne = "", i;
@@ -113,8 +113,8 @@
             nur(F.marsland(214, { nacht: true }) + F.sternenfeld(80, 23, [[200, 260, 130]]) + F.kartoffel(96, 50, 0.6, -10) + F.schein(290, 178, 90, "#5fc8f5", 0.35) + F.steinmann(360, 292, 0.84) + F.roboter({ x: 262, y: 302, s: 0.96, klKopf: "|a-traurig|" }) + g(F.tropfen(300, 196, 0.8), "", "a-tropf"), 2, "d4");
         } },
       // 7: Würfel im Loch
-      { de: ["Der Ro-bo-ter bohrt. BRR!", "Im Loch sind Eis-wür-fel.", "Mamp-fi holt ein Glas.", "Da sind die Wür-fel weg!", "Ha-ben Wür-fel Bei-ne?"],
-        en: ["The ro-bot drills. BRRRR!", "It finds ice cubes.", "Mamp-fi gets a glass.", "The cubes are gone!", "Do cubes have legs?"],
+      { de: ["Der Ro-bo-ter bohrt laut.", "Im Loch sind Eis-wür-fel.", "Mamp-fi holt ein Glas.", "Da sind die Wür-fel weg!", "Ha-ben Wür-fel Bei-ne?"],
+        en: ["The ro-bot drills.", "It finds ice cubes.", "Mamp-fi gets a glass.", "The cubes are gone!", "Do cubes have legs?"],
         ko: ["로봇이 땅을 파요. *드르륵!", "구멍에 얼음이 있어요.", "맘피가 컵을 가져와요.", "어? 얼음이 없어졌어요!", "얼음에 다리가 달렸나요?"], ton: "bohr|klirr|trippel",
         bild: function () {
           var ecken = l("M20 286 l26 -10 M70 300 l20 6 M322 292 l28 8 M366 276 l20 -6 M112 288 l10 12", "#dff6ff", 4), gewinde = ""; for (var i = 0; i < 9; i++) gewinde += "M-8 " + (i * 13) + " L8 " + (i * 13 + 7) + " ";
@@ -163,7 +163,7 @@
             nur(r(-5, -5, 410, 330, 0, "#040d24", 'opacity=".94"') + auge(150, 201, 18.6) + auge(80, 247, 11.6) + auge(214, 257, 9.8), 1, "d1") + nur(F.schein(150, 150, 260, "#fff0f8", 0.95), 1, "v8 d1") + nur(l("M310 116 L294 104 M306 140 H286 M314 164 L298 176", "#fff", 6), 3, "d2");
         } },
       // 10: Klirri
-      { de: ["Das ist Klir-ri.", "Klir-ri ist ein Eis-wür-fel.", "Klir-ri schleckt Mamp-fi ab.", "SCHLECK!", "Klir-ri sagt: „Mmh, warm!“"],
+      { de: ["Das ist Klir-ri.", "Klir-ri ist ein Eis-wür-fel.", "Klir-ri schleckt Mamp-fi ab.", "SCHLECK!", "Klir-ri sagt: „So warm!“"],
         en: ["This is Chil-ly.", "Chil-ly is an ice cube.", "Chil-ly licks Mamp-fi.", "SLURP!", "Chil-ly says, “So warm!”"],
         ko: ["이 친구는 꽁꽁이예요.", "꽁꽁이는 네모난 얼음이에요.", "꽁꽁이가 맘피를 핥아요.", "*할짝!", "꽁꽁이가 말해요. “따뜻해!”"], ton: "klirr|schleck|mmm",
         bild: function () {

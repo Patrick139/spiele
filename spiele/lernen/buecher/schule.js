@@ -75,8 +75,8 @@
             schnecke(36, 141, 0.42) + g(F.lampe(222, 26, 1.06) + g(X("huepfi", { x: 244, y: 268, s: 0.96, mund: "auf", augen: "froh", beine: "sprung", armL: [64, 0], biegL: [-14, 0], armR: [192, 84], ohrL: [8, 60], ohrR: [168, 14], dreh: 6, schatten: false, mienen: [[2, { augen: "auf", mund: "auf", blick: [-6, 2] }, "d3"], [3, { augen: "froh", mund: "gross" }, "d2"]] }), "", "a-lampensprung|a-lach|"), "", "||a-schaukel") +
             g(M({ x: 96, y: 304, s: 0.94, augen: "gross", blick: [7, -7], brauen: "hoch", mund: "auf", armR: [184, 78], armL: [18, 140], mienen: [[1, { augen: "gross", brauen: "hoch", mund: "o", blick: [7, 0] }], [2, { augen: "froh", mund: "auf" }, "d3"]] }), "", "|a-huepf|a-nick") + nur(F.sprechblase(288, 84, 104, 48, 268, 154, F.t(340, 117, "Hallo!", 27, T)), 2, "d3") + e(226, 300, 40, 6, "rgba(60,40,20,.13)");
         } },
-      { de: ["CHRRR! CHRRR!", "Wer schnarcht da?", "Das ist Schla-fi.", "Er schläft auf dem Tisch.", "Die Schu-le fängt erst an!"],
-        en: ["ZZZZZ! ZZZZZ!", "Who is snor-ing?", "This is Snooz-y.", "He sleeps on the desk.", "School has just be-gun!"],
+      { de: ["Da schnarcht je-mand.", "Wer schnarcht da?", "Das ist Schla-fi.", "Er schläft auf dem Tisch.", "Die Schu-le fängt erst an!"],
+        en: ["A loud snore.", "Who is snor-ing?", "This is Snooz-y.", "He sleeps on the desk.", "School has just be-gun!"],
         ko: ["*드르렁! *쿨쿨!", "누가 코를 골아요?", "쿨쿨이예요.", "책상 위에서 자요.", "학교는 이제 시작인데!"], ton: "schnarch|hae|glocke",
         bild: function () {
           return zimmer(250, "#e6e4fb") + F.tafel(196, 24, 178, 92, F.t(285, 82, "Hallo!", 38, "#fff")) + fenster(24, 30, 0.92) +
@@ -91,8 +91,8 @@
             F.eule({ x: 74, y: 300, s: 0.86, zeigt: 34, schnabel: "auf", blick: [5, 2], handR: "", kl: "a-lach||a-nick", mienen: [[3, { augen: "froh", schnabel: "auf" }, "v5 d3"]] }) + g(l("M124 172 L150 118", "#a87040", 6), "", "a-wink||") +
             weg(g(F.dampf(228, 126, 1.05) + F.dampf(356, 120, 1.05), "", "|a-steig|"), 1, "d3") + g(X("dampfi", { x: 288, y: 304, s: 1.02, augen: "stern", mund: "auf", armR: [186, 44], armL: [14, 152], mienen: [[1, { augen: "auf", blick: [-7, -6], mund: "klein" }, "d3"], [2, { augen: "kneif", mund: "zaehne" }, "d3"]] }), "", "|a-zitter|a-huepf") + weg(F.striche(376, 140, 12, 24, 4, -120, 20, "#ff8f3d", 5, "||a-blitz"), [1, 2], "d3");
         } },
-      { de: ["Frau Eu-le malt ein M.", "Al-le sa-gen: „Mmmmm!“", "Mamp-fi sagt auch:", "„Mmmmm! Le-cker!“"],
-        en: ["Mrs Owl draws an M.", "They all say, “Mmmmm!”", "Mamp-fi says it, too.", "“Mmmmm! Yum-my!”"],
+      { de: ["Frau Eu-le malt ein M.", "Al-le sum-men das M.", "Mamp-fi denkt an Es-sen.", "Er ruft: „Le-cker!“"],
+        en: ["Mrs Owl draws an M.", "They all hum the M.", "Mamp-fi thinks of food.", "He cries, “Yum-my!”"],
         ko: ["선생님이 ㅁ을 써요.", "모두 말해요. “*음!”", "맘피도 말해요.", "“*음! 맛있다!”"], ton: "kreide|mmm|mampf",
         bild: function () {
           return zimmer(262, "#e3f2e1") + F.tafel(66, 18, 214, 150, g(g(F.t(172, 142, "M", 148, "#ffe08a"), "", "a-schreib||"), "", "|a-huepf|") + nur(k(112, 44, 17, "#3f7d62") + k(130, 32, 12, "#3f7d62") + k(100, 66, 12, "#3f7d62") + k(236, 126, 18, "#3f7d62") + k(222, 144, 12, "#3f7d62"), 3, "v3 d4")) + F.eule({ x: 344, y: 250, s: 0.82, spiegel: true, zeigt: 20, augen: "froh", mienen: [[3, { augen: "gross", schnabel: "auf" }, "v5 d3"]] }) + g(l("M294 138 L268 112", "#fff", 7), "", "a-malt||") + schnecke(96, 172, 0.42) +

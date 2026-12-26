@@ -164,8 +164,8 @@
           return h;
         } },
       // 9: Der T-Rex. Alle rennen, nur Schlafi schläft, und zwar in seinem Nest
-      { de: ["Da ist der T=Rex!", "Er hat sech-zig Zäh-ne.", "Al-le lau-fen weg.", "Nur ei-ner läuft nicht.", "CHRRR! CHRRR!"],
-        en: ["Here comes the T=Rex!", "He has six-ty teeth.", "They all run a-way.", "On-ly one does not.", "ZZZZ! ZZZZ!"],
+      { de: ["Da ist der T=Rex!", "Er hat sech-zig Zäh-ne.", "Al-le lau-fen weg.", "Nur ei-ner läuft nicht.", "Er schnarcht laut!"],
+        en: ["Here comes the T=Rex!", "He has six-ty teeth.", "They all run a-way.", "On-ly one does not.", "He snores loud-ly!"],
         ko: ["티라노가 나타났어요!", "이빨이 육십 개예요.", "모두 도망가요.", "한 친구만 안 뛰어요.", "*드르렁! *드르렁!"], ton: "maulauf|ausreissen|umdreher",
         bild: function () {
           var h = F.regenwald(214, { abend: true, saat: 7, baeume: [[36, 40]] }), lauf = { spiegel: true, augen: "gross", mund: "gross", beine: "lauf" }, starr = an(1, { augen: "gross", brauen: "sorge", mund: "zaehne", blick: [-7, -6] }, "d3");
@@ -218,8 +218,8 @@
           return h;
         } },
       // 13: Heim. Kratzi winkt, so weit die Arme reichen
-      { de: ["Al-le müs-sen heim.", "Das Tal bleibt ge-heim!", "Mamp-fi flüs-tert: „Psst!“", "Du sagst nichts, o-der?", "Gut."],
-        en: ["Time to go home.", "The val-ley is a se-cret!", "Mamp-fi whis-pers, “Shh!”", "You will not tell, right?", "Good."],
+      { de: ["Al-le müs-sen heim.", "Das Tal bleibt ge-heim!", "Mamp-fi hält den Fin-ger", "vor den Mund.", "Du sagst nichts? Gut."],
+        en: ["Time to go home.", "The val-ley is a se-cret!", "Mamp-fi puts a fin-ger", "to his lips.", "You won’t tell? Good."],
         ko: ["이제 집에 가야 해요.", "골짜기는 비밀이에요!", "맘피가 속삭여요. “쉿!”", "아무한테도 말 안 할 거죠?", "좋아요."], ton: "winken|bergdunkel|psstzwinker",
         bild: function () {
           var h = F.grund("#1f2a52", "#4a5a86") + F.sterne([[40, 34, 5], [92, 70, 2], [140, 24, 2.4], [300, 26, 2.4], [352, 52, 5], [384, 18, 2], [20, 92, 2]], "|a-funkel|"), tal = "M118 170 C112 128 140 92 200 92 C262 92 290 128 284 170 C260 180 142 180 118 170 Z", o = { x: 146, y: 312, s: 0.76 };
