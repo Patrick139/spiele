@@ -85,8 +85,8 @@
             g(rakete({ x: 212, y: 232, s: 0.66, dreh: 7 }, { augen: "gross", brauen: "hoch", mund: "gross", blick: [0, 7] }, { augen: "gross", brauen: "sorge", mund: "o", blick: [0, -8], armL: [-14, 30], armR: [214, 30], mienen: [[1, { augen: "gross", brauen: "hoch", mund: "klein", blick: [-7, -4] }, "d1"], [3, { augen: "kneif", mund: "gross" }, "d3"]] }), "", "|a-schaukel|a-flatter") + frage(146, 300, 40, "a-huepf||") + frage(268, 306, 34, "a-huepf2||");
         } },
       // 5: der Ballon
-      { de: ["Damp-fi hat ei-ne I-dee:", "hei-ße Luft", "in Schla-fis Müt-ze!", "PFFT! Sie wird rie-sig.", "Schla-fi ist der Bal-lon."],
-        en: ["Puff-y has an i-dea:", "hot air", "for Snooz-y’s cap!", "PFFT! The cap gets big.", "Snooz-y is the bal-loon."],
+      { de: ["Damp-fi hat ei-ne I-dee:", "hei-ße Luft", "in Schla-fis Müt-ze!", "Die Müt-ze wird rie-sig.", "Schla-fi ist der Bal-lon."],
+        en: ["Puff-y has an i-dea:", "hot air", "for Snooz-y’s cap!", "The cap gets big.", "Snooz-y is the bal-loon."],
         ko: ["모락이가 꾀를 냈어요.", "쿨쿨이 모자에", "뜨거운 공기를 넣어요.", "*푸슈슈! 모자가 커져요.", "쿨쿨이가 풍선이 됐어요."], ton: "trinkdampf|aufblasen|schnarch",
         bild: function () {
           var wer = helm({ x: -23, y: 42, s: 0.48, augen: "stern", mund: "auf", armL: [8, 70], armR: [170, 90], blick: [4, -8], schatten: false }) + g(X("dampfi", { x: 24, y: 30, s: 0.52, augen: "froh", mund: "pust", armL: [22, 150], armR: [184, 92], schatten: false, mienen: [[1, { augen: "stern", mund: "auf" }, "d1"]] }), "", "a-schnauf||");
