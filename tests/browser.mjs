@@ -38,6 +38,9 @@ if (SEITEN.some(s => s.includes("dungeon"))) await zehnteSpielen({ chromium, BAS
 // Mampfis Sternenkarte ebenso (sternkarte.mjs)
 import { sternkarteSpielen } from "./sternkarte.mjs";
 if (SEITEN.some(s => s.includes("lernen/index"))) await sternkarteSpielen({ chromium, BASIS, fehler, pruefe });
+// Mampfis Einmaleins ebenso (einmaleins.mjs)
+import { einmaleinsSpielen } from "./einmaleins.mjs";
+if (SEITEN.some(s => s.includes("lernen/index"))) await einmaleinsSpielen({ chromium, BASIS, fehler, pruefe });
 
 // ---------- Anspielen der Lernprogramme über ihre Test-Zugänge ----------
 const ANSPIELEN = {

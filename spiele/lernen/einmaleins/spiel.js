@@ -61,7 +61,7 @@
     this.el("emZu").onclick = function () { TOENE.tipp(); self.wahlZu(); };
     this.el("emBunt").onclick = function () { TOENE.tipp(); self.bunt(); };
     this.el("emBlech").onclick = function () { TOENE.tipp(); self.blech(); };
-    if (window.ResizeObserver) new ResizeObserver(function () { self.ordne(); }).observe(this.el("malBuehne")); else window.addEventListener("resize", function () { self.ordne(); });
+    if (window.ResizeObserver) { var o = new ResizeObserver(function () { self.ordne(); }); o.observe(this.el("malMitte")); o.observe(this.el("malGehege")); } else window.addEventListener("resize", function () { self.ordne(); });
   },
   // Kleines Bild eines Orts: Hintergrund, wer dort daheim ist, und eine Gruppe
   ortsbild: function (n, blick) {
@@ -247,7 +247,7 @@
   naechsteAufgabe: function () {
     var t = this.aufgaben[this.nr];
     this.a = t; this.erster = true; this.geholfen = false; this.fehler = 0; this.zaehler = 0; this.frei = false; this.el("malHilfe").classList.remove("ruft");
-    this.tafelWeg(); this.behauptung(""); this.el("malOpt").innerHTML = ""; MAMPFI.ruhe(this.el("malMampfi"), null);
+    this.tafelWeg(); this.behauptung(""); this.el("malOpt").innerHTML = ""; this.el("malOpt").className = "optionen"; MAMPFI.ruhe(this.el("malMampfi"), null);
     if (t.art !== "dazu" && t.art !== "eins") { this.leereMitte(); this.el("malLeiter").innerHTML = ""; }
     this.buehne(t.art === "tausch" ? "itti" : t.n);
     this["zeige_" + t.art](t, this.R(t.n), this.T());
@@ -291,10 +291,10 @@
   },
   zeige_irrtum: function (t, R, T) {
     var self = this, ob = this.el("malOpt"), m = this.el("malMampfi");
-    this.volleBuehne(t.m, t.n, "mit-zahl"); this.sprosse({ m: t.m, n: t.n, art: "sagt", sagt: t.sagt }, true);
+    this.behauptung(t.m + " × " + t.n + " = " + t.sagt + "!"); this.volleBuehne(t.m, t.n, "mit-zahl"); this.sprosse({ m: t.m, n: t.n, art: "sagt", sagt: t.sagt }, true);
     ob.className = "optionen zwei"; ob.innerHTML = "";
     [[true, "👍", T.stimmt], [false, "👎", T.stimmtNicht]].forEach(function (x) { var b = document.createElement("button"); b.className = "opt"; b.setAttribute("data-z", String(x[0])); b.innerHTML = "<b>" + x[1] + "</b><span></span>"; b.querySelector("span").textContent = x[2]; b.onclick = function () { self.tipp(x[0], b); }; ob.appendChild(b); });
-    this.frei = true; MAMPFI.setze(m, "freut", 1200); this.behauptung(t.m + " × " + t.n + " = " + t.sagt + "!");
+    this.frei = true; MAMPFI.setze(m, "freut", 1200);
     this.text(T.irrtum(t.m, t.n, t.sagt));
   },
   // Was Mampfi behauptet, steht groß in seiner Sprechblase
@@ -440,7 +440,7 @@
       case "ueber": felder.push([dazu(ea, z.s1, ab), z.z, ab + z.s1 * st + 250]); felder.push([dazu(0, z.s2, zwei)]); satz = T.ueber(z); kreide = [[a, "+", z.s1, z.z], [z.z, "+", z.s2]]; break;
       case "beides": for (i = 0; i < Math.floor(b / 10); i++) ts.push("neu"); felder.push([dazu(ea, b % 10, zwei)]); satz = T.beides(za * 10, b - b % 10, ea, b % 10); kreide = [[za * 10, "+", b - b % 10], [ea, "+", b % 10]]; break;
       case "zehnerweg": ts[ts.length - 1] = "fort"; satz = T.zehnerweg; break;
-      case "auf": felder.push([weg(10, b, ab)]); satz = T.auf(b, z.r); kreide = [[10, "−", b, z.r], z.z ? [z.z, "+", z.r] : null]; zwei = ab + b * st + 500; break;
+      case "auf": felder.push([weg(10, b, ab)]); if (z.z) { satz = T.auf(b, z.r); kreide = [[10, "−", b, z.r], [z.z, "+", z.r]]; } else satz = T.minus(a, b) + " " + T.uebrig; zwei = ab + b * st + 500; break;
       case "genau": felder.push([weg(ea, b, ab), z.z, ab + b * st + 250]); satz = T.genau; break;
       case "einer": felder.push([weg(ea, b, ab)]); satz = T.weniger(ea, b); break;
       case "unter": felder.push([weg(10, z.s2, zwei)]); felder.push([weg(ea, z.s1, ab), z.z, ab + z.s1 * st + 250]); satz = T.unter(z); kreide = [[a, "−", z.s1, z.z], [z.z, "−", z.s2]]; break;
@@ -454,7 +454,7 @@
   // kreide: Zeilen [Zahl, Zeichen, Zahl, Ergebnis]; ohne Ergebnis endet die Zeile mit „= ?“
   anTafel: function (h, breite, hoehe, satz, kreide, wann) {
     var t = this.el("malTafel");
-    t.innerHTML = '<div class="t-brett">' + this.svg(h, "0 0 " + breite + " " + Math.max(60, hoehe)) + '</div><div class="t-dampfi">' + this.DAMPFI.rechnet() + '</div><div class="t-kreide">' + kreide.filter(Boolean).map(function (q, i) {
+    t.innerHTML = '<div class="t-brett">' + this.svg(h, "0 0 " + breite + " " + Math.max(60, hoehe)) + '</div><div class="t-dampfi">' + this.DAMPFI.rechnet() + '</div><div class="t-kreide">' + kreide.map(function (q, i) {
       return '<p style="--t:' + (wann[i] || 0) + 'ms"><i>' + q[0] + "</i> " + q[1] + ' <b>' + q[2] + "</b> = " + (q[3] === undefined ? "?" : q[3]) + "</p>"; }).join("") + "</div>"; t.classList.remove("weg");
     this.klang("knopf"); this.text(satz);
   },

@@ -63,10 +63,10 @@
     hut: function () { return F.melonenhut(); },
     de: { wer: ["eine Spur", "Spuren"], was: "Zehen", ort: "Spuren vom T-Rex", da: "BUMM! Da ist eine Spur von Kratzi.", eins: "Wie viele Zehen hat sie?", noch: ["BUMM!", "Noch eine Spur!"],
       frage: "Wie viele Zehen sind das?", frei: "Wie viele Zehen haben # Spuren?", haben: "# Spuren haben § Zehen.", weg: ["", "Der Regen wäscht eine Spur weg."],
-      schluss: ["15 Zehen! Und keine ist gewaschen.", "10 Spuren! 10 Badewannen für Mampfi!", "Kratzi freut sich mit dir: „GURR! GURR!“"], hut: ["ein Melonenhut", "den Melonenhut"] },
+      schluss: ["15 Zehen! Und keine ist gewaschen.", "10 Spuren! 10 Badewannen für Mampfi!", "„GURR! GURR!“ Kratzi freut sich mit dir."], hut: ["ein Melonenhut", "den Melonenhut"] },
     en: { wer: ["a footprint", "footprints"], was: "toes", ort: "T-Rex footprints", da: "BOOM! Here is one of Itchy's footprints.", eins: "How many toes does it have?", noch: ["BOOM!", "One more footprint!"],
       frage: "How many toes is that?", frei: "How many toes do # footprints have?", haben: "# footprints have § toes.", weg: ["", "The rain washes one footprint away."],
-      schluss: ["15 toes! And not one of them is clean.", "10 footprints! 10 bathtubs for Mampfi!", "Itchy is happy for you: “COO! COO!”"], hut: ["a melon hat", "the melon hat"] }
+      schluss: ["15 toes! And not one of them is clean.", "10 footprints! 10 bathtubs for Mampfi!", "“COO! COO!” Itchy is happy for you."], hut: ["a melon hat", "the melon hat"] }
   };
 
   // ---------- 4: Katzen im alten Haus ----------
@@ -274,7 +274,7 @@
       // Dampfi an der Tafel
       zehner: function (t) { return (t === 1 ? "Ein" : t) + " Zehner und noch einer. Zähl nur die Zehner!"; }, zehnerDazu: "Zähl nur die Zehner!", sofort: function (a, b) { return a + " hat keine Einer. Jetzt kommen " + b + " dazu."; }, bleibt: function (ea, b, zehner) { return (zehner ? "Die Zehner bleiben. " : "") + ea + " und noch " + b + "."; }, voll: "Das macht den Zehner ganz voll!",
       ueber: function (z) { return "Zuerst " + z.s1 + ", dann sind es " + z.z + ". Und dann noch " + z.s2 + "."; }, beides: function (ta, tb, ea, eb) { return "Zuerst " + ta + " und " + tb + ". Dann " + ea + " und " + eb + "."; },
-      zehnerweg: "Ein Zehner ist weg. Zähl nur die Zehner!", auf: function (b, r) { return "Ein Zehner geht auf. " + b + " sind weg, " + r + (r === 1 ? " bleibt." : " bleiben."); }, genau: "Die Einer sind weg. Die Zehner bleiben.", weniger: function (ea, b) { return this.minus(ea, b) + " Die Zehner bleiben."; }, unter: function (z) { return "Zuerst " + z.s1 + " weg, dann sind es " + z.z + ". Und dann noch " + z.s2 + " weg."; },
+      zehnerweg: "Ein Zehner ist weg. Zähl nur die Zehner!", auf: function (b, r) { return "Ein Zehner geht auf. " + b + (b === 1 ? " ist" : " sind") + " weg, " + r + (r === 1 ? " bleibt." : " bleiben."); }, genau: "Die Einer sind weg. Die Zehner bleiben.", weniger: function (ea, b) { return this.minus(ea, b) + " Die Zehner bleiben."; }, unter: function (z) { return "Zuerst " + z.s1 + " weg, dann sind es " + z.z + ". Und dann noch " + z.s2 + " weg."; },
       zehnmal: function (z) { return "10 " + this.einheit[z] + (z === 10 ? " sind ein Hunderter." : " sind gleich viel wie " + (z === 1 ? "ein Zehner" : z + " Zehner") + "."); }, start: function (m, z) { return this.ist(m, z, m * z) + (m === 10 ? " Das ist ein " + this.einheit[z] + " zu viel." : " Von da geht es weiter."); }, wievielNun: "Wie viel ist es dann?"
     },
     en: {
