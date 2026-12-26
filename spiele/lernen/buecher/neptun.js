@@ -47,6 +47,7 @@
 
   BUECHER.push({
     id: "neptun", teil: 8, ort: "neptun", farbe: "#a9c4ff", farbe2: "#2c4aa8",
+    laute: { de: { wusch: "windstoss" }, en: { whosh: "windstoss" } },             // WUSCH ist hier der Sturm und nicht die Rakete
     titel: { de: ["Mamp-fi", "am Nep-tun"], en: ["Mamp-fi", "on Nep-tune"], ko: ["해왕성에 간", "맘피"] },
     bild: function () {
       return all(12, [[204, 112, 92]]) + boe([[92, 40, 104, 9], [70, 74, 82], [100, 104, 104], [404, 60, 88], [372, 96, 58, 9], [410, 128, 62]], "#cfe0ff", 5, 0.5) + F.planet("neptun", 204, 110, 74) +
