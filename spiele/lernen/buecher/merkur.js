@@ -145,7 +145,7 @@
            mampfi(329,320,.63,"||a-lach",{augen:"froh",mund:"zunge"})+koffer(378,234,.35);
        }},
       // 6: Sonne über demselben Berg; Toast springt; Mampfi fängt den ersten.
-      {de:["Die Son-ne schaut her-vor.","We-cki läu-tet.","Das Brot wird zu Toast.","„Für mich?“, fragt Mamp-fi.","Da ist er schon weg."],
+      {de:["Die Son-ne schaut her-vor.","We-cki läu-tet.","Das Brot wird zu Toast.","„Für mich?“","Da ist er schon weg."],
        en:["The sun peeks out.","Wake-y rings.","The bread turns to toast.","“For me?” asks Mamp-fi.","Now it is gone."],
        ko:["해가 고개를 내밀어요.","알람이가 울려요.","빵이 토스트가 돼요.","맘피가 물어요. “내 거야?”","벌써 먹었어요."],
        ton:"aufleucht|glocke|haps",bild:function(){
@@ -176,7 +176,7 @@
            nur(ziel(wecki(283,240,.62,{patL:true,mund:"o"}),-120,18,"|a-wurf|"),2,"d2");
        }},
       // 9: zweiter Aufgang; Wecki läutet; der zweite Toast landet.
-      {de:["Da ist die Son-ne wie-der!","We-cki läu-tet wie-der.","„O-je“, sagt We-cki.","„Schon wie-der Früh-stück!“"],
+      {de:["Da ist die Son-ne wie-der!","We-cki läu-tet wie-der.","„O-je“, sagt We-cki.","„Noch ein Früh-stück!“"],
        en:["The sun is up a-gain!","Wake-y rings a-gain.","“Oh dear!” says Wake-y.","“Break-fast a-gain!”"],
        ko:["해가 다시 떠요!","알람이가 또 울려요.","“큰일이야!”","“또 아침밥이야!”"],
        ton:"aufleucht|glocke|toast",bild:function(){
@@ -221,7 +221,7 @@
            koffer(378,268,.36);
        }},
       // 13: langsame Eigendrehung und schneller Winkelumlauf nahe der Sonne.
-      {de:["Mer-kur dreht sich lang-sam.","Na-he der Son-ne saust er.","Die Son-ne scheint","zu-rück zu lau-fen."],
+      {de:["Mer-kur dreht sich","nur lang-sam.","Na-he der Son-ne saust er.","Die Son-ne scheint","zu-rück zu lau-fen."],
        en:["Mer-cu-ry spins slow-ly.","Near the sun it whiz-zes.","The sun seems","to move back-wards."],
        ko:["수성은 천천히 자전해요.","해 가까이서 빨리 돌아요.","해가 뒤로 가는 것","같아요."],
        ton:"rollen|flitz|staun",bild:function(){
