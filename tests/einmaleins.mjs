@@ -169,6 +169,12 @@ async function anspielen(seite, wo, pruefe, reihen) {
     // jede Art von Aufgabe noch einmal, mit Hilfe und mit Fehlern
     for (const art of ["frei", "irrtum", "tausch", "bild", "weniger", "doppelt"]) for (const wie of ["hilfe", "fehler"]) { try { aus.push(...await spiele(() => { const l = []; for (let n = 1; n <= 10; n++) for (let m = 2; m <= 10; m++) { const t = MAL.aufgabe(art, m, n); if (t) l.push(t); } MAL.runde = { bunt: true, n: 0, stufe: 3 }; MAL.beginne(LERNEN.mische(l).slice(0, 5)); }, wie)); } catch (e) { aus.push(e.message); } }
     try { aus.push(...await spiele(() => { MAL.karte(); q("#emBunt").click(); }, "")); } catch (e) { aus.push("Kunterbunt: " + e.message); } return aus; }, alle);
+  // Leiter: Jede Zeile, die vorkommen kann, passt hinein, allein, zu zweit und in der ganzen Leiter; auch mit einer Schrift, die 4 % breiter läuft als die hier
+  await liste(() => { const aus = [], l = q("#malLeiter"), M = MAL, zeilen = [], dazu = (s, wo) => zeilen.push([s, wo]); M.start(9, 1); M.takt++; l.style.letterSpacing = ".025em";
+    for (let m = 1; m <= 10; m++) for (let n = 1; n <= 10; n++) { M.leiter(m, n).forEach(s => dazu(s, s.art === "zehner" ? 1 : 3)); if (m > 1) dazu(M.schritt(m, n), 6); dazu({ m, n, art: "frei", e: m * n }, 1); [10 * m + n, 110].forEach(x => { if (x <= 110) dazu({ m, n, art: "sagt", sagt: x }, 1); });
+      const w = M.ARTEN.weniger(m, n), d = M.ARTEN.doppelt(m, n); if (w) dazu({ m, n, art: "minus", a: w.a, b: w.b, e: w.e }, 2); if (d) dazu({ m, n, art: "plus", a: d.a, b: d.b, e: d.e }, 2); }
+    zeilen.forEach(([s, viele]) => { l.innerHTML = ""; for (let i = 1; i < viele; i++) l.appendChild(document.createElement("div")).className = "sprosse"; const z = M.sprosse(s); if (z.offsetWidth > l.clientWidth) aus.push("Leiter: „" + z.textContent.replace(/\s+/g, "") + "“ ist zu breit (" + z.offsetWidth + " statt " + l.clientWidth + ")"); });
+    l.style.letterSpacing = ""; return aus.slice(0, 5); });
   // Keksblech: 100 Kekse, einer angetippt, Dampfi rechnet ihn vor; bis 5 × steht zuerst die ganze Summe da
   await liste(async () => { const aus = []; MAL.karte(); q("#emBlech").click(); const roh = qa("#blFeld button").filter(b => !b.querySelector('circle[r="1.4"]')).length, s = q("#malblech"), zahl = +q("#blText").textContent.match(/\d+/)[0];
     if (qa("#blFeld button").length !== 100 || !(zahl > 0 && zahl <= 100) || roh === 100) aus.push("Keksblech: " + qa("#blFeld button").length + " Kekse, gebacken " + zahl); if (s.scrollWidth > s.clientWidth + 1) aus.push("Keksblech ist zu breit");

@@ -224,7 +224,7 @@
   // Eine Sprosse dazu: auf den blassen Platz, der auf sie wartet, sonst unten dran
   sprosse: function (s, offen) {
     var l = this.el("malLeiter"), d = document.createElement("div"), platz = l.querySelector('.kommt[data-m="' + s.m + '"]'), alt, a, von, z;
-    d.className = "sprosse" + (s.art === "summe" ? " summe" : ""); d.innerHTML = this.sprosseHtml(s, offen); if (platz) l.replaceChild(d, platz); else l.appendChild(d);
+    d.className = "sprosse" + (s.art === "summe" || s.art === "zehner" ? " " + s.art : ""); d.innerHTML = this.sprosseHtml(s, offen); if (platz) l.replaceChild(d, platz); else l.appendChild(d);
     alt = d.previousElementSibling; Array.prototype.forEach.call(l.children, function (x) { x.classList.toggle("jetzt", x === d); });
     this.rolle(d);
     // das Ergebnis der Sprosse darüber wandert als erste Zahl herunter
