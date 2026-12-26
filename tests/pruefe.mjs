@@ -359,7 +359,7 @@ console.log(zehnteRegeln(lies, melde, dateien));
     if (offen.length) melde(wo, ort + ": Bild, Tag <" + offen.pop() + "> bleibt offen");
   };
   // Zum Entdecken: Etwas Verstecktes ist auf jeder Seite dabei (Klasse im Bild; n zählt die Seiten ab 0). genau: so viele sind es auf dieser Seite, sonst mindestens eines
-  const SUCHE = { drache: { kl: "maus" }, schule: { kl: "schnecke" }, schwimmbad: { kl: "schlafi" }, sport: { kl: "kueken" }, planeten: { kl: "brot", genau: n => Math.max(0, 10 - n) }, mars: { kl: "wuerfel", genau: n => Math.max(0, n - 1) }, mond: { kl: "kuschelstein" }, jupiter: { kl: "juno" }, saturn: { kl: "ente" }, uranus: { kl: "ei" }, insee: { kl: "krakenarm", genau: n => n === 11 ? 8 : 1 } };
+  const SUCHE = { drache: { kl: "maus" }, schule: { kl: "schnecke" }, schwimmbad: { kl: "schlafi" }, sport: { kl: "kueken" }, planeten: { kl: "brot", genau: n => Math.max(0, 10 - n) }, mars: { kl: "wuerfel", genau: n => Math.max(0, n - 1) }, mond: { kl: "kuschelstein" }, jupiter: { kl: "juno" }, saturn: { kl: "ente" }, uranus: { kl: "ei" }, insee: { kl: "krakenarm", genau: n => n === 11 ? 8 : 1 }, klo: { kl: "fliege", genau: () => 1 } };
   // Bewegungen: jede Klasse aus den Bildern steht in buch.css, und bei jedem der drei Male Antippen („eins|zwei|drei“) bewegt sich etwas
   const css = lies(ord + "buch.css"), bekannt = {}, regel = kl => bekannt[kl] === undefined ? (bekannt[kl] = new RegExp("\\." + kl + "(?![\\w-])").test(css)) : bekannt[kl];
   const bewegung = (h, ort, zuege) => {
@@ -373,6 +373,7 @@ console.log(zehnteRegeln(lies, melde, dateien));
     const R = REGEL[spr], z0 = zahl[spr] = { woerter: 0, saetze: 0 }; F.spr = spr;
     if (Object.keys(B.TEXTE[spr]).sort().join() !== Object.keys(B.TEXTE.de).sort().join() || !/%/.test(B.TEXTE[spr].nach) || !/%/.test(B.TEXTE[spr].seite)) melde(wo, "TEXTE." + spr + " unvollständig");
     Object.values(B.LAUTE[spr]).forEach(l => { if (!(K[l.ton] || T[l.ton])) melde(wo, "LAUTE: Geräusch unbekannt: " + l.ton); });
+    L.forEach(b => Object.entries((b.laute || {})[spr] || {}).forEach(([w, t]) => { if (!B.LAUTE[spr][w] || !(K[t] || T[t])) melde(wo, b.id + " (" + spr + "), laute: „" + w + "“ steht nicht in LAUTE, oder das Geräusch fehlt: " + t); }));
     if (![...seite.matchAll(/data-buchspr="([a-z]+)"/g)].filter(x => x[1] === spr).length) melde(wo, "Knopf für die Sprache fehlt: " + spr);
     L.forEach(b => {
       const bo = b.id + " (" + spr + ")", i = SPR.indexOf(spr);
