@@ -304,7 +304,7 @@ const ANSPIELEN = {
     pruefe(buecher.length >= 4 && await seite.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), wo + ": Bücher, Regal unvollständig oder zu breit (" + buecher + ")");
     // Bretter: jede Reihe für sich, mit den Nummern 1, 2, 3 …, darunter die einzelnen Geschichten ohne Nummer; jedes Buch steht genau einmal da
     const bretter = await seite.evaluate(() => [...document.querySelectorAll("#rgBuecher .rg-brett")].map(b => b.querySelector("h3").textContent + ": " + [...b.querySelectorAll(".rg-buch")].map(k => (k.querySelector(".rg-teil") || { textContent: "-" }).textContent).join(" ")).join(" | "));
-    pruefe(/^Im Weltall: 1 2 3 4 5 6 7 8 9 \| Im Meer: 1( \d)* \| Auf der Erde: -( -)*$/.test(bretter) && new Set(buecher).size === await seite.evaluate(() => window.BUECHER.length), wo + ": Bücher, Bretter im Regal: " + bretter);
+    pruefe(/^Im Weltall: 🚀 🪐 🌙( 1)?( 2)? 4 5 6 7 8 9 \| Im Meer: 1( \d)* \| Auf der Erde: -( -)*$/u.test(bretter) && new Set(buecher).size === await seite.evaluate(() => window.BUECHER.length), wo + ": Bücher, Bretter im Regal: " + bretter);
     pruefe(await seite.evaluate(() => document.fonts.check("20px Andika") && document.fonts.check("700 20px Andika")), wo + ": Bücher, Schrift Andika wird nicht geladen");
     // Zeilen eines Blatts: Keine bricht um, und im Text bleiben rechts mindestens 2,5 % frei; auf anderen Geräten läuft die Schrift eine Spur breiter
     await seite.evaluate(() => { window._zeilen = s => [...s.querySelectorAll(".bs-text p, .bt, .bw p")].flatMap(p => {

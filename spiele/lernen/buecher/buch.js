@@ -174,6 +174,40 @@ var BUCH = {
   // Die Bretter, von oben nach unten: jede Reihe in ihrer Ordnung (Bücher mit teil), ganz unten die einzelnen Geschichten auf der Erde. Der Name steht in TEXTE
   BRETTER: ["weltall", "meer", "erde"],
   brettVon: function (b) { return b.teil ? b.reihe || "weltall" : "erde"; },
+  // Die ersten drei Geschichten sind der erste Rundflug; danach folgen die einzelnen Planeten. Ihre Nummer bleibt die Position von der Sonne aus.
+  AUFTAKT: { rakete: { nr: -3, zeichen: "🚀" }, planeten: { nr: -2, zeichen: "🪐" }, mond: { nr: -1, zeichen: "🌙" } },
+  regalfolge: function (b) { return this.brettVon(b) === "weltall" && this.AUFTAKT[b.id] ? this.AUFTAKT[b.id].nr : b.teil || 0; },
+  regalzeichen: function (b) { return this.brettVon(b) === "weltall" && this.AUFTAKT[b.id] ? this.AUFTAKT[b.id].zeichen : b.teil || ""; },
+  // Eine kleine gezeichnete Reise zeigt die Reihenfolge im Regal; die 3D-Sternenkarte bleibt davon unabhängig.
+  reiseImRegal: function () {
+    var self = this, F = FIGUREN, spr = this.SPRACHEN.indexOf(this.spr), panel = document.createElement("section");
+    var name = [["Mampfis Reise", "Mampfi’s journey", "맘피의 여행"], ["Erste Reise", "First trip", "첫 번째 여행"], ["Zweite Reise", "Second trip", "두 번째 여행"], ["Rakete", "Rocket", "로켓"], ["Planeten", "Planets", "행성들"], ["Mond", "Moon", "달"], ["Erde vorbei", "Past Earth", "지구를 지나"], ["Kommt noch", "Coming later", "준비 중"]];
+    panel.className = "rg-reise"; panel.lang = this.spr;
+    var titel = document.createElement("h4"); titel.textContent = name[0][spr]; panel.appendChild(titel);
+    function zeile(nr, stationen) {
+      var titel = document.createElement("p"), reihe = document.createElement("div");
+      titel.className = "rg-reise-titel"; titel.textContent = name[nr][spr];
+      reihe.className = "rg-reise-stationen" + (nr === 1 ? " rg-reise-erst" : "");
+      stationen.forEach(function (z, i) {
+        var b = self.buch(z[0]), art = z[2], knopf = document.createElement(b ? "button" : "span");
+        knopf.className = "rg-reise-station" + (b ? "" : " ohne-buch");
+        var beschriftung = z[1], bild;
+        if (art === "rakete") bild = F.rakete({ x: 32, y: 58, s: .22, spitze: true, fenster: true, bunt: true });
+        else if (art === "planeten") bild = F.weltsonne(18, 30, 8, 8) + F.planet("erde", 35, 18, 7) + F.planet("jupiter", 44, 41, 12);
+        else if (art === "mond") bild = F.mond(32, 32, 22);
+        else if (art === "pluto") bild = F.pluto(32, 32, 19);
+        else bild = F.planet(art, 32, 32, 18);
+        knopf.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true">' + bild + '</svg><span>' + (nr === 2 ? '<i>' + (i + 1) + '</i> ' : '') + self.sicher(beschriftung) + '</span>';
+        if (b) { knopf.type = "button"; knopf.setAttribute("data-reise-buch", b.id); knopf.setAttribute("aria-label", self.titel(b)); knopf.onclick = function () { self.oeffne(b.id, 1); }; }
+        else if (z[0] !== "vorbei") knopf.title = name[7][spr];
+        reihe.appendChild(knopf);
+      });
+      panel.appendChild(titel); panel.appendChild(reihe);
+    }
+    zeile(1, [["rakete", name[3][spr], "rakete"], ["planeten", name[4][spr], "planeten"], ["mond", name[5][spr], "mond"]]);
+    zeile(2, F.PLANETEN.concat("pluto").map(function (art) { return art === "erde" ? ["vorbei", name[6][spr], art] : [art, self.ohneStriche(KARTE.NAME[art][spr]), art]; }));
+    return panel;
+  },
   // begruessen: nur, wer von der Übersicht kommt, wird angesprochen
   regal: function (begruessen) {
     var self = this, st = this.stand(), box = this.el("rgBuecher"), m = this.el("rgMampfi");
@@ -185,8 +219,8 @@ var BUCH = {
     box.innerHTML = "";
     this.BRETTER.forEach(function (brett) {
       var reihe = document.createElement("section"), buecher = document.createElement("div"); reihe.className = "rg-brett " + brett; reihe.lang = self.spr;
-      reihe.innerHTML = "<h3>" + self.t(brett) + "</h3>"; buecher.className = "rg-buecher"; reihe.appendChild(buecher); box.appendChild(reihe);
-      BUECHER.filter(function (b) { return self.brettVon(b) === brett; }).sort(function (a, b) { return (a.teil || 0) - (b.teil || 0); }).forEach(function (b, i, alle) {
+      reihe.innerHTML = "<h3>" + self.t(brett) + "</h3>"; buecher.className = "rg-buecher"; if (brett === "weltall" && self.buch("merkur")) reihe.appendChild(self.reiseImRegal()); reihe.appendChild(buecher); box.appendChild(reihe);
+      BUECHER.filter(function (b) { return self.brettVon(b) === brett; }).sort(function (a, b) { return self.regalfolge(a) - self.regalfolge(b); }).forEach(function (b, i, alle) {
         var k = self.buchImRegal(b, st); [2, 3, 6].forEach(function (breit) { k.style.setProperty("--s" + breit, self.spalte(i, alle.length, breit)); }); buecher.appendChild(k);
       });
     });
@@ -202,8 +236,8 @@ var BUCH = {
   // Ein Buch im Regal: Titelbild, darunter wie oft gelesen oder wo das Lesezeichen steckt; die Bücher einer Reihe tragen ihre Nummer
   buchImRegal: function (b, st) {
     var self = this, k = document.createElement("button"), s = st[b.id] || { n: 0, s: 1 }, mitten = s.s > 1 && s.s < self.SEITEN;
-    k.className = "rg-buch"; k.setAttribute("data-buch", b.id); k.setAttribute("aria-label", (b.teil ? self.t(self.brettVon(b)) + ", " + self.t("teil", b.teil) + ": " : "") + self.titel(b));
-    k.innerHTML = '<span class="blatt">' + self.seite(b, 1, "regal") + "</span>" + (b.teil ? '<i class="rg-teil" aria-hidden="true">' + b.teil + (b.hut ? '<svg viewBox="0 0 100 80">' + b.hut() + "</svg>" : "") + "</i>" : "") + '<span class="rg-info">' + (mitten ? self.t("seite", Math.floor(s.s)) : s.n ? "⭐ " + s.n + " " + self.SPRACHEN.filter(function (x) { return (s.in || ["de"]).indexOf(x) >= 0; }).map(function (x) { return self.FLAGGEN[x]; }).join("") : self.t("neu")) + "</span>";
+    k.className = "rg-buch"; k.setAttribute("data-buch", b.id); k.setAttribute("aria-label", (b.teil ? self.t(self.brettVon(b)) + (self.AUFTAKT[b.id] ? ": " : ", " + self.t("teil", b.teil) + ": ") : "") + self.titel(b));
+    k.innerHTML = '<span class="blatt">' + self.seite(b, 1, "regal") + "</span>" + (b.teil ? '<i class="rg-teil" aria-hidden="true">' + self.regalzeichen(b) + (b.hut && !self.AUFTAKT[b.id] ? '<svg viewBox="0 0 100 80">' + b.hut() + "</svg>" : "") + "</i>" : "") + '<span class="rg-info">' + (mitten ? self.t("seite", Math.floor(s.s)) : s.n ? "⭐ " + s.n + " " + self.SPRACHEN.filter(function (x) { return (s.in || ["de"]).indexOf(x) >= 0; }).map(function (x) { return self.FLAGGEN[x]; }).join("") : self.t("neu")) + "</span>";
     k.onclick = function () { self.oeffne(b.id, mitten ? s.s : 1); };
     return k;
   },
