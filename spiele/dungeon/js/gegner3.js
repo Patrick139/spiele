@@ -26,7 +26,7 @@ function art3Werte(g, art, n) {
   if (art === "bock") { g.radius = 12; g.leben = 3 + 2 * (n - 1); g.schaden = 1 + n * 0.7; g.tempo = 70 + 5 * (n - 1); g.reich = 44; g.sprungCd = 0.8 + Math.random() * 1.6; g.seite = Math.random() < 0.5 ? 1 : -1; }
   else if (art === "pechbock") { g.radius = 12; g.leben = 2 + 1.6 * (n - 1); g.schaden = 1 + n * 0.5; g.tempo = 57 + 4 * (n - 1); g.wurfCd = 1 + Math.random(); }
   else if (art === "wicht") { g.radius = 7; g.leben = Math.max(2, 2 * n); g.schaden = n >= 3 ? 2 : 1; g.tempo = 98 + 4 * (n - 1); g.angst = 0; }
-  else { g.radius = 15; g.leben = 7 + 3 * (n - 1); g.schaden = 1 + n * 0.6; g.tempo = 41 + 2 * (n - 1); g.reich = 62; g.ketteCd = 1.2; }    // buettel
+  else { g.radius = 15; g.leben = 7 + 3 * (n - 1); g.schaden = 1 + n * 0.5; g.tempo = 41 + 2 * (n - 1); g.reich = 62; g.ketteCd = 1.2; }    // buettel
 }
 
 // ---- Bocksknecht ------------------------------------------------------------------------------------------

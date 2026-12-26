@@ -94,7 +94,7 @@ var UI = (function () {
       return h("div", { klasse: "titel" }, h("header", {}, h("h1", {}, SPIELTITEL), h("p", {}, UNTERTITEL), endenGesehen().length ? h("small", { klasse: "endenzahl" }, U.teile.endenSatz()) : null), h("nav", {}, l));
     },
     held(z) {
-      const H = HELDEN[HELD_AUSWAHL], f = z.fortschritt[HELD_AUSWAHL], hat = !!spielstandLesen(HELD_AUSWAHL), w = [["Leben", H.leben / 10], ["Tempo", (H.tempo - 80) / 56], ["Ausdauer", H.ausdauer / 140], ["Mana", H.mana / 140], ["Sicht", (H.licht + 160) / 240]];
+      const H = HELDEN[HELD_AUSWAHL], f = z.fortschritt[HELD_AUSWAHL], hat = !!spielstandLesen(HELD_AUSWAHL), w = [["Leben", H.leben / 20], ["Tempo", (H.tempo - 80) / 56], ["Ausdauer", H.ausdauer / 140], ["Mana", H.mana / 140], ["Sicht", (H.licht + 160) / 240]];
       return h("div", { klasse: "held" }, h("div", { klasse: "felder" }, HELDEN.map((q, i) => h("button", { klasse: "feld" + (i === HELD_AUSWAHL ? " an" : ""), type: "button", "aria-label": q.name, an: () => i === HELD_AUSWAHL ? heldNehmen() : heldMarkieren(i) }, h("b", {}, q.name), h("small", {}, q.klasse)))),
         h("section", { klasse: "tafel heldtafel" }, h("button", { klasse: "pfeil", type: "button", "aria-label": "voriger Held", an: () => heldMarkieren((HELD_AUSWAHL + 2) % 3) }, "‹"),
           h("div", { klasse: "heldtext" }, h("h2", {}, H.name, h("small", {}, H.klasse + (f.stufe > 1 ? " · Stufe " + f.stufe : ""))), h("p", {}, H.kurz), h("p", { klasse: "sucht" }, "Sucht " + H.sucht + ".")), h("div", { klasse: "werte" }, w.map(q => h("div", {}, h("span", {}, q[0]), h("i", { style: "--w:" + Math.round(Math.min(1, q[1]) * 100) + "%" })))),

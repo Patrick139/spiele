@@ -69,7 +69,8 @@ function machtprobe(z, f) {
 }
 
 // ---- Verfolgung: Ambros nach dem Schlag, auf jeder Ebene groesser und weniger menschlich ----------
-var VERFOLGER_LEBEN = [0, 180, 280, 370, 450];  // je Ebene mehr Leben
+var VERFOLGER_LEBEN = [0, 220, 380, 520, 660];  // je Ebene mehr Leben
+var VERFOLGER_PAUSE = [0, 1.6, 1.4, 1.3, 1.2];  // s zwischen zwei Angriffen: Er wird von Ebene zu Ebene wilder
 var VERFOLGER_FLUCHT_ANTEIL = 0.4;          // bei so viel Restleben flieht er in die naechste Ebene
 var XP_VERFOLGER = 25;                      // Erfahrung je Ebene bei seiner Flucht
 
@@ -216,7 +217,7 @@ function bossAngriff(g, z, sp, d) {
     var frei = opts.filter(function (o) { return o !== g.letzter; });
     wahl = (frei.length ? frei : opts)[Math.floor(Math.random() * (frei.length ? frei.length : opts.length))];
   }
-  g.letzter = wahl; g.cd = BOSS_PAUSE_CD[g.stufe]; bossRedet(g);
+  g.letzter = wahl; g.cd = g.flucht ? VERFOLGER_PAUSE[g.verfall] : BOSS_PAUSE_CD[g.stufe]; bossRedet(g);
   if (wahl === "segen") angriffSegen(g, z);
   else if (wahl === "schlag") angriffSchlag(g, z);
   else if (wahl === "ring") angriffRing(g, z);
