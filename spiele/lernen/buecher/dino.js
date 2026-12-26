@@ -11,7 +11,7 @@
 //   Seite 10  Vermutet: Manche Dinos haben eher mit geschlossenem Maul gegurrt als gebrüllt, so wie Tauben und Krokodile (University of Texas, 2016).
 //   Seite 11  Der T-Rex war zwölf Meter lang, seine Arme nur rund einen (Natural History Museum, London).
 //   Seite 12  Junge Tyrannosaurier waren beim Schlüpfen ungefähr so groß wie ein mittelgroßer Hund (University of Edinburgh, 2021). Der Flaum ist eine Annahme.
-//   Seite 14  Vögel sind die letzten lebenden Dinosaurier; die nächsten Verwandten des T-Rex sind Vögel wie Huhn und Strauß.
+//   Seite 14  Vögel sind die letzten lebenden Dinosaurier; die nächsten Verwandten des T-Rex sind Vögel wie Huhn und Strauß. Beide haben drei große Zehen; die kleine vierte weiter hinten zählt im Buch nicht mit.
 //   Erfunden ist, dass es irgendwo noch einen T-Rex und einen Langhals gibt.
 //
 // Der Bogen: zuerst nur eine Spur, dann der Eingang, das große Staunen, das Beben, der Schreck, und dann ist alles anders als gedacht: Der T-Rex redet nicht, er gurrt, und sein Rücken juckt.
