@@ -89,6 +89,7 @@
       var innen = g(g(kugel, "scale(1 " + (1 / q).toFixed(4) + ")"), "rotate(" + -w + ")"), dreh = function (inhalt, gegen) { return o.still ? inhalt : '<g class="i-orbit' + (gegen ? " zurueck" : "") + '"' + zeit + ">" + g(inhalt, "", "a-ruhe|a-kreisel" + B[4] + (gegen ? " zurueck" : "") + "|a-ruhe") + "</g>"; };
       h += ding(art, g(g(g(dreh(g(dreh(innen, true), "translate(" + n(B[0] * b) + " 0)")), "rotate(" + w + ")"), "scale(1 " + q + ")")));
     });
+    if (o.pluto) h += g(e(b * 0.07, 0, b * 1.12, b * 1.02 * q, "none", rand("#a5efff", b * 0.0075) + ' stroke-dasharray="' + n(b * 0.03) + " " + n(b * 0.024) + '" opacity=".6"'), "rotate(-11)") + ding("pluto", F.pluto(b * 1.1, -b * 0.35, b * 0.036) + (o.antippbar ? k(b * 1.1, -b * 0.35, b * 0.085, "transparent") : ""));      // nur auf der Karte ohne 3D: Der Zwerg fährt schräg zu den anderen
     return g(h, "translate(" + n(o.x) + " " + n(o.y) + ")");
   };
 
@@ -188,7 +189,7 @@
 
   // ---------- Schwerkraft ----------
   // Wie schwer alles ist, verglichen mit der Erde (NASA, Planetary Fact Sheet; bei den Gasplaneten oben in den Wolken)
-  F.SCHWERE = { sonne: 27.9, merkur: 0.378, venus: 0.907, erde: 1, mond: 0.166, mars: 0.377, jupiter: 2.36, saturn: 0.916, uranus: 0.889, neptun: 1.12 };
+  F.SCHWERE = { sonne: 27.9, merkur: 0.378, venus: 0.907, erde: 1, mond: 0.166, mars: 0.377, jupiter: 2.36, saturn: 0.916, uranus: 0.889, neptun: 1.12, pluto: 0.063 };
   // Wo man leicht ist, wird man lang und schmal, wo man schwer ist, platt und breit: [Breite, Höhe]. Bei Menschen sind es im All bis zu drei Hundertstel, bei Mampfi übertreiben wir
   F.verformt = function (g) { var h = g < 1 ? 1 + 0.62 * (1 - g) : Math.max(0.2, 1 / (1 + (g - 1) * 0.66)); return [Math.pow(h, h > 1 ? -0.5 : -0.56), h]; };
   // Der Schwerkraft-Egalisator: Küchenwaage mit einem Pömpel als Hebel. Mampfi steht oben auf dem Teller (Fußpunkt x, y - 56 * s). Mitte unten (x, y); zahl steht auf der Scheibe; an: Hebel gedrückt, Lampe grün; hoch: Hebel hinaufgezogen, Lampe gelb; tief: Hebel ganz hinuntergedrückt, Lampe orange (viel zu schwer); mond: statt der Zahl steht ein Mond auf der Scheibe

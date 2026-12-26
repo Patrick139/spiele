@@ -17,6 +17,8 @@
 // „Geburtstag“ gehört zu Seite 3 und 14 im Neptun-Buch: das Geburtstagslied als Walzer aus der Drehorgel, 20 Takte, 126 Schläge je Minute, F-Dur. Die Melodie („Good Morning to All“) ist von Mildred J. Hill und wurde 1893
 // gedruckt, sie ist gemeinfrei; Begleitung und Zwischenspiel sind neu. Beim ersten Mal spielt eine Pfeife allein, beim zweiten Mal kommt eine zweite Stimme dazu.
 // „Verkehrt“ gehört zu Seite 10 im Neptun-Buch (bei Itti geht alles verkehrt): dasselbe Lied rückwärts, vom letzten Ton zum ersten, und jeder Ton kommt langsam und bricht dann ab, wie bei einem Tonband, das rückwärts läuft.
+// „Zwerge“ gehört zu Seite 10 im Pluto-Buch, „Zwergenfest“ zu Seite 14: „In der Halle des Bergkönigs“ aus „Peer Gynt“ von Edvard Grieg (1875, gemeinfrei), h-Moll, 28 Takte (marsch). Zuerst schleichen sie auf Zehenspitzen
+// (108 Schläge je Minute, gezupft, ganz tief), am Schluss wird gefeiert (150 Schläge, dazu Glöckchen und ein Amboss). Der Bass geht hin und her, dazwischen zupft es kurz.
 // Töne als Nummern wie auf dem Klavier (MIDI): 60 = c', 62 = d', 69 = a'. Ein Akkord dauert zwei Takte, also 16 Achtel, im Walzer 12. Steht bei einem Stück takt, dauert er so viele Achtel (6: im Walzer jeden Takt ein neuer Akkord).
 
 var MUSIK = {
@@ -219,13 +221,13 @@ var MUSIK = {
     if (L.zeit < L.c.currentTime - 0.3) L.zeit = L.c.currentTime + 0.05;                // nach einer Pause des Geräts nicht alles nachholen
     while (L.zeit < L.c.currentTime + this.VORAUS) {
       nr = Math.floor(L.achtel / T) % S.akkorde.length; a = S.akkorde[nr]; i = L.achtel % T;
-      if (S.walzer) this.drehorgel(L, a, i, L.zeit); else if (i === 0) this.akkord(L, a, L.zeit, T * S.achtel);
+      if (S.walzer) this.drehorgel(L, a, i, L.zeit); else if (S.marsch) this.zupfbass(L, a, i, L.zeit); else if (i === 0) this.akkord(L, a, L.zeit, T * S.achtel);
       if (!S.muster || S.muster[L.achtel % S.muster.length]) this.perle(L, a.perlen[S.folge ? S.folge[L.achtel % S.folge.length] : L.achtel % a.perlen.length], L.zeit, L.achtel);
       (S.kreise || []).forEach(function (n, k) { if (L.achtel % n === 0) MUSIK.perle(L, a.perlen[k], L.zeit, k < 2 ? 1 : 2); });
       if (S.tropfen && L.achtel % S.tropfen === 6) this.tropfen(L, L.zeit, L.achtel);
       if (S.wal && L.achtel % S.wal === 14) this.wal(L, L.zeit, a);
-      (a.glas || []).forEach(function (g) { if (g[0] === i) MUSIK[S.walzer ? "pfeife" : "glas"](L, g[1], L.zeit, g[2] * S.achtel, g[3]); });
-      if (!S.walzer && L.achtel % 21 === 11) this.funkeln(L, a, L.zeit);
+      (a.glas || []).forEach(function (g) { if (g[0] === i) MUSIK[S.walzer ? "pfeife" : S.marsch ? "zupf" : "glas"](L, g[1], L.zeit, g[2] * S.achtel, g[3]); });
+      if (!S.walzer && !S.marsch && L.achtel % 21 === 11) this.funkeln(L, a, L.zeit);
       L.zeit += S.achtel; L.achtel++;
     }
   },
@@ -263,6 +265,19 @@ var MUSIK = {
     if (L.S.rueckwaerts) { i = (10 - i) % 6; if (i % 2) return; [i ? 0 : b, i ? 0 : b + 12].concat(i ? a.flaeche : []).forEach(function (n, k) { if (n) self.rueckton(L, "triangle", self.frequenz(n), t, i ? 0.03 : 0.08, L.S.achtel * 1.7); }); return; }      // dann zuerst der Akkord und am Schluss der Grundton
     if (i % 6 === 0) { this.ton(L, "sine", this.frequenz(b), t, 0.075, 0.012, 0.1, 0.24, [L.platz]); this.ton(L, "triangle", this.frequenz(b + 12), t, 0.07, 0.012, 0.1, 0.22, [L.platz, L.hall]); }
     else if (i % 2 === 0) a.flaeche.forEach(function (n) { var f = self.frequenz(n); self.ton(L, "triangle", f, t, 0.03, 0.01, 0.05, 0.13, [L.platz, L.hall]); self.ton(L, "sine", f * 2, t, 0.015, 0.008, 0.04, 0.1, [L.platz]); });
+  },
+  // Marsch auf Zehenspitzen: auf eins und drei der Bass (einmal Grundton, einmal Quint), dazwischen kurz der Akkord; beim Zwergenfest schlägt dazu einer auf den Amboss
+  zupfbass: function (L, a, i, t) {
+    var self = this, b;
+    if (i % 4 === 0) { b = a.bass + (i % 8 ? 7 : 0); this.ton(L, "sine", this.frequenz(b), t, 0.1, 0.006, 0.03, 0.26, [L.platz]); this.ton(L, "triangle", this.frequenz(b + 12), t, 0.075, 0.005, 0.02, 0.2, [L.platz, L.hall]); this.ton(L, "sawtooth", this.frequenz(b + 12), t, 0.03, 0.004, 0.01, 0.12, [L.flaeche]); }
+    else if (i % 4 === 2) { a.flaeche.forEach(function (n) { var f = self.frequenz(n); self.ton(L, "triangle", f, t, 0.03, 0.005, 0.015, 0.13, [L.platz, L.hall]); self.ton(L, "sine", f * 2, t, 0.012, 0.004, 0.01, 0.09, [L.platz]); });
+      if (L.S.amboss) [[2093, 0.03, 0.5], [3322, 0.018, 0.34], [5280, 0.01, 0.2]].forEach(function (q) { self.ton(L, "sine", q[0], t, q[1], 0.002, 0.005, q[2], [L.platz, L.hall]); }); }
+  },
+  // Gezupft und ein wenig schnarrend wie ein Fagott; laut unter 1: die leisere zweite Stimme, als Glöckchen
+  zupf: function (L, n, t, dauer, laut) {
+    var f = this.frequenz(n), h = Math.max(0.03, dauer * 0.42);
+    if (laut) { this.ton(L, "sine", f, t, 0.06 * laut, 0.003, 0.01, 0.42, [L.platz, L.hall]); this.ton(L, "sine", f * 2.76, t, 0.014 * laut, 0.002, 0.005, 0.12, [L.platz]); return; }
+    this.ton(L, "triangle", f, t, 0.12, 0.007, h, 0.14, [L.platz, L.hall]); this.ton(L, "sawtooth", f, t, 0.05, 0.006, h * 0.8, 0.1, [L.flaeche]); this.ton(L, "sine", f * 2, t, 0.07, 0.005, h * 0.7, 0.13, [L.platz, L.hall]); this.ton(L, "sine", f * 3, t, 0.024, 0.003, h * 0.3, 0.08, [L.platz]);      // die Obertöne trägt auch der kleine Lautsprecher am Handy
   },
   // Orgelpfeife: zwei Reihen, leicht gegeneinander verstimmt, mit einem Hauch am Anfang; der Wind schwankt ein wenig
   pfeife: function (L, n, t, dauer, laut) {
@@ -320,5 +335,25 @@ var MUSIK = {
 
 // „Verkehrt“ ist „Geburtstag“ von hinten nach vorn
 MUSIK.STUECKE.verkehrt = { achtel: 60 / 104 / 2, laut: 1.25, walzer: true, takt: 6, muster: [0], rueckwaerts: true, akkorde: MUSIK.STUECKE.geburtstag.akkorde.slice().reverse().map(function (a) { return { bass: a.bass, flaeche: a.flaeche, perlen: a.perlen, glas: a.glas.map(function (q) { return [6 - q[0] - q[2], q[1], q[2], q[3]]; }) }; }) };
+
+// „Zwerge“ und „Zwergenfest“: dieselben Takte, einmal langsam und tief, einmal schnell mit Glöckchen. Töne in Halbtönen über dem Grundton h; A steht in h-Moll, B eine Quint höher in Fis-Dur
+(function () {
+  var A = [[[0, 0, 1], [1, 2, 1], [2, 3, 1], [3, 5, 1], [4, 7, 1], [5, 3, 1], [6, 7, 2]], [[0, 6, 1], [1, 2, 1], [2, 6, 2], [4, 5, 1], [5, 1, 1], [6, 5, 2]], [[0, 0, 1], [1, 2, 1], [2, 3, 1], [3, 5, 1], [4, 7, 1], [5, 3, 1], [6, 7, 1], [7, 12, 1]], [[0, 10, 1], [1, 7, 1], [2, 3, 1], [3, 7, 1], [4, 10, 4]]];
+  var B1 = [[0, 7, 1], [1, 9, 1], [2, 11, 1], [3, 12, 1], [4, 14, 1], [5, 11, 1], [6, 14, 2]], B = [B1, [[0, 15, 1], [1, 11, 1], [2, 15, 2], [4, 14, 1], [5, 11, 1], [6, 14, 2]], B1, [[0, 15, 1], [1, 11, 1], [2, 15, 2], [4, 14, 4]]];
+  // Zwischenspiel: Die Schritte allein, dann huscht einer hinauf
+  var Z = [[], [[4, 7, 1], [5, 3, 1], [6, 7, 1]], [], [[2, 0, 1], [3, 3, 1], [4, 6, 1], [5, 7, 1], [6, 12, 2]]];
+  var H = { a: [[35, [54, 59, 62]], [35, [54, 59, 66]], [35, [54, 59, 62]], [38, [57, 62, 66]]], b: [[30, [54, 58, 61]], [30, [54, 58, 62]], [30, [54, 58, 61]], [30, [54, 58, 61]]] };
+  function stueck(grund, hell) {
+    var aus = [];
+    [[A, "a", 0], [A, "a", 1], [B, "b", 0], [B, "b", 1], [A, "a", 1], [A, "a", 2], [Z, "a", 0]].forEach(function (q) { q[0].forEach(function (takt, i) {
+      var h = H[q[1]][i], oben = grund + (q[1] === "b" ? 12 : 24), glas = takt.map(function (n) { return [n[0], grund + n[1], n[2]]; });
+      if (hell && q[2]) takt.forEach(function (n) { glas.push([n[0], oben + n[1], n[2], q[2] > 1 ? 0.9 : 0.6]); });      // ab der Wiederholung klingen Glöckchen mit
+      aus.push({ bass: h[0], flaeche: h[1], perlen: [83, 86, 90, 95, 78], glas: glas });
+    }); });
+    return aus;
+  }
+  MUSIK.STUECKE.zwerge = { achtel: 60 / 108 / 2, laut: 0.66, marsch: true, takt: 8, muster: [0], akkorde: stueck(47, false) };
+  MUSIK.STUECKE.zwergenfest = { achtel: 60 / 150 / 2, laut: 0.6, marsch: true, amboss: true, takt: 8, muster: [0], akkorde: stueck(59, true) };
+})();
 
 if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("visibilitychange", function () { if (document.hidden) MUSIK.aus(0.3); else if (MUSIK.name && !MUSIK.lauf) MUSIK.an(); });
