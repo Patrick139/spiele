@@ -35,7 +35,8 @@ var FIGUREN = (function () {
   // Schrift in den Bildern steht in der Sprache des Buchs (FIGUREN.spr, gesetzt von buch.js). Eintrag: [Englisch, Größe, Koreanisch, Größe, tiefer]; Größe 1 = wie im Deutschen,
   // tiefer: so viel weiter unten (als Anteil der Größe), denn einzelne koreanische Buchstaben sitzen hoch über der Grundlinie
   var BILDTEXT = { SCHULE: ["SCHOOL", 1, "학교", 1.25], DRACHE: ["DRAGON", 0.95, "용의 집", 1.05], KEKSE: ["COOKIES", 0.82, "과자", 1.15], ZIEL: ["FINISH", 0.9, "도착", 1.05], "WÜRSTEL": ["SAUSAGES", 0.84, "소시지", 1.1],
-    AUS: ["BYE!", 1, "끝!", 1.1], "SCHWERKRAFT-EGALISATOR": ["GRAVITY EQUALISER", 1.15, "중력 평준화 장치", 1.35], GURKEN: ["PICKLES", 0.98, "피클", 1.2], KUNST: ["ART", 1.1, "작품", 1.15], "KERNÖL": ["OIL", 1.15, "기름", 1.2], MEERESLASER: ["SEA LASER", 1.12, "바다 레이저", 1.25], "Hallo!": ["Hello!", 1, "안녕!", 1.05], Aa: ["Aa", 1, "가", 1.1], M: ["M", 1, "ㅁ", 1.45, 0.14], A: ["A", 1, "ㄱ", 1], B: ["B", 1, "ㄴ", 1], C: ["C", 1, "ㄷ", 1] };
+    AUS: ["BYE!", 1, "끝!", 1.1], "SCHWERKRAFT-EGALISATOR": ["GRAVITY EQUALISER", 1.15, "중력 평준화 장치", 1.35], GURKEN: ["PICKLES", 0.98, "피클", 1.2], KUNST: ["ART", 1.1, "작품", 1.15], "KERNÖL": ["OIL", 1.15, "기름", 1.2], MEERESLASER: ["SEA LASER", 1.12, "바다 레이저", 1.25], "Hallo!": ["Hello!", 1, "안녕!", 1.05], "Hallo?": ["Hello?", 1, "안녕?", 1.05], "HMPF!": ["HMPH!", 1, "흥!", 1.25], "ZU!": ["SHUT!", 0.92, "문 닫음!", 0.92], "BIN BELEIDIGT!": ["I’M SULKING!", 1.08, "나 삐졌음!", 1.2], "9. PLANET": ["PLANET 9", 1, "9번째 행성", 1.05],
+      Erde: ["Earth", 1, "지구", 1.05], Mond: ["Moon", 1, "달", 1.05], Pluto: ["Pluto", 1, "명왕성", 1], Ceres: ["Ceres", 1, "세레스", 1], Haumea: ["Haumea", 1, "하우메아", 1], Schmolli: ["Sulky", 1, "삐돌이", 1], Makemake: ["Makemake", 1, "마케마케", 1], Eris: ["Eris", 1, "에리스", 1], Aa: ["Aa", 1, "가", 1.1], M: ["M", 1, "ㅁ", 1.45, 0.14], A: ["A", 1, "ㄱ", 1], B: ["B", 1, "ㄴ", 1], C: ["C", 1, "ㄷ", 1] };
   function t(x, y, text, groesse, farbe, x2) {
     var w = BILDTEXT[text], i = FIGUREN && FIGUREN.spr === "en" ? 0 : FIGUREN && FIGUREN.spr === "ko" ? 2 : -1;
     if (w && i >= 0) { text = w[i]; groesse = n(groesse * w[i + 1]); if (i && w[4]) y += groesse * w[4]; }
@@ -77,6 +78,7 @@ var FIGUREN = (function () {
     o: e(0, 12, 10, 13, RACHEN, rand(TINTE, 2)) + e(0, 19, 6, 4, ZUNGE),
     schief: l("M-20 14 Q-8 4 4 10 T24 6", TINTE, 6),
     traurig: l("M-20 15 Q0 -3 20 15", TINTE, 6),
+    schnute: l("M-13 8 Q0 -6 13 8", TINTE, 5.5) + l("M-6 15.5 Q0 11.5 6 15.5", TINTE, 3.6),
     zunge: p("M4 8 Q5 29 17 27 Q28 24 23 3 Z", ZUNGE, rand(TINTE, 3)) + l("M-24 0 Q0 21 24 0", TINTE, 6),
     zaehne: r(-24, -2, 48, 18, 8, "#fff", rand(TINTE, 4)) + l("M-12 -1 V15 M0 -1 V15 M12 -1 V15 M-23 7 H23", TINTE, 2.4),
     knoten: p("M-21 -2 Q0 -8 21 -2 Q19 18 0 19 Q-19 18 -21 -2 Z", RACHEN) + g(g([["M48 0 C60 2 68 -2 78 -16", 15], ["M42 -2 C54 -28 16 -30 34 -4", 9], ["M42 2 C54 28 16 30 34 4", 9], ["M4 0 C14 4 24 3 34 0", 14], ["M36 -9 Q45 0 42 9", 12]].map(function (b, i) { return l(b[0], "#a92a55", b[1] + 6) + l(b[0], ZUNGE, b[1]) + (i ? "" : l("M57 0 C64 0 69 -4 75 -12", "#e2557f", 2.6)); }).join(""), "translate(2 6) rotate(22) scale(.95)"), "", "a-zunge"),      // Knoten in der Zunge
@@ -172,7 +174,7 @@ var FIGUREN = (function () {
     // Zusammensetzen, von hinten nach vorn
     h += (o.hinten || "") + fuesse;
     if (!o.armLvorn) h += armL + (o.handL || ""); if (!o.armRvorn) h += armR + (o.handR || "");
-    h += A.hinten(f, o) + A.leib(f) + (o.kleid || "");
+    h += A.hinten(f, o) + A.leib(f, o) + (o.kleid || "");
     // o.mienen: anderes Gesicht für einzelne Male Antippen, [[2, { augen, mund, brauen, blick }, "v5 d3"], …] (Zusätze wie bei nur)
     miene = gesicht(art, o);
     (o.mienen || []).forEach(function (m) { miene = weg(miene, m[0], m[2]) + nur(gesicht(art, m[1]), m[0], m[2]); });
