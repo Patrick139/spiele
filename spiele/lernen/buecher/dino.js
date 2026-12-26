@@ -68,13 +68,13 @@
       // 3: Die Wanne mit den drei Zehen. Beim ersten Antippen ist sie leer: Dann sieht man, was sie wirklich ist
       { de: ["Im Re-gen-wald reg-net es.", "Da-rum heißt er so.", "Da ist ei-ne Wan-ne!", "Mamp-fi ba-det.", "Die Wan-ne hat drei Ze-hen."],
         en: ["It rains in a rain-for-est.", "The name says so.", "Look, a tub!", "Mamp-fi jumps in.", "The tub has three toes."],
-        ko: ["정글에 비가 와요.", "정글이 샤워를 해요.", "어? 욕조다!", "맘피가 목욕해요.", "욕조에 발가락이 세 개 있어요."], ton: "wolkenbruch|badelied|zehenblitz",
+        ko: ["정글에 비가 와요.", "정글이 샤워를 해요.", "어? 욕조다!", "맘피가 목욕해요.", "욕조에 발가락이 세 개 있어요."], ton: "wolkenbruch|badelied|zehenblitz", voll: true,
         bild: function () {
           var spur = function (o) { return F.fussspur(204, 262, 1.2, mit({ flach: 0.86 }, o)); }, spur2 = function (o) { return F.fussspur(352, 298, 0.23, mit({ flach: 0.7 }, o)); };
           return F.regenwald(112, { baeume: [[50, 38], [352, 44]], regen: 70, klRegen: "a-regnet|a-regnet|a-regnet", saat: 3, boden: "#a98a5c" }) + F.liane(70, 0, 240, 0, 24) + F.farn(20, 160, 0.8) + F.farn(386, 160, 0.86) +
             spur({ innen: "#8d6f49" }) + gelenk(spur({ rand: "none" }), 204, 266, "a-vollwerd||") + g(l("M100 190 q8 -4 16 0 M298 190 q8 -4 16 0 M196 128 q8 -4 16 0", "#e9fbff", 4), "", "a-spaeter|a-guck|") +
             [0, 1, 2].map(function (i) { return nur(spur({ zehe: i, rand: "#ffe066", innen: "#e6fbff" }), 3, "z" + (i + 1)); }).join("") + nur(F.stern(204, 88, 13, 4.4, 4, "#fffbe0") + F.stern(82, 178, 13, 4.4, 4, "#fffbe0") + F.stern(326, 178, 13, 4.4, 4, "#fffbe0"), 3, "z3") +
-            nur(g(F.spritzer(204, 292, 0.92), "", "a-platsch w8||"), 1, "d1 w8") +
+            nur(g(F.ausschnitt("M0 0 H400 V218 L262 252 C258 304 150 304 146 252 L0 218 Z", F.spritzer(204, 292, 0.92)), "", "a-platsch w8||"), 1, "spritz") +
             F.ausschnitt("M0 0 H400 V276 Q200 300 0 276 Z", g(M({ x: 204, y: 312, s: 0.74, augen: "froh", mund: "auf", armL: [6, 82], armR: null, hinten: arm("mampfi", 1, [192, 78], { was: F.badebuerste(192, 100, 12, 0.9), kl: "|a-schrubbt|" }), schatten: false, mienen: [an(1, { augen: "gross", mund: "gross" }, "d3")] }), "", "a-reinhupf|a-planscht|a-guck")) +
             g(F.schaumberg([[156, 284, 13], [174, 295, 14], [196, 299, 15], [219, 298, 15], [240, 290, 13], [255, 279, 10], [143, 272, 8], [184, 287, 7], [230, 285, 7]]), "", "a-schaeumt w8|a-schwimm|") +
             nur(F.blase(120, 236, 9) + F.blase(286, 246, 12) + F.blase(268, 214, 7) + F.blase(138, 208, 6), 2, "d3") + weg(note(118, 96, 1, "|a-lied|") + note(290, 84, 1.1, "|a-lied v5|") + note(82, 124, 0.8, "|a-lied v8|"), 1, "d4") +
@@ -170,8 +170,7 @@
         bild: function () {
           var h = F.regenwald(214, { abend: true, saat: 7, baeume: [[36, 40]] }), lauf = { spiegel: true, augen: "gross", mund: "gross", beine: "lauf" }, starr = an(1, { augen: "gross", brauen: "sorge", mund: "zaehne", blick: [-7, -6] }, "d3");
           h += F.schlauch([[430, 230], [410, 210], [400, 170], [352, 132]], 210, 130, "#e39a4c", rand("#b8702c", 4)) + gelenk(F.trexkopf({ x: 268, y: 132, s: 1.62, mund: "auf", augen: "gross", blick: [-6, 5], brauen: "boese", klKiefer: "a-maulauf||", mienen: [an(3, { mund: "zu", augen: "gross", blick: [-7, 13], brauen: "hoch" }, "d3 v8")] }) +
-            nur([[176, 172], [214, 182], [262, 184], [302, 178], [212, 212], [262, 206]].map(function (q, i) { return g(F.stern(q[0], q[1], 13, 3.6, 4, "#ffffff"), "", ["a-blitz", "a-blitz v1", "a-blitz v2"][i % 3] + "||"); }).join(""), 1, "d1 w5"), 352, 150, "a-kopfvor|a-kopffolgt|a-kopfschief");
-          h += ziel(huhn({ x: 318, y: 50, s: 0.42, spiegel: true, klFluegel: "a-fluegel|a-fluegel|" }), 0, 0, "a-huepf w2|a-huepf|a-guck");
+            nur([[176, 172], [214, 182], [262, 184], [302, 178], [212, 212], [262, 206]].map(function (q, i) { return g(F.stern(q[0], q[1], 13, 3.6, 4, "#ffffff"), "", ["a-blitz", "a-blitz v1", "a-blitz v2"][i % 3] + "||"); }).join(""), 1, "d1 w5") + g(huhn({ x: 318, y: 50, s: 0.42, spiegel: true, klFluegel: "a-fluegel|a-fluegel|" }), "", "a-kitzelt|a-kitzelt|a-guck"), 352, 150, "a-kopfvor|a-kopffolgt|a-kopfschief");
           h += g(F.staub(150, 268, 0.7), "", "|a-sog v5|") + g(F.staub(96, 306, 0.8), "", "|a-sog v8|") + g(F.staub(110, 214, 0.6), "", "|a-sog v3|") + ziel(X("stampfi", mit(lauf, { x: 44, y: 228, s: 0.5, armL: [4, 76], armR: [196, 70], mienen: [starr] })), 150, 24, "a-zitter|a-davon v1|") + ziel(X("dampfi", mit(lauf, { x: 104, y: 262, s: 0.5, armL: [14, 80], armR: [192, 74], mienen: [starr] })), 118, 8, "a-zitter|a-davon v2|") +
             ziel(M(mit(lauf, { x: 48, y: 314, s: 0.64, dreh: -8, brauen: "hoch", armL: [0, 60], armR: [196, 56], mienen: [starr] })), 134, -22, "a-zitter|a-davon|");
           h += F.nest(250, 292, 190, "hinten") + g(X("schlafi", { x: 316, y: 282, s: 0.66, dreh: -84, schatten: false, armL: null, armR: null }), "", "|a-atmen|a-waelzt") + g(F.dinoei(326, 290, 0.56, 14), "", "||a-wackel") + g(F.dinoei(190, 292, 0.5, -12), "", "||a-wackel v1") + F.nest(250, 292, 190, "vorn") + F.zzz(176, 238, 0.6, "a-steig|a-steig|a-steigt3");
@@ -183,7 +182,7 @@
         ko: ["티라노가 숨을 들이마셔요.", "이제 으르렁거릴까요?", "아니요! *구구! *구구!", "비둘기처럼 울어요!", "그리고 폴짝 뛰어요. *쿵!"], ton: "tiefluft|gurrlied|hupfbumm",
         bild: function () {
           var h = F.regenwald(220, { saat: 9, baeume: [[380, 46]] }), angst = { augen: "kneif", brauen: "sorge", mund: "zaehne" };
-          h += g(l("M196 312 h-14 M200 322 l-12 6 M300 312 h14 M296 322 l12 6", "#6d5335", 5), "", "||a-funkel") + nur(F.staub(196, 306, 0.8) + F.staub(312, 306, 0.8), 3, "takt v2") +
+          h += g(l("M196 312 h-14 M200 322 l-12 6 M300 312 h14 M296 322 l12 6", "#6d5335", 5), "", "||a-funkel") + nur(g(F.staub(190, 306, 0.8), "", "||a-wolk3") + g(F.staub(316, 306, 0.8), "", "||a-wolk3"), 3, "d3") +
             F.trex({ x: 258, y: 296, s: 0.94, kopf: { mund: "gurr", augen: "froh", mienen: [an(1, { mund: "zu", augen: "auf", brauen: "boese", blick: [-5, 2] }, "d3")] }, kehle: 1.02, bein: "stampf", kopfXY: [-84, -206], klKehle: "a-kehlauf|a-kehlpuls|", klKopf: "a-luftholen|a-gurrnick|", klBein: "||a-stampfbein", kl: "||a-dinohupf" });
           h += weg(note(74, 70, 1.3, "|a-lied|") + note(112, 36, 1, "|a-lied v5|") + note(42, 112, 1, "|a-lied v8|") + F.herz(148, 22, 0.7, "|a-lied v3|"), 1, "d4") + nur(l("M20 78 q26 -10 50 4 M8 104 q32 -8 62 2 M24 130 q24 -4 46 -4", "#ffffff", 5), 1, "wehen");
           h += g(X("stampfi", { x: 48, y: 300, s: 0.6, augen: "gross", blick: [6, -5], mund: "o", mienen: [an(1, angst, "d3 v3"), an(2, FROH, "d2 v12")] }), "", "a-ducken v5|a-nick v8|a-bumms3 v5") + g(X("dampfi", { x: 144, y: 306, s: 0.46, augen: "gross", blick: [4, -7], mund: "o", brauen: "hoch", mienen: [an(1, angst, "d3 v3"), an(2, FROH, "d2 v12")] }), "", "a-ducken v5|a-nick v8|a-bumms3 v5") +
@@ -206,7 +205,7 @@
       // 12: Das Nest. Beim ersten Antippen sind die Eier noch zu, beim zweiten springen sie auf, eines nach dem anderen
       { de: ["Krat-zi zeigt sein Nest.", "Da schläft Schla-fi!", "KNACK! KNACK! KNACK!", "Drei Ba-bys mit Fe-dern!", "Schla-fi hat ge-brü-tet!"],
         en: ["Itch-y shows his nest.", "Snooz-y sleeps in it!", "CRACK! CRACK! CRACK!", "Three fea-ther-y ba-bies!", "Snooz-y kept them warm!"],
-        ko: ["여기가 근질이 둥지예요.", "어, 쿨쿨이가 자요!", "*빠직! *빠직! *빠직!", "깃털 달린 아기가 셋!", "쿨쿨이가 알을 품었어요!"], ton: "nestschnarch|dreiknack|babyhupf",
+        ko: ["여기가 근질이 둥지예요.", "어, 쿨쿨이가 자요!", "*빠직! *빠직! *빠직!", "깃털 달린 아기가 셋!", "쿨쿨이가 알을 품었어요!"], ton: "nestschnarch|dreiknack|babyhupf", voll: true,
         bild: function () {
           var h = F.regenwald(196, { saat: 15, baeume: [[18, 40]] }) + F.farn(20, 222, 0.9), nest = function (was) { return gelenk(was, 212, 300, "a-nestwackelt||"); };
           var ei = function (x, y, s, w, i) { return nur(gelenk(F.dinoei(x, y, s, w), x, y, "a-eiwackelt" + ["", " v2", " v5"][i] + "||"), 1, "d4") + '<g opacity="0" class="a-ruhe" data-takt="|a-eiplatzt n' + (i + 1) + '|">' + F.dinoei(x, y, s, w, true) + "</g>" + nur(setze(p("M-24 -14 L-16 -8 L-8 -14 L0 -8 L8 -14 L16 -8 L24 -14 C25 0 13 6 0 6 C-13 6 -25 0 -24 -14 Z", "#e9f2dc", rand("#a9bd8a", 2.2)) + k(-10, -2, 2.6, "#a9bd8a") + k(9, -1, 3, "#a9bd8a"), { x: x, y: y - 4 * s, s: s }, 0, 0), 2, "z" + (i + 1)); };

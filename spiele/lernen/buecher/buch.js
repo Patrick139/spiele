@@ -9,6 +9,7 @@
 //   seiten      zwölf Seiten { de: [Zeilen], en: [Zeilen], ko: [Zeilen], bild(), ton, musik }; ton: drei Geräusche (klang.js), mit | getrennt ("landung|knack|klapper").
 //               Das Bild macht bei jedem Antippen etwas anderes, in der Reihenfolge des Textes, dann wieder von vorn.
 //               Welche Figur sich wann bewegt, steht im Bild (Klassen wie "a-huepf||a-dreh", siehe figuren.js). musik: leise Musik, solange die Seite offen ist (musik.js)
+//               voll: true, wenn eine Zeile die Breite fast ausfüllt und sich nicht anders teilen lässt: Sie darf dann weiter in den rechten Blattrand, bevor sie umbricht
 //   ort         wo die Geschichte spielt: "erde", "mond", "mars" …; so findet man das Buch auf der Sternenkarte (karte.js). Auch einzelne Seiten können einen ort haben; er zählt, solange es dort kein eigenes Buch gibt
 //   merk        nur im Planeten-Buch: ein Merkspruch als eigene Seite nach der Geschichte (und im Druck auf der Rückseite). Je Sprache kopf (Überschrift) und spruch (drei Zeilen, je Wort ein Planet),
 //               dazu kopf2 und mampfi (der Spruch, den Mampfi sich ausgedacht hat); bild(), ton und musik wie bei einer Seite. Im Bild hat jeder Planet die Klasse pl und seine Nummer (data-pl, ab 0)
@@ -147,7 +148,7 @@ var BUCH = {
       var merk = nr === this.MERK; s = merk ? b.merk : b.seiten[nr - this.ERSTE];
       zuege = (s.ton || "").split("|").length;
       h = auf("bs-szene" + (merk ? " bs-merk" : "")) + '<div class="bild" data-ton="' + (s.ton || "tipp") + '">' + this.svg(s.bild()) + (druck ? "" : (zuege > 1 ? '<span class="bild-zuege">' + new Array(zuege + 1).join("<i></i>") + "</span>" : "") + (s.musik === "karte" ? '<button class="bild-karte" lang="' + spr + '">🪐 ' + this.t("karte", 0, spr) + "</button>" : "") + (s.musik ? '<button class="bild-musik" aria-label="Musik" aria-pressed="' + (this.wahl().musik !== false) + '">🎵</button>' : "")) + "</div>" +
-        (merk ? '<div class="bs-text">' + this.merkText(b, spr, this.merkWer) + '</div><button class="merk-wechsel">' + this.merkKnopf(spr) + "</button></div>" : '<div class="bs-text">' + s[spr].map(function (z) { return "<p>" + zeile(z) + "</p>"; }).join("") + '</div><div class="bs-nr">' + nr + "</div></div>");
+        (merk ? '<div class="bs-text">' + this.merkText(b, spr, this.merkWer) + '</div><button class="merk-wechsel">' + this.merkKnopf(spr) + "</button></div>" : '<div class="bs-text' + (s.voll ? " voll" : "") + '">' + s[spr].map(function (z) { return "<p>" + zeile(z) + "</p>"; }).join("") + '</div><div class="bs-nr">' + nr + "</div></div>");
     } else if (nr === this.RAETSEL) {
       if (druck) h = auf("bs-raetsel") + "<h3>" + this.t("raetsel", 0, spr) + '</h3><div class="br-alle">' + b.raetsel.map(function (q, i) {
         var a = [[1, 2, 3], [2, 1, 3], [3, 2, 1]][(i + b.id.length) % 3];                       // feste Reihenfolge, die richtige Antwort steht nicht immer oben
