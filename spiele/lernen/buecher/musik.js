@@ -105,6 +105,20 @@ var MUSIK = {
         { bass: 41, flaeche: [57, 60, 65], perlen: [89, 93, 96, 84, 91], glas: [[0, 89, 6], [6, 84, 2], [8, 81, 2], [10, 77, 1]] }
       ]
     },
+    // „Ländler“ gehört zur Jause in „Mampfi ist Kunst“ (Seite 10 und 11): 16 Takte, 126 Schläge je Minute, G-Dur, eine eigene Melodie, gemütlich
+    laendler: {
+      achtel: 60 / 126 / 2, laut: 0.62, walzer: true, muster: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+      akkorde: [
+        { bass: 43, flaeche: [59, 62, 67], perlen: [83, 86, 91, 79, 88], glas: [[0, 74, 2], [2, 79, 2], [4, 83, 2], [6, 86, 4], [10, 83, 2]] },
+        { bass: 38, flaeche: [60, 62, 66], perlen: [84, 86, 90, 78, 81], glas: [[0, 84, 4], [4, 81, 2], [6, 78, 4], [10, 81, 2]] },
+        { bass: 38, flaeche: [60, 62, 66], perlen: [84, 86, 90, 78, 81], glas: [[0, 78, 2], [2, 81, 2], [4, 84, 2], [6, 86, 4], [10, 84, 2]] },
+        { bass: 43, flaeche: [59, 62, 67], perlen: [83, 86, 91, 79, 88], glas: [[0, 83, 4], [4, 79, 2], [6, 83, 5]] },
+        { bass: 43, flaeche: [59, 62, 67], perlen: [83, 86, 91, 79, 88], glas: [[0, 74, 2], [2, 79, 2], [4, 83, 2], [6, 86, 2], [8, 88, 2], [10, 86, 2]] },
+        { bass: 36, flaeche: [60, 64, 67], perlen: [84, 88, 91, 79, 88], glas: [[0, 84, 4], [4, 88, 2], [6, 84, 4], [10, 79, 2]] },
+        { bass: 38, flaeche: [60, 62, 66], perlen: [84, 86, 90, 78, 81], glas: [[0, 81, 2], [2, 84, 2], [4, 81, 2], [6, 78, 2], [8, 76, 2], [10, 74, 2]] },
+        { bass: 43, flaeche: [59, 62, 67], perlen: [83, 86, 91, 79, 88], glas: [[0, 79, 4], [4, 83, 2], [6, 79, 5]] }
+      ]
+    },
     tiefe: {
       achtel: 60 / 56 / 2, laut: 0.62, folge: [0, 1, 2, 3, 4, 3, 2, 1], tropfen: 19, wal: 48, wind: 1.7,      // folge: welche Perle in jedem Achtel kommt (sonst alle fünf im Kreis); wal: nach so vielen Achteln singt er
       akkorde: [

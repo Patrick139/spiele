@@ -23,6 +23,7 @@ Kennung | Solltext | erste Erkennung | zweite Erkennung | abweichende Laute   (b
 86a38f59 | 촤악! | 수학 | 차악 | 1, 2
 8ead3a85 | 철퍽! | 철 퍼 | 철퍼 | 1, 1
 9457a616 | 치익 | 식 | 칙 | 1, 2
+96588083 | 짝! 짝! 짝! | 짝 | 작 작 작 | 0, 6
 9879c2a6 | 철퍽 | 철 퍼 | 철퍼 | 1, 1
 9c0a2787 | 년이나 | 연이나 | 연이나 | 1, 1
 a77efdf4 | 휘휘! 휘휘! 휘휘! | 휘위? 휘위 | 휘위 회위 회위 | 2, 2
