@@ -111,6 +111,15 @@ async function anspielen(seite, wo, pruefe, handy) {
       BUCH.setzeSprache("de"); return aus;
     }, width + " x " + height);
   }
-  await seite.setViewportSize(alt);
   sagt(await seite.evaluate(() => document.getElementById("kaBild").getContext("webgl2").getError()) === 0, "WebGL meldet einen Fehler");
+  // Geräte ohne WebGL2 sehen die gezeichnete Karte: Jeder Planet ist im Bild und liegt nicht unter dem Knopf zur Milchstraße
+  for (const [width, height] of handy ? [[360, 560], [390, 800], [500, 900], [844, 390]] : [[820, 1180], [1280, 800]]) {
+    await seite.setViewportSize({ width, height });
+    await liste(groesse => {
+      const aus = []; BUCH.halt(); BUCH.regal(); KARTE.oeffne("regal"); KARTE3D.aufVerlust(); const g = document.getElementById("kaGal").getBoundingClientRect(), da = [...document.querySelectorAll("#kaFlach .ding")]; if (da.length < 10) aus.push(groesse + ": auf der gezeichneten Karte fehlt etwas (" + da.length + ")");
+      da.forEach(d => { const q = d.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, art = d.getAttribute("data-art"); if (x < 0 || x > innerWidth || y < 60 || y > innerHeight) aus.push(groesse + ": " + art + " ist auf der gezeichneten Karte nicht im Bild"); if (x > g.left - 6 && x < g.right + 6 && y > g.top - 6 && y < g.bottom + 6) aus.push(groesse + ": " + art + " liegt auf der gezeichneten Karte unter dem Knopf"); });
+      KARTE.S.flach = false; document.getElementById("sternkarte").classList.remove("flach"); KARTE.zurueck(true); return aus;
+    }, width + " x " + height);
+  }
+  await seite.setViewportSize(alt);
 }

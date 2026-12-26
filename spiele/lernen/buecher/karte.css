@@ -35,6 +35,7 @@ body.auf-karte > a[aria-label="Zurück zur Spielesammlung"] { display: none; }
 /* Näher und weiter weg */
 .ka-zoom { right: 12px; top: max(150px, min(36%, calc(100% - 385px))); transform: translateY(-50%); display: grid; gap: 10px; z-index: 5; } .ka-zoom button { width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(255, 253, 247, .94); box-shadow: 0 3px 0 rgba(10, 14, 42, .7); color: #2b2233; font: 700 28px/1 system-ui, sans-serif; } .ka-zoom button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(10, 14, 42, .7); }
 #kaGal { padding: 0; background: #17215c !important; border: 0; overflow: hidden; } #kaGal svg { display: block; width: 100%; height: 100%; } #kaGal .heim, #sternkarte.gal #kaGal .hin { display: none; } #sternkarte.gal #kaGal .heim { display: block; }
+#sternkarte.flach .ka-zoom { top: 80px; transform: none; }          /* über der gezeichneten Karte, sonst liegt der Pluto darunter */
 #sternkarte.fliegt .ka-zoom { visibility: hidden; } #sternkarte.gal #kaTitel { opacity: 0; } #sternkarte.gal #kaWeit { opacity: .35; }
 
 /* Schwerkraft: Mampfi auf dem Schwerkraft-Egalisator */
