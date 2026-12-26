@@ -85,8 +85,8 @@
           return all(63, [[X0, Y0, 92], [92, 40, 60]]) + F.weltsonne(X0, Y0, 33, 16, "i-sonne") + bahn(X0, Y0, a, a * q, 0, 3) + F.zielfahne(X0, Y0 - a * q, 0.66) +
             umlauf(X0, Y0, a, q, 22, g(g(F.erde(0, 0, 33) + X("dampfi", { x: 0, y: -20, s: 0.47, augen: "froh", mund: "gross", kopf: HUT, armL: [-6, 64], armR: [206, 64], beine: "sitz", schatten: false, mienen: [an(3, { augen: "stern", mund: "auf" })] }), "rotate(6)"), "", "||a-lach"), "a-jahr|a-achtjahre|") + boe([[206, 284, 34], [190, 299, 30], [222, 300, 12]], "#fff", 4, 0.6, "a-weg d3|a-weg zlang|") +
             weg(g(F.gedanke(298, 58, 116, 92, 270, 122, F.planet("neptun", 296, 61, 26) + g(l("M-26 0 H26 M0 -26 V26", "#ff6b8b", 6), "translate(296 61) rotate(-8)") + F.schleife(296, 34, 0.6) + r(314, 71, 24, 26, 7, "#e5484d", rand("#fff", 2.4)) + F.t(326, 91, "8", 19, "#fff")), "", "||a-blase"), [1, 2], "d4") +
-            F.rundenschild(322, 290, 8, 1.24, weg(zaehlwerk([0, 1, 2, 3, 4, 5, 6, 7, 8], 2, 66), 1, "d4") + nur(F.rundenzahl(0, 66), 1, "d3") + nur(F.rundenzahl(1, 66), 1, "d1 w10")) +
-            g(helm({ x: 44, y: 318, s: 0.42, augen: "gross", brauen: "hoch", blick: [6, -8], mund: "", vorne: F.pflaster(), armL: [16, 150], armR: [184, 150], schatten: false }), "", "a-guck|a-schwindel|a-nick") + kueken(352, 268, 0.46, "a-guck|a-wackel|a-huepf");
+            F.rundenschild(296, 290, 8, 1.24, weg(zaehlwerk([0, 1, 2, 3, 4, 5, 6, 7, 8], 2, 66), 1, "d4") + nur(F.rundenzahl(0, 66), 1, "d3") + nur(F.rundenzahl(1, 66), 1, "d1 w10")) +
+            g(helm({ x: 44, y: 318, s: 0.42, augen: "gross", brauen: "hoch", blick: [6, -8], mund: "", vorne: F.pflaster(), armL: [16, 150], armR: [184, 150], schatten: false }), "", "a-guck|a-schwindel|a-nick") + kueken(326, 268, 0.46, "a-guck|a-wackel|a-huepf");
         } },
       // 5: Dampfi rechnet
       { de: ["Wo ist der Nep-tun heu-te?", "Damp-fi rech-net. PFFFT!", "„Da muss er sein!“", "Und da ist er!", "Er ist ganz blau."],
