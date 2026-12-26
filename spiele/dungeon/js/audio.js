@@ -1,14 +1,15 @@
-// audio.js — Klangerzeugung mit Web Audio. Nichts wird geladen, alles wird synthetisiert.
-// Enthaelt: Mischpult (audioBauen), Stimmen (zupf, pad, glocke, bass, chor, kick, rausch),
-// Taktgeber fuer die Musik (szeneStart/musikPumpe), Stumm (M), Browser-Freigabe (erste Eingabe).
-// Szenen und Noten: musik.js. Effekte und Anbindung ans Spiel: klang.js.
+// audio.js — Klangerzeugung mit Web Audio.
+// Enthaelt: Mischpult (audioBauen), gerechnete Klaenge (zupf, pad, glocke, bass, chor, kick, rausch; fuer Effekte und als Ersatz,
+// bis die echten Instrumente aus instrumente.js da sind), Taktgeber fuer die Musik (szeneStart/musikPumpe) und fuer die Kampfmusik,
+// die sich darueberlegt (kampfStart/kampfEnde), Stumm (M), Browser-Freigabe (erste Eingabe).
+// Noten: musik.js, kampfmusik.js. Effekte und Anbindung ans Spiel: klang.js. Feuer, Wind, Stoehnen: umgebung.js.
 // Kein Modul; globale Funktionen. Die Stimmen kennen nur ein "Ausgang"-Objekt o:
 //   o = { ctx, t: Gain (trocken), n: Gain (Hall-Zuspielung), g: Mischpult }  -> auch fuer Offline-Tests.
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
 var LAUTSTAERKE = 0.55;      // Gesamtlautstaerke 0..1
 var MUSIK_PEGEL = 0.7;       // Musik relativ zu den Effekten
-var SFX_PEGEL = 0.9;
+var SFX_PEGEL = 1.6;
 var BLENDE_S = 2.0;          // Ueberblendung zwischen zwei Musikstuecken (s)
 var VORLAUF_S = 0.8;         // so weit plant der Taktgeber Noten voraus
 // -----------------------------------------------------------------------
@@ -32,8 +33,9 @@ function audioBauen(ctx) {
   g.master = ctx.createGain(); g.master.gain.value = LAUTSTAERKE;
   var komp = ctx.createDynamicsCompressor();
   komp.threshold.value = -20; komp.ratio.value = 4; komp.attack.value = 0.01; komp.release.value = 0.3;
-  g.master.connect(komp); komp.connect(ctx.destination);
-  g.analyse = ctx.createAnalyser(); g.analyse.fftSize = 2048; komp.connect(g.analyse);
+  var halt = ctx.createDynamicsCompressor(); halt.threshold.value = -4; halt.knee.value = 2; halt.ratio.value = 20; halt.attack.value = 0.002; halt.release.value = 0.12;      // haelt Trommelschlaege auf, bevor sie uebersteuern
+  g.master.connect(komp); komp.connect(halt); halt.connect(ctx.destination);
+  g.analyse = ctx.createAnalyser(); g.analyse.fftSize = 2048; halt.connect(g.analyse);
   g.musik = ctx.createGain(); g.musik.gain.value = MUSIK_PEGEL; g.musik.connect(g.master);
   g.sfx = ctx.createGain(); g.sfx.gain.value = SFX_PEGEL; g.sfx.connect(g.master);
   g.hall = ctx.createConvolver();
@@ -144,36 +146,56 @@ function geraeusch(o, t, dur, v, f1, f2, q, anstieg) {
 
 // ---- Taktgeber: plant ein Musikstueck Takt fuer Takt voraus -----------------------
 // Szenen stehen in SZENEN (musik.js): { bpm, takt: function (o, t, i, dauer, zufall) }.
-var PUMPE = null;
+var KAMPF_DUCKT = 0.2;        // so leise wird die Musik der Ebene, waehrend gekaempft wird
+function busAus(bus, ab, dauer) {
+  [bus.t, bus.n].forEach(function (x) { x.gain.cancelScheduledValues(ab); x.gain.setValueAtTime(x.gain.value, ab); x.gain.linearRampToValueAtTime(0, ab + dauer); });
+  setTimeout(function () { try { bus.t.disconnect(); bus.n.disconnect(); } catch (e) {} }, (dauer + 7) * 1000);
+}
 function szeneStart(name) {
-  var g = AUDIO.g, c = g.ctx, jetzt = c.currentTime, alt = AUDIO.aktiv;
-  if (alt) {
-    [alt.bus.t, alt.bus.n].forEach(function (x) {
-      x.gain.cancelScheduledValues(jetzt); x.gain.setValueAtTime(x.gain.value, jetzt);
-      x.gain.linearRampToValueAtTime(0, jetzt + BLENDE_S);
-    });
-    setTimeout(function () { try { alt.bus.t.disconnect(); alt.bus.n.disconnect(); } catch (e) {} }, (BLENDE_S + 6) * 1000);
-  }
-  var bus = busBauen(g);
-  var pegel = SZENEN_PEGEL[name] || 1;
-  [bus.t, bus.n].forEach(function (x) { x.gain.setValueAtTime(0, jetzt); x.gain.linearRampToValueAtTime(pegel, jetzt + BLENDE_S * 0.75); });
-  AUDIO.aktiv = { name: name, bus: bus, takt: 0, naechster: jetzt + 0.1 };
+  var g = AUDIO.g, jetzt = g.ctx.currentTime, alt = AUDIO.aktiv, ernst = /^(unhold|waechter|boss)/.test(name);
+  if (alt) busAus(alt.bus, jetzt, ernst ? 0.8 : BLENDE_S);
+  var bus = busBauen(g); bus.t.gain.value = bus.n.gain.value = 0; klangBrauchen(name);
+  AUDIO.aktiv = { name: name, bus: bus, takt: 0, naechster: 0, ernst: ernst, bis: ernst ? 0 : jetzt + KLANG_WARTEN, laeuft: false };
   musikPumpe();
 }
 function musikPumpe() {
   try { pumpeInnen(); } catch (e) {
     AUDIO.fehler = (AUDIO.fehler || 0) + 1; AUDIO.letzterFehler = "pumpe: " + e.message + " | " + String(e.stack).split("\n")[1];
     if (AUDIO.aktiv) AUDIO.aktiv.naechster += 240 / SZENEN[AUDIO.aktiv.name].bpm;     // diesen Takt auslassen, nicht festhaengen
+    if (AUDIO.kampf) AUDIO.kampf.naechster += 240 / KAMPF[AUDIO.kampf.nr].bpm;
   }
 }
 function pumpeInnen() {
-  var A = AUDIO.aktiv, c = AUDIO.g && AUDIO.g.ctx;
+  var A = AUDIO.aktiv, K = AUDIO.kampf, c = AUDIO.g && AUDIO.g.ctx;
   if (!A || !c || !AUDIO.an) return;
-  var sz = SZENEN[A.name], dauer = 240 / sz.bpm;
-  while (A.naechster < c.currentTime + VORLAUF_S) {
+  if (!A.laeuft) {                                                                    // wartet kurz auf seine Instrumente (instrumente.js)
+    if (!klangBereit(A.name) && c.currentTime < A.bis) return;
+    var p = szenenPegel(A.name) * (K ? KAMPF_DUCKT : 1); A.laeuft = true; A.naechster = c.currentTime + 0.06;
+    [A.bus.t, A.bus.n].forEach(function (x) { x.gain.setValueAtTime(A.ernst ? p : 0, c.currentTime); x.gain.linearRampToValueAtTime(p, c.currentTime + (A.ernst ? 0.01 : BLENDE_S * 0.6)); });
+  }
+  for (var sz = SZENEN[A.name], dauer; A.naechster < c.currentTime + VORLAUF_S;) {
+    dauer = 240 / (sz.tempo ? sz.tempo(A.takt) : sz.bpm);
     sz.takt(A.bus, A.naechster, A.takt, dauer, zuf(textHash(A.name) + A.takt * 7919));
     A.naechster += dauer; A.takt++;
   }
+  if (K) for (var kz = KAMPF[K.nr], kd = 240 / kz.bpm; K.naechster < c.currentTime + 0.5;) {
+    kz.takt(K.bus, K.naechster, K.takt, kd, zuf(4711 + K.nr * 101 + K.takt * 7919), K.stufe); K.naechster += kd; K.takt++;
+  }
+}
+// Die Kampfmusik hat ihren eigenen Takt und liegt ueber der Musik der Ebene; die wird so lange leise.
+function ebeneDucken(anteil, zeit) {
+  var A = AUDIO.aktiv, t = AUDIO.g.ctx.currentTime; if (!A || !A.laeuft) return; var p = szenenPegel(A.name) * anteil;
+  [A.bus.t, A.bus.n].forEach(function (x) { x.gain.cancelScheduledValues(t); x.gain.setTargetAtTime(p, t, zeit); });
+}
+function kampfStart(nr, stufe) {
+  var g = AUDIO.g, t = g.ctx.currentTime + 0.03, bus = busBauen(g), halb = 120 / KAMPF[nr].bpm; bus.t.gain.value = bus.n.gain.value = KAMPF_PEGEL[nr];
+  kampfAuftakt(bus, t, nr, halb); AUDIO.kampf = { nr: nr, stufe: stufe, bus: bus, takt: 0, naechster: t + halb, seit: t }; ebeneDucken(KAMPF_DUCKT, 0.15);
+}
+function kampfEnde(jaeh) {                                   // hoert auf dem naechsten Schlag auf; jaeh: sofort und ohne Schlussschlag
+  var K = AUDIO.kampf, g = AUDIO.g, jetzt = g.ctx.currentTime, d = 240 / KAMPF[K.nr].bpm, t = K.naechster - d; AUDIO.kampf = null;
+  if (jaeh) { busAus(K.bus, jetzt, 0.5); return; }
+  while (t < jetzt + 0.05) t += d / 4; busAus(K.bus, t, 0.1);
+  var bus = busBauen(g); bus.t.gain.value = bus.n.gain.value = KAMPF_PEGEL[K.nr]; kampfSchluss(bus, t, K.nr); setTimeout(function () { try { bus.t.disconnect(); bus.n.disconnect(); } catch (e) {} }, 11000); ebeneDucken(1, 1.6);
 }
 
 // ---- Freigabe durch den Browser, Stumm, Pause -----------------------------------------
@@ -186,6 +208,7 @@ function audioInit() {
   audioPegel();
   if (AUDIO.g.ctx.state === "suspended") AUDIO.g.ctx.resume();
   setInterval(musikPumpe, 200);
+  setTimeout(klangVorladen, 7000);
 }
 function audioPegel() {                          // Master: stumm = 0, Pause = leiser
   if (!AUDIO.g) return;
@@ -196,7 +219,7 @@ function audioPegel() {                          // Master: stumm = 0, Pause = l
 function audioStumm() {
   AUDIO.an = !AUDIO.an;
   try { localStorage.setItem("zehnte_musik", AUDIO.an ? "an" : "aus"); } catch (e) {}
-  if (AUDIO.an && AUDIO.aktiv) AUDIO.aktiv.naechster = Math.max(AUDIO.aktiv.naechster, AUDIO.g.ctx.currentTime + 0.1);
+  if (AUDIO.an) [AUDIO.aktiv, AUDIO.kampf].forEach(function (x) { if (x) x.naechster = Math.max(x.naechster, AUDIO.g.ctx.currentTime + 0.1); });
   audioPegel();
 }
 ["keydown", "mousedown", "pointerup", "touchend"].forEach(function (ev) {

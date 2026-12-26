@@ -3,12 +3,14 @@
 // Kein Modul; globale Funktionen. Nutzt karte.js, orte.js (moebel, leiche, ortFund), klang.js, stimmen.js.
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
-var FERN_PAUSE = [11, 27];        // s zwischen zwei fernen Geraeuschen
+var FERN_PAUSE = [9, 22];         // s zwischen zwei fernen Geraeuschen
 var SCHRITTE_PAUSE = [45, 95];    // s, bis wieder jemand hinter einem hergeht
 var FLUESTER_PAUSE = [75, 160];
 var DUNKEL_PAUSE = [70, 130];     // s, bis sich einmal alle Lichter ducken
 var SCHRITT_WEIT = 36;            // px je Schritt des Helden
-var FERN = [null, ["fernschlag", "tropfen", "schritte", "wind", "tuerzu", "klopfen"], ["tropfen", "knochen", "wind", "fernschlag", "kratzen", "schaufel"], ["wind", "beten", "tuerzu", "fernschlag", "schritte", "orgel"], ["kette", "fernschlag", "wind", "schnaufen", "tuereisen", "kette"]];
+var FERN = [null, ["fernschlag", "tropfen", "schritte", "wind", "tuerzu", "klopfen", "blaettern", "fern_stoehnen", "fern_stoehnen", "fern_saite"],
+  ["tropfen", "knochen", "wind", "fernschlag", "kratzen", "schaufel", "fern_stoehnen", "fern_tier", "fern_tier", "fern_haende"], ["wind", "beten", "tuerzu", "fernschlag", "schritte", "orgel", "fern_chor", "fern_chor", "fern_glocke", "fern_stoehnen"],
+  ["kette", "fernschlag", "wind", "schnaufen", "tuereisen", "kette", "fern_eisen", "fern_eisen", "fern_gong", "fern_zug", "fern_stoehnen"]];      // fern_*: umgebung.js
 var RITZ = [null,
   ["„Bis hierher bin ich gekommen. Dann ist die Kerze ausgegangen.“", "„Wer hier liest, soll die Tür hinter sich zumachen.“", "„Ich hab die Schritte gezählt. Es sind mehr, als ich mache.“"],
   ["„Manche hier sind nicht tot. Stich zuerst hinein.“", "„Er hat mein Grab schon ausgemessen. Es passt.“", "„Mutter, ich hab mich verlaufen.“"],
@@ -71,7 +73,7 @@ function stimmungSchritt(z, dt) {
   var ruhig = !gejagt(z) && !imGemachOderGeheim(z);
   if (ruhig) {
     s.fern -= dt; s.schritte -= dt; s.fluester -= dt; s.dunkel -= dt;
-    if (s.fern <= 0) { s.fern = FERN_PAUSE[0] + Math.random() * (FERN_PAUSE[1] - FERN_PAUSE[0]); var w = Math.random() * 6.28, d = 260 + Math.random() * 170; sfxOrt(FERN[nr][zufall(0, 5)], sp.x + Math.cos(w) * d, sp.y + Math.sin(w) * d, 1.3); }
+    if (s.fern <= 0) { s.fern = FERN_PAUSE[0] + Math.random() * (FERN_PAUSE[1] - FERN_PAUSE[0]); var w = Math.random() * 6.28, d = 260 + Math.random() * 170; sfxOrt(FERN[nr][zufall(0, FERN[nr].length - 1)], sp.x + Math.cos(w) * d, sp.y + Math.sin(w) * d, 1.3); }
     if (s.schritte <= 0 && sp.geht && !raumTypAn(z.ebene, Math.floor(sp.x / KACHEL), Math.floor(sp.y / KACHEL))) { s.schritte = zufall(SCHRITTE_PAUSE[0], SCHRITTE_PAUSE[1]); sfxOrt("schritte", sp.x - Math.cos(sp.blick) * 120, sp.y - Math.sin(sp.blick) * 120, 1.2); }
     if (s.fluester <= 0) { s.fluester = zufall(FLUESTER_PAUSE[0], FLUESTER_PAUSE[1]); sprechen("fluester_" + zufall(1, 4), { x: sp.x - Math.cos(sp.blick) * 70, y: sp.y - Math.sin(sp.blick) * 70, laut: 1 }); }
     if (s.dunkel <= 0) { s.dunkel = zufall(DUNKEL_PAUSE[0], DUNKEL_PAUSE[1]); z.finsterT = 1.6; sfx("wind"); }

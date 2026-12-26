@@ -16,10 +16,10 @@ var BEUTE_GEWICHT = { truhe: [50, 40, 10], elite: [30, 50, 20], normal: [80, 18,
 
 var SLOTS = ["waffe", "kopf", "koerper", "ring", "amulett"];
 var SLOT_NAMEN = { waffe: "Waffe", kopf: "Kopf", koerper: "Körper", ring: "Ring", amulett: "Amulett" };
-var STAT_NAMEN = { schaden: "Schaden", leben: "Leben", mana: "Mana", manaReg: "Mana je Sekunde", ausdauer: "Ausdauer", tempo: "Lauftempo", vert: "Verteidigung", licht: "Lichtschein", reich: "Reichweite" };
+var STAT_NAMEN = { geist: "Geist", schaden: "Schaden", leben: "Leben", mana: "Mana", manaReg: "Mana je Sekunde", ausdauer: "Ausdauer", tempo: "Lauftempo", vert: "Verteidigung", licht: "Lichtschein", reich: "Reichweite" };
 var STAT_EINHEIT = { tempo: " %" };
-var STAT_MAX = { schaden: 12, leben: 12, mana: 80, manaReg: 8, ausdauer: 80, tempo: 20, vert: 5, licht: 200, reich: 40 };   // Obergrenzen (Pruefung beim Laden)
-var AFFIX_NAME = { leben: "der Standhaftigkeit", mana: "der Weisheit", manaReg: "des Flusses", ausdauer: "der Ausdauer", tempo: "der Eile", vert: "des Schutzes", licht: "der Helle", schaden: "der Schärfe", reich: "der Weite" };
+var STAT_MAX = { schaden: 12, geist: 10, leben: 12, mana: 80, manaReg: 8, ausdauer: 80, tempo: 20, vert: 5, licht: 200, reich: 40 };   // Obergrenzen (Pruefung beim Laden)
+var AFFIX_NAME = { leben: "der Standhaftigkeit", mana: "der Weisheit", manaReg: "des Flusses", ausdauer: "der Ausdauer", tempo: "der Eile", vert: "des Schutzes", licht: "der Helle", schaden: "der Schärfe", geist: "der Eingebung", reich: "der Weite" };
 
 // Grundtypen: art = Zeichnung (figuren.js, itemgrafik.js); grund = Werte auf Ebene 1 (wachsen mit der Ebene); klassen = bevorzugt.
 var ITEM_BASEN = {
@@ -28,19 +28,19 @@ var ITEM_BASEN = {
     { art: "axt",      name: "Streitaxt",     farbe: "#aab0bc", klassen: ["krieger"],  grund: { schaden: 2, reich: 2 } },
     { art: "keule",    name: "Eichenkeule",   farbe: "#7a5a34", klassen: ["druide"],   grund: { schaden: 1.5, leben: 1 } },
     { art: "sichel",   name: "Mondsichel",    farbe: "#c8d4b8", klassen: ["druide"],   grund: { schaden: 1, tempo: 3 } },
-    { art: "stab",     name: "Wanderstab",    farbe: "#8a6a3c", klassen: ["zauberer"], grund: { schaden: 0.5, mana: 15 } },
-    { art: "kristall", name: "Kristallstab",  farbe: "#9ec4ff", klassen: ["zauberer"], grund: { schaden: 1, manaReg: 1 } }
+    { art: "stab",     name: "Wanderstab",    farbe: "#8a6a3c", klassen: ["zauberer"], grund: { geist: 1.5, schaden: 0.5 } },
+    { art: "kristall", name: "Kristallstab",  farbe: "#9ec4ff", klassen: ["zauberer"], grund: { geist: 1, manaReg: 1 } }
   ],
   kopf: [
     { art: "kappe",  name: "Lederkappe",  farbe: "#7a5a38", klassen: ["druide"],   grund: { leben: 1, tempo: 2 } },
     { art: "helm",   name: "Eisenhelm",   farbe: "#8a909c", klassen: ["krieger"],  grund: { vert: 1 } },
-    { art: "kapuze", name: "Kapuze",      farbe: "#4a3a62", klassen: ["zauberer"], grund: { mana: 10, licht: 20 } },
+    { art: "kapuze", name: "Kapuze",      farbe: "#4a3a62", klassen: ["zauberer"], grund: { geist: 1, licht: 20 } },
     { art: "reif",   name: "Stirnreif",   farbe: "#e0c060", klassen: ["zauberer", "druide"], grund: { manaReg: 1 } }
   ],
   koerper: [
     { art: "leder",  name: "Lederwams",     farbe: "#7a5a38", klassen: ["druide"],   grund: { leben: 1, tempo: 3 } },
     { art: "kette",  name: "Kettenhemd",    farbe: "#8a909c", klassen: ["krieger"],  grund: { vert: 1, leben: 1 } },
-    { art: "robe",   name: "Gewebte Robe",  farbe: "#5a4a88", klassen: ["zauberer"], grund: { mana: 15, ausdauer: 10 } },
+    { art: "robe",   name: "Gewebte Robe",  farbe: "#5a4a88", klassen: ["zauberer"], grund: { geist: 1, ausdauer: 10 } },
     { art: "platte", name: "Plattenpanzer", farbe: "#aab0bc", klassen: ["krieger"],  grund: { vert: 2, tempo: -3 } }
   ],
   ring: [
@@ -51,10 +51,10 @@ var ITEM_BASEN = {
   ]
 };
 var AFFIX_POOL = {
-  waffe: ["schaden", "reich", "tempo", "mana"], kopf: ["leben", "mana", "licht", "vert", "manaReg"], koerper: ["leben", "vert", "ausdauer", "mana", "tempo"],
-  ring: ["schaden", "manaReg", "ausdauer", "tempo", "mana", "leben"], amulett: ["leben", "mana", "tempo", "licht", "manaReg", "vert"]
+  waffe: ["schaden", "geist", "reich", "tempo", "mana"], kopf: ["leben", "geist", "mana", "licht", "vert", "manaReg"], koerper: ["leben", "vert", "ausdauer", "mana", "tempo"],
+  ring: ["schaden", "geist", "manaReg", "ausdauer", "tempo", "mana", "leben"], amulett: ["leben", "geist", "mana", "tempo", "licht", "manaReg", "vert"]
 };
-var AFFIX_WERT = { schaden: 0.5, leben: 1, mana: 10, manaReg: 1, ausdauer: 10, tempo: 3, vert: 1, licht: 30, reich: 5 };   // eine Stufe je Ebene
+var AFFIX_WERT = { schaden: 0.5, geist: 0.8, leben: 1, mana: 10, manaReg: 1, ausdauer: 10, tempo: 3, vert: 1, licht: 30, reich: 5 };   // eine Stufe je Ebene
 
 var ITEM_ZAEHLER = 0;
 
@@ -82,7 +82,8 @@ function itemNeu(stufe, klasseId, slot, seltenheit) {
   basen.forEach(function (b) { var n = b.klassen.indexOf(klasseId) >= 0 ? 3 : 1; for (var i = 0; i < n; i++) gewichtet.push(b); });
   var b = zufallAus(gewichtet), sel = seltenheit === undefined ? 0 : seltenheit, werte = {}, fk = stufenFaktor(stufe), st;
   for (st in b.grund) werte[st] = statRunden(st, b.grund[st] * (st === "tempo" && b.grund[st] < 0 ? 1 : fk));
-  var pool = AFFIX_POOL[slot].filter(function (s) { return !(s in werte); }), affixe = [];
+  var fremd = { krieger: "geist", zauberer: "schaden" }[klasseId];                     // was dem Helden nichts nuetzt, faellt ihm nicht als Zusatz zu
+  var pool = AFFIX_POOL[slot].filter(function (s) { return !(s in werte) && s !== fremd; }), affixe = [];
   for (var i = 0; i < SELTENHEIT[sel].zusatz && pool.length; i++) {
     var s = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
     var v = AFFIX_WERT[s] * (0.8 + Math.random() * 0.8) * fk;
@@ -101,14 +102,18 @@ function beuteWuerfeln(stufe, quelle, klasseId) {
 
 // Summe der Werte aller getragenen Gegenstaende.
 function itemSumme(ausr) {
-  var s = { schaden: 0, leben: 0, mana: 0, manaReg: 0, ausdauer: 0, tempo: 0, vert: 0, licht: 0, reich: 0 };
+  var s = { schaden: 0, geist: 0, leben: 0, mana: 0, manaReg: 0, ausdauer: 0, tempo: 0, vert: 0, licht: 0, reich: 0 };
   SLOTS.forEach(function (sl) { var it = ausr && ausr[sl]; if (it) for (var k in it.werte) s[k] += it.werte[k]; });
   return s;
 }
 
 // Grobe Gesamtnote: jeder Wert in ganzen Stufen (AFFIX_WERT), gewichtet. Nur fuer den Pfeil "besser als das Angelegte".
-var NOTE_GEWICHT = { schaden: 1.5, vert: 1.5, leben: 1.2, licht: 0.5, reich: 0.8 };
-function itemNote(it) { var s = 0; if (it) for (var k in it.werte) s += it.werte[k] / AFFIX_WERT[k] * (NOTE_GEWICHT[k] || 1); return s; }
+var NOTE_GEWICHT = { schaden: 1.5, geist: 1.5, vert: 1.5, leben: 1.2, licht: 0.5, reich: 0.8 }, NOTE_FREMD = 0.3;      // Schaden beim Zauberer und Geist beim Krieger zaehlen wenig
+function itemNote(it) {
+  var s = 0, fremd = { krieger: "geist", zauberer: "schaden" }[HELDEN[HELD].klasseId];
+  if (it) for (var k in it.werte) s += it.werte[k] / AFFIX_WERT[k] * (k === fremd ? NOTE_FREMD : NOTE_GEWICHT[k] || 1);
+  return s;
+}
 function itemBesser(it) { var d = itemNote(it) - itemNote(fp().ausruestung[it.slot]); return d > 0.25 ? 1 : (d < -0.25 ? -1 : 0); }
 
 // Textzeilen eines Gegenstands ("+1,5 Schaden").
@@ -164,6 +169,9 @@ function itemPruefen(roh) {
     if (!(k in STAT_MAX) || typeof roh.werte[k] !== "number" || !isFinite(roh.werte[k])) return null;
     werte[k] = Math.max(-STAT_MAX[k], Math.min(STAT_MAX[k], roh.werte[k]));
   }
+  // Staebe, Kapuzen und Roben aus der Zeit, bevor es Geist gab: Sie bekommen, was sie heute haetten
+  var frueher = { stab: 1.5, kristall: 1, kapuze: 1, robe: 1 }[roh.art];
+  if (frueher && !("geist" in werte)) { werte.geist = Math.max(1, Math.round(frueher * stufenFaktor(Math.max(1, Math.min(5, Math.floor(roh.stufe) || 1))))); if (roh.art !== "kristall") delete werte.mana; }
   var sel = Math.max(0, Math.min(2, Math.floor(roh.seltenheit) || 0));
   return { id: String(roh.id || "i0").slice(0, 40), slot: roh.slot, art: roh.art, name: roh.name.slice(0, 60), farbe: /^#[0-9a-f]{6}$/i.test(roh.farbe) ? roh.farbe : "#cfc8b0",
            stufe: Math.max(1, Math.min(5, Math.floor(roh.stufe) || 1)), seltenheit: sel, plus: Math.max(0, Math.min(3, Math.floor(roh.plus) || 0)), werte: werte };      // plus: wie oft Brandt es ausgebessert hat

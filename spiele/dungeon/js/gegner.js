@@ -15,12 +15,9 @@ var SKELETT_ANK = 0.55;         // Pfeil-Ankkuendigung
 var SKELETT_PAUSE = 1.1;        // nach jedem Schuss so lange bewegen statt zielen
 var PFEIL_TEMPO = 240;
 var KNOFF_REIBUNG = 8;          // Rueckstoß klingt exponentiell ab
-var TRANK_CHANCE = 0.3;         // Chance auf Heiltrank beim Tod (seit es den Gurt gibt, verfaellt keiner mehr: haendler.js)
-var RUEST_REST = 0.4;           // so viel von jedem Schlag kommt durch, egal wie dick die Ruestung ist
-var TRANK_HEILUNG = 3;
+var TRANK_HEILUNG = 6;
 var TRANK_RADIUS = 26;          // so nah muss ein Trank am Boden liegen
 var EBENE4_STAERKE = 4.5;       // so stark rechnet das Pfandgewoelbe (die Ebenen 1 bis 3 rechnen mit ihrer Nummer)
-var ZAEH = 1.5;                 // so viel mehr halten sie aus als ihre Grundwerte (Zinswichte nicht): Jeder Einzelne zaehlt
 var SPINNE_TEMPO = 84;          // Schnell, aber schwach: nur Nahkampf, Hieb ohne Vorwarnung
 var SPINNE_ANK = 0.4;
 // -------------------------------------------------------------------------
@@ -57,8 +54,9 @@ function gegnerBasis(x, y, art, ebeneNr) {
     g.schaden = 1 + Math.floor(n / 2);
     g.tempo = SKELETT_TEMPO + 5 * (n - 1);
   }
-  if (art !== "ambros" && art !== "unhold" && art !== "wicht" && art !== "spiegelbild") g.leben *= ZAEH;
-  g.leben = Math.max(1, Math.round(g.leben)); g.schaden = Math.max(1, Math.round(g.schaden));
+  var e = ebeneGrenze(ebeneNr);                     // wie schwer es ist: schwere.js
+  if (art !== "ambros" && art !== "unhold" && art !== "wicht" && art !== "spiegelbild") { g.leben *= art === "spinne" ? ZAEH_SPINNE : ZAEH[e]; g.schaden *= HAERTE[e]; if (art !== "spinne") g.tempo *= EILE[e]; }
+  g.leben = Math.max(1, Math.round(g.leben)); g.schaden = Math.max(1, g.schaden);
   g.lebenMax = g.leben;
   return g;
 }
@@ -137,6 +135,7 @@ function schadenGegner(g, schaden, z, opt) {
     if (schaden <= 0) return;
   }
   g.leben -= schaden;
+  if (g.vorn === false && g.zustand === "jagd") g.gereizt = GEREIZT;     // er hat gelauert und sich eine gefangen (wache.js)
   g.trefferBlink = 0.12;
   popup(z, g.x, g.y - 26, zahlText(schaden), "#f2e6b0");
   if (g.leben <= 0) {
@@ -149,7 +148,7 @@ function schadenGegner(g, schaden, z, opt) {
     if (g.art === "wicht") wichtTod(g, z);                             // die anderen erschrecken (gegner3.js)
     g.hoehe = 0; muenzenVomGegner(z, g);                               // Kreuzer (haendler.js)
     xpFuerKill(g, z);                                // Erfahrung (fortschritt.js)
-    if (g.elite || g.sichererTrank || Math.random() < (g.art === "wicht" ? TRANK_CHANCE * 0.3 : (g.ebene >= 2 ? TRANK_CHANCE * 0.8 : TRANK_CHANCE)))
+    if (g.elite || g.sichererTrank || Math.random() < TRANK_CHANCE[ebeneGrenze(g.ebene)] * (g.art === "wicht" ? 0.3 : 1))
       z.traenke.push({ x: g.x, y: g.y });
     beuteFallen(z, g.x + 8, g.y + 6, g.boss ? "boss" : (g.elite ? "elite" : "normal"));   // Gegenstand (items.js)
   }
@@ -160,9 +159,10 @@ function schadenGegner(g, schaden, z, opt) {
 // Gibt true zurueck, wenn der Treffer wirklich saß.
 function playerTreffer(sp, schaden, z, angreifer) {
   if (sp.unverw > 0 || z.tot) return false;
+  schaden = Math.round(schaden * EINSTECKEN);      // schwere.js
   schaden = Math.max(1, Math.ceil(schaden * RUEST_REST), schaden - (sp.armor || 0) - baerVerteidigung(sp));   // Eisenhaut / Bannhueller / Moosfell / Baerengestalt
   sp.leben -= schaden;
-  if (angreifer && (sp.dornen || 0) > 0) schadenGegner(angreifer, sp.dornen, z, { durch: true });
+  if (angreifer && (sp.dornen || 0) > 0) schadenGegner(angreifer, dornenSchaden(sp, sp.dornen), z, { durch: true });
   popup(z, sp.x, sp.y - 34, "-" + schaden, "#e05a5a");
   trefferFeedback(z);
   z.blutMs = 320;                                  // roter Rand im Bild (gl_welt.js)
@@ -209,13 +209,14 @@ function gegnerSchritt(z, ebene, dt) {
 
     var dx = sp.x - g.x, dy = sp.y - g.y;
     var d = Math.sqrt(dx * dx + dy * dy);
-    if (g.art === "unhold") {                         // ihn haelt ein Schrei nur kurz auf, und dann lange nicht mehr
+    if (g.art === "unhold" || g.art === "ambros") {   // sie haelt ein Schrei nur kurz auf, und dann lange nicht mehr
       if (g.gebSperre > 0) { g.gebSperre -= dt; g.gebRem = 0; } else if (g.gebRem > 0) { g.gebRem = Math.min(g.gebRem, UNHOLD_TAUMEL); g.gebLief = true; } else if (g.gebLief) { g.gebLief = false; g.gebSperre = UNHOLD_TAUMEL_RUHE; }
     }
     if (g.gebRem > 0) { g.gebRem -= dt; continue; }   // Bruellen/Heiligenlicht: Gegner erstarrt (klassen.js)
     if (g.art === "unhold") { unholdSchritt(g, z, ebene, sp, d, dt); continue; }                  // unholde.js
     if (g.art !== "ambros") { if (ahnungslos(g) ? wacheSchritt(g, z, ebene, sp, d, dt) : verliert(g, z, ebene, sp, d, dt)) continue; }      // wache.js
     if (g.traege > 0) g.traege -= dt;                 // kommt erst langsam in Gang
+    if (g.gereizt > 0) g.gereizt -= dt;
     g.blick = Math.atan2(dy, dx);
     if (g.zustand === "jagd" && g.vorn === false && lauern(g, ebene, sp, d, dt)) continue;
     if (g.art === "zombie") { schrittZombie(g, z, ebene, sp, d, dt); if (g.boss) waechterSchritt(g, z, d, dt); }
@@ -240,7 +241,7 @@ function schrittZombie(g, z, ebene, sp, d, dt) {
       g.zustand = "hieb"; g.t = 0.15;
       g.kvx += Math.cos(g.blick) * 170;                // Hieb: Schwung nach vorn
       g.kvy += Math.sin(g.blick) * 170;
-      if (d < (g.reich || ZOMBIE_REICH) + sp.radius + 8) playerTreffer(sp, g.schaden, z);
+      if (d < (g.reich || ZOMBIE_REICH) + sp.radius + 8) playerTreffer(sp, g.schaden, z, g);
     }
   } else if (g.zustand === "hieb") {
     g.t -= dt;
@@ -306,7 +307,7 @@ function schrittSpinne(g, z, ebene, sp, d, dt) {
     g.t -= dt;
     if (g.t <= 0) {
       g.zustand = "hieb"; g.t = 0.1;
-      if (d < ZOMBIE_REICH * 0.9 + sp.radius) playerTreffer(sp, g.schaden, z);
+      if (d < ZOMBIE_REICH * 0.9 + sp.radius) playerTreffer(sp, g.schaden, z, g);
     }
   } else if (g.zustand === "hieb") {
     g.t -= dt;

@@ -10,7 +10,7 @@
 // ---- Konstanten zum Nachjustieren -------------------------------------
 var ABGRUND = 9;                  // Kachelwert: Loch im Boden. Man sieht darueber, kommt aber nicht hinueber (karte.js)
 var STURZ_TEMPO = 150;            // px/s: so schnell muss einer gestossen werden, damit er ueber die Kante geht
-var LUSTER_SCHADEN = [7, 2], LUSTER_WEIT = [50, 100];      // mitten darunter, am Rand (wer nichts ahnt, bekommt das Doppelte)
+var LUSTER_SCHADEN = [24, 8], LUSTER_WEIT = [50, 100];      // mitten darunter, am Rand (wer nichts ahnt, bekommt das Doppelte)
 var PROZ_TEMPO = 27, PROZ_ABST = 44, PROZ_SECHSTER = 17;      // px/s, px, s bis einer dazukommt
 var KERZE_AUS = 0.55;             // s, bis die Kerze hinter einem ausgeht
 // -----------------------------------------------------------------------

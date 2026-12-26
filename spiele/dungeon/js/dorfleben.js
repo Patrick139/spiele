@@ -71,7 +71,7 @@ function hausSeiten(h) {
   if (imKellerGewesen() && !kennt("besuch")) {
     merken("besuch"); var tuer = je(h, "Deine Haustür ist zu. Seit dem Martinstag ist sie offen gestanden.", "Deine Haustür steht offen. Du hast sie zugemacht, das weißt du genau.", "Deine Kammertür steht offen. Du hast sie zugemacht, das weißt du genau."), zettel = S("", "Neben dem Löffel liegt ein Zettel, in einer ordentlichen Schrift: „Du warst bei mir, da war ich auch bei dir. Geklopft habe ich. Iss, solange sie warm ist.“");
     zettel.wahl = [
-      { text: "(Du isst die Suppe.)", tun: function () { merken("suppe_ja"); zustand.wein = true; spielSpeichern(); }, antwort: [S("", "Sie schmeckt gut. Sie schmeckt genau wie die von deiner Mutter. Er kann nicht wissen, wie die geschmeckt hat."), S("", "Satt bist du auch. Beim nächsten Abstieg hast du 3 Leben mehr.")] },
+      { text: "(Du isst die Suppe.)", tun: function () { merken("suppe_ja"); zustand.wein = true; spielSpeichern(); }, antwort: [S("", "Sie schmeckt gut. Sie schmeckt genau wie die von deiner Mutter. Er kann nicht wissen, wie die geschmeckt hat."), S("", "Satt bist du auch. Beim nächsten Abstieg hast du " + WEIN_LEBEN + " Leben mehr.")] },
       { text: "(Du schüttest sie in den Schnee.)", tun: function () { merken("suppe_nein"); }, antwort: [S("", "Den leeren Teller stellst du zurück auf den Tisch. Dann schiebst du die Truhe vor die Tür und gehst durchs Fenster hinaus.")] }];
     return [S("", tuer),
       S("", "Drinnen ist aufgeräumt. Der Boden ist gekehrt, das Bett ist gemacht." + je(h, "", " Die zwei Teller sind abgewaschen und stehen im Regal.", "") + " Auf dem Tisch steht ein Teller Suppe. Sie dampft noch."), zettel];

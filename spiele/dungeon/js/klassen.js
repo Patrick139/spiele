@@ -9,7 +9,18 @@
 var SKILL_TEMPO_ZUWACHS = 0.03;   // % Lauftempo je Rang eines Tempopassivs
 var SKILL_LICHT_ZUWACHS = 35;     // Lichtradius je Rang Fackelschein
 var SKILL_ARMOR = 1;              // Schaden weniger je Rang Bannhueller/Panzerhaut
-var STUN_DAUER = 2.0;             // s: Gegner verhaelt ein (Bruellen/Heiligenlicht)
+var BRUELL_DAUER = [0, 1.5, 2, 2.5], LICHT_DAUER = [0, 1, 1.5, 2];   // s je Rang, die sie stehen bleiben (Bruellen, Heiligenlicht)
+// Wie stark eine Faehigkeit ist, wird in "Treffern" gerechnet. Ein Treffer sind 4 Schaden und dazu
+//   bei Schlaegen, was Waffe und Kampfkraft bringen (wie beim Wurf),
+//   bei Zaubern (MAGISCH), was der Geist bringt (fortschritt.js).
+// So waechst jede Faehigkeit mit, und was Mana oder Ausdauer kostet, bringt mehr als der Wurf, der nichts kostet.
+var TREFFER_GRUND = 4, WURF_RUECK = 0.5;                                  // Grundwert; auf dem Rueckweg trifft der Wurf nur noch halb
+var MAGISCH = { wurzelklinge: 1, blaetterwurf: 1, blitzstrahl: 1, arkanwell: 1, heiligenlicht: 1, sperrkreis: 1, sturmkontakt: 1 };
+var TREFFER = {                                                           // je Rang; an jedem, den es erwischt
+  wuchtschlag: [1.75, 2.25, 2.75], wirbelklinge: [1.5, 2, 2.5], todesstoss: [4, 5, 6],
+  wurzelklinge: [2, 2.5, 3], blaetterwurf: [1.15, 1.4, 1.7], wolfsprung: [2, 2.5, 3],     // je Blatt; Landung (im Flug die Haelfte)
+  blitzstrahl: [1.75, 2.1, 2.5], arkanwell: [1.75, 2.15, 2.6], heiligenlicht: [1.25, 1.6, 2], sperrkreis: [0.5, 0.7, 0.9], sturmkontakt: [2.25, 2.75, 3.25]    // Sperrkreis: je Takt
+};
 var ZWEIG_FARBEN = ["#c8a860", "#7a9a6a", "#8a7ab8"];  // je Klasse eigene Farben je Zweig
 // -----------------------------------------------------------------------
 
@@ -19,27 +30,27 @@ var KLASSEN_BAUM = {
   krieger: {
     name: "Krieger", zweige: ["Klinge", "Eisenherz", "Kriegsschrei"], farben: ["#c8a860", "#9a8a6a", "#c86a4a"],
     skills: [
-      { id: "wuchtschlag", name: "Wuchtschlag", zweig: 0, tier: 0, max: 3, aktiv: true, kosten: 25, abkling: 2.0, text: "Ein schwerer Schlag. Er wirft weit zurück und zerbricht Schilde. 3 Schaden, je Rang 1 mehr." },
+      { id: "wuchtschlag", name: "Wuchtschlag", zweig: 0, tier: 0, max: 3, aktiv: true, kosten: 25, abkling: 2.0, text: "Ein schwerer Schlag. Er wirft weit zurück und zerbricht Schilde. Nach drei Hieben hintereinander trifft er noch härter." },
       { id: "wirbelklinge", name: "Wirbelklinge", zweig: 0, tier: 1, max: 3, aktiv: true, kosten: 30, abkling: 3.5, text: "Du drehst dich einmal im Kreis und triffst alle ringsum." },
-      { id: "letzterwille", name: "Letzter Wille", zweig: 0, tier: 2, max: 3, aktiv: false, text: "Hast du weniger als die Hälfte deines Lebens, machst du 1 Schaden mehr je Rang." },
-      { id: "panzerfell", name: "Panzerfell", zweig: 1, tier: 0, max: 3, aktiv: false, text: "2 Leben mehr je Rang." },
+      { id: "letzterwille", name: "Letzter Wille", zweig: 0, tier: 2, max: 3, aktiv: false, text: "Hast du weniger als die Hälfte deines Lebens, machst du 2 Schaden mehr je Rang." },
+      { id: "panzerfell", name: "Panzerfell", zweig: 1, tier: 0, max: 3, aktiv: false, text: "4 Leben mehr je Rang." },
       { id: "eisenhaut", name: "Eisenhaut", zweig: 1, tier: 1, max: 3, aktiv: false, text: "Jeder Treffer gegen dich macht je Rang 1 Schaden weniger, aber nie null." },
       { id: "unaufhaltsam", name: "Unaufhaltsam", zweig: 1, tier: 2, max: 3, aktiv: false, text: "3 % schneller und 15 Ausdauer mehr je Rang." },
-      { id: "bruellen", name: "Brüllen", zweig: 2, tier: 0, max: 3, aktiv: true, kosten: 20, abkling: 6.0, text: "Du brüllst, und alle ringsum bleiben kurz stehen, je Rang länger." },
-      { id: "kriegsdorn", name: "Kriegsdorn", zweig: 2, tier: 1, max: 3, aktiv: false, text: "Wer dich trifft, bekommt 1 Schaden je Rang zurück." },
-      { id: "todesstoss", name: "Todesstoß", zweig: 2, tier: 2, max: 3, aktiv: true, kosten: 40, abkling: 8.0, text: "Ein schwerer Hieb gegen alle vor dir. 6 Schaden, je Rang 1 mehr." }
+      { id: "bruellen", name: "Brüllen", zweig: 2, tier: 0, max: 3, aktiv: true, kosten: 20, abkling: 6.0, text: "Du brüllst, und alle ringsum bleiben kurz stehen." },
+      { id: "kriegsdorn", name: "Kriegsdorn", zweig: 2, tier: 1, max: 3, aktiv: false, text: "Wer dich trifft, bekommt selbst etwas ab." },
+      { id: "todesstoss", name: "Todesstoß", zweig: 2, tier: 2, max: 3, aktiv: true, kosten: 40, abkling: 8.0, text: "Der schwerste Hieb, den du hast. Er trifft alle vor dir." }
     ]
   },
   druide: {
     name: "Druide", zweige: ["Wurzeln", "Kräuter", "Gestalt"], farben: ["#6a8a4a", "#8ab06a", "#b08a4a"],
     skills: [
-      { id: "dornenwerk", name: "Dornenwerk", zweig: 0, tier: 0, max: 3, aktiv: false, text: "Wer dich trifft, bekommt 1 Schaden je Rang zurück." },
-      { id: "wurzelklinge", name: "Wurzelklinge", zweig: 0, tier: 1, max: 3, aktiv: true, kosten: 22, abkling: 3.0, text: "Vor dir brechen Wurzeln aus dem Boden und werfen die Gegner zurück. 2 Schaden, je Rang 1 mehr." },
-      { id: "eichenherz", name: "Eichenherz", zweig: 0, tier: 2, max: 3, aktiv: false, text: "2 Leben mehr je Rang." },
-      { id: "heilkraut", name: "Heilkraut", zweig: 1, tier: 0, max: 3, aktiv: true, kosten: 25, abkling: 5.0, text: "Heilt 2 Leben, je Rang 1 mehr." },
-      { id: "blaetterwurf", name: "Blätterwurf", zweig: 1, tier: 1, max: 3, aktiv: true, kosten: 20, abkling: 1.5, text: "Drei scharfe Blätter fliegen nach vorn. 1 Schaden je Blatt, mit den Rängen mehr." },
+      { id: "dornenwerk", name: "Dornenwerk", zweig: 0, tier: 0, max: 3, aktiv: false, text: "Wer dich trifft, bekommt selbst etwas ab." },
+      { id: "wurzelklinge", name: "Wurzelklinge", zweig: 0, tier: 1, max: 3, aktiv: true, kosten: 22, abkling: 3.0, text: "Rings um dich brechen Wurzeln aus dem Boden und werfen die Gegner zurück." },
+      { id: "eichenherz", name: "Eichenherz", zweig: 0, tier: 2, max: 3, aktiv: false, text: "4 Leben mehr je Rang." },
+      { id: "heilkraut", name: "Heilkraut", zweig: 1, tier: 0, max: 3, aktiv: true, kosten: 25, abkling: 5.0, text: "Du kaust die Blätter, und es hört auf zu bluten." },
+      { id: "blaetterwurf", name: "Blätterwurf", zweig: 1, tier: 1, max: 3, aktiv: true, kosten: 20, abkling: 1.5, text: "Drei scharfe Blätter fliegen nach vorn. Aus der Nähe treffen alle drei." },
       { id: "waldgeist", name: "Waldgeist", zweig: 1, tier: 2, max: 3, aktiv: false, text: "3 % schneller und 10 Ausdauer mehr je Rang." },
-      { id: "baerenschlag", name: "Bärengestalt", zweig: 2, tier: 0, max: 3, aktiv: true, kosten: 30, abkling: 14.0, text: "Du wirst für 8 Sekunden zum Bären, je Rang 1 Sekunde länger. Du machst 3 Schaden mehr, triffst weiter und hältst mehr aus. Zaubern kannst du als Bär nicht." },
+      { id: "baerenschlag", name: "Bärengestalt", zweig: 2, tier: 0, max: 3, aktiv: true, kosten: 30, abkling: 14.0, text: "Du wirst zum Bären. Du schlägst härter zu, triffst weiter und hältst mehr aus. Zaubern kannst du als Bär nicht." },
       { id: "mossfell", name: "Moosfell", zweig: 2, tier: 1, max: 3, aktiv: false, text: "Jeder Treffer gegen dich macht je Rang 1 Schaden weniger, aber nie null." },
       { id: "wolfsprung", name: "Wolfsprung", zweig: 2, tier: 2, max: 3, aktiv: true, kosten: 20, abkling: 3.0, text: "Ein Sprung zum Zielpunkt, je Rang weiter. Im Sprung trifft dich nichts. Wo du landest, bleiben die Gegner kurz stehen." }
     ]
@@ -47,18 +58,41 @@ var KLASSEN_BAUM = {
   zauberer: {
     name: "Zauberer", zweige: ["Arkan", "Licht", "Beschwörung"], farben: ["#8a7ab8", "#e8d080", "#6aa8b8"],
     skills: [
-      { id: "blitzstrahl", name: "Blitzstrahl", zweig: 0, tier: 0, max: 3, aktiv: true, kosten: 18, abkling: 0.8, text: "Ein Strahl bis zur nächsten Wand. Er trifft alles auf dem Weg. 2 Schaden, je Rang 1 mehr." },
-      { id: "arkanwell", name: "Arkanwelle", zweig: 0, tier: 1, max: 3, aktiv: true, kosten: 35, abkling: 4.0, text: "Eine Welle nach vorn, die alles zurückwirft. 3 Schaden, je Rang 1 mehr." },
+      { id: "blitzstrahl", name: "Blitzstrahl", zweig: 0, tier: 0, max: 3, aktiv: true, kosten: 22, abkling: 1.1, text: "Ein Blitz bis zur nächsten Wand. Er trifft alles auf dem Weg." },
+      { id: "arkanwell", name: "Arkanwelle", zweig: 0, tier: 1, max: 3, aktiv: true, kosten: 38, abkling: 4.0, text: "Eine Welle nach vorn, die alles zurückwirft." },
       { id: "bannhueller", name: "Bannhülle", zweig: 0, tier: 2, max: 3, aktiv: false, text: "Jeder Treffer gegen dich macht je Rang 1 Schaden weniger, aber nie null." },
       { id: "fackelschein", name: "Fackelschein", zweig: 1, tier: 0, max: 3, aktiv: false, text: "Du siehst im Dunkeln weiter, mit jedem Rang mehr." },
-      { id: "lambertsegen", name: "Lambertsegen", zweig: 1, tier: 1, max: 3, aktiv: true, kosten: 30, abkling: 6.0, text: "Heilt 1 Leben, je Rang 1 mehr." },
-      { id: "geistkontakt", name: "Geistkontakt", zweig: 1, tier: 2, max: 3, aktiv: false, text: "15 Mana mehr je Rang." },
-      { id: "heiligenlicht", name: "Heiligenlicht", zweig: 2, tier: 0, max: 3, aktiv: true, kosten: 28, abkling: 5.0, text: "Licht rings um dich. 2 Schaden je Rang an allem, was nah ist. Die Getroffenen bleiben kurz stehen, nur Spinnen nicht." },
-      { id: "sperrkreis", name: "Sperrkreis", zweig: 2, tier: 1, max: 3, aktiv: true, kosten: 25, abkling: 3.5, text: "Ein Kreis aus Runen am Zielpunkt. Er brennt dreieinhalb Sekunden lang und drängt jeden hinaus." },
-      { id: "sturmkontakt", name: "Sturmruf", zweig: 2, tier: 2, max: 3, aktiv: true, kosten: 40, abkling: 7.0, text: "Blitze treffen alle Gegner, die du siehst, und halten sie kurz auf. 4 Schaden, je Rang 1 mehr." }
+      { id: "lambertsegen", name: "Lambertsegen", zweig: 1, tier: 1, max: 3, aktiv: true, kosten: 30, abkling: 6.0, text: "Ein kurzer Segen, und die Wunden schließen sich." },
+      { id: "geistkontakt", name: "Geistkontakt", zweig: 1, tier: 2, max: 3, aktiv: false, text: "1 Geist mehr je Rang. Das gibt Mana und macht alle Zauber stärker." },
+      { id: "heiligenlicht", name: "Heiligenlicht", zweig: 2, tier: 0, max: 3, aktiv: true, kosten: 30, abkling: 5.0, text: "Licht rings um dich. Es verbrennt alles, was nah ist. Die Getroffenen bleiben kurz stehen, nur Spinnen nicht." },
+      { id: "sperrkreis", name: "Sperrkreis", zweig: 2, tier: 1, max: 3, aktiv: true, kosten: 26, abkling: 3.5, text: "Ein Kreis aus Runen am Zielpunkt. Er brennt dreieinhalb Sekunden lang und drängt jeden hinaus." },
+      { id: "sturmkontakt", name: "Sturmruf", zweig: 2, tier: 2, max: 3, aktiv: true, kosten: 50, abkling: 8.0, text: "Blitze treffen alle Gegner, die du siehst, und halten sie kurz auf." }
     ]
   }
 };
+
+// ---- Zahlen: was eine Faehigkeit bei diesem Helden gerade ausrichtet (faehigkeiten.js rechnet damit, das Fertigkeitenfenster zeigt es) -----------------
+function halbe(x) { return Math.round(x * 2) / 2; }
+function treffer(sp) { return TREFFER_GRUND + (sp.schadenPlus || 0); }                      // mit der Waffe
+function zauberTreffer(sp) { return TREFFER_GRUND + (sp.zauberPlus || 0); }                  // mit Geist
+function wurfSchaden(sp, rueck) { return rueck ? Math.max(1, halbe(treffer(sp) * WURF_RUECK)) : treffer(sp); }
+function skillSchaden(sp, id, rang) { return halbe((MAGISCH[id] ? zauberTreffer(sp) : treffer(sp)) * TREFFER[id][Math.max(1, Math.min(3, rang)) - 1]); }
+function skillHeilung(sp, rang) { return Math.max(2 + 2 * rang, Math.round(sp.lebenMax * (0.1 + 0.05 * rang))); }                 // Heilkraut, Lambertsegen
+function dornenSchaden(sp, rang) { return halbe(treffer(sp) * 0.5 * rang); }
+var SKILL_ZAHL = {                                                        // id: [davor, Wert je Rang, danach]
+  bruellen: ["Sie stehen ", function (sp, r) { return BRUELL_DAUER[r]; }, " Sekunden"],
+  heilkraut: ["Heilt ", skillHeilung, " Leben"], lambertsegen: ["Heilt ", skillHeilung, " Leben"],
+  kriegsdorn: ["Schaden für ihn: ", dornenSchaden, ""], dornenwerk: ["Schaden für ihn: ", dornenSchaden, ""],
+  baerenschlag: ["Schaden je Prankenhieb: ", function (sp, r) { return "+" + zahlText(baerSchadenBei(sp, r)); }, ""],
+  blaetterwurf: ["Schaden je Blatt: ", null, ""], sperrkreis: ["Schaden jede halbe Sekunde: ", null, ""], wolfsprung: ["Schaden bei der Landung: ", null, ""]
+};
+// Eine Zeile fuer das Fenster: was sie jetzt macht, was der naechste Rang bringt und zum Vergleich der Wurf.
+function skillZahlen(sp, d) {
+  var q = SKILL_ZAHL[d.id], hart = !!TREFFER[d.id]; if (!q && !hart) return "";
+  var r = sp.skills.stufen[d.id] || 0, wert = function (rang) { var w = q && q[1] ? q[1](sp, rang) : skillSchaden(sp, d.id, rang); return typeof w === "number" ? zahlText(w) : w; };
+  var vor = q ? q[0] : "Schaden: ", nach = q ? q[2] : "";
+  return vor + wert(Math.max(1, r)) + nach + (r > 0 && r < d.max ? " (nächster Rang: " + wert(r + 1) + ")" : "") + "." + (hart ? (MAGISCH[d.id] ? " Wächst mit Geist." : " Wächst mit Waffe und Kampfkraft.") + " Dein Wurf macht " + zahlText(wurfSchaden(sp)) + "." : "");
+}
 
 function klasseVon(sp) { return KLASSEN_BAUM[sp.held.klasseId] || KLASSEN_BAUM.krieger; }
 function skillDefVon(sp, id) {
@@ -94,27 +128,30 @@ function skillsNeu(sp) {
 // Idempotent: Bonus wird als Delta gegen den letzten Stand gerechnet.
 function klassenAnwenden(sp) {
   var r = sp.skills.stufen, baum = klasseVon(sp).skills, i, d;
-  var neu = { leben: 0, ausdauer: 0, mana: 0, tempoProzent: 0 };
+  var neu = { leben: 0, ausdauer: 0, mana: 0, tempoProzent: 0 }, geist = 0;
   sp.lichtBonus = 0; sp.armor = 0; sp.dornen = 0; sp.dmgBonus = 0;
   for (i = 0; i < baum.length; i++) {
     d = baum[i];
     var rang = r[d.id] || 0;
     if (!rang) continue;
-    if (d.id === "panzerfell" || d.id === "eichenherz") neu.leben += 2 * rang;
+    if (d.id === "panzerfell" || d.id === "eichenherz") neu.leben += 4 * rang;
     if (d.id === "unaufhaltsam") neu.ausdauer += 15 * rang;
     if (d.id === "waldgeist") neu.ausdauer += 10 * rang;
     if (d.id === "unaufhaltsam" || d.id === "waldgeist") neu.tempoProzent += SKILL_TEMPO_ZUWACHS * rang;
     if (d.id === "eisenhaut" || d.id === "bannhueller" || d.id === "mossfell") sp.armor += SKILL_ARMOR * rang;
     if (d.id === "fackelschein") sp.lichtBonus += SKILL_LICHT_ZUWACHS * rang;
     if (d.id === "kriegsdorn" || d.id === "dornenwerk") sp.dornen += rang;
-    if (d.id === "geistkontakt") neu.mana += 15 * rang;
+    if (d.id === "geistkontakt") geist += rang;
   }
   var is = itemSumme(fp().ausruestung);                    // getragene Gegenstaende (items.js)
   neu.leben += is.leben; neu.ausdauer += is.ausdauer; neu.mana += is.mana; neu.tempoProzent += is.tempo / 100;
+  var brandt = aufgabe("briefe") === "fertig", zauberer = sp.held.klasseId === "zauberer";      // Brandt hat die Waffe geschaerft oder den Stab beschlagen
+  geist += is.geist + (brandt && zauberer ? 1 : 0); neu.mana += GEIST_MANA * geist;       // das Mana fuer die Raenge steht schon in fortschritt.js
+  sp.geist = (fp().raenge.geist || 0) + geist; sp.zauberPlus = GEIST_ZAUBER * sp.geist;
   sp.armor += is.vert; sp.lichtBonus += is.licht; sp.itemManaReg = is.manaReg; sp.itemReich = is.reich;
   if (zustand.weinAn) neu.leben += WEIN_LEBEN;             // Gewuerzwein und geweihtes Wachs gelten einen Abstieg lang (haendler.js)
   if (zustand.wachsAn) sp.lichtBonus += WACHS_LICHT;
-  sp.schadenPlus = 0.5 * (fp().raenge.kraft || 0) + is.schaden + (aufgabe("briefe") === "fertig" ? 0.5 : 0);   // von Brandt geschaerft
+  sp.schadenPlus = 0.5 * (fp().raenge.kraft || 0) + is.schaden + (brandt && !zauberer ? 0.5 : 0);
   sp.ausr = fp().ausruestung;                              // fuer die Zeichnung (figuren.js)
   sp.reichweite = sp.held.reichweite + is.reich + (typeof baerAktiv === "function" && baerAktiv(sp) ? BAER_REICHWEITE : 0);
   var alt = sp.klassenBonus || { leben: 0, ausdauer: 0, mana: 0 };
@@ -238,7 +275,7 @@ function klassenSchritt(sp, z, dt) {
   for (var k in dau) if (dau[k] > 0) dau[k] -= dt;
   for (var i = 0; i < z.gegner.length; i++) {
     var g = z.gegner[i];
-    if (g.gebRem > 0) { g.gebRem -= dt; g.pause = Math.max(g.pause, 0.05); }   // erstarrt
+    if (g.gebRem > 0) g.pause = Math.max(g.pause, 0.05);   // erstarrt; die Zeit laeuft in gegner.js ab (frueher lief sie doppelt so schnell, weil auch hier abgezogen wurde)
   }
   baerSchritt(sp, z, dt);                                // Gestaltwechsel (baer.js)
   if (z.blitzMs > 0) z.blitzMs -= dt;                    // Sekunden (frueher 220 s statt 0,22 s)

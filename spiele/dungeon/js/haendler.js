@@ -11,7 +11,7 @@ var GURT_PLAETZE = 4, GURT_GROSS = 6;      // Heiltraenke zum Mitnehmen (gross: 
 var KERBE_WERT = 20, KERBEN_MAX = 4;       // Kreuzer je Kerbe, hoechstens so viele offene Kerben
 var PREIS_TRANK = 12, PREIS_WACHS = 15, PREIS_WEIN = 22;
 var PREIS_STUECK = [26, 58, 120];          // gewoehnlich, gut, selten; waechst mit der Stufe des Stuecks
-var WEIN_LEBEN = 3, WACHS_LICHT = 75;        // Wirkung von Gewuerzwein und geweihtem Wachs
+var WEIN_LEBEN = 6, WACHS_LICHT = 75;        // Wirkung von Gewuerzwein und geweihtem Wachs
 var AUSLAGE = 4;                           // so viele Gegenstaende liegen auf dem Tuch
 var MUENZ_CHANCE = 0.42;                   // Chance, dass ein Gegner Kreuzer fallen laesst
 var MUENZ_NAH = 78, MUENZ_NIMM = 20;       // px: ab hier fliegen Muenzen heran bzw. werden genommen
@@ -80,7 +80,7 @@ function waren(z) {
   var l = [
     { id: "trank", name: "Heiltrank", bild: "trank", preis: preis(PREIS_TRANK), text: "Kommt an den Gurt. " + z.gurt + " von " + gurtMax() + " Plätzen sind voll.", aus: z.gurt >= gurtMax() ? "Der Gurt ist voll." : "" },
     { id: "wachs", name: "Geweihtes Wachs", bild: "kerze", preis: preis(PREIS_WACHS), text: "Beim nächsten Abstieg siehst du weiter.", aus: z.wachs ? "Du hast schon welches dabei." : "" },
-    { id: "wein", name: "Gewürzwein", bild: "wein", preis: preis(PREIS_WEIN), text: "3 Leben mehr, für den nächsten Abstieg.", aus: z.wein ? "Du hast schon einen getrunken." : "" }];
+    { id: "wein", name: "Gewürzwein", bild: "wein", preis: preis(PREIS_WEIN), text: WEIN_LEBEN + " Leben mehr, für den nächsten Abstieg.", aus: z.wein ? "Du hast schon einen getrunken." : "" }];
   (z.auslage || []).forEach(function (it, i) { l.push({ id: "stueck" + i, idx: i, item: it, name: it.name, preis: preis(stueckPreis(it)) }); });
   return l;
 }

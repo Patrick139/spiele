@@ -200,7 +200,7 @@ var ORTE = {
         var sp = z.spieler, s = S("", "Eine Waage, so hoch wie du. In der einen Schale liegt ein Klumpen Blei, die andere ist leer. Auf dem Balken steht: LEG WAS DRAUF.");
         s.wahl = [];
         if ((z.geld || 0) >= 40) s.wahl.push({ text: "(40 Kreuzer)", antwort: [S("", "Die Schale sinkt. Du hörst, wie irgendwo tief unten jemand mitzählt.")], fertig: function () { fundErledigt(z, f); geldGeben(z, -40); sp.leben = sp.lebenMax; sp.mana = sp.manaMax; for (var i = 0; i < 3; i++) z.traenke.push({ x: f.x + (i - 1) * 20, y: f.y + 16 }); sfx("muenze"); } });
-        if (sp.leben > 3) s.wahl.push({ text: "(Du schneidest dir in die Hand.)", antwort: [S("", "Es sind nur ein paar Tropfen, aber sie wiegen mehr als das Blei. Die Schale schlägt auf den Stein.")], fertig: function () { fundErledigt(z, f); sp.leben = Math.max(1, sp.leben - 3); popup(z, sp.x, sp.y - 40, "-3", "#e05a5a"); beuteHin(z, f.x, f.y + 16, "elite"); beuteHin(z, f.x + 24, f.y + 10, "truhe"); } });
+        if (sp.leben > 6) s.wahl.push({ text: "(Du schneidest dir in die Hand.)", antwort: [S("", "Es sind nur ein paar Tropfen, aber sie wiegen mehr als das Blei. Die Schale schlägt auf den Stein.")], fertig: function () { fundErledigt(z, f); sp.leben = Math.max(1, sp.leben - 6); popup(z, sp.x, sp.y - 40, "-6", "#e05a5a"); beuteHin(z, f.x, f.y + 16, "elite"); beuteHin(z, f.x + 24, f.y + 10, "truhe"); } });
         s.wahl.push({ text: "(Nichts.)", antwort: [S("", "Die Schalen schwingen aus. Du hast das Gefühl, dass sich das jemand gemerkt hat.")] });
         dialogStart([s], null, null);
       }, { sorte: "unsichtbar" });

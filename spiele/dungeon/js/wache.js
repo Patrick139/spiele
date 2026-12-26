@@ -13,6 +13,7 @@ var STEIGT_ZEIT = 1.15;           // s zum Aufstehen
 var GEDULD = 7;                   // s ohne Sicht, dann sucht er nur noch, wo er einen zuletzt gesehen hat
 var SUCHT_ZEIT = 7;
 var ANGREIFER = [0, 2, 2, 3, 3];  // so viele schlagen je Ebene gleichzeitig zu
+var GEREIZT = 5, GEREIZT_MEHR = 2; // s: Wer beim Lauern getroffen wird, greift so lange an, auch wenn er nicht dran waere; so viele kommen dadurch hoechstens dazu
 var LAUER_ABST = 108;             // px: Abstand der anderen
 var SCHLAF_FAKTOR = 2;            // Schaden an einem, der einen nicht kommen sieht
 var LAUTLOS = ["liegt", "statue", "lauert", "sitzt"];
@@ -122,7 +123,7 @@ function alleBeruhigen(z) {
 function vordereBestimmen(z) {
   var sp = z.spieler, l = [], n = ANGREIFER[Math.min(4, z.ebenenNr)] || 3;
   for (var i = 0; i < z.gegner.length; i++) { var g = z.gegner[i]; if (g.tot || !NAHKAMPF[g.art] || ahnungslos(g)) { g.vorn = false; continue; } l.push([Math.hypot(g.x - sp.x, g.y - sp.y) - (g.vorn ? 26 : 0) - (g.zustand !== "jagd" ? 60 : 0), g]); }
-  l.sort(function (a, b) { return a[0] - b[0]; }); for (i = 0; i < l.length; i++) l[i][1].vorn = i < n;
+  l.sort(function (a, b) { return a[0] - b[0]; }); for (i = 0; i < l.length; i++) l[i][1].vorn = i < n || (l[i][1].gereizt > 0 && i < n + GEREIZT_MEHR);
 }
 // Nicht dran: Abstand halten, seitlich schleichen. true = behandelt.
 function lauern(g, ebene, sp, d, dt) {
