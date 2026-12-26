@@ -72,7 +72,7 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 #buBlatt .bild { cursor: pointer; }
 .bs-nr { justify-self: center; font-size: calc(3.6 * var(--u)); line-height: 1; font-weight: 700; color: #8a7a63; }
 .bs h3 { margin: 0; font-size: calc(7 * var(--u)); line-height: 1.25; }
-.w { cursor: pointer; border-radius: .22em; } .w i { font-style: normal; } .w.laut { font-weight: 700; color: #d9481c; }
+.w { cursor: pointer; border-radius: .22em; } .w i { font-style: normal; } .w.laut { font-weight: 700; color: #d9481c; } .bs:not(.ko) .bs-text .w.laut { letter-spacing: -.01em; }       /* fette Großbuchstaben laufen breit; so passt auch „Gaxi macht Toast. PLING!“ mit etwas Luft in eine Zeile */
 #buBlatt .w.satz { background: #fff0b8; box-shadow: 0 0 0 .08em #fff0b8; } #buBlatt .w.an, #buBlatt .w.jetzt { background: #ffd95e; box-shadow: 0 0 0 .1em #ffd95e; }
 .silben .bs-text .w i:nth-child(odd), .silben .bw .w i:nth-child(odd), .silben .br-frage .w i:nth-child(odd), .silben .br-gross .w i:nth-child(odd), .silben .br-wahl .w i:nth-child(odd) { color: #1b5fb8; }
 .silben .bs-text .w i:nth-child(even), .silben .bw .w i:nth-child(even), .silben .br-frage .w i:nth-child(even), .silben .br-gross .w i:nth-child(even), .silben .br-wahl .w i:nth-child(even) { color: #c62f26; }
