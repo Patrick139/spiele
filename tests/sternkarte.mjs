@@ -53,7 +53,7 @@ async function anspielen(seite, wo, pruefe, handy) {
     }, art);
   }
   // Flüge: Die Rakete bleibt im Bild und landet im richtigen Buch; danach steht sie dort
-  for (const [art, buch, nr] of [["neptun", "planeten", 14], ["mars", "mars", 1], ["mond", "mond", 1], ["erde", "rakete", 1], ["jupiter", "jupiter", 1], ["saturn", "saturn", 1], ["uranus", "uranus", 1]].slice(0, handy ? 7 : 2)) {
+  for (const [art, buch, nr] of [["neptun", "neptun", 1], ["mars", "mars", 1], ["mond", "mond", 1], ["erde", "rakete", 1], ["jupiter", "jupiter", 1], ["saturn", "saturn", 1], ["uranus", "uranus", 1]].slice(0, handy ? 7 : 2)) {
     await seite.click('#kaPult [data-art="' + art + '"]'); if (await seite.evaluate(art => KARTE.S.an !== art, art)) await seite.click('#kaPult [data-art="' + art + '"]'); await seite.evaluate(() => vor(3));
     await seite.click(await seite.$("#kaKarte .ka-los") ? "#kaKarte .ka-los" : "#kaKarte .ka-buch");      // gibt es dort mehrere Bücher, fliegt die Rakete zum angetippten
     await liste(art => { const aus = [], S = KARTE.S, e = document.getElementById("kaRakete"); let n = 0, schlecht = 0; while (S.flug && !S.flug.ende && n++ < 400) { KARTE.schritt(0.05); if (S.flug.stufe !== "flug") continue; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (e.style.visibility !== "visible" || x < 20 || x > S.w - 20 || y < 0 || y > S.h) schlecht++; }

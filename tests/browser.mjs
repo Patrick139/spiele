@@ -301,7 +301,7 @@ const ANSPIELEN = {
     pruefe(buecher.length >= 4 && await seite.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), wo + ": Bücher, Regal unvollständig oder zu breit (" + buecher + ")");
     // Bretter: jede Reihe für sich, mit den Nummern 1, 2, 3 …, darunter die einzelnen Geschichten ohne Nummer; jedes Buch steht genau einmal da
     const bretter = await seite.evaluate(() => [...document.querySelectorAll("#rgBuecher .rg-brett")].map(b => b.querySelector("h3").textContent + ": " + [...b.querySelectorAll(".rg-buch")].map(k => (k.querySelector(".rg-teil") || { textContent: "-" }).textContent).join(" ")).join(" | "));
-    pruefe(/^Im Weltall: 1 2 3 4 5 6 7 \| Im Meer: 1( \d)* \| Auf der Erde: -( -)*$/.test(bretter) && new Set(buecher).size === await seite.evaluate(() => window.BUECHER.length), wo + ": Bücher, Bretter im Regal: " + bretter);
+    pruefe(/^Im Weltall: 1 2 3 4 5 6 7 8 \| Im Meer: 1( \d)* \| Auf der Erde: -( -)*$/.test(bretter) && new Set(buecher).size === await seite.evaluate(() => window.BUECHER.length), wo + ": Bücher, Bretter im Regal: " + bretter);
     pruefe(await seite.evaluate(() => document.fonts.check("20px Andika") && document.fonts.check("700 20px Andika")), wo + ": Bücher, Schrift Andika wird nicht geladen");
     // Zeilen eines Blatts: Keine bricht um, und im Text bleiben rechts mindestens 2,5 % frei; auf anderen Geräten läuft die Schrift eine Spur breiter
     await seite.evaluate(() => { window._zeilen = s => [...s.querySelectorAll(".bs-text p, .bt, .bw p")].flatMap(p => {
@@ -403,7 +403,7 @@ const ANSPIELEN = {
       B.halt(); B.regal(); if (!/Seite 14$/.test(document.querySelector('[data-buch="planeten"] .rg-info').textContent)) aus.push("Lesezeichen im Regal: " + document.querySelector('[data-buch="planeten"] .rg-info').textContent); S.spiele = echt; return aus; });
     merk.slice(0, 12).forEach(t => pruefe(false, wo + ": Bücher, Merkspruch: " + t));
     // Mars: auf Seite 4 dieselbe Musik wie bei der Sternenkarte, in den Eishöhlen (9 und 12) eine andere, sonst Stille. Mond: auf Seite 3 die der Sternenkarte, auf Seite 8 (weit draußen) eine eigene. Meer: nur in der Kommandozentrale (12 und 13)
-    for (const [id, soll] of [["mars", "- karte - - - - eis - - eis - -"], ["mond", "karte - - - - schweben - - - - - -"], ["jupiter", "karte - - - - - - sturmauge sturmauge - - -"], ["saturn", "karte - ringe - - ringe - - - - - -"], ["uranus", "karte - - riesenrad - - - - - - - -"], ["insee", "- - - - - - - - - tiefe tiefe -"]]) {
+    for (const [id, soll] of [["mars", "- karte - - - - eis - - eis - -"], ["mond", "karte - - - - schweben - - - - - -"], ["jupiter", "karte - - - - - - sturmauge sturmauge - - -"], ["saturn", "karte - ringe - - ringe - - - - - -"], ["uranus", "karte - - riesenrad - - - - - - - -"], ["neptun", "geburtstag karte - - - - - verkehrt - - - geburtstag"], ["insee", "- - - - - - - - - tiefe tiefe -"]]) {
       const ist = await seite.evaluate(id => { const B = window.BUCH, M = window.MUSIK, da = []; B.sperre = 0; B.oeffne(id, 3); for (let nr = 3; nr <= 14; nr++) { B.zu(nr); da.push((M.name || "-") + (M.name && !(M.lauf && M.lauf.achtel > 0) ? " (spielt nicht)" : "")); } B.halt(); B.regal(); return da.join(" ") + (M.name || M.lauf ? ", im Regal läuft sie weiter" : ""); }, id);
       pruefe(ist === soll, wo + ": Bücher, " + id + ": Musik auf den Seiten 3 bis 14: " + ist);
     }
