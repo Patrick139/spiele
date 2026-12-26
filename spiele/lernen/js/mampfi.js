@@ -181,6 +181,9 @@ var MAMPFI = {
           '<path d="M76 24 H124 V45 Q100 53 76 45 Z" stroke-linejoin="round"/></g><path d="M78.5 23 H121.5" stroke="#fff" stroke-width="6"/>' }
     ];
   })(),
+  // Sachen, die nicht aus einem Geschenk kommen, sondern anderswo verdient werden (Einmaleins: je Reihe ein Hut, siehe ../einmaleins/spiel.js). Angaben wie oben, dazu
+  // hat(): schon verdient?  wofuer(): Satz, solange es noch verschlossen ist; marke(): kurz, unter dem Schloss. svg darf hier eine Funktion sein
+  EXTRAS: [],
   JE_GESCHENK: 3,
   stand: function () { return LERNEN.lies("mampfi", { basis: -1, gesehen: 0, an: {} }); },
   sterneSeit: function () { var st = this.stand(); return st.basis < 0 ? 0 : Math.max(0, LERNEN.gesamt() - st.basis); },
@@ -192,7 +195,10 @@ var MAMPFI = {
     if (this.frei() >= this.SACHEN.length) return null;
     return { hat: this.sterneSeit() % this.JE_GESCHENK, von: this.JE_GESCHENK };
   },
-  sache: function (id) { for (var i = 0; i < this.SACHEN.length; i++) if (this.SACHEN[i].id === id) return this.SACHEN[i]; return null; },
+  sache: function (id) { var l = this.SACHEN.concat(this.EXTRAS); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; },
+  hat: function (s) { return !!s && (s.hat ? s.hat() : this.SACHEN.indexOf(s) < this.stand().gesehen); },
+  // Etwas aus EXTRAS ist gerade verdient: Mampfi zieht es gleich an
+  bekommt: function (id) { var st = this.stand(), s = this.sache(id); if (!this.hat(s)) return; st.an = st.an || {}; st.an[s.slot] = id; LERNEN.schreib("mampfi", st); this.alleAnziehen(); },
   // Naechstes Geschenk auspacken: Mampfi zieht es gleich an. Gibt die Sache zurueck (oder null)
   oeffne: function () {
     if (!this.wartet()) return null;
@@ -203,8 +209,8 @@ var MAMPFI = {
   },
   // Im Schrank: Sache an- oder ausziehen
   trage: function (id) {
-    var st = this.stand(), s = this.sache(id), i = this.SACHEN.indexOf(s);
-    if (!s || i >= st.gesehen) return false;
+    var st = this.stand(), s = this.sache(id);
+    if (!this.hat(s)) return false;
     st.an = st.an || {};
     if (st.an[s.slot] === id) delete st.an[s.slot]; else st.an[s.slot] = id;
     LERNEN.schreib("mampfi", st); this.alleAnziehen();
@@ -215,7 +221,7 @@ var MAMPFI = {
     var self = this, a = an || this.stand().an || {}, farbe = (this.sache(a.farbe) || {}).farbe || {};
     Array.prototype.forEach.call(el.querySelectorAll(".m-s"), function (g) {
       var s = self.sache(a[g.getAttribute("data-slot")]);
-      g.innerHTML = s && s.svg ? s.svg : "";
+      g.innerHTML = s && s.svg ? (typeof s.svg === "function" ? s.svg() : s.svg) : "";
     });
     ["k", "arm", "fuss", "fleck", "bauch", "backe", "horn"].forEach(function (v) {
       if (farbe[v]) el.style.setProperty("--m-" + v, farbe[v]); else el.style.removeProperty("--m-" + v);
@@ -255,9 +261,10 @@ var MAMPFI = {
     var b = el && el.querySelector(".m-blase");
     if (!b) return;
     b.textContent = text; b.classList.remove("weg");
-    // Am Rand des Bildschirms die Blase so weit verschieben, dass sie ganz zu sehen ist (die Spitze bleibt ueber Mampfi)
-    var r = el.getBoundingClientRect(), mitte = r.left + r.width / 2, halb = b.offsetWidth / 2, rand = 6, v = 0;
-    if (mitte - halb < rand) v = rand - (mitte - halb); else if (mitte + halb > window.innerWidth - rand) v = window.innerWidth - rand - (mitte + halb);
+    // Am Rand des Bildschirms (oder der Buehne im Einmaleins, die alles abschneidet) die Blase so weit verschieben, dass sie ganz zu sehen ist (die Spitze bleibt ueber Mampfi)
+    var r = el.getBoundingClientRect(), q = el.closest(".mal-buehne"), mitte = r.left + r.width / 2, halb = b.offsetWidth / 2, v = 0, links, rechts;
+    q = q ? q.getBoundingClientRect() : { left: 0, right: window.innerWidth }; links = q.left + 6; rechts = q.right - 6;
+    if (mitte - halb < links) v = links - (mitte - halb); else if (mitte + halb > rechts) v = rechts - (mitte + halb);
     v = Math.max(-(halb - 22), Math.min(halb - 22, v));
     b.style.setProperty("--v", v.toFixed(0) + "px");
     clearTimeout(b._t); b._t = setTimeout(function () { b.classList.add("weg"); }, ms || 1800);

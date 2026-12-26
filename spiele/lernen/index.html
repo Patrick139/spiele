@@ -402,6 +402,7 @@
 </style>
 <link rel="stylesheet" href="buecher/buch.css">
 <link rel="stylesheet" href="buecher/karte.css">
+<link rel="stylesheet" href="einmaleins/einmaleins.css">
 </head>
 <body>
 
@@ -418,6 +419,7 @@
     <button class="karte orange" id="kBauen"><span class="bild">🧩</span><span class="buchst" id="kBauenSvg"></span><b>Wörter bauen</b><small class="sterne" data-spiel="bauen"></small></button>
     <button class="karte sonne" id="kZaehlen"><span class="bild"><span id="zaMini" class="mini-m"></span>🔢</span><b>Mampfi zählt</b><small class="sterne" data-spiel="zaehlen"></small></button>
     <button class="karte rosa" id="kFuettern"><span class="bild"><span id="fuMini" class="mini-m"></span>🍪</span><b>Mampfi füttern</b><small class="sterne" data-spiel="fuettern"></small></button>
+    <button class="karte breit em-kachel" id="kMal"><span class="bild"><span id="maMini" class="mini-m"></span><i>1 × 1</i></span><span class="text"><b>Mampfis Einmaleins</b><small>Zehn Reihen, zehn Orte aus den Büchern</small><small class="sterne" data-spiel="mal"></small></span></button>
     <button class="karte lila" id="kUhr"><span class="bild">🕒</span><b>Uhr</b><small class="sterne" data-spiel="uhr"></small></button>
     <button class="karte tuerkis" id="kNoten"><span class="bild">🎼</span><b>Noten</b><small>lesen, hören, Lieder spielen</small></button>
     <button class="karte blau" id="kKorea"><span class="bild" lang="ko" style="font-weight:700">한</span><b>Koreanisch</b><small>Wörter und Sätze</small></button>
@@ -485,6 +487,52 @@
   <div id="zaText" class="geschichte"></div>
   <div id="zaSzene" class="za-szene"><div id="zaMampfi"></div><div id="zaFeld"></div></div>
   <div id="zaOpt" class="optionen zahlen"></div>
+</section>
+
+<!-- Mampfis Einmaleins (einmaleins/): Karte der zehn Reihen -->
+<section id="einmaleins" class="schirm weg">
+  <div class="leiste"><button class="rund heim" aria-label="Zur Übersicht">🏠</button><div class="em-kopf"><div id="emMampfi"></div><h2 id="emTitel">Mampfis Einmaleins</h2></div><button class="rund hoeren" aria-label="Nochmal hören">🔊</button></div>
+  <div id="emOrte" class="em-orte"></div>
+  <div class="em-mehr">
+    <button id="emBunt" class="em-extra"><span id="emBuntBild"></span><b>Kunterbunt</b></button>
+    <button id="emBlech" class="em-extra"><span id="emBlechBild"></span><b>Keksblech</b></button>
+  </div>
+  <details class="rg-wahr em-eltern"><summary>✖️ Für Eltern: So lernt man hier das Einmaleins</summary><ul>
+    <li><b>Herleiten statt auswendig lernen:</b> 3 mal 9 ist 2 mal 9 und noch 9, also 18 und 9. Ab 6 mal geht es von 5 mal weiter. Und 9 mal 9 ist 10 mal 9 weniger 9. So empfehlen es auch Fachleute für die Volksschule.</li>
+    <li><b>Drei Sterne je Reihe:</b> zuerst bis 5 mal, dann von 5 mal bis 10 mal, dann kreuz und quer. Vor der Schule reicht der erste Stern. In der Volksschule kommt das Einmaleins in der 2. Klasse dran.</li>
+    <li><b>Womit anfangen?</b> Mit 2, 5 und 10, daraus lassen sich die anderen Reihen herleiten. Mampfi sitzt immer dort, wo es gut weitergeht. Offen sind aber alle.</li>
+    <li><b>So redet man darüber:</b> „Drei Neuner sind zwei Neuner und noch ein Neuner.“ In einer Studie mit zweiten Klassen haben Kinder das Malnehmen damit besser verstanden.</li>
+    <li><b>Wenn es hakt:</b> Dampfi oben antippen, sie rechnet in kleinen Schritten vor. Bei der neuen Figur kann man die Dinge antippen und weiterzählen. Falsch tippen kostet nichts, und es läuft keine Uhr.</li>
+    <li><b>Keksblech:</b> alle 100 Aufgaben auf einem Blech. Wer einen Keks antippt, bekommt ihn vorgerechnet. Je besser eine Aufgabe sitzt, desto brauner wird ihr Keks. 3 mal 9 und 9 mal 3 werden gemeinsam gebacken.</li>
+    <li><b>Stimmt wirklich:</b> Fliegen haben sechs Beine, Kraken acht Arme, und beim Kegeln stehen neun Kegel (beim Bowling sind es zehn). Der T-Rex trat mit drei Zehen auf, eine vierte, kleine saß weiter oben am Fuß.</li>
+    <li><b>Erfunden:</b> die Socken.</li>
+  </ul></details>
+  <div id="emWahl" class="em-wahl weg"><div class="em-fenster"><button id="emZu" class="rund" aria-label="Schließen">✕</button><div id="emWahlBild"></div><h3 id="emWahlTitel"></h3><p id="emWahlOrt"></p><div id="emStufen"></div></div></div>
+</section>
+
+<!-- Mampfis Einmaleins: spielen. Links das Gehege mit den Gruppen, die schon da sind, rechts die neue; darunter die Leiter mit den Rechnungen -->
+<section id="mal" class="schirm weg">
+  <div class="leiste"><button class="rund" id="malZurueck" aria-label="Zur Karte">🗺️</button><div class="punkte"></div><button class="rund" id="malHilfe" aria-label="Dampfi rechnet vor"></button><button class="rund hoeren" aria-label="Nochmal hören">🔊</button></div>
+  <div class="mal-flaeche">
+    <div id="malBuehne" class="mal-buehne">
+      <div id="malSzene" class="mal-szene"></div>
+      <div id="malText" class="mal-text"></div>
+      <div id="malMitte" class="mal-mitte"><div id="malGehege" class="mal-gehege mal-pferch"></div><div id="malPlus" class="mal-plus"></div><div id="malNeu" class="mal-neu"></div><div id="malExtra" class="mal-extra"></div></div>
+      <div id="malMampfi"></div><div id="malSagt" class="mal-sagt weg"></div>
+      <button id="malGast" class="mal-gast" aria-hidden="true" tabindex="-1"></button><div id="malGastSagt" class="mal-sagt gast weg"></div>
+      <div id="malTafel" class="mal-tafel weg"></div>
+    </div>
+    <div id="malLeiter" class="mal-leiter"></div>
+    <div id="malOpt" class="optionen zahlen"></div>
+  </div>
+</section>
+
+<!-- Mampfis Einmaleins: Keksblech mit allen 100 Aufgaben -->
+<section id="malblech" class="schirm weg">
+  <div class="leiste"><button class="rund" id="blZurueck" aria-label="Zur Karte">🗺️</button><h2 id="blTitel" class="bl-titel"></h2><button class="rund hoeren" aria-label="Nochmal hören">🔊</button></div>
+  <p id="blText" class="hinweis"></p>
+  <div id="blFeld" class="bl-feld"></div>
+  <button id="blWahl" class="bl-wahl"></button>
 </section>
 
 <!-- Uhr: Zeiger stellen oder Uhrzeit ablesen -->
@@ -725,12 +773,14 @@
   <div id="scGeschenk" class="be-geschenk"></div>
   <div id="scText" class="geschichte"></div>
   <div id="scSachen" class="sachen"></div>
+  <h3 id="scHueteText" class="sc-huete"></h3>
+  <div id="scHuete" class="sachen"></div>
 </section>
 
 <div id="konfetti"></div>
 <div id="druck" aria-hidden="true"></div>
 
-<!-- Klassische Skripte, keine Module. Reihenfolge: stimme -> schrift -> woerter -> mampfi -> Spiele (zaehlen nach fuettern) -> Bücher (Zeichenkasten, Bücher, buch) -> lernen (startet alles) -->
+<!-- Klassische Skripte, keine Module. Reihenfolge: stimme -> schrift -> woerter -> mampfi -> Spiele (zaehlen nach fuettern) -> Bücher (Zeichenkasten, Bücher, buch) -> Einmaleins (nimmt den Zeichenkasten der Bücher) -> lernen (startet alles) -->
 <script src="js/stimme.js"></script>
 <script src="js/schrift.js"></script>
 <script src="js/woerter.js"></script>
@@ -780,6 +830,9 @@
 <script src="buecher/buch.js"></script>
 <script src="buecher/karte3d.js"></script>
 <script src="buecher/karte.js"></script>
+<script src="einmaleins/aufgaben.js"></script>
+<script src="einmaleins/reihen.js"></script>
+<script src="einmaleins/spiel.js"></script>
 <script src="js/lernen.js"></script>
 <script src="../../zurueck.js"></script>
 </body>

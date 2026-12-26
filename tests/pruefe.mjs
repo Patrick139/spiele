@@ -9,6 +9,7 @@
 //      genau eine Zweckgruppe, zu jeder Lektion ein Gespräch mit zwei falschen Antworten je Zeile, Verbformen stimmen mit einer Mustertabelle überein
 //   6. Lernecke für Kinder: Wörter mit der eigenen Schrift schreibbar, Silben passen zu den Wörtern, Rechen- und Zählaufgaben jeder Stufe
 //      bleiben in ihrem Zahlenraum und haben genau eine richtige Antwort, Sätze in Deutsch und Englisch vollständig, Mampfis Geschenke
+//      Mampfis Einmaleins: Rechenwege aller 100 Aufgaben, Dampfis Tafel, Aufgaben aller Arten, zehn Reihen mit Bild, Zählpunkten und Texten (einmaleins.mjs)
 //      Mampfis Bücher, jede Regel in Deutsch, Englisch und Koreanisch: Aufbau (zwölf Seiten, sechs Wörter, drei Rätselfragen), Regeln für
 //      Leseanfänger (Länge von Seiten, Zeilen und Sätzen), Silben vollständig und überall gleich getrennt, Bilder sauberes SVG, Druckbogen
 //      des Hefts in der richtigen Reihenfolge; zu jedem koreanischen Text eine Aufnahme, jedes koreanische Zeichen in den Schriftdateien
@@ -25,6 +26,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { pruefeSegeln } from "./segeln.mjs";
+import { einmaleinsRegeln } from "./einmaleins.mjs";                            // Mampfis Einmaleins: Rechenwege, Tafel, Aufgaben, die zehn Reihen
 
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lies = p => fs.readFileSync(path.join(WURZEL, p), "utf8");
@@ -321,6 +323,8 @@ console.log(zehnteRegeln(lies, melde, dateien));
   });
   console.log("Lernecke: " + B.KONZEPTE.length + " Wörter (" + B.SILBEN.length + " mit Silben), " + M.SACHEN.length + " Geschenke für Mampfi, Aufgaben aller Stufen durchgerechnet");
 }
+
+einmaleinsRegeln({ lies, melde });
 
 // ---------- 6b. Mampfis Bücher ----------
 {
