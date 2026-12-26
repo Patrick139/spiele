@@ -9,7 +9,7 @@
 //   seiten      zwölf Seiten { de: [Zeilen], en: [Zeilen], ko: [Zeilen], bild(), ton, musik }; ton: drei Geräusche (klang.js), mit | getrennt ("landung|knack|klapper").
 //               Das Bild macht bei jedem Antippen etwas anderes, in der Reihenfolge des Textes, dann wieder von vorn.
 //               Welche Figur sich wann bewegt, steht im Bild (Klassen wie "a-huepf||a-dreh", siehe figuren.js). musik: leise Musik, solange die Seite offen ist (musik.js)
-//               voll: true, wenn eine Zeile die Breite fast ausfüllt und sich nicht anders teilen lässt: Sie darf dann weiter in den rechten Blattrand, bevor sie umbricht
+//               voll: true, wenn eine Zeile die Breite fast ausfüllt und sich nicht anders teilen lässt: Der Text darf dann weiter in den rechten Blattrand und ist um zwei Hundertstel kleiner; so bleibt auch dort Luft, wo ein Gerät fette Schrift breiter setzt
 //   ort         wo die Geschichte spielt: "erde", "mond", "mars" …; so findet man das Buch auf der Sternenkarte (karte.js). Auch einzelne Seiten können einen ort haben; er zählt, solange es dort kein eigenes Buch gibt
 //   merk        nur im Planeten-Buch: ein Merkspruch als eigene Seite nach der Geschichte (und im Druck auf der Rückseite). Je Sprache kopf (Überschrift) und spruch (drei Zeilen, je Wort ein Planet),
 //               dazu kopf2 und mampfi (der Spruch, den Mampfi sich ausgedacht hat); bild(), ton und musik wie bei einer Seite. Im Bild hat jeder Planet die Klasse pl und seine Nummer (data-pl, ab 0)
