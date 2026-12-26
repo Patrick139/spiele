@@ -33,7 +33,7 @@ body.auf-karte > a[aria-label="Zurück zur Spielesammlung"] { display: none; }
 #kaRakete { left: 0; top: 0; width: 120px; height: 400px; transform-origin: 0 0; pointer-events: none; visibility: hidden; will-change: transform; z-index: 2; } #kaRakete svg { display: block; overflow: visible; }
 
 /* Näher und weiter weg */
-.ka-zoom { right: 12px; top: 36%; transform: translateY(-50%); display: grid; gap: 10px; z-index: 5; } .ka-zoom button { width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(255, 253, 247, .94); box-shadow: 0 3px 0 rgba(10, 14, 42, .7); color: #2b2233; font: 700 28px/1 system-ui, sans-serif; } .ka-zoom button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(10, 14, 42, .7); }
+.ka-zoom { right: 12px; top: max(150px, min(36%, calc(100% - 385px))); transform: translateY(-50%); display: grid; gap: 10px; z-index: 5; } .ka-zoom button { width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(255, 253, 247, .94); box-shadow: 0 3px 0 rgba(10, 14, 42, .7); color: #2b2233; font: 700 28px/1 system-ui, sans-serif; } .ka-zoom button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(10, 14, 42, .7); }
 #kaGal { padding: 0; background: #17215c !important; border: 0; overflow: hidden; } #kaGal svg { display: block; width: 100%; height: 100%; } #kaGal .heim, #sternkarte.gal #kaGal .hin { display: none; } #sternkarte.gal #kaGal .heim { display: block; }
 #sternkarte.fliegt .ka-zoom { visibility: hidden; } #sternkarte.gal #kaTitel { opacity: 0; } #sternkarte.gal #kaWeit { opacity: .35; }
 
@@ -49,6 +49,12 @@ body.auf-karte > a[aria-label="Zurück zur Spielesammlung"] { display: none; }
 #kaPult button { position: relative; min-width: 0; padding: 1px 0 3px; border: 0; border-radius: 12px; background: none; color: #dff6ff; font: 700 clamp(8.8px, 2.8vw, 15px)/1.15 Andika, sans-serif; } #kaPult button:lang(en) { font-size: clamp(8px, 2.32vw, 15px); } #kaPult button:lang(ko) { font-family: Jua, sans-serif; font-weight: 400; } #kaPult button.an { background: rgba(143, 240, 255, .2); box-shadow: inset 0 0 0 2px #8ff0ff; }
 #kaPult svg { display: block; width: 100%; max-width: 50px; margin: 0 auto; overflow: visible; } #kaPult span { display: block; overflow: hidden; } #kaPult i { position: absolute; right: 0; top: -4px; font-style: normal; font-size: 15px; line-height: 1; }
 #sternkarte.fliegt #kaPult { transform: translateY(110%); }
+/* Am Handy hochkant stehen die Namen abwechselnd oben und unten. Nebeneinander hätten zehn nur in winziger Schrift Platz */
+@media (max-width: 560px) and (orientation: portrait) {
+  #kaPult button, #kaPult button:lang(en) { font-size: clamp(12px, 3.35vw, 15px); padding-bottom: 1.25em; } #kaPult span { overflow: visible; margin: 0 -16px; white-space: nowrap; } #kaPult button:nth-child(even) span { position: relative; top: 1.1em; } #kaPult button:first-child:not(:lang(ko)) span { margin-left: 0; text-align: left; } #kaPult button:last-child:not(:lang(ko)) span { margin-right: 0; text-align: right; }
+  #kaCrew { bottom: 88px; } .ka-karte { bottom: calc(103px + env(safe-area-inset-bottom)); } .ka-zoom { top: max(150px, min(36%, calc(100% - 425px))); }
+  #kaPult button.an { background: none; box-shadow: none; } #kaPult button.an svg { border-radius: 12px; background: rgba(143, 240, 255, .2); box-shadow: 0 0 0 2px #8ff0ff; } #kaPult button.an span { color: #ffdc62; }
+}
 
 /* Karte zum ausgesuchten Planeten */
 .ka-karte { left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); width: min(100% - 20px, 560px); margin-left: calc(min(100% - 20px, 560px) / -2); box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 8px 14px; padding: 12px 14px 14px; border-radius: 22px; background: #fffdf7; box-shadow: 0 0 0 3px #56d6ff, 0 12px 34px rgba(5, 8, 30, .55); color: #2b2233; z-index: 7; animation: kaRein .32s cubic-bezier(.2, 1.3, .5, 1); }
@@ -60,6 +66,7 @@ body.auf-karte > a[aria-label="Zurück zur Spielesammlung"] { display: none; }
 .ka-buecher { grid-column: 1; grid-row: 1 / 3; } .ka-text { grid-column: 2; grid-row: 1; } .ka-los { grid-column: 2; grid-row: 2; }
 .ka-buch { display: block; padding: 0; border: 0; background: none; border-radius: 12px; } .ka-buch .blatt { display: block; width: 92px; height: auto; aspect-ratio: 105 / 142; border-radius: 5px 11px 11px 5px; overflow: hidden; box-shadow: inset 6px 0 0 rgba(0, 0, 0, .1), 0 4px 0 rgba(120, 80, 20, .2); } .ka-buch .blatt > .bs { border-radius: inherit; }
 .ka-seite { display: block; width: 118px; height: 118px; border-radius: 14px; overflow: hidden; } .ka-seite svg { display: block; width: 100%; height: 100%; font-family: Andika, sans-serif; }
+.ka-karte:lang(ko) p, .ka-karte:lang(ko) small { word-break: keep-all; }
 .ka-los { justify-self: start; min-height: 48px; padding: 8px 20px 8px 14px; border: 0; border-radius: 999px; background: #ffcf3d; box-shadow: 0 5px 0 #d79a1c; color: #3b2f22; font: 700 20px/1.2 Andika, sans-serif; } .ka-los:active { transform: translateY(4px); box-shadow: 0 1px 0 #d79a1c; } .ka-los span { display: inline-block; transform: rotate(-12deg); } .ka-karte:lang(ko) .ka-los { font-family: Jua, sans-serif; font-weight: 400; }
 /* Erde: mehrere Bücher in einer Reihe zum Schieben */
 .ka-karte.viele { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; } .ka-karte.viele .ka-text { grid-column: 1; grid-row: 1; } .ka-karte.viele .ka-buecher { grid-column: 1; grid-row: 2; display: flex; gap: 11px; overflow-x: auto; margin: 0 -14px; padding: 2px 14px 8px; scroll-snap-type: x proximity; touch-action: pan-x; scrollbar-width: none; } .ka-karte.viele .ka-buch { flex: none; scroll-snap-align: center; } .ka-karte.viele .ka-buch .blatt { width: 84px; }

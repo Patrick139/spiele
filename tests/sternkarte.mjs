@@ -1,7 +1,7 @@
 // sternkarte.mjs — prüft Mampfis Sternenkarte (spiele/lernen/buecher/karte.js) im Browser, aufgerufen aus browser.mjs. Eigener Browser, weil das 3D-Bild
 // WebGL 2 braucht und die Prüfrechner keine Grafikkarte haben (--enable-unsafe-swiftshader rechnet das Bild im Prozessor). Ohne WebGL2 läuft die Karte in browser.mjs.
 // Vom Regal auf die Karte, jeden Himmelskörper aussuchen (ist er im Bild, frei und richtig beschriftet?), Schwerkraft und Schwerkraft-Egalisator, Flüge bis ins Buch (bleibt die
-// Rakete im Bild?), hinaus bis zur Milchstraße und wieder heim, aus dem Buch auf die Karte und zurück (Knopf und Zurück-Geste), Zoom, Antippen und Drehen, drei Sprachen, fünf Bildschirmgrößen.
+// Rakete im Bild?), hinaus bis zur Milchstraße und wieder heim, aus dem Buch auf die Karte und zurück (Knopf und Zurück-Geste), Zoom, Antippen und Drehen, drei Sprachen, sechs Bildschirmgrößen.
 export async function sternkarteSpielen({ chromium, BASIS, fehler, pruefe }) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] });
   for (const [breite, hoehe] of [[390, 800], [1280, 800]]) {
@@ -90,7 +90,7 @@ async function anspielen(seite, wo, pruefe, handy) {
   await seite.goBack(); await seite.waitForTimeout(80); ist = await buch(); sagt(ist === soll, "Zurück-Geste führt nicht ins Buch zurück: " + ist);
   // Sprachen und Bildschirme: Beschriftung am Pult passt, Karte und Knöpfe liegen frei und sind groß genug
   const alt = seite.viewportSize();
-  for (const [width, height] of handy ? [[360, 640], [390, 800], [844, 390]] : [[820, 1180], [1280, 800]]) {
+  for (const [width, height] of handy ? [[360, 560], [360, 640], [390, 800], [844, 390]] : [[820, 1180], [1280, 800]]) {
     await seite.setViewportSize({ width, height });
     await liste(async groesse => {
       const aus = [], r = e => e.getBoundingClientRect();
@@ -103,6 +103,9 @@ async function anspielen(seite, wo, pruefe, handy) {
           if (k.left < 0 || k.right > innerWidth || k.top < 0 || k.bottom > p.top + 1) aus.push(ort + ", " + art + ": Karte ragt hinaus oder über das Pult"); if (l.height < 44 || l.bottom > k.bottom || l.right > k.right + 1 && !document.querySelector("#kaKarte.viele")) aus.push(ort + ", " + art + ": Knopf zu klein oder abgeschnitten");
           if (v.h < 150 || v.b < 200) aus.push(ort + ", " + art + ": zu wenig Platz für den Planeten (" + Math.round(v.b) + " x " + Math.round(v.h) + ")");
         }
+        // vor der Milchstraße: Der Knopf zurück ins Sonnensystem liegt frei, zwischen den Knöpfen oben und der Karte
+        KARTE.uebersicht(true); KARTE.hinaus(); vor(7); document.getElementById("kaKarte").getAnimations().forEach(a => a.finish()); const g = r(document.getElementById("kaGal")), frei = q => g.left >= q.right || q.left >= g.right || g.top >= q.bottom || q.top >= g.bottom;
+        if (!KARTE.S.gal || g.width < 40 || g.bottom > innerHeight || [document.getElementById("kaKarte"), ...document.querySelectorAll("#sternkarte .rund")].some(e => r(e).width && !frei(r(e)))) aus.push(ort + ": Der Knopf an der Milchstraße ist verdeckt");
         KARTE.zurueck(true);
       }
       BUCH.setzeSprache("de"); return aus;
