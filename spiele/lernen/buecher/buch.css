@@ -18,6 +18,21 @@
 @media (max-width: 560px) { .karte.breit .bild { font-size: 40px; } .karte.breit .mini-m { width: 48px; } .karte.breit b { font-size: 19px; } }
 
 /* ---- Regal ---- */
+/* Gezeichnete Reiseroute, getrennt von der frei drehbaren Sternenkarte. */
+.rg-reise { margin: 0 0 24px; padding: 14px; border-radius: 20px; background: radial-gradient(ellipse at 70% 8%, #34457d, #171d43 72%); color: #fff; box-shadow: 0 6px 0 #111633, 0 12px 20px #31276036; }
+.rg-reise h4 { margin: 0 0 8px; text-align: center; font: 700 clamp(19px, 4vw, 25px)/1.2 Andika, sans-serif; }
+.rg-reise-titel { margin: 10px 0 5px; text-align: center; color: #e8d8a2; font: 700 16px/1.2 Andika, sans-serif; }
+.rg-reise-stationen { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+.rg-reise-station { min-width: 0; border: 1px solid #ffffff3d; border-radius: 13px; background: #ffffff0f; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3px 2px 6px; min-height: 78px; font: 700 12px/1.2 Andika,sans-serif; text-align: center; }
+.rg-reise-station svg { width: 49px; height: 49px; display: block; overflow: visible; }
+.rg-reise-station span { display: block; max-width: 100%; }
+.rg-reise-station i { color: #ffdb79; font-style: normal; }
+.rg-reise-station.ohne-buch { border-style: dashed; background: #ffffff05; color: #d3d5e0; }
+.rg-reise button:focus-visible { outline: 3px solid #ffdb79; outline-offset: 1px; }
+.rg-reise button:active { transform: scale(.96); }
+.rg-reise:lang(ko) h4, .rg-reise:lang(ko) .rg-reise-titel, .rg-reise:lang(ko) .rg-reise-station { font-family: "Gowun Dodum", Andika, sans-serif; }
+@media (min-width: 700px) { .rg-reise-stationen:not(.rg-reise-erst) { grid-template-columns: repeat(9,minmax(0,1fr)); } .rg-reise-station { font-size: 13px; } }
+
 #regal .regal-kopf { display: flex; align-items: center; gap: 14px; margin-top: 26px; }
 @media (max-width: 480px) { #regal .sprachen { gap: 6px; } #regal .spr[data-buchspr] { padding: 9px 11px; font-size: 15px; } }
 #rgMampfi { width: 84px; } #regal h2 { font-size: clamp(25px, 7vw, 36px); }
@@ -658,3 +673,51 @@ body.im-buch > a[aria-label="Zurück zur Spielesammlung"] { display: none; }    
 .bs-rueck { grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 2.4mm; justify-items: center; } .druck .bs-rueck h3 { font-size: 15pt; text-align: center; font-weight: 700; text-wrap: balance; } .druck .bs-rueck .w { color: inherit; } .bk-rahmen { width: 100%; height: 100%; border: .7mm dashed var(--f2); border-radius: 5mm; box-sizing: border-box; }
 .bs-rueck.mit-merk { grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 2mm; } .bk-merk { width: 100%; } .bk-merk .bild { width: 100%; aspect-ratio: 400 / 129; border-radius: 4mm; } .bk-merk .bs-text { margin: 1.4mm 0 0; padding: 0; text-align: center; font-size: 17pt; line-height: 1.28; } .bk-merk .bs-text p { font-size: inherit; } .bk-merk .bs-text .merk-kopf { font-size: 11pt; margin-bottom: .6mm; } .druck .bk-merk .w b { color: #c8401a; } .mit-merk .bk-sterne svg { width: 9.5mm; height: 9.5mm; }
 .bs-rueck p { margin: 0; font-size: 13pt; } .bk-sterne { display: flex; gap: 3mm; } .bk-sterne svg { width: 12mm; height: 12mm; }
+/* Merkur: Auf- und Untergang, langsam drehender Planet, schnelles Vorbeiziehen, Weckis Glocken. */
+.bild.los .a-merkur-auf { animation: bMerkurAuf 2.4s ease-in-out 1 both; }
+@keyframes bMerkurAuf { from { transform: translateY(122px); } to { transform: none; } }
+.bild.los .a-merkur-halt { animation: bMerkurHalt 2.2s ease-out 1 both; }
+@keyframes bMerkurHalt { 0% { transform: translateY(39px); } 38%, 100% { transform: none; } }
+.bild.los .a-merkur-unter { animation: bMerkurUnter 2.4s ease-in-out 1 both; }
+@keyframes bMerkurUnter { from { transform: translateY(-110px); } to { transform: none; } }
+.bild.los .a-merkur-glocke { transform-origin: 50% 70%; animation: bMerkurGlocke .19s ease-in-out 10; }
+@keyframes bMerkurGlocke { 25% { transform: rotate(-15deg); } 75% { transform: rotate(15deg); } }
+.bild.los .a-merkur-wende { transform-origin: 50% 50%; animation: bMerkurWende 1.65s ease-in-out 1 both; }
+@keyframes bMerkurWende { from { transform: rotate(-180deg); } to { transform: rotate(0); } }
+.bild.los .a-merkur-einnick { transform-origin: 50% 80%; animation: bMerkurEinnick 1.9s ease 1; }
+@keyframes bMerkurEinnick { 35%,75% { transform: rotate(16deg) translateY(8px); } }
+.bild.los .a-merkur-versteck { animation: bMerkurVersteck 1.8s ease-in-out 1; }
+@keyframes bMerkurVersteck { 55%,70% { transform: translateY(27px) scale(.8); } }
+.bild.los .a-merkur-ausloch { animation: bMerkurAusloch 1.8s ease 1 both; }
+@keyframes bMerkurAusloch { from { transform: translate(92px,36px) scale(.65); } 50% { transform: translate(45px,-38px); } to { transform:none; } }
+.bild.los .a-merkur-zange { transform-origin: 50% 70%; animation: bMerkurZange .42s ease-in-out 4; }
+@keyframes bMerkurZange { 35% { transform: rotate(-10deg) scaleX(.7); } 70% { transform: rotate(8deg) scaleX(1.05); } }
+.bild.los .a-merkur-fall { animation: bMerkurFall 1.5s cubic-bezier(.36,.1,.76,1) 1 both; }
+@keyframes bMerkurFall { from { transform: translateY(-104px) rotate(35deg); } 75% { transform: translateY(4px) rotate(-5deg); } }
+.bild.los .a-merkur-einblend { animation: bMerkurEinblend 1.9s ease 1 both; }
+@keyframes bMerkurEinblend { from { opacity:.15; transform: scale(.85); } to { opacity:1; transform:none; } }
+.bild.los svg .a-merkur-kreis { transform-box:view-box; transform-origin:0 0; animation: bMerkurKreis 3s linear 1; }
+@keyframes bMerkurKreis { to { transform: scale(1,.512) rotate(360deg) scale(1,1.953); } }
+.bild.los svg .a-merkur-erde { transform-box:view-box; transform-origin:0 0; animation: bMerkurErde 3s linear 1; }
+@keyframes bMerkurErde { 100% { transform: scale(1,.566) rotate(86.7deg) scale(1,1.767); } }
+.bild.los .a-merkur-dreht { transform-origin:50% 50%; animation: bMerkurDreht 2.9s linear 1; }
+@keyframes bMerkurDreht { to { transform: rotate(45deg); } }
+.bild.los .a-merkur-saus { animation: bMerkurSaus 2.2s ease 1; }
+@keyframes bMerkurSaus { 24% { transform: translate(-26px,45px); } 43% { transform:translate(-87px,61px); } 54% { transform:translate(-149px,42px); } 62% { transform:translate(-176px,0); } 70% { transform:translate(-149px,-42px); } 83% { transform:translate(-87px,-61px); } 95% { transform:translate(-26px,-45px); } }
+.bild.los .a-merkur-rueck { animation: bMerkurRueck 2.6s ease-in-out 1; }
+@keyframes bMerkurRueck { 35% { transform: translateX(25px); } 68% { transform: translateX(-25px); } }
+.bild.los .a-merkur-schleife { animation: bMerkurSchleife 1.4s ease-out 1 both; }
+@keyframes bMerkurSchleife { from { transform: scale(.1); opacity:.25; } 70% { transform:scale(1.12); } }
+.bild.los .a-merkur-tuer { transform-origin: 7% 50%; animation: bMerkurTuer 2.2s ease-out 1 both; }
+@keyframes bMerkurTuer { 0% { transform: scaleY(.1) translateY(80px); } 60%,100% { transform: none; } }
+
+.bild.los .a-merkur-zahl0 { animation: bMerkurZahl0 2.8s step-end 1 both; }
+.bild.los .a-merkur-zahl1 { animation: bMerkurZahl1 2.8s step-end 1 both; }
+.bild.los .a-merkur-zahl2 { animation: bMerkurZahl2 2.8s step-end 1 both; }
+.bild.los .a-merkur-zahl3 { animation: bMerkurZahl3 2.8s step-end 1 both; }
+.bild.los .a-merkur-zahl4 { animation: bMerkurZahl4 2.8s step-end 1 both; }
+@keyframes bMerkurZahl0 { 0% { opacity:1 } 20%,100% { opacity:0 } }
+@keyframes bMerkurZahl1 { 0% { opacity:0 } 20% { opacity:1 } 40%,100% { opacity:0 } }
+@keyframes bMerkurZahl2 { 0% { opacity:0 } 40% { opacity:1 } 60%,100% { opacity:0 } }
+@keyframes bMerkurZahl3 { 0% { opacity:0 } 60% { opacity:1 } 80%,100% { opacity:0 } }
+@keyframes bMerkurZahl4 { 0% { opacity:0 } 80%,100% { opacity:1 } }
