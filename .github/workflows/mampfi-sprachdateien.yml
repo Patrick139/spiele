@@ -1,0 +1,44 @@
+name: Mampfi – Sprachdateien für Merkur und Venus
+on:
+  push:
+    branches: [codex/mampfi-sprachdateien]
+    paths: ['spiele/lernen/buecher/merkur.js', 'spiele/lernen/buecher/venus.js']
+permissions:
+  contents: read
+jobs:
+  aufnahmen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Koreanische Schrift und Stimme nach Projektanleitung erzeugen
+        working-directory: spiele/lernen/buecher
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python3 -m pip install sherpa-onnx numpy fonttools brotli
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/google/fonts/main/ofl/gowundodum/GowunDodum-Regular.ttf -o /tmp/g.ttf
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/google/fonts/main/ofl/jua/Jua-Regular.ttf -o /tmp/j.ttf
+          python3 werkzeug/schrift_ko.py /tmp/g.ttf /tmp/j.ttf
+          download() {
+            curl -fsSL --retry 3 "https://github.com/k2-fsa/sherpa-onnx/releases/download/$1/$2.tar.bz2" | tar -xj -C /tmp
+          }
+          tts=sherpa-onnx-supertonic-tts-int8-2026-03-06
+          asr=sherpa-onnx-zipformer-korean-2024-06-24
+          check=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17
+          download tts-models "$tts"
+          download asr-models "$asr"
+          download asr-models "$check"
+          python3 werkzeug/ton_buecher.py /tmp/"$tts" /tmp/"$asr" /tmp/"$check"
+          mkdir -p /tmp/buchdaten/ton /tmp/buchdaten/werkzeug
+          cp *-buecher.woff2 /tmp/buchdaten/
+          cp werkzeug/{zeichen_ko,ton_pruefung}.txt /tmp/buchdaten/werkzeug/
+          git ls-files --others --exclude-standard -- ton/ | xargs -r cp -t /tmp/buchdaten/ton/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buchdaten
+          path: /tmp/buchdaten/
+          retention-days: 1
