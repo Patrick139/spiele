@@ -99,8 +99,8 @@
             F.ziel(g(g(helm(lang({ x: 204, y: 264, s: 0.66, augen: "gross", brauen: "hoch", mund: "auf", blick: [0, 7], armL: [2, 84], armR: [198, 84], beine: "sprung", schatten: false, mienen: [[3, { augen: "froh", mund: "gross" }, "d3"]] }, 1)), "", "||a-streck"), "", "|a-schweb|"), 0, 34, "a-marssprung||");
         } },
       // 7: Trampolin
-      { de: ["Schla-fi liegt am Bo-den.", "Er ist das Tram-po-lin.", "CHRRR! BOING!", "CHRRR! BOING!", "Mamp-fi hüpft sehr hoch."],
-        en: ["Snooz-y lies on the ground.", "He is the tram-po-line.", "ZZZZ! BOING!", "ZZZZ! BOING!", "Mamp-fi hops so, so high."],
+      { de: ["Schla-fi liegt am Bo-den.", "Er ist das Tram-po-lin.", "Schla-fi schnarcht.", "Mamp-fi hüpft. BOING!", "Er hüpft noch hö-her."],
+        en: ["Snooz-y lies on the ground.", "He is the tram-po-line.", "Snooz-y snores.", "Mamp-fi hops. BOING!", "He hops e-ven high-er."],
         ko: ["쿨쿨이가 바닥에 누워 있어요.", "쿨쿨이는 트램펄린이에요.", "*드르렁! *깡충!", "*드르렁! *깡충!", "맘피가 점점 더 높이 뛰어요."], ton: "schnarch|trampolin|hochhinaus",
         bild: function () {
           return F.mondhimmel(74, [40, 48, 18], [[206, 90, 90], [330, 46, 36]]) + F.mondboden(232) + F.krater(30, 250, 12) + F.krater(356, 246, 12) + KS(332, 48, 0.8, { dreh: 70 }) + schatten(208, 308, 96) +
