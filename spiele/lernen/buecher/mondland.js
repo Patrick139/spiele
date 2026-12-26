@@ -1,4 +1,4 @@
-// mondland.js — für „Mampfi am Mond“: Mondboden, Blinkis Kuschelstein, Nudeln, Kochtopf, Werkbank; dazu die langen Figuren (am Mond wird jeder lang und schmal, nur Blinki nicht: Er ist dort daheim).
+// mondland.js — für „Mampfi am Mond“: Mondboden, Blinkis Kuschelstein, die Schnecke mit dem Raumhelm, Nudeln, Kochtopf, Werkbank; dazu die langen Figuren (am Mond wird jeder lang und schmal, nur Blinki nicht: Er ist dort daheim).
 // Erweitert FIGUREN (figuren.js, dinge.js, weltraum.js, kosmos.js). Wie schwer es wo ist und der Schwerkraft-Egalisator selbst stehen in kosmos.js.
 
 (function (F) {
@@ -25,6 +25,21 @@
       knopf(-8) + knopf(7) + l("M-7 5 Q-.500 11 6 5", "#4a3f55", 2) + (o.klein ? "" : l("M-4 6 l-.500 3 M-.500 7.200 v3 M3 6 l.500 3", "#4a3f55", 1.1)) +
       p("M0 17 L-12 11 Q-15 18 -11 24 Z M0 17 L12 11 Q15 18 11 24 Z", "#e5484d") + k(0, 17, 4, "#b8343a");
     return '<g class="kuschelstein">' + setze(h, { x: x, y: y, s: s || 1, dreh: o.dreh, kl: o.kl }, 0, 0) + "</g>";
+  };
+
+  // ---------- Die Schnecke, die mitgeflogen ist ----------
+  // In Teil 1 sitzt sie beim Countdown neben der Rakete, auf der letzten Seite hängt sie daran. Am Mond ist sie die Einzige mit einem richtigen Raumhelm, und sie schaut als Einzige nach oben.
+  // Fuß in der Mitte bei (x, y), rund 76 breit, der Kopf ist rechts (spiegel: links). o: dreh, sx, sy, kl, spiegel, blick (Pupillen: [rechts, unten]), augen ("froh", "kneif"), mund ("o", "zaehne"), ohneHelm (in der Rakete und daheim)
+  F.raumschnecke = function (x, y, s, o) {
+    o = o || {}; var b = o.blick || [1.4, -3], horn = "#ffdcae", kante = "#c98f4e", A = [57, -9], B = [77, -10], leib = "M2 40 Q4 30 18 32 H48 Q60 32 61 14 Q63 5 70 9 Q77 15 73 30 Q69 41 54 41 H6 Q0 42 2 40 Z";
+    var auge = function (q, seite) {
+      if (o.augen === "froh") return l("M" + (q[0] - 6) + " " + (q[1] + 3) + " q6 -9 12 0", T, 3);
+      if (o.augen === "kneif") return l("M" + (q[0] - 5 * seite) + " " + (q[1] - 5) + " L" + (q[0] + 5 * seite) + " " + q[1] + " L" + (q[0] - 5 * seite) + " " + (q[1] + 5), T, 3);
+      return k(q[0], q[1], 8, "#fff", rand(kante, 1.4)) + k(q[0] + b[0], q[1] + b[1], 3.6, T) + k(q[0] + b[0] + 1.2, q[1] + b[1] - 1.2, 1.1, "#fff");
+    };
+    return setze(l("M64 13 L57 -4 M70 13 L77 -5", kante, 6.4) + l("M64 13 L57 -4 M70 13 L77 -5", horn, 4) + p(leib, horn, rand(kante, 2)) + k(30, 21, 19, "#c98be0", rand("#8d4fae", 2)) + l("M30 21 q5 -5 7 2 q-1 9 -10 6 q-8 -8 2 -16 q14 -6 18 7", "#8d4fae", 3.2) + auge(A, 1) + auge(B, -1) +
+      (o.mund === "o" ? e(67, 22, 3, 4, "#7a1f3d") : o.mund === "zaehne" ? r(60, 18, 13, 7, 2.4, "#fff", rand(T, 1.8)) : l("M62 20 q5 6 10 -1", T, 2.8)) +
+      (o.ohneHelm ? "" : p("M50 28 C36 4 43 -27 67 -27 C91 -27 98 4 84 28 Q67 34 50 28 Z", "#bfeaff", 'fill-opacity=".16" ' + rand("#8fdcf7", 2.8)) + l("M50 -4 Q52 -16 61 -20", "#fff", 3.6) + l("M50 28 Q67 35 84 28", "#7f93a8", 5) + l("M53 28 Q67 33 81 28", "#dbe4ec", 1.8)), { x: x, y: y, s: s || 1, sx: o.sx, sy: o.sy, dreh: o.dreh, spiegel: o.spiegel, kl: o.kl }, 36, 41);
   };
 
   // ---------- Küche an Bord ----------
