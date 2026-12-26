@@ -1,6 +1,6 @@
 // lernen.js — Kinderecke: Startseite, Wechsel der Bildschirme, Sprache, Fortschritt, Sterne, Belohnung mit Geschenken fuer Mampfi,
 // Mampfis Schrank, Einstellungen und Konfetti.
-// Kein Modul; globales Objekt LERNEN. Die Spiele (anlaut.js, spuren.js, rechnen.js, bauen.js, fuettern.js, zaehlen.js, uhr.js) und die Bücher (../buecher/buch.js) rufen
+// Kein Modul; globales Objekt LERNEN. Die Spiele (anlaut.js, spuren.js, rechnen.js, bauen.js, fuettern.js, zaehlen.js, uhr.js) das Einmaleins (../einmaleins/) und die Bücher (../buecher/buch.js) rufen
 // LERNEN.zeige, .sag, .punkte und .belohnung.
 // Gespeichert wird nur auf diesem Geraet (localStorage): Sprache, Name des Kindes, Sterne, wie weit jedes Spiel schon ist und was Mampfi traegt.
 
@@ -36,7 +36,7 @@ var LERNEN = {
     for (var i = 0; i < n; i++) h += '<span class="' + (i < fertig ? "voll" : "") + '"></span>';
     for (var k = 0; k < p.length; k++) p[k].innerHTML = h;
   },
-  sterne: function () { return this.lies("sterne", { anlaut: 0, spuren: 0, rechnen: 0, bauen: 0, fuettern: 0, uhr: 0, zaehlen: 0, lesen: 0 }); },
+  sterne: function () { return this.lies("sterne", { anlaut: 0, spuren: 0, rechnen: 0, bauen: 0, fuettern: 0, uhr: 0, zaehlen: 0, lesen: 0, mal: 0 }); },
   gesamt: function () { var st = this.sterne(), n = 0; for (var k in st) n += +st[k] || 0; return n; },
   einstellung: function () { return this.lies("einstellung", { sprache: "de", uhrstil: "standard", name: "" }); },
   name: function () { return String(this.einstellung().name || "").trim(); },
@@ -116,12 +116,12 @@ var LERNEN = {
     this.sag(MAMPFI.wartet() ? this.W().saetze.geschenkDa : this.W().saetze.schrank);
   },
   schrankZeichnen: function () {
-    var self = this, S = this.W().saetze, m = this.el("scMampfi"), box = this.el("scSachen"), st = MAMPFI.stand(), an = st.an || {}, f = MAMPFI.bisNaechstes();
+    var self = this, S = this.W().saetze, m = this.el("scMampfi"), box = this.el("scSachen"), an = MAMPFI.stand().an || {}, f = MAMPFI.bisNaechstes();
     this.geschenkLeiste(this.el("scGeschenk"), m, function () { self.schrankZeichnen(); });
     this.el("scText").textContent = MAMPFI.wartet() ? S.geschenkDa : f ? S.geschenkNoch(f.von - f.hat) : S.geschenkAlle;
-    box.innerHTML = "";
-    MAMPFI.SACHEN.forEach(function (s, i) {
-      var b = document.createElement("button"), offen = i < st.gesehen;
+    box.innerHTML = ""; this.el("scHuete").innerHTML = ""; this.el("scHueteText").textContent = MAL.T().huete;
+    var fach = function (box, s) {
+      var b = document.createElement("button"), offen = MAMPFI.hat(s);
       b.className = "sache" + (offen ? "" : " zu") + (offen && an[s.slot] === s.id ? " an" : "");
       b.setAttribute("aria-label", offen ? (self.sprache === "en" ? s.en : s.de) : "?");
       if (offen) {
@@ -131,9 +131,11 @@ var LERNEN = {
           TOENE.pling(traegt ? 4 : 1); if (traegt) MAMPFI.setze(m, MAMPFI.wahl(m, ["freut", "zwinkert", "tanzt", "lacht"]), 1200);
           self.schrankZeichnen();
         };
-      } else { b.textContent = "🔒"; b.onclick = function () { TOENE.weg(); self.sagNur(self.el("scText").textContent); }; }
+      } else { b.textContent = "🔒"; if (s.marke) b.appendChild(document.createElement("small")).textContent = s.marke(); b.onclick = function () { TOENE.weg(); if (s.wofuer) self.el("scText").textContent = s.wofuer(); self.sagNur(self.el("scText").textContent); }; }
       box.appendChild(b);
-    });
+    };
+    MAMPFI.SACHEN.forEach(function (s) { fach(box, s); });
+    MAMPFI.EXTRAS.forEach(function (s) { fach(self.el("scHuete"), s); });                // Hüte aus dem Einmaleins
   },
   hubAuffrischen: function () {
     var st = this.sterne(), s = document.querySelectorAll("#hub .sterne");
@@ -295,7 +297,7 @@ var LERNEN = {
     var ohr = document.querySelectorAll(".hoeren");
     for (var o = 0; o < ohr.length; o++) ohr[o].onclick = function () { TOENE.tipp(); if (self.ansage) self.sag(self.ansage); };
     this.el("beHeim").onclick = function () { self.heim(); };
-    SPUREN.init(); BUCH.init();
+    SPUREN.init(); BUCH.init(); MAL.init();
     this.zeige("hub"); this.hubAuffrischen();
   }
 };
