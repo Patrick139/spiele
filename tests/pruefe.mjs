@@ -336,14 +336,14 @@ console.log(zehnteRegeln(lies, melde, dateien));
   const getrennt = { de: {}, en: {}, ko: {} };
   // Deutsch: Jede Silbe hat genau einen Vokal oder Zwielaut (Lautwörter ohne Vokal wie „CHRRR“ ausgenommen). Englisch: jede Silbe einen Vokal, und ein Wort ohne Strich ist einsilbig
   // (stummes e am Ende zählt nicht). In beiden Sprachen ist dasselbe Wort überall gleich getrennt. Koreanisch: jedes Schriftzeichen ist eine Silbe, da ist nichts zu prüfen.
-  const FREMD = ["skate-board", "toast"], STUMM = ["tongue"];  // englische Wörter im deutschen Text, bei denen ein Vokal stumm ist; einsilbige englische Wörter mit stummem „ue“
+  const FREMD = ["skate-board", "toast", "t--rex"], STUMM = ["tongue"];  // englische Wörter im deutschen Text, bei denen ein Vokal stumm ist, und der T-Rex, dessen T ein Buchstabe ist und keine Silbe mit Vokal; einsilbige englische Wörter mit stummem „ue“
   const silben = (w, ort, spr) => {
     if (!w.rein) return;
     if (spr === "ko") { getrennt.ko[w.rein] = 1; return; }
     const t = w.silben.map(s => s.toLowerCase().replace(/([aeiouäöü])\1{2,}/g, "$1")), wort = t.join(""), form = t.join("-");
     if (!/[aeiouäöüy]/.test(wort) || /^i+h$/.test(wort)) return;
     const n = s => (s.match(VOKALE[spr]) || []).length;
-    if (spr === "de" ? !FREMD.includes(form) && t.some(s => n(s) !== 1) : t.some(s => !n(s)) || (t.length === 1 && !STUMM.includes(wort) && n(wort.replace(/’.*$/, "").replace(/([^aeiouy])(e|es|ed)$/, "$1")) > 1)) melde(wo, ort + ": Silben prüfen: „" + form + "“");
+    if (FREMD.includes(form) ? false : spr === "de" ? t.some(s => n(s) !== 1) : t.some(s => !n(s)) || (t.length === 1 && !STUMM.includes(wort) && n(wort.replace(/’.*$/, "").replace(/([^aeiouy])(e|es|ed)$/, "$1")) > 1)) melde(wo, ort + ": Silben prüfen: „" + form + "“");
     if (getrennt[spr][wort] && getrennt[spr][wort] !== form) melde(wo, ort + ": „" + form + "“ ist anderswo „" + getrennt[spr][wort] + "“ getrennt"); getrennt[spr][wort] = form;
   };
   const zeile = (z, ort, spr) => {
@@ -359,7 +359,7 @@ console.log(zehnteRegeln(lies, melde, dateien));
     if (offen.length) melde(wo, ort + ": Bild, Tag <" + offen.pop() + "> bleibt offen");
   };
   // Zum Entdecken: Etwas Verstecktes ist auf jeder Seite dabei (Klasse im Bild; n zählt die Seiten ab 0). genau: so viele sind es auf dieser Seite, sonst mindestens eines
-  const SUCHE = { drache: { kl: "maus" }, schule: { kl: "schnecke" }, schwimmbad: { kl: "schlafi" }, sport: { kl: "kueken" }, planeten: { kl: "brot", genau: n => Math.max(0, 10 - n) }, mars: { kl: "wuerfel", genau: n => Math.max(0, n - 1) }, mond: { kl: "kuschelstein" }, jupiter: { kl: "juno" }, saturn: { kl: "ente" }, uranus: { kl: "ei" }, insee: { kl: "krakenarm", genau: n => n === 11 ? 8 : 1 } };
+  const SUCHE = { drache: { kl: "maus" }, schule: { kl: "schnecke" }, schwimmbad: { kl: "schlafi" }, sport: { kl: "kueken" }, planeten: { kl: "brot", genau: n => Math.max(0, 10 - n) }, mars: { kl: "wuerfel", genau: n => Math.max(0, n - 1) }, mond: { kl: "kuschelstein" }, jupiter: { kl: "juno" }, saturn: { kl: "ente" }, uranus: { kl: "ei" }, insee: { kl: "krakenarm", genau: n => n === 11 ? 8 : 1 }, dino: { kl: "huhn", genau: n => 1 } };
   // Bewegungen: jede Klasse aus den Bildern steht in buch.css, und bei jedem der drei Male Antippen („eins|zwei|drei“) bewegt sich etwas
   const css = lies(ord + "buch.css"), bekannt = {}, regel = kl => bekannt[kl] === undefined ? (bekannt[kl] = new RegExp("\\." + kl + "(?![\\w-])").test(css)) : bekannt[kl];
   const bewegung = (h, ort, zuege) => {

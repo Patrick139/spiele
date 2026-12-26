@@ -37,6 +37,8 @@
   }
   function note(x, y, s, kl) { return setze(e(-7, 0, 6.5, 5, T) + l("M-1 -1 V-24 Q9 -20 8 -11", T, 3.4), { x: x, y: y, s: s || 1, kl: kl }, 0, 0); }
   function federchen(liste, kl) { return liste.map(function (q, i) { var wo = 'transform="translate(' + q[0] + " " + q[1] + ") rotate(" + q[2] + ')"'; return g(p("M0 0 C-6 -5 -6 -15 0 -21 C6 -15 6 -5 0 0 Z", "#fffaf0", wo + " " + rand("#d8c8a8", 1.6)) + l("M0 4 V-14", "#d8c8a8", 1.4, wo), "", kl && kl.replace("%", ["", " v2", " v5", " v8"][i % 4])); }).join(""); }
+  function rahmen(h) { return F.ausschnitt("M21 5 H99 A16 16 0 0 1 115 21 V99 A16 16 0 0 1 99 115 H21 A16 16 0 0 1 5 99 V21 A16 16 0 0 1 21 5 Z", h); }      // kleines Bild mit runden Ecken
+  function feder(x, y, s, w, f, d) { return setze(p("M0 0 C-13 -8 -17 -34 -8 -56 C-5 -66 0 -72 6 -76 C15 -58 16 -24 0 0 Z", f, rand(d, 2.4)) + l("M-2 12 C0 -16 2 -44 5 -66 M0 -14 L-11 -26 M1 -30 L-10 -42 M1 -20 L10 -32 M2 -36 L11 -48", d, 2.4), { x: x, y: y, s: s, dreh: w }, 0, 0); }
   function haufen() {                                                                        // der Hügel, der keiner ist
     var c = "#8a5a34", d = "#6b4326", h = "#a97546", s = "";
     s += p("M24 300 C20 244 70 224 200 224 C330 224 386 244 380 300 C372 326 300 334 200 334 C100 334 34 326 24 300 Z", c, rand(d, 4)) + p("M42 292 C44 254 90 240 146 236 C104 254 84 280 92 316 C64 310 44 304 42 292 Z", h);
@@ -55,12 +57,12 @@
         g(X("dampfi", { x: 318, y: 312, s: 0.5, augen: "froh", mund: "auf", armL: [6, 88] }), "", "a-lach") + g(X("stampfi", { x: 60, y: 312, s: 0.54, augen: "gross", blick: [5, -6], mund: "auf" }), "", "a-huepf2") + g(huhn({ x: 248, y: 162, s: 0.34 }), "", "a-huepf2");
     },
     woerter: [
-      ["Re-gen-wald", "rain-for-est", "정글", function () { return ""; }],
-      ["Ze-he", "toe", "발가락", function () { return ""; }],
-      ["Di-no", "di-no", "공룡", function () { return ""; }],
-      ["Hü-gel", "hill", "언덕", function () { return ""; }],
-      ["Fe-der", "fea-ther", "깃털", function () { return ""; }],
-      ["Huhn", "hen", "꼬꼬", function () { return ""; }]
+      ["Re-gen-wald", "rain-for-est", "정글", function () { return rahmen(g(F.regenwald(238, { baeume: [[76, 60], [318, 72]], regen: 46, saat: 4 }) + F.liane(110, 0, 280, 0, 30) + F.farn(178, 306, 1.3) + F.farn(262, 316, 1.1), "translate(-15 0) scale(.375)")); }],
+      ["Ze-he", "toe", "발가락", function () { return g(p("M44 44 C62 34 92 40 98 58 C102 74 86 80 84 94 C82 110 66 118 54 112 C40 106 44 92 42 80 C40 66 30 54 44 44 Z", "#4fc9a8", rand("#2f9f86", 3.4)) + p("M52 54 C64 48 82 52 86 62 C78 58 62 56 52 62 Z", "#8fe3cb") + [[63, 27, 9.5], [79, 28, 8.6], [93, 34, 7.8], [104, 44, 7]].map(function (q) { return k(q[0], q[1], q[2], "#4fc9a8", rand("#2f9f86", 3)); }).join("") + e(42, 30, 12.5, 14.5, "#ffd75e", rand("#e0a91f", 3.4) + ' transform="rotate(-12 42 30)"') + p("M34 21 q7 -6 13 -1 q0 6 -5 7 q-6 0 -8 -6 Z", "#fff3bf") + l("M20 34 L9 37 M22 18 L13 11 M38 9 L36 -1", "#e5484d", 4.6), "translate(5 8) scale(.93)"); }],
+      ["Di-no", "di-no", "공룡", function () { return F.trex({ x: 55, y: 103, s: 0.29, kopf: { mund: "zu" } }); }],
+      ["Hü-gel", "hill", "언덕", function () { return rahmen(r(0, 0, 120, 120, 0, "#bfe8fb") + k(94, 26, 11, "#ffd75e") + F.wolke(32, 28, 0.42) + e(18, 122, 60, 36, "#a5d67a") + e(68, 128, 62, 72, "#7cc45a") + p("M26 82 C34 66 48 57 64 56 C48 66 40 82 38 104 C30 100 26 92 26 82 Z", "#97d674") + F.blume(46, 92, 0.42) + F.blume(92, 98, 0.42)) + l("M68 57 V34", "#8a7a63", 3.6) + p("M69 34 C78 29 84 39 94 34 V47 C84 52 78 42 69 47 Z", "#ff6b6b"); }],
+      ["Fe-der", "fea-ther", "깃털", function () { return feder(72, 90, 0.82, 38, "#fffaf0", "#cdb98f") + feder(38, 100, 1.28, 20, "#2fa39c", "#1f7f79"); }],
+      ["Huhn", "hen", "꼬꼬", function () { return henne({ x: 57, y: 108, s: 0.76 }); }]
     ],
     seiten: [
       // 3: Die Wanne mit den drei Zehen. Beim ersten Antippen ist sie leer: Dann sieht man, was sie wirklich ist
@@ -73,7 +75,7 @@
             spur({ innen: "#8d6f49" }) + gelenk(spur({ rand: "none" }), 204, 266, "a-vollwerd||") + g(l("M100 190 q8 -4 16 0 M298 190 q8 -4 16 0 M196 128 q8 -4 16 0", "#e9fbff", 4), "", "a-spaeter|a-guck|") +
             [0, 1, 2].map(function (i) { return nur(spur({ zehe: i, rand: "#ffe066", innen: "#e6fbff" }), 3, "z" + (i + 1)); }).join("") + nur(F.stern(204, 88, 13, 4.4, 4, "#fffbe0") + F.stern(82, 178, 13, 4.4, 4, "#fffbe0") + F.stern(326, 178, 13, 4.4, 4, "#fffbe0"), 3, "z3") +
             nur(g(F.spritzer(204, 292, 0.92), "", "a-platsch w8||"), 1, "d1 w8") +
-            F.ausschnitt("M0 0 H400 V276 Q200 300 0 276 Z", g(M({ x: 204, y: 312, s: 0.74, augen: "froh", mund: "auf", armL: [6, 82], armR: null, hinten: arm("mampfi", 1, [192, 78], { was: F.klobuerste(192, 100, 12, 0.9), kl: "|a-schrubbt|" }), schatten: false, mienen: [an(1, { augen: "gross", mund: "gross" }, "d3")] }), "", "a-reinhupf|a-planscht|a-guck")) +
+            F.ausschnitt("M0 0 H400 V276 Q200 300 0 276 Z", g(M({ x: 204, y: 312, s: 0.74, augen: "froh", mund: "auf", armL: [6, 82], armR: null, hinten: arm("mampfi", 1, [192, 78], { was: F.badebuerste(192, 100, 12, 0.9), kl: "|a-schrubbt|" }), schatten: false, mienen: [an(1, { augen: "gross", mund: "gross" }, "d3")] }), "", "a-reinhupf|a-planscht|a-guck")) +
             g(F.schaumberg([[156, 284, 13], [174, 295, 14], [196, 299, 15], [219, 298, 15], [240, 290, 13], [255, 279, 10], [143, 272, 8], [184, 287, 7], [230, 285, 7]]), "", "a-schaeumt w8|a-schwimm|") +
             nur(F.blase(120, 236, 9) + F.blase(286, 246, 12) + F.blase(268, 214, 7) + F.blase(138, 208, 6), 2, "d3") + weg(note(118, 96, 1, "|a-lied|") + note(290, 84, 1.1, "|a-lied v5|") + note(82, 124, 0.8, "|a-lied v8|"), 1, "d4") +
             spur2({ innen: "#8d6f49" }) + gelenk(spur2({ rand: "none" }), 352, 299, "a-vollwerd||") + g(huhn({ x: 352, y: 300, s: 0.42 }), "", "a-guck|a-nick|a-huepf v8") + g(F.schaumberg([[338, 300, 5], [347, 303, 6], [357, 303, 6], [366, 300, 5]]), "", "a-schaeumt w8||") +
@@ -115,7 +117,7 @@
       // 6: Der Langhals. Solange er frisst, stehen die Palmen gerade, und das Huhn pickt am Boden
       { de: ["Das ist ein Lang-hals.", "Er frisst den gan-zen Tag.", "Mamp-fi ruft: „Wie ich!“", "PUUUPS!", "Da bie-gen sich die Bäu-me."],
         en: ["It has a ver-y long neck.", "It eats all day long.", "Mamp-fi shouts, “Me too!”", "TOOOOT!", "E-ven the trees bend!"],
-        ko: ["목이 아주 긴 공룡이에요.", "하루 종일 먹어요.", "맘피가 외쳐요. “나랑 똑같아!”", "*뿌우우웅!", "나무들이 다 휘어요!"], ton: "blattkau|wieich|pupsriesig",
+        ko: ["목이 아주 긴 공룡이에요.", "하루 종일 먹어요.", "맘피가 외쳐요. “나랑 똑같아!”", "*뿌우우웅!", "나무들이 다 휘어요!"], ton: "blattkau|wieich|dinopups",
         bild: function () {
           var h = F.regenwald(228, { saat: 8, baeume: [[18, 44]] }), blatt = ["#6fbf57", "#4f9a43"], ruhig = function (was) { return weg(was, [1, 2], "d4"); };
           h += gelenk(F.palme(262, 236, 0.74, 96), 262, 236, "a-aufrecht|a-aufrecht|a-biegt", -31) + gelenk(F.palme(330, 250, 0.9, 104), 330, 250, "a-aufrecht|a-aufrecht|a-biegt v1", -34) + gelenk(F.palme(226, 226, 0.5, 60), 226, 226, "a-aufrecht|a-aufrecht|a-biegt", -22);
@@ -178,20 +180,20 @@
       // 10: Er gurrt
       { de: ["Der T=Rex holt Luft.", "Kommt jetzt ein Brül-len?", "Nein! GURR! GURR!", "Er gurrt wie ei-ne Tau-be!", "Und er hüpft. BUMM!"],
         en: ["The T=Rex breathes in.", "Will he roar?", "No! COO! COO!", "He coos like a pi-geon!", "And he hops. BOOM!"],
-        ko: ["티라노가 숨을 들이마셔요.", "이제 으르렁거릴까요?", "아니요! *구구! *구구!", "비둘기처럼 울어요!", "그리고 폴짝 뛰어요. *쿵!"], ton: "tiefluft|gurr|hupfbumm",
+        ko: ["티라노가 숨을 들이마셔요.", "이제 으르렁거릴까요?", "아니요! *구구! *구구!", "비둘기처럼 울어요!", "그리고 폴짝 뛰어요. *쿵!"], ton: "tiefluft|gurrlied|hupfbumm",
         bild: function () {
           var h = F.regenwald(220, { saat: 9, baeume: [[380, 46]] }), angst = { augen: "kneif", brauen: "sorge", mund: "zaehne" };
           h += g(l("M196 312 h-14 M200 322 l-12 6 M300 312 h14 M296 322 l12 6", "#6d5335", 5), "", "||a-funkel") + nur(F.staub(196, 306, 0.8) + F.staub(312, 306, 0.8), 3, "takt v2") +
             F.trex({ x: 258, y: 296, s: 0.94, kopf: { mund: "gurr", augen: "froh", mienen: [an(1, { mund: "zu", augen: "auf", brauen: "boese", blick: [-5, 2] }, "d3")] }, kehle: 1.02, bein: "stampf", kopfXY: [-84, -206], klKehle: "a-kehlauf|a-kehlpuls|", klKopf: "a-luftholen|a-gurrnick|", klBein: "||a-stampfbein", kl: "||a-dinohupf" });
           h += weg(note(74, 70, 1.3, "|a-lied|") + note(112, 36, 1, "|a-lied v5|") + note(42, 112, 1, "|a-lied v8|") + F.herz(148, 22, 0.7, "|a-lied v3|"), 1, "d4") + nur(l("M20 78 q26 -10 50 4 M8 104 q32 -8 62 2 M24 130 q24 -4 46 -4", "#ffffff", 5), 1, "wehen");
-          h += g(X("stampfi", { x: 48, y: 300, s: 0.6, augen: "gross", blick: [6, -5], mund: "o", mienen: [an(1, angst, "d3 v3"), an(2, FROH, "d2 v12")] }), "", "a-ducken v5|a-nick v8|a-bumms3") + g(X("dampfi", { x: 144, y: 306, s: 0.46, augen: "gross", blick: [4, -7], mund: "o", brauen: "hoch", mienen: [an(1, angst, "d3 v3"), an(2, FROH, "d2 v12")] }), "", "a-ducken v5|a-nick v8|a-bumms3") +
-            g(M({ x: 100, y: 310, s: 0.6, augen: "gross", blick: [5, -7], mund: "schief", brauen: "hoch", mienen: [an(1, angst, "d3 v3"), an(2, FROH, "d2 v12"), an(3, { augen: "gross", blick: [5, -7], mund: "auf", brauen: "hoch" })] }), "", "a-ducken v5|a-nick v8|a-bumms3") + F.farn(26, 322, 0.9) + F.farn(120, 326, 0.72) + g(huhn({ x: 294, y: 142, s: 0.4, klFluegel: "||a-fluegel" }), "", "a-zappel|a-kitzelt|a-henhupf");
+          h += g(X("stampfi", { x: 48, y: 300, s: 0.6, augen: "gross", blick: [6, -5], mund: "o", mienen: [an(1, angst, "d3 v3"), an(2, FROH, "d2 v12")] }), "", "a-ducken v5|a-nick v8|a-bumms3 v5") + g(X("dampfi", { x: 144, y: 306, s: 0.46, augen: "gross", blick: [4, -7], mund: "o", brauen: "hoch", mienen: [an(1, angst, "d3 v3"), an(2, FROH, "d2 v12")] }), "", "a-ducken v5|a-nick v8|a-bumms3 v5") +
+            g(M({ x: 100, y: 310, s: 0.6, augen: "gross", blick: [5, -7], mund: "schief", brauen: "hoch", mienen: [an(1, angst, "d3 v3"), an(2, FROH, "d2 v12"), an(3, { augen: "gross", blick: [5, -7], mund: "auf", brauen: "hoch" })] }), "", "a-ducken v5|a-nick v8|a-bumms3 v5") + F.farn(26, 322, 0.9) + F.farn(120, 326, 0.72) + g(huhn({ x: 294, y: 142, s: 0.4, klFluegel: "||a-fluegel" }), "", "a-zappel|a-kitzelt|a-henhupf");
           return h;
         } },
       // 11: Der Rücken juckt. Solange noch keiner kratzt, sitzt dort das Huhn
       { de: ["Sein Rü-cken juckt.", "Die Ar-me sind zu kurz!", "Mamp-fi holt die Ga-bel.", "KRATZ! KRATZ! KRATZ!", "Jetzt heißt er Krat-zi."],
         en: ["His back itch-es.", "His arms are too short!", "Mamp-fi gets his fork.", "SCRITCH! SCRITCH!", "Now his name is Itch-y."],
-        ko: ["등이 근질근질해요.", "팔이 너무 짧아요!", "맘피가 포크를 가져와요.", "*벅벅! *벅벅! *벅벅!", "이제부터 이름은 근질이예요."], ton: "greifen|kratz|beinzuck",
+        ko: ["등이 근질근질해요.", "팔이 너무 짧아요!", "맘피가 포크를 가져와요.", "*벅벅! *벅벅! *벅벅!", "이제부터 이름은 근질이예요."], ton: "greifen|kratzen|beinzuck",
         bild: function () {
           var h = F.regenwald(224, { saat: 13, baeume: [[24, 42]] }), dann = function (was) { return weg(was, 1, "d4"); }, staunt = an(1, mit(GROSS, { blick: [3, -8] }), "d4");
           h += g(l("M96 262 v18 M80 258 v14 M112 258 v14", "#8a7a63", 4.5), "", "||a-funkel") + F.trex({ x: 206, y: 298, s: 0.98, kopf: { mund: "zunge", augen: "froh", klZunge: "|a-wedelzunge|a-wedelzunge", mienen: [an(1, { mund: "zu", augen: "gross", blick: [9, -5], brauen: "sorge" }, "d4")] }, bein: "stampf", arm: "hoch", kopfXY: [-90, -188], klArm: ["a-greift||", "a-greift v2||"], klKopf: "a-umschau|a-wohlig|a-wohlig", klBein: "a-trippelt||a-beinzuckt", klSchwanz: "a-schwanzwiegt|a-schwanzwiegt|a-wedelt" });

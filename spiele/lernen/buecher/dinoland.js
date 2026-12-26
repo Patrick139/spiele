@@ -150,19 +150,18 @@
   // Nest aus Farn und Ästen: Mitte (x, y), Breite b; teil: "hinten", "vorn"
   F.nest = function (x, y, b, teil) { var h = "", i, z = wuerfler(teil === "vorn" ? 5 : 9), zahl = 26; if (teil === "hinten") h += e(x, y, b * 0.5, b * 0.15, "#6d5335"); for (i = 0; i < zahl; i++) { var w = (teil === "vorn" ? 0.04 + i / zahl * 0.92 : 1.04 + i / zahl * 0.92) * Math.PI, X = x + Math.cos(w) * b * 0.5, Y = y + Math.sin(w) * b * 0.15 + (teil === "vorn" ? z() * b * 0.09 : 0), L = b * (0.09 + z() * 0.07), a = (z() - 0.5) * 0.9; h += l("M" + n(X - Math.cos(a) * L) + " " + n(Y - Math.sin(a) * L) + " L" + n(X + Math.cos(a) * L) + " " + n(Y + Math.sin(a) * L), ["#a9774a", "#8a5e38", "#c39a64", "#6fae57"][i % 4], n(b * 0.035)); } return h; };
 
-  // ---------- Pfütze, Bürste und Fliege: gehören auch zu „Mampfi im Klo“. Bringt dessen Zeichenkasten sie schon mit, gelten die von dort ----------
-  if (F.fliege) return;
-  // Pfütze: Mitte (x, y), Breite b
-  F.lacke = function (x, y, b, f) { return p("M" + n(x - b / 2) + " " + y + " C" + n(x - b * 0.52) + " " + n(y - b * 0.09) + " " + n(x - b * 0.2) + " " + n(y - b * 0.07) + " " + n(x - b * 0.08) + " " + n(y - b * 0.1) + " C" + n(x + b * 0.12) + " " + n(y - b * 0.14) + " " + n(x + b * 0.5) + " " + n(y - b * 0.1) + " " + n(x + b * 0.5) + " " + y + " C" + n(x + b * 0.54) + " " + n(y + b * 0.1) + " " + n(x + b * 0.2) + " " + n(y + b * 0.08) + " " + n(x + b * 0.06) + " " + n(y + b * 0.11) + " C" + n(x - b * 0.14) + " " + n(y + b * 0.13) + " " + n(x - b * 0.5) + " " + n(y + b * 0.1) + " " + n(x - b / 2) + " " + y + " Z", f || "#7fd0ee") + l("M" + n(x - b * 0.3) + " " + n(y - b * 0.01) + " q" + n(b * 0.1) + " " + n(-b * 0.04) + " " + n(b * 0.2) + " 0", "#e9fbff", 3); };
+  // ---------- Bürste, Pfütze und Fliege ----------
+  // Pfütze: Mitte (x, y), Breite b. Pfütze und Fliege gehören auch zu „Mampfi im Klo“ (kloland.js) und sind dort gleich; ist es schon geladen, gelten die von dort
+  if (!F.lacke) F.lacke = function (x, y, b, f) { return p("M" + n(x - b / 2) + " " + y + " C" + n(x - b * 0.52) + " " + n(y - b * 0.09) + " " + n(x - b * 0.2) + " " + n(y - b * 0.07) + " " + n(x - b * 0.08) + " " + n(y - b * 0.1) + " C" + n(x + b * 0.12) + " " + n(y - b * 0.14) + " " + n(x + b * 0.5) + " " + n(y - b * 0.1) + " " + n(x + b * 0.5) + " " + y + " C" + n(x + b * 0.54) + " " + n(y + b * 0.1) + " " + n(x + b * 0.2) + " " + n(y + b * 0.08) + " " + n(x + b * 0.06) + " " + n(y + b * 0.11) + " C" + n(x - b * 0.14) + " " + n(y + b * 0.13) + " " + n(x - b * 0.5) + " " + n(y + b * 0.1) + " " + n(x - b / 2) + " " + y + " Z", f || "#7fd0ee") + l("M" + n(x - b * 0.3) + " " + n(y - b * 0.01) + " q" + n(b * 0.1) + " " + n(-b * 0.04) + " " + n(b * 0.2) + " 0", "#e9fbff", 3); };
   // Bürste zum Rückenschrubben: Ende des Stiels (x, y)
-  F.klobuerste = function (x, y, w, s) { return setze(l("M0 0 V-58", "#8fa3b6", 7) + r(-14, -96, 28, 40, 13, "#fff", rand("#a9bfd3", 2.4)) + l("M-14 -88 h-5 M-14 -78 h-6 M-14 -68 h-5 M14 -88 h5 M14 -78 h6 M14 -68 h5 M-7 -96 v-5 M0 -97 v-6 M7 -96 v-5", "#a9bfd3", 3), { x: x, y: y, s: s || 1, dreh: w }, 0, 0); };
+  F.badebuerste = function (x, y, w, s) { return setze(l("M0 0 V-58", "#8fa3b6", 7) + r(-14, -96, 28, 40, 13, "#fff", rand("#a9bfd3", 2.4)) + l("M-14 -88 h-5 M-14 -78 h-6 M-14 -68 h-5 M14 -88 h5 M14 -78 h6 M14 -68 h5 M-7 -96 v-5 M0 -97 v-6 M7 -96 v-5", "#a9bfd3", 3), { x: x, y: y, s: s || 1, dreh: w }, 0, 0); };
   // Fliege mit Lätzchen: Mitte (x, y). o: gabel, herz, dreh, spiegel, kl, klFluegel
-  F.fliege = function (x, y, s, o) {
+  if (!F.fliege) F.fliege = function (x, y, s, o) {
     o = o || {}; var h = g(e(-9, -11, 7, 12, "rgba(210,235,250,.9)", 'transform="rotate(-38 -9 -11)" ' + rand("#7f9db8", 1.6)) + e(9, -11, 7, 12, "rgba(210,235,250,.9)", 'transform="rotate(38 9 -11)" ' + rand("#7f9db8", 1.6)), "", o.klFluegel);
     h += l("M-8 8 l-6 6 M8 8 l6 6 M-3 11 l-2 7 M3 11 l2 7", "#2f3a4a", 2) + e(0, 3, 10, 11, "#3f4f66") + k(0, -8, 8.5, "#3f4f66") + k(-5, -10, 5.2, "#e5484d") + k(5, -10, 5.2, "#e5484d") + k(-4, -11, 1.8, "#fff") + k(6, -11, 1.8, "#fff");
     h += p("M-6.5 -2 H6.5 L8 9 Q0 14 -8 9 Z", "#fff", rand("#c3d3e4", 1.6)) + k(0, 5, 1.8, "#9c6438") + l("M-3 -4 Q0 -2 3 -4", "#fff", 1.6);
     if (o.gabel) h += l("M13 2 L20 -10 M17.5 -12 l4 -4 M20 -10 l4.500 -4 M22 -8 l4 -4", "#8fa3b6", 1.8);
     if (o.herz) h += F.herz(0, -27, 0.42);
-    return '<g class="fliege">' + setze(h, { x: x, y: y, s: s || 1, dreh: o.dreh, spiegel: o.spiegel, kl: o.kl }, 0, 0) + "</g>";
+    return setze(h, { x: x, y: y, s: s || 1, dreh: o.dreh, spiegel: o.spiegel, kl: o.kl }, 0, 0);
   };
 })(FIGUREN);
