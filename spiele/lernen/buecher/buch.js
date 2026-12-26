@@ -4,7 +4,7 @@
 //   teil        nur bei einer Reihe: der wievielte Teil es ist; mit dieser Nummer steht das Buch im Regal. Ohne weitere Angabe ist es die Weltraum-Reihe
 //   reihe       "meer" = Meer-Reihe (eigenes Brett im Regal, siehe BRETTER)
 //   titel       zwei Zeilen fürs Titelbild; farbe, farbe2: Einband
-//   bild()      Titelbild; jedes Bild ist SVG-Text, 400 x 320 (Zeichenkasten: figuren.js, tiere.js, dinge.js, weltraum.js, park.js, kosmos.js, eis.js, mondland.js, jupiterland.js, saturnland.js, uranusland.js, meerland.js, dinoland.js)
+//   bild()      Titelbild; jedes Bild ist SVG-Text, 400 x 320 (Zeichenkasten: figuren.js, tiere.js, dinge.js, weltraum.js, park.js, kosmos.js, eis.js, mondland.js, jupiterland.js, saturnland.js, uranusland.js, meerland.js, kloland.js, dinoland.js)
 //   woerter     sechs Wörter [Deutsch, Englisch, Koreanisch, kleines Bild (120 x 120)], sie stehen vorne im Buch
 //   seiten      zwölf Seiten { de: [Zeilen], en: [Zeilen], ko: [Zeilen], bild(), ton, musik }; ton: drei Geräusche (klang.js), mit | getrennt ("landung|knack|klapper").
 //               Das Bild macht bei jedem Antippen etwas anderes, in der Reihenfolge des Textes, dann wieder von vorn.
@@ -13,6 +13,7 @@
 //   ort         wo die Geschichte spielt: "erde", "mond", "mars" …; so findet man das Buch auf der Sternenkarte (karte.js). Auch einzelne Seiten können einen ort haben; er zählt, solange es dort kein eigenes Buch gibt
 //   merk        nur im Planeten-Buch: ein Merkspruch als eigene Seite nach der Geschichte (und im Druck auf der Rückseite). Je Sprache kopf (Überschrift) und spruch (drei Zeilen, je Wort ein Planet),
 //               dazu kopf2 und mampfi (der Spruch, den Mampfi sich ausgedacht hat); bild(), ton und musik wie bei einer Seite. Im Bild hat jeder Planet die Klasse pl und seine Nummer (data-pl, ab 0)
+//   laute       nur wo nötig: Lautwörter, die in diesem Buch anders klingen als sonst, je Sprache { de: { wusch: "spuelung" } }; Schlüssel wie in LAUTE unten, dazu das Geräusch aus klang.js
 //   raetsel     drei Fragen { seite: zum Nachschauen (1 bis 12), de, en, ko: [Frage, richtige Antwort, falsch, falsch] }; malen: Aufgabe für die Rückseite im Druck
 // Jeder Text steht in allen Sprachen (SPRACHEN). Bindestriche im deutschen und englischen Text sind Silbengrenzen; im Koreanischen ist jedes Schriftzeichen eine Silbe,
 // dort kennzeichnet * ein Lautwort (im Deutschen und Englischen sind das die Wörter in Großbuchstaben). Ein echter Bindestrich steht als = im Text („Schwer-kraft=E-ga-li-sa-tor“).
@@ -36,11 +37,11 @@ var BUCH = {
   // sag: was gesprochen wird (leer = nur das Geräusch); fehlt es, wird das Wort selbst gesagt. nurLaut: nur, wenn das Wort als Lautwort dasteht („im Tor“ ist kein Ausruf).
   LAUTE: {
     de: { bum: { ton: "bumm", sag: "Bumm" }, plumps: { ton: "plumps" }, knack: { ton: "knack" }, hicks: { ton: "hicks" }, boing: { ton: "boing" }, platsch: { ton: "platsch" }, haps: { ton: "haps" },
-      mampf: { ton: "mampf" }, "rülps": { ton: "ruelps" }, piep: { ton: "knopf" }, pling: { ton: "toast" }, klick: { ton: "klick" }, schleck: { ton: "schleck" }, tor: { ton: "tor", nurLaut: true }, hui: { ton: "huii", sag: "Hui" }, ih: { ton: "schreck", sag: "Ih" }, chr: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "" }, mh: { ton: "mmm", sag: "" }, pft: { ton: "pfff", sag: "" }, ritsch: { ton: "saege" }, wusch: { ton: "rakete" }, hop: { ton: "hopp" }, br: { ton: "bohr", sag: "" }, klir: { ton: "klirr", sag: "Klirr" }, "schlürf": { ton: "schluerf" }, klong: { ton: "klong" }, rums: { ton: "bumm" }, plop: { ton: "plopps" }, knur: { ton: "magenknurr" }, autsch: { ton: "aua" }, blub: { ton: "blubb" }, zisch: { ton: "zisch" }, wuf: { ton: "wuff" }, schwup: { ton: "schwupp" }, pups: { ton: "pups" }, zwick: { ton: "zwick" }, piks: { ton: "piks" }, gur: { ton: "gurr" }, kratz: { ton: "kratz" }, gack: { ton: "gackern" } },
+      mampf: { ton: "mampf" }, "rülps": { ton: "ruelps" }, piep: { ton: "knopf" }, pling: { ton: "toast" }, klick: { ton: "klick" }, schleck: { ton: "schleck" }, tor: { ton: "tor", nurLaut: true }, hui: { ton: "huii", sag: "Hui" }, ih: { ton: "schreck", sag: "Ih" }, chr: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "" }, mh: { ton: "mmm", sag: "" }, pft: { ton: "pfff", sag: "" }, ritsch: { ton: "saege" }, wusch: { ton: "rakete" }, hop: { ton: "hopp" }, br: { ton: "bohr", sag: "" }, klir: { ton: "klirr", sag: "Klirr" }, "schlürf": { ton: "schluerf" }, klong: { ton: "klong" }, rums: { ton: "bumm" }, plop: { ton: "plopps" }, knur: { ton: "magenknurr" }, autsch: { ton: "aua" }, blub: { ton: "blubb" }, zisch: { ton: "zisch" }, wuf: { ton: "wuff" }, schwup: { ton: "schwupp" }, pups: { ton: "pups" }, zwick: { ton: "zwick" }, piks: { ton: "piks" }, "tröt": { ton: "troete", sag: "Tröt" }, gur: { ton: "gurr" }, kratz: { ton: "kratz" }, gack: { ton: "gackern" } },
     en: { bom: { ton: "bumm" }, bump: { ton: "plumps" }, crack: { ton: "knack" }, hic: { ton: "hicks" }, boing: { ton: "boing" }, splash: { ton: "platsch" }, gulp: { ton: "haps" }, munch: { ton: "mampf" }, burp: { ton: "ruelps" }, bep: { ton: "knopf", sag: "Beep" }, ping: { ton: "toast" }, click: { ton: "klick" }, slurp: { ton: "schleck" }, goal: { ton: "tor", nurLaut: true },
-      whe: { ton: "huii", sag: "Whee" }, ek: { ton: "schreck", sag: "Eek" }, z: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "", nurLaut: true }, pft: { ton: "pfff", sag: "" }, scratch: { ton: "saege" }, whosh: { ton: "rakete", sag: "Whoosh" }, hop: { ton: "hopp", nurLaut: true }, br: { ton: "bohr", sag: "" }, clink: { ton: "klirr" }, clonk: { ton: "klong" }, chomp: { ton: "haps" }, plop: { ton: "plumps" }, pop: { ton: "plopps" }, rumble: { ton: "magenknurr" }, ouch: { ton: "aua" }, blub: { ton: "blubb" }, his: { ton: "zisch", nurLaut: true }, wof: { ton: "wuff" }, swosh: { ton: "schwupp", sag: "Swoosh" }, tot: { ton: "pups", sag: "Toot" }, nip: { ton: "zwick" }, slap: { ton: "piks" }, co: { ton: "gurr" }, scritch: { ton: "kratz" }, cluck: { ton: "gackern" } },
+      whe: { ton: "huii", sag: "Whee" }, ek: { ton: "schreck", sag: "Eek" }, z: { ton: "schnarch", sag: "" }, m: { ton: "mmm", sag: "", nurLaut: true }, pft: { ton: "pfff", sag: "" }, scratch: { ton: "saege" }, whosh: { ton: "rakete", sag: "Whoosh" }, hop: { ton: "hopp", nurLaut: true }, br: { ton: "bohr", sag: "" }, clink: { ton: "klirr" }, clonk: { ton: "klong" }, chomp: { ton: "haps" }, plop: { ton: "plumps" }, pop: { ton: "plopps" }, rumble: { ton: "magenknurr" }, ouch: { ton: "aua" }, blub: { ton: "blubb" }, his: { ton: "zisch", nurLaut: true }, wof: { ton: "wuff" }, swosh: { ton: "schwupp", sag: "Swoosh" }, tot: { ton: "pups", sag: "Toot" }, nip: { ton: "zwick" }, slap: { ton: "piks" }, flush: { ton: "spuelung" }, co: { ton: "gurr" }, scritch: { ton: "kratz" }, cluck: { ton: "gackern" } },
     ko: { "쿵": { ton: "bumm" }, "뻥": { ton: "bumm" }, "꽈당": { ton: "plumps" }, "빠직": { ton: "knack" }, "똑": { ton: "klopf" }, "딸꾹": { ton: "hicks" }, "깡충": { ton: "boing" }, "풍덩": { ton: "platsch" }, "꿀꺽": { ton: "haps" }, "냠냠": { ton: "mampf" }, "꺼억": { ton: "ruelps" }, "삐": { ton: "knopf" }, "띵": { ton: "toast" }, "찰칵": { ton: "klick" }, "할짝": { ton: "schleck" }, "골": { ton: "tor" },
-      "슝": { ton: "huii" }, "슈웅": { ton: "huii" }, "앗": { ton: "schreck" }, "드르렁": { ton: "schnarch" }, "쿨쿨": { ton: "schnarch" }, "음": { ton: "mmm" }, "푸슈슈": { ton: "pfff" }, "쾅": { ton: "bumm" }, "쓱싹": { ton: "saege" }, "철퍽": { ton: "platsch" }, "슈우웅": { ton: "rakete" }, "폴짝": { ton: "hopp" }, "드르륵": { ton: "bohr" }, "달그락": { ton: "klirr" }, "후루룩": { ton: "schluerf" }, "땡": { ton: "klong" }, "털썩": { ton: "plumps" }, "덥석": { ton: "haps" }, "뿅": { ton: "plopps" }, "꼬르륵": { ton: "magenknurr" }, "뽀글뽀글": { ton: "blubb" }, "치익": { ton: "zisch" }, "멍멍": { ton: "wuff" }, "슈욱": { ton: "schwupp" }, "뽕": { ton: "pups" }, "뿌웅": { ton: "pups" }, "뿌우우웅": { ton: "pups" }, "꼬집": { ton: "zwick" }, "휘휘": { ton: "ruehren" }, "철썩": { ton: "platsch" }, "구구": { ton: "gurr" }, "벅벅": { ton: "kratz" }, "꼬꼬댁": { ton: "gackern" } }
+      "슝": { ton: "huii" }, "슈웅": { ton: "huii" }, "앗": { ton: "schreck" }, "드르렁": { ton: "schnarch" }, "쿨쿨": { ton: "schnarch" }, "음": { ton: "mmm" }, "푸슈슈": { ton: "pfff" }, "쾅": { ton: "bumm" }, "쓱싹": { ton: "saege" }, "철퍽": { ton: "platsch" }, "슈우웅": { ton: "rakete" }, "폴짝": { ton: "hopp" }, "드르륵": { ton: "bohr" }, "달그락": { ton: "klirr" }, "후루룩": { ton: "schluerf" }, "땡": { ton: "klong" }, "털썩": { ton: "plumps" }, "덥석": { ton: "haps" }, "뿅": { ton: "plopps" }, "꼬르륵": { ton: "magenknurr" }, "뽀글뽀글": { ton: "blubb" }, "치익": { ton: "zisch" }, "멍멍": { ton: "wuff" }, "슈욱": { ton: "schwupp" }, "뽕": { ton: "pups" }, "뿌웅": { ton: "pups" }, "뿌우우웅": { ton: "pups" }, "꼬집": { ton: "zwick" }, "휘휘": { ton: "ruehren" }, "철썩": { ton: "platsch" }, "뿌우": { ton: "troete" }, "쏴아": { ton: "spuelung" }, "퐁당": { ton: "plumps" }, "으웩": { ton: "iih" }, "촤악": { ton: "platsch" }, "구구": { ton: "gurr" }, "벅벅": { ton: "kratz" }, "꼬꼬댁": { ton: "gackern" } }
   },
   LESUNG: { "ㅁ을": "미음을", "1학년이에요": "일 학년이에요" },                      // so spricht man es; geschrieben steht es anders
 
@@ -53,15 +54,15 @@ var BUCH = {
   klang: function (name) { var s = KLANG[name] ? KLANG : TOENE; if (s[name]) s[name](); },
 
   // ---------- Text: Zeile in Wörter, Wort in Silben, Wörter zu Sätzen ----------
-  // Ein Wort: vor („), silben, nach (.!?“), rein (ohne Silbenstriche), sag (für die Stimme), ton (Geräusch), laut (Lautwort: fett und farbig)
-  zerlege: function (zeile, spr) {
-    var self = this; spr = spr || this.spr;
+  // Ein Wort: vor („), silben, nach (.!?“), rein (ohne Silbenstriche), sag (für die Stimme), ton (Geräusch), laut (Lautwort: fett und farbig). b: das Buch, falls es eigene Laute hat
+  zerlege: function (zeile, spr, b) {
+    var self = this, eigen; spr = spr || this.spr; eigen = b && b.laute && b.laute[spr] || {};
     return String(zeile).split(" ").map(function (t) {
       var m = /^([„‚“‘(]*)(\*?)(.*?)([.,:;!?…“‘”’)]*)$/.exec(t), rein = self.ohneStriche(m[3]), kurz = rein.toLowerCase().replace(/(.)\1+/g, spr === "ko" ? "$&" : "$1"), laut = spr === "ko" ? !!m[2] : /^[A-ZÄÖÜ]{3,}$/.test(rein);
       var l = spr === "ko" && !laut ? null : self.LAUTE[spr][kurz];
       if (l && l.nurLaut && !laut && !/^(.)\1{2,}$/i.test(rein)) l = null;         // „Mmmmm“ gilt als Lautwort, „ein M“ nicht
       var sag = l && l.sag !== undefined ? l.sag : spr === "ko" ? self.LESUNG[rein] || rein : laut ? rein.charAt(0) + rein.slice(1).toLowerCase() : rein;
-      return { vor: m[1], silben: !m[3] ? [] : spr === "ko" ? m[3].split("") : m[3].replace(/=/g, "=-").split("-").map(function (s) { return s.replace("=", "-"); }), nach: m[4], rein: rein, sag: sag, ton: l ? l.ton : "", laut: laut };
+      return { vor: m[1], silben: !m[3] ? [] : spr === "ko" ? m[3].split("") : m[3].replace(/=/g, "=-").split("-").map(function (s) { return s.replace("=", "-"); }), nach: m[4], rein: rein, sag: sag, ton: l ? eigen[kurz] || l.ton : "", laut: laut };
     });
   },
   // pl: nur im Merkspruch, der wievielte Planet zu diesem Wort gehört (ab 0); dann ist der Anfangsbuchstabe hervorgehoben
@@ -70,7 +71,7 @@ var BUCH = {
     if (!w.rein) return '<span class="wz">' + w.vor + w.nach + "</span>";
     return '<span class="w' + (w.laut ? " laut" : "") + '" role="button"' + (merk ? ' data-pl="' + pl + '"' : "") + ' data-w="' + w.rein + '" data-sag="' + w.sag + '" data-ton="' + w.ton + '" data-vor="' + w.vor + '" data-nach="' + w.nach + '">' + w.vor + w.silben.map(function (s, i) { return "<i>" + (merk && !i ? "<b>" + s.charAt(0) + "</b>" + s.slice(1) : s) + "</i>"; }).join("") + w.nach + "</span>";
   },
-  zeileHtml: function (zeile, spr) { var self = this; return this.zerlege(zeile, spr).map(function (w) { return self.wortHtml(w); }).join(" "); },
+  zeileHtml: function (zeile, spr, b) { var self = this; return this.zerlege(zeile, spr, b).map(function (w) { return self.wortHtml(w); }).join(" "); },
   ohneStriche: function (t) { return String(t).replace(/[-*]/g, "").replace(/=/g, "-"); },
   titel: function (b, spr) { return this.ohneStriche(b.titel[spr || this.spr].join(" ")); },
   anzahl: function (b, spr) { var self = this; return b.seiten.reduce(function (n, s) { return n + s[spr].reduce(function (m, z) { return m + self.zerlege(z, spr).filter(function (w) { return w.rein; }).length; }, 0); }, 0); },
@@ -137,7 +138,7 @@ var BUCH = {
     var self = this, h = "", s, i, auf, zeile, zuege;
     spr = spr || this.spr; i = this.SPRACHEN.indexOf(spr); FIGUREN.spr = spr;
     auf = function (art, stil) { return '<div class="bs ' + art + " " + spr + '" lang="' + spr + '"' + (stil ? ' style="--f:' + b.farbe + ";--f2:" + b.farbe2 + '"' : "") + ">"; };
-    zeile = function (z) { return self.zeileHtml(z, spr); };
+    zeile = function (z) { return self.zeileHtml(z, spr, b); };
     if (nr === 1) {
       h = auf("bs-titel", true) + '<div class="bt-schild">' + b.titel[spr].map(function (z) { return '<div class="bt">' + (druck === "regal" ? self.ohneStriche(z) : zeile(z)) + "</div>"; }).join("") + '</div><div class="bild" data-ton="kichern">' + this.svg(b.bild()) + '</div><div class="bt-fuss">' + this.t("reihe", 0, spr) + "</div></div>";
     } else if (nr === 2) {
@@ -361,12 +362,12 @@ var BUCH = {
     if (this.frage >= this.b.raetsel.length) { this.geschafft(); return; }        // Sprache gewechselt, während das Lob nach der letzten Antwort lief
     var self = this, seite = this.b.raetsel[this.frage].seite, q = this.b.raetsel[this.frage][this.spr], s = this.blatt, knoepfe = s.querySelector(".br-knoepfe"), hilfe = s.querySelector(".br-hilfe"), p = "";
     for (var i = 0; i < this.b.raetsel.length; i++) p += '<span class="' + (i < this.frage ? "voll" : "") + '"></span>';
-    s.querySelector(".br-punkte").innerHTML = p; s.querySelector(".br-gross").innerHTML = this.zeileHtml(q[0]); knoepfe.innerHTML = ""; hilfe.innerHTML = "";
+    s.querySelector(".br-punkte").innerHTML = p; s.querySelector(".br-gross").innerHTML = this.zeileHtml(q[0], this.spr, this.b); knoepfe.innerHTML = ""; hilfe.innerHTML = "";
     this.fertig = false;
     LERNEN.mische([1, 2, 3]).forEach(function (k) {
       var b = document.createElement("div");
       b.className = "br-wahl"; b.setAttribute("data-k", k);
-      b.innerHTML = '<button class="br-tipp">' + self.zeileHtml(q[k]) + '</button><button class="br-ohr" aria-label="Antwort hören">🔊</button>';
+      b.innerHTML = '<button class="br-tipp">' + self.zeileHtml(q[k], self.spr, self.b) + '</button><button class="br-ohr" aria-label="Antwort hören">🔊</button>';
       b.querySelector(".br-tipp").onclick = function () { self.antwort(b, k === 1, seite); };
       b.querySelector(".br-ohr").onclick = function () { self.halt(); self.sprich(self.ohneStriche(q[k])); };
       knoepfe.appendChild(b);
