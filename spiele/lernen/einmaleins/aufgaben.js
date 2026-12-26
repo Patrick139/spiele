@@ -99,7 +99,7 @@ var MAL = {
       var e = m * n, falsch = [10 * m + n, m + n, (m + 1) * n, (m - 1) * n].filter(function (x) { return x !== e && x > 0 && x <= 110; }), stimmt = Math.random() < 0.35;
       return { e: e, sagt: stimmt ? e : falsch[z(0, falsch.length - 1)], loesung: stimmt };
     },
-    // Itti dreht das Blech um: Aus 3 Reihen mit 5 Keksen werden 5 Reihen mit 3
+    // Itti dreht das Blech: Aus 3 Reihen mit 5 Keksen werden 5 Reihen mit 3
     tausch: function (m, n) { return m === n || m * n > 60 ? null : { e: m * n }; },
     // Drei Bilder: Welches zeigt m × n?
     bild: function (m, n, z) {
