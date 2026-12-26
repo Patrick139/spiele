@@ -9,19 +9,19 @@
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
 var UNHOLDE = [null,
-  { id: "keller", name: KELLERMEISTER, leben: 58, schaden: 4, tempo: 97, radius: 15, ep: 45, kreuzer: 40, merkt: 178 },
-  { id: "graeber", name: TOTENGRAEBER, leben: 78, schaden: 4, tempo: 58, radius: 13, ep: 80, kreuzer: 70, merkt: 178 },
-  { id: "glocke", name: GLOECKNER, leben: 112, schaden: 5, tempo: 76, radius: 15, ep: 120, kreuzer: 100, merkt: 150 },
-  { id: "abt", name: ABT, leben: 140, schaden: 4, tempo: 46, radius: 13, ep: 180, kreuzer: 140, merkt: 200 }];
+  { id: "keller", name: KELLERMEISTER, leben: 140, schaden: 4, tempo: 97, radius: 15, ep: 45, kreuzer: 40, merkt: 178 },
+  { id: "graeber", name: TOTENGRAEBER, leben: 200, schaden: 4, tempo: 58, radius: 13, ep: 80, kreuzer: 70, merkt: 178 },
+  { id: "glocke", name: GLOECKNER, leben: 400, schaden: 5, tempo: 76, radius: 15, ep: 120, kreuzer: 100, merkt: 150 },
+  { id: "abt", name: ABT, leben: 380, schaden: 5, tempo: 46, radius: 13, ep: 180, kreuzer: 140, merkt: 200 }];
 var UNHOLD_GEDULD = 22;        // s ohne Sicht, dann geht er heim
 var UNHOLD_HEILT = 0.25;       // Anteil, den er sich daheim zurueckholt
-var UNHOLD_TAUMEL = 0.8, UNHOLD_TAUMEL_RUHE = 6;      // so kurz haelt ihn ein Schrei auf, und so lange danach gar keiner mehr
+var UNHOLD_TAUMEL = 0.5, UNHOLD_TAUMEL_RUHE = 6;      // so kurz haelt ihn ein Schrei auf, und so lange danach gar keiner mehr
 var ERDE_BLIND = 3.4;          // s mit Erde in den Augen
 var UNHOLD_BEUTE = [null,
-  { slot: "waffe", arten: { krieger: ["axt", "#8a6a44"], druide: ["keule", "#7a5a34"], zauberer: ["stab", "#8a6a3c"] }, name: "Schlegel des Kellermeisters", werte: { schaden: 3.5, leben: 2 } },
+  { slot: "waffe", arten: { krieger: ["axt", "#8a6a44", { schaden: 2.5 }], druide: ["keule", "#7a5a34", { schaden: 2.5 }], zauberer: ["stab", "#8a6a3c", { geist: 3, schaden: 1 }] }, name: "Schlegel des Kellermeisters", werte: { leben: 2 } },
   { slot: "koerper", arten: { krieger: ["leder", "#3e3a34"], druide: ["leder", "#3e3a34"], zauberer: ["leder", "#3e3a34"] }, name: "Mantel des Totengräbers", werte: { vert: 2, leben: 3, licht: 40 } },
   { slot: "amulett", arten: { krieger: ["amulett", "#b08a3c"], druide: ["amulett", "#b08a3c"], zauberer: ["amulett", "#b08a3c"] }, name: "Klöppel der stummen Glocke", werte: { leben: 4, ausdauer: 30, tempo: 6 } },
-  { slot: "ring", arten: { krieger: ["ring", "#d8b84a"], druide: ["ring", "#d8b84a"], zauberer: ["ring", "#d8b84a"] }, name: "Siegelring des Abts", werte: { schaden: 2.5, mana: 30, manaReg: 1.5 } }];
+  { slot: "ring", arten: { krieger: ["ring", "#d8b84a", { schaden: 2, mana: 30 }], druide: ["ring", "#d8b84a", { schaden: 1.5, geist: 2 }], zauberer: ["ring", "#d8b84a", { geist: 4 }] }, name: "Siegelring des Abts", werte: { manaReg: 1.5 } }];
 // -----------------------------------------------------------------------
 
 function unholdTot(nr) { return kennt("unhold" + nr); }
@@ -179,7 +179,7 @@ var UNHOLD_TUN = [null, tunKeller, tunGraeber, tunGlocke, tunAbt];
 function unholdStirbt(g, z) {
   var U = UNHOLDE[g.nr], B = UNHOLD_BEUTE[g.nr], a = B.arten[HELDEN[HELD].klasseId];
   sprechen(U.id + "_tot", { x: g.x, y: g.y }); merken("unhold" + g.nr); z.gefahren = z.gefahren.filter(function (f) { return f.herr !== g; });
-  z.beute.push({ x: g.x, y: g.y + 8, item: { id: "u" + g.nr + "_" + Math.floor(Math.random() * 1e6), slot: B.slot, art: a[0], name: B.name, farbe: a[1], stufe: Math.min(5, g.nr + 1), seltenheit: 2, werte: Object.assign({}, B.werte) } });
+  z.beute.push({ x: g.x, y: g.y + 8, item: { id: "u" + g.nr + "_" + Math.floor(Math.random() * 1e6), slot: B.slot, art: a[0], name: B.name, farbe: a[1], stufe: Math.min(5, g.nr + 1), seltenheit: 2, werte: Object.assign({}, B.werte, a[2] || {}) } });
   muenzenFallen(z, g.x, g.y, U.kreuzer); xpGeben(z, U.ep, g.x, g.y - 60); for (var i = 0; i < 2; i++) z.traenke.push({ x: g.x + (i ? 24 : -24), y: g.y - 6 });
   z.gegner.forEach(function (q) { if (q.gerufen) q.tot = true; }); z.schuettelMs = 500; z.banner = { titel: U.name + " ist tot", sub: ["", "In den Kellern wird keiner mehr abgefüllt.", "Dein Grab bleibt leer.", "Die Glocke hat aufgehört.", "Die Brüder dürfen liegen bleiben."][g.nr], t: 4.2, dauer: 4.2 };
 }

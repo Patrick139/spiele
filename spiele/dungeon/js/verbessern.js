@@ -5,25 +5,27 @@
 // Kein Modul; globale Funktionen. Nutzt dorfleute.js (mitWahl, annehmen), items.js, haendler.js (geldGeben), fortschritt.js.
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
-var SCHMIEDE = { waffe: [{ schaden: 0.5 }, { schaden: 0.5 }, { schaden: 0.5 }], kopf: [{ leben: 1 }, { leben: 1 }, { vert: 1 }], koerper: [{ leben: 1 }, { leben: 1 }, { vert: 1 }] };
+var SCHMIEDE = { stab: [{ geist: 1 }, { geist: 1 }, { geist: 1 }], waffe: [{ schaden: 0.5 }, { schaden: 0.5 }, { schaden: 0.5 }], kopf: [{ leben: 1 }, { leben: 1 }, { vert: 1 }], koerper: [{ leben: 1 }, { leben: 1 }, { vert: 1 }] };
 var SCHMIEDE_PREIS = [30, 55, 90];                            // erste, zweite, dritte Ausbesserung
-var SUD = { leben: 2, ausdauer: 20, mana: 15, trank: 2 };      // was ein Sud bringt (ausdauer und mana zusammen)
+var SUD = { leben: 3, ausdauer: 20, mana: 15, trank: 3 };      // was ein Sud bringt (ausdauer und mana zusammen)
 // -----------------------------------------------------------------------
 
 var AFRA = "Afra, Kräuterfrau";
 var KRAEUTER = [null, "Johanniskraut", "Beinwell", "Engelwurz", "Alraune"];
 
 // ---- Brandts Werkstatt -----------------------------------------------------------------------------------------------------------
+function schmiedeArt(it) { return it.slot === "waffe" && it.werte.geist ? "stab" : it.slot; }      // ein Stab wird nicht scharf, er bekommt Geist
 function schmiedePreis(it) { return SCHMIEDE_PREIS[it.plus || 0]; }
-function schmiedeText(it) { var g = SCHMIEDE[it.slot][it.plus || 0]; for (var k in g) return "+" + zahlText(g[k]) + " " + STAT_NAMEN[k]; }
+function schmiedeText(it) { var g = SCHMIEDE[schmiedeArt(it)][it.plus || 0]; for (var k in g) return "+" + zahlText(g[k]) + " " + STAT_NAMEN[k]; }
 function stueckVerbessern(it) {
-  var g = SCHMIEDE[it.slot][it.plus || 0]; if (!g) return false;
+  var g = SCHMIEDE[schmiedeArt(it)][it.plus || 0]; if (!g) return false;
   for (var k in g) it.werte[k] = Math.min(STAT_MAX[k], (it.werte[k] || 0) + g[k]);
   it.plus = (it.plus || 0) + 1; it.name = it.name.replace(/ \+\d$/, "") + " +" + it.plus;
   itemWirkungNeu(zustand.spieler); fortschrittSpeichern(); return true;
 }
 var SCHMIEDE_ARBEIT = {
   waffe: "Er spannt sie ein und zieht sie über den Stein, bis man sich damit die Haare vom Arm schneiden kann.",
+  stab: "Er legt dir einen Ring aus Silber um den Stab. „Frag mich nicht, warum das hilft“, sagt er. „Meine Großmutter hat darauf geschworen.“",
   kopf: "Er klopft die Beulen heraus und nietet einen Reifen darum.",
   koerper: "Er setzt dir eine Platte über das Herz. „Dort zielen sie alle hin“, sagt er."
 };
@@ -36,7 +38,7 @@ function werkstattSeiten(h, weiter) {
     return { text: it.name + ": " + schmiedeText(it) + " (" + p + " Kreuzer)", antwort: function () {
       if (zustand.geld < p) return [S(BRANDT, "Das reicht nicht. Eisen krieg ich auch nicht geschenkt.")].concat(werkstattSeiten(h, true));
       geldGeben(zustand, -p); stueckVerbessern(it); sfx("schmiede"); spielSpeichern();
-      return [S("", SCHMIEDE_ARBEIT[it.slot] + " Du hast jetzt: " + it.name + ".")].concat(werkstattSeiten(h, true));
+      return [S("", SCHMIEDE_ARBEIT[schmiedeArt(it)] + " Du hast jetzt: " + it.name + ".")].concat(werkstattSeiten(h, true));
     } };
   });
   wahl.push({ text: weiter ? "„Das reicht.“" : "„Heute nicht.“", antwort: [] });

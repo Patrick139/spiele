@@ -56,7 +56,7 @@ function brandtSeiten(h) {
     S("", "Elf Briefe, mit einem Strick zusammengebunden. Jeder ist aufgemacht worden. Brandt wischt sich zweimal die Hände ab, bevor er sie nimmt."),
     S(BRANDT, "„Lieber Bruder“, schreibt sie. In jedem. Im dritten fragt sie, ob ich überhaupt noch leb. Und ich hab zwölf Jahre lang geglaubt, sie ist bös auf mich."),
     S(BRANDT, "Am liebsten würd ich gleich nach Aldrich reiten. Aber zuerst machst du das da unten fertig. Dann stell ich mich an den Brunnen und sag, was sie mir damals hat erzählen wollen. Und was ich ihr geantwortet hab."),
-    mitTun(S(BRANDT, je(h, "Gib das Schwert her, ich schleif es dir.", "Gib das Beil her, ich schleif es dir.", "Gib den Stab her, Bruder, ich schlag dir an beide Enden ein Eisen.") +
+    mitTun(S(BRANDT, je(h, "Gib das Schwert her, ich schleif es dir.", "Gib das Beil her, ich schleif es dir.", "Gib den Stab her, Bruder, ich schlag dir an beide Enden ein Eisen. Das mögen die da unten nicht.") +
       " Und noch was: Im Torbau steht die alte Winde, mit der die Mönche ihren Wein hinuntergelassen haben. Die richt ich her. Dann musst du nicht jedes Mal ganz oben anfangen."), function () { aufgabeFertig("briefe"); })];
   if (st === "offen") return [S(BRANDT, "Nichts gefunden? Im Archiv müssen sie sein, hat der Bote gesagt. Die Gerlind schreibt groß und schief, das siehst du gleich.")];
   var ja = { text: "„Ich schau nach, ob was für dich dabei ist.“", tun: annehmen("briefe"), antwort: [

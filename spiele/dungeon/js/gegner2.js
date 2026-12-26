@@ -24,7 +24,7 @@ function winkelDiff(a, b) { var w = a - b; while (w > Math.PI) w -= TAU; while (
 // Werte der neuen Arten (gegner.js gegnerBasis ruft; n = Ebene).
 function neueArtWerte(g, art, n) {
   if (art === "schildtraeger") { g.radius = 12; g.leben = 4 + 2 * (n - 1); g.schaden = 1 + Math.ceil(n / 2); g.tempo = 43 + 4 * (n - 1); g.reich = 40; g.schildW = 0; g.schildDown = 0; }
-  else if (art === "brecher") { g.radius = 14; g.leben = 7 + 3 * (n - 1); g.schaden = 2 + n; g.tempo = 37 + 3 * (n - 1); g.reich = 46; g.sturmCd = 1.5; }
+  else if (art === "brecher") { g.radius = 14; g.leben = 6 + 3 * (n - 1); g.schaden = 1.4 + n; g.tempo = 37 + 3 * (n - 1); g.reich = 46; g.sturmCd = 1.5; }
   else if (art === "beschwoerer") { g.radius = 10; g.leben = 3 + (n - 1); g.schaden = 1; g.tempo = 48; g.rufT = 2.5 + Math.random() * 2; }
   else if (art === "spiegelbild") { var hs = zustand.spieler; g.radius = 10; g.leben = Math.round(hs.lebenMax * 1.7 + 6); g.schaden = 2 + n * 0.5; g.tempo = hs.tempo * 0.86; }      // orte.js
   else if (art === "unhold") { g.radius = 15; g.leben = 50; g.schaden = 4; g.tempo = 70; }                                                              // Werte: unholde.js

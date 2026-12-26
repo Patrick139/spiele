@@ -6,17 +6,18 @@
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
 var BAER_DAUER = 8;         // s Grundzeit, +1 s je Rang
-var BAER_SCHADEN = 3;       // Zusatzschaden im Nahkampf, +1 je Rang
+var BAER_SCHADEN = 6;       // Zusatzschaden im Nahkampf, +2 je Rang, dazu die Haelfte dessen, was Waffe und Kampfkraft bringen
 var BAER_VERTEIDIGUNG = 1;  // Schaden weniger je Treffer, +1 je Rang (zusaetzlich zu Moosfell)
 var BAER_REICHWEITE = 14;   // Pixel mehr Reichweite
 var BAER_TEMPO = 1.12;      // Lauftempo-Faktor
 var BAER_WANDEL = 0.55;     // s fuer die Verwandlung (Ueberblendung)
-var BAER_BRUELL = 1.2;      // s: Gegner nahe am Wandlungsort erstarren kurz
+var BAER_BRUELL = 0.8;      // s: Gegner nahe am Wandlungsort erstarren kurz
 // -----------------------------------------------------------------------
 
 function baerAktiv(sp) { return !!(sp.skills && (sp.skills.dauer.baerenschlag || 0) > 0); }
 function baerRang(sp) { return sp.skills.stufen.baerenschlag || 0; }
-function baerSchaden(sp) { return baerAktiv(sp) ? BAER_SCHADEN + baerRang(sp) : 0; }
+function baerSchaden(sp) { return baerAktiv(sp) ? baerSchadenBei(sp, baerRang(sp)) : 0; }
+function baerSchadenBei(sp, rang) { return BAER_SCHADEN + 2 * rang + Math.round(sp.schadenPlus || 0) / 2; }
 function baerVerteidigung(sp) { return baerAktiv(sp) ? BAER_VERTEIDIGUNG + baerRang(sp) : 0; }
 
 // Beginn der Gestalt (klassen.js ruft): Zeit setzen, Gegner in der Naehe erschrecken.

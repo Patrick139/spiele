@@ -12,11 +12,11 @@ var NOVA_KOSTEN = 45;        // Mana pro Wurf der Nova
 var NOVA_RADIUS = 150;       // Reichweite der Welle (px)
 var NOVA_TEMPO = 380;        // so schnell breitet sich der Ring aus (px/s)
 var NOVA_ABKLING = 9;        // Sperrzeit nach einem Wurf (s)
-var NOVA_SCHADEN = 1;        // an allem, was sie trifft, dazu 0,5 je Ebene unter der ersten
+var NOVA_TREFFER = 0.5;      // Schaden an allem, was sie trifft, in Zaubertreffern (klassen.js): Sie soll Luft verschaffen, nicht toeten
 var NOVA_STOSS = 430, NOVA_STOSS_SCHWER = 170;   // Wucht; Buettel, Brecher und besondere Gegner bewegt sie kaum
-var NOVA_TAUMEL = 0.9;       // s, die sie danach brauchen
+var NOVA_TAUMEL = 0.5;       // s, die sie danach brauchen
 var NOVA_LAERM = 420;        // px: so weit wacht alles auf
-var WAECHTER_LEBEN = 28;     // Archivwaechter (Boss-Zombie)
+var WAECHTER_LEBEN = 70;     // Archivwaechter (Boss-Zombie)
 var WAECHTER_SCHADEN = 3;    // pro Hieb und pro Stampfen
 var WAECHTER_TEMPO = 36;     // Zombie normal: 41
 var WAECHTER_REICH = 54;     // Hiebreichweite (Zombie normal: 44)
@@ -127,7 +127,7 @@ function novaSchritt(z, sp, ebene, dt) {
     if (d - g.radius > n.r || d > NOVA_RADIUS + g.radius) continue;
     if (!sichtbar(ebene, n.x, n.y, g.x, g.y)) continue;          // Fels haelt die Welle auf
     n.getroffen[g.id] = true;
-    schadenGegner(g, NOVA_SCHADEN + 0.5 * (z.ebenenNr - 1), z, { durch: true });   // Zauber geht am Schild vorbei
+    schadenGegner(g, halbe(zauberTreffer(sp) * NOVA_TREFFER), z, { durch: true });   // Zauber geht am Schild vorbei
     if (g.art !== "ambros" && !g.tot && d > 1) {
       var schwer = g.elite || g.boss || g.art === "buettel" || g.art === "brecher" || g.art === "unhold", wucht = schwer ? NOVA_STOSS_SCHWER : NOVA_STOSS;
       g.kvx += dx / d * wucht; g.kvy += dy / d * wucht;

@@ -28,6 +28,7 @@ CANVAS.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
 
 // ---- Konstanten zum Nachjustieren ---------------------------------------
+var KOMBO_SCHADEN = [0, 2.5, 2.5, 5]; // erster, zweiter, dritter Hieb; dazu Waffe und Kampfkraft
 var KOMBO_REICHWEITE = 58;    // Schlagreichweite in Pixeln (ab Spielermitte)
 var KOMBO_BOGEN = 1.1;        // halber Oeffnungswinkel des Trefferbogens (rad)
 var KOMBO_SCHLAGDAUER = 0.16; // Schwung so lange sichtbar
@@ -81,9 +82,9 @@ function imSchlagbogen(sp, g, bogen) {
 // Schlag ausfuehren: nr 1..3; der dritte Schlag wirft Gegner zurueck.
 // Klassen-Boni (klassen.js): Baerengestalt (baer.js), Letzter Wille (niedriges Leben).
 function schlageZu(sp, z, nr) {
-  var schaden = (nr === 3 ? 2 : 1) + (sp.schadenPlus || 0);
+  var schaden = KOMBO_SCHADEN[nr] + (sp.schadenPlus || 0);
   schaden += baerSchaden(sp);                            // Baerengestalt (baer.js)
-  if (sp.leben < sp.lebenMax * 0.5) schaden += sp.skills.stufen.letzterwille || 0;
+  if (sp.leben < sp.lebenMax * 0.5) schaden += 2 * (sp.skills.stufen.letzterwille || 0);
   var traf = false;
   for (var i = 0; i < z.gegner.length; i++) {
     var g = z.gegner[i];
@@ -99,7 +100,7 @@ function schlageZu(sp, z, nr) {
   if (traf) { trefferFeedback(z); laerm(z, sp.x, sp.y, HIEB_LAERM); }
 }
 
-// Wurfaxt: Hinflug, dann Rueckkehr; trifft jeden Gegner auf dem Hinweg UND auf dem Rueckweg einmal.
+// Wurfaxt: Hinflug, dann Rueckkehr; trifft jeden Gegner auf dem Hinweg und auf dem Rueckweg noch einmal, dann aber nur halb so hart (WURF_RUECK, klassen.js).
 function axtSchritt(z, sp, ebene, dt) {
   var a = z.axt;
   if (!a) return;
@@ -123,7 +124,7 @@ function axtSchritt(z, sp, ebene, dt) {
     var ex = g.x - a.x, ey = g.y - a.y;
     if (ex * ex + ey * ey < (g.radius + 9) * (g.radius + 9)) {
       a.getroffen[g.id] = true;
-      schadenGegner(g, 2 + (sp.schadenPlus || 0), z);
+      schadenGegner(g, wurfSchaden(sp, a.rueck), z);
       trefferFeedback(z);
     }
   }

@@ -5,7 +5,7 @@
 var SPIELER_RADIUS = 10;   // Trefferradius in Pixeln (Fußpunkt-Kreis)
 var SPIELER_TEMPO = 110;   // Bewegung in Pixel pro Sekunde: im Gewoelbe geht man, man rennt nicht
 var DORF_TEMPO = 1.35;     // im Dorf geht es sich leichter
-var SPIELER_LEBEN = 6;     // Trefferpunkte (Herzen im HUD)
+var SPIELER_LEBEN = 16;     // Trefferpunkte (Herzen im HUD)
 var SPIELER_AUSDAUER = 100; // Ausdauer: Ausweichen kostet (siehe kampf.js)
 // -----------------------------------------------------------------------
 

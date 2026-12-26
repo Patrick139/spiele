@@ -11,11 +11,11 @@
 // Kein Modul; globale Funktionen. Nutzt gegner.js (gegnerBasis, bewegeGegner), kampf.js, aufgaben.js (zeugenZahl).
 
 // ---- Konstanten zum Nachjustieren -------------------------------------
-var BOSS_LEBEN = 520;                       // Grundwert in der Kammer
-var BOSS_JE_ZEUGE = 30, BOSS_JE_KERBE = 30, BOSS_GEGENHOLZ = 50;
-var BOSS_PAUSE_CD = [0, 1.2, 0.75, 0.4];    // s Bewegung zwischen zwei Angriffen je Stufe (dazu kommt die Ankuendigung selbst)
-var BOSS_HIEB = [0, 3, 4, 5];               // Schaden seiner schweren Angriffe je Stufe (Schlag, Ansturm, Beben, Ketten)
-var BOSS_KUGEL = [0, 2, 2, 3];              // Schaden einer Lichtkugel je Stufe
+var BOSS_LEBEN = 850;                       // Grundwert in der Kammer
+var BOSS_JE_ZEUGE = 50, BOSS_JE_KERBE = 50, BOSS_GEGENHOLZ = 80;
+var BOSS_PAUSE_CD = [0, 1.9, 1.7, 1.5];     // s Bewegung zwischen zwei Angriffen je Stufe (dazu kommt die Ankuendigung selbst)
+var BOSS_HIEB = [0, 3, 3, 3.5];             // Schaden seiner schweren Angriffe je Stufe (Schlag, Ansturm, Beben, Ketten)
+var BOSS_KUGEL = [0, 1.5, 1.5, 2];          // Schaden einer Lichtkugel je Stufe
 var BOSS_ABSTAND = [0, 190, 125, 100];      // bevorzugter Abstand zum Spieler je Stufe (px)
 var ORB_TEMPO = 175;                        // Lichtkugeln (px/s)
 var BOSS_RUF_CD = 16;                       // Abstand der Beschwoerung (s)
@@ -24,7 +24,7 @@ var BOSS_DIENER_MAX = 3;                    // so viele Diener gleichzeitig
 var AMBROS_MASS = { treppe: [0, 1.2, 1.65, 2.2, 2.9], flucht: [0, 1.2, 1.6, 2.05, 2.55], kammer: [0, 1.0, 2.2, 3.8] };
 // -----------------------------------------------------------------------
 
-function bossLeben() { return Math.max(240, BOSS_LEBEN - BOSS_JE_ZEUGE * zeugenZahl() + BOSS_JE_KERBE * (zustand.kerben || 0) - (aufgabe("gegenholz") === "fertig" ? BOSS_GEGENHOLZ : 0)); }
+function bossLeben() { return Math.max(400, BOSS_LEBEN - BOSS_JE_ZEUGE * zeugenZahl() + BOSS_JE_KERBE * (zustand.kerben || 0) - (aufgabe("gegenholz") === "fertig" ? BOSS_GEGENHOLZ : 0)); }
 function bossDrittel(g, stufe) { return Math.ceil(g.lebenMax * (3 - stufe) / 3); }      // bis hierher faellt sein Leben in dieser Stufe
 
 function erzeugeBoss(x, y) {
@@ -69,7 +69,7 @@ function machtprobe(z, f) {
 }
 
 // ---- Verfolgung: Ambros nach dem Schlag, auf jeder Ebene groesser und weniger menschlich ----------
-var VERFOLGER_LEBEN = [0, 95, 165, 240, 320];  // je Ebene mehr Leben
+var VERFOLGER_LEBEN = [0, 180, 280, 370, 450];  // je Ebene mehr Leben
 var VERFOLGER_FLUCHT_ANTEIL = 0.4;          // bei so viel Restleben flieht er in die naechste Ebene
 var XP_VERFOLGER = 25;                      // Erfahrung je Ebene bei seiner Flucht
 

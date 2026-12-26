@@ -173,6 +173,7 @@ function abstiegWaehlen(z) {
   if (!amTorWaehlt(z)) return false;
   var winde = aufgabe("briefe") === "fertig" && z.tiefste >= 2, u = z.unten, erst = u ? u.ebenenNr : z.zuletzt, wahl = [];
   function hin(nr) { return function () { neuesSpiel(nr); }; }
+  if (kennt("kammer") && !u) wahl.push({ text: "Gleich zu ihm, in seine Kammer", antwort: [], statt: zurKammer });      // schon einmal bis zu ihm gekommen und gestorben
   if (u) wahl.push({ text: "Zurück " + EBENEN_IN[u.ebenenNr - 1] + ", genau dorthin, wo du warst", antwort: [], statt: function () { weltHolen(z); } });
   else if (erst >= 2) wahl.push({ text: "Gleich " + EBENEN_IN[erst - 1] + ", so weit wie beim letzten Mal", antwort: [], statt: hin(erst) });
   if (winde) { for (var n = z.tiefste; n >= 2; n--) if (n !== erst) wahl.push({ text: "Mit der Winde " + EBENEN_IN[n - 1], antwort: [], statt: hin(n) }); }
