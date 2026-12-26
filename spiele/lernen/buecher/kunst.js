@@ -57,7 +57,7 @@
         ko: ["여기는 남쪽 시골이에요.", "오래된 집이 있어요.", "*짝! *짝! *짝!", "나무 풍차가 박수를 쳐요.", "맘피가 꾸벅 인사해요."], ton: "ankunft|klapotetz|verbeugung",
         bild: function () {
           return F.himmel() + F.sonne(40, 40, 19) + F.wolke(210, 34, 0.75) + F.weinberg(330, 236, 156, 116) + F.weinberg(26, 240, 130, 84, "#c3e59a") + F.herrenhaus(146, 196, 0.76) + F.katze({ x: 184, y: 78, s: 0.24 }) + F.wiese(194, "#a9dc7c", 5) + p("M134 196 H158 Q176 236 250 262 Q312 284 318 322 H176 Q170 268 134 196 Z", "#ecd9ae") +
-            F.klapotetz({ x: 338, y: 262, s: 0.98, klRad: "|a-radlauf|a-radlauf", klKloeppel: "|a-kloeppel|a-kloeppel" }) + F.ziel(F.vogel(288, 62, 0.9), -190, -80, "|a-davon|") + F.ziel(F.vogel(392, 60, 0.8), 80, -90, "|a-davon v1|") +
+            F.klapotetz({ x: 338, y: 262, s: 0.98, klRad: "|a-radlauf|a-radlauf", klKloeppel: "|a-kloeppel|a-kloeppel" }) + F.ziel(F.vogel(288, 62, 0.9), -190, -80, "|a-fliegtweg|") + F.ziel(F.vogel(392, 60, 0.8), 80, -90, "|a-fliegtweg v1|") +
             F.reben(-14, 252, 92) + F.kuerbis(352, 310, 0.86) + F.kuerbis(386, 316, 0.7, "#ffb347") + F.katze({ x: 300, y: 316, s: 0.52, pose: "laib", augen: "halb" }) +
             g(W({ x: 74, y: 314, s: 0.8, augen: "froh", mund: "auf", armR: [168, 60], biegR: [10, 4], mienen: [[2, { augen: "gross", brauen: "hoch", mund: "o", blick: [6, -5] }, "d3"]] }), "", "a-reinl||a-lach") +
             g(M({ x: 184, y: 312, s: 0.88, dreh: 24, augen: "zu", mund: "lach", armL: [18, 96], armR: [104, 158], biegR: [28, 14], armRvorn: true, mienen: [[1, { augen: "froh", mund: "auf" }, "d3"], [2, { augen: "gross", brauen: "hoch", mund: "o", blick: [5, -7] }, "d3"]] }), "", "a-reinl|a-huepf|a-verbeug");
