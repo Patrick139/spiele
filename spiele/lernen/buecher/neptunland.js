@@ -121,7 +121,7 @@
   // Tief im Neptun regnet es wahrscheinlich welche. Mitte (x, y), bei s = 1 44 breit
   F.diamant = function (x, y, s, dreh, kl) { var f = "#c9f4ff", d = "#8fdcf7", h = "#effcff", t = "#4fb3dc"; return setze(p("M-22 -8 L-12 -20 H12 L22 -8 L0 20 Z", f, rand(t, 2.4)) + p("M-22 -8 H-8 L0 20 Z M22 -8 H8 L0 20 Z", d) + p("M-12 -20 L-8 -8 L0 -20 Z M12 -20 L8 -8 L0 -20 Z M-8 -8 H8 L0 20 Z", h) + l("M-22 -8 H22 M-12 -20 L-8 -8 L0 -20 L8 -8 L12 -20 M-8 -8 L0 20 L8 -8", t, 1.5), { x: x, y: y, s: s || 1, dreh: dreh, kl: kl }, 0, 0); };
   F.glanz = function (x, y, R, kl) { return g(p("M" + x + " " + (y - R) + " Q" + x + " " + y + " " + (x + R) + " " + y + " Q" + x + " " + y + " " + x + " " + (y + R) + " Q" + x + " " + y + " " + (x - R) + " " + y + " Q" + x + " " + y + " " + x + " " + (y - R) + " Z", "#fff"), "", kl); };
-  // Regen aus Diamanten über das ganze Bild; frei: Kreise [x, y, R] ohne; er wiederholt sich alle 320 Einheiten, deshalb fällt er beim Antippen ohne Sprung (kl, „a-regnet“)
+  // Regen aus Diamanten über das ganze Bild; frei: Kreise [x, y, R] ohne; er wiederholt sich alle 320 Einheiten, deshalb fällt er beim Antippen ohne Sprung (kl, „a-diaregen“)
   F.diamantregen = function (saat, frei, kl) {
     var z = wuerfler(saat), h = "", i, x, y, s;
     for (i = 0; i < 30; i++) {

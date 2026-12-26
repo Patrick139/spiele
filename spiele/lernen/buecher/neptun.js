@@ -136,7 +136,7 @@
         ko: ["맘피가 아주 가벼워져요.", "케이크를 따라 날아가요.", "다이아몬드 비가 내려요!", "*딱! 너무 딱딱해요.", "이건 모락이 선물이에요."], ton: "leichtflug|diamantregen|zahnknack",
         bild: function () {
           var ort = { x: 146, y: 300, s: 0.9, dreh: -7, beine: "sprung", schatten: false }, M = function (o) { return helm(mit(ort, o)); };
-          return F.sturmhimmel(23, "#121d5c", "#3c6bd2", "a-sturm||") + F.diamantregen(3, [[150, 210, 96]], "a-weg d3|a-regnet|") + torte(360, 100, 0.42, { zahl: 8, dreh: 14, rauch: true, pflaster: true, kl: "a-flatter||" }) + boe([[318, 74, 40], [306, 96, 52]], "#fff", 3.4, 0.6, "a-sog||") +
+          return F.sturmhimmel(23, "#121d5c", "#3c6bd2", "a-sturm||") + F.diamantregen(3, [[150, 210, 96]], "a-weg d3|a-diaregen|") + torte(360, 100, 0.42, { zahl: 8, dreh: 14, rauch: true, pflaster: true, kl: "a-flatter||" }) + boe([[318, 74, 40], [306, 96, 52]], "#fff", 3.4, 0.6, "a-sog||") +
             F.qualm([[228, 310, 13], [250, 304, 16], [276, 306, 15], [298, 312, 11]]) + statt(F.egalisator({ x: 262, y: 304, s: 0.5, hoch: true, zahl: 0 }), F.egalisator({ x: 262, y: 304, s: 0.5, zahl: 22 }), 1, "d0") +
             ziel(weg(weg(g(M({ augen: "kneif", brauen: "sorge", mund: "zaehne", armL: [56, 166], armLvorn: true, armR: [144, 166], armRvorn: true, biegL: [-16, 10], biegR: [16, 10], vorne: F.diamant(100, 160, 1.4, 0), kopf: F.siebhelm() + F.diamant(128, 30, 0.8, 24) + F.glanz(142, 14, 11, "||a-blitz") }), "", "||a-knackbiss"), 1, "d3"), 2, "d3") +
               nur(M({ augen: "auf", mund: "lach", blick: [9, -6], armL: [6, 176], armR: [204, 60] }), 1, "d3") + nur(M({ augen: "stern", mund: "gross", armL: [-8, 70], armR: [208, 70], kopf: F.siebhelm() + F.diamant(128, 30, 0.8, 24, "|a-hagel") }), 2, "d3"), 116, -36, "a-abheben||") +

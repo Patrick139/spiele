@@ -64,13 +64,14 @@
   };
   F.drachenkopf = function (o) { return F.setze(drachenkopf(o), o, 0, 0); };
 
-  // ---------- Huhn: schaut nach rechts (spiegel: nach links) ----------
+  // ---------- Huhn: schaut nach rechts (spiegel: nach links). zehen: 3 = auch die mittlere Zehe ist zu sehen (Dino-Buch); klBein: das vordere Bein, dreht sich um die Hüfte; klFluegel: der Flügel, um die Schulter ----------
   F.huhn = function (o) {
-    var c = "#fffaf0", s = "#efe0c4", h = "";
-    h += e(75, 133, 44, 5, "rgba(60,40,20,.14)") + l("M66 108 V130 M66 130 l-9 3 M66 130 l9 3 M88 108 V130 M88 130 l-9 3 M88 130 l9 3", "#f0962e", 5);
+    var c = "#fffaf0", s = "#efe0c4", h = "", bein = function (x) { return "M" + x + " 108 V130 M" + x + " 130 l-9 3 M" + x + " 130 l9 3" + (o.zehen === 3 ? " M" + x + " 130 v7" : ""); };
+    var gelenk = function (was, x, y, kl) { return kl ? g(was, "", kl).replace("<g", '<g style="transform-box:view-box;transform-origin:' + x + "px " + y + 'px"') : was; };
+    h += e(75, 133, 44, 5, "rgba(60,40,20,.14)") + (o.klBein ? l(bein(66), "#f0962e", 5) + gelenk(l(bein(88), "#f0962e", 5), 88, 108, o.klBein) : l(bein(66) + " " + bein(88), "#f0962e", 5));
     h += p("M30 70 C6 62 2 38 12 28 C16 36 22 38 26 38 C22 30 24 20 32 16 C34 34 44 48 58 56 Z", s);
     h += p("M24 68 C24 100 48 114 78 114 C108 114 124 94 124 66 C124 52 120 46 120 32 C120 14 88 12 86 34 C84 56 66 58 52 54 C36 50 24 54 24 68 Z", c);
-    h += p("M46 74 C52 66 76 64 92 76 C86 98 60 102 46 74 Z", s);
+    h += gelenk(p("M46 74 C52 66 76 64 92 76 C86 98 60 102 46 74 Z", s), 86, 74, o.klFluegel);
     h += p("M88 22 C82 10 92 4 97 11 C99 0 110 2 110 11 C117 5 124 12 118 24 C110 14 96 14 88 22 Z", "#e5484d");
     if (o.schnabel === "auf") h += p("M118 30 L142 26 L122 38 Z", "#ffb02e") + p("M120 39 L138 46 L117 46 Z", "#f0962e"); else h += p("M118 30 L140 38 L118 46 Z", "#ffb02e");
     h += p("M112 47 q8 13 0 17 q-8 -4 0 -17 Z", "#e5484d");
