@@ -1,11 +1,13 @@
-// mars.js — Buch „Mampfi am Mars“ (Weltraum, Teil 3). Beginnt dort, wo planeten.js aufhört: unterwegs zur Milchstraße. Aufbau eines Buchs: siehe buch.js.
+// mars.js — Buch „Mampfi am Mars“ (Weltraum, Teil 4). Beginnt nach mond.js: Alle waren daheim und sind wieder unterwegs, Blinki auch. Aufbau eines Buchs: siehe buch.js.
 // Jedes Bild hat drei Bewegungen, eine je Antippen, in der Reihenfolge des Textes; dazu drei Geräusche. Marsland, Eishöhle, Klirri und die Eiswürfel stehen in eis.js, der Roboter in kosmos.js.
 // Auf Seite 4, 9 und 12 läuft leise Musik (musik.js).
 //
 // Was davon stimmt (Stand Dezember 2026) und was erfunden ist:
 //   Seite 4   Unter dem Marsboden liegt viel Eis. Man könnte daraus Wasser machen und aus dem Wasser Treibstoff für eine Rakete.
-//   Seite 5   Der Mars hat zwei Monde, Phobos und Deimos. Sie sind zu klein, um rund zu sein, und sehen aus wie Kartoffeln.
-//   Seite 6   Am Mars ist alles nur gut ein Drittel so schwer wie auf der Erde, deshalb springt man dort viel höher.
+//   Seite 5   Der Mars hat zwei Monde, Phobos und Deimos. Sie sind zu klein, um rund zu sein, und sehen aus wie Kartoffeln. Phobos ist der größere und fliegt näher am Mars.
+//             Hier steht zum ersten Mal in der Reihe, dass auch andere Planeten Monde haben: Ein Kind kennt „den Mond“ nur bei der Erde (Teil 3). Links oben ist sie mit ihrem einen Mond zu sehen;
+//             die gestrichelten Linien zeigen, wer um wen fliegt (F.mondbahn, kosmos.js).
+//   Seite 6   Am Mars ist alles nur gut ein Drittel so schwer wie auf der Erde, deshalb springt man dort viel höher. Der Schwerkraft-Egalisator aus Teil 3 ist aus und zeigt 8 statt 20 Kilo.
 //   Seite 7   Die Sonde Phoenix hat 2008 in ihrem Graben helle Stückchen gefunden, so groß wie Würfel; vier Tage später waren sie weg. Daran hat man das Eis erkannt
 //             (Beine hatten sie nicht: Am Mars wird Eis zu Dampf, ohne zu schmelzen). Der europäische Rover Rosalind Franklin soll ab 2030 zwei Meter tief bohren.
 //   Seite 10  Schneeflocken aus Trockeneis müssten am Mars winzige Würfel sein; das folgt aus der Form der Kristalle. Lebewesen hat dort noch niemand gefunden: Klirri ist erfunden.
@@ -38,7 +40,7 @@
   function schlitten(x, y, s) { return g(l("M-46 4 H34 Q50 4 52 -14 M-30 4 V-14 M22 4 V-14", "#8a5a34", 7) + r(-46, -22, 92, 9, 4, "#e5735f") + r(-46, -31, 92, 7, 3.5, "#ff9a86") + l("M52 -14 Q62 -34 78 -30", "#ffcf3d", 4), "translate(" + x + " " + y + ") scale(" + s + ")"); }
 
   BUECHER.push({
-    id: "mars", teil: 3, ort: "mars", farbe: "#ffab73", farbe2: "#b9482e",
+    id: "mars", teil: 4, ort: "mars", farbe: "#ffab73", farbe2: "#b9482e",
     titel: { de: ["Mamp-fi", "am Mars"], en: ["Mamp-fi", "on Mars"], ko: ["화성에 간", "맘피"] },
     bild: function () {
       return F.marsland(178, { sonne: false }) + F.kartoffel(56, 44, 1.15, -8) + F.kartoffel(352, 36, 0.7, 24) + rakete({ x: 366, y: 192, s: 0.4, dreh: 7 }, null, handstand({ augen: "froh", mund: "lach" })) +
@@ -62,7 +64,7 @@
         bild: function () {
           var z = 7, wurf = function () { z = (z * 16807) % 2147483647; return z / 2147483647; }, sterne = "", i;
           for (i = 0; i < 170; i++) sterne += k((wurf() - 0.5) * 540, (wurf() + wurf() + wurf() - 1.5) * 62, 0.6 + wurf() * 1.4, ["#fff", "#cfe6ff", "#ffd9ef", "#fff3c4"][i % 4], i % 3 ? 'opacity=".75"' : "");
-          return F.weltall() + F.sternenfeld(60, 71) + g(F.schein(0, 0, 300, "#9fb4ff", 0.6, 0.3) + F.schein(-30, 4, 200, "#ffc9ec", 0.5, 0.2) + F.schein(60, -4, 160, "#fff3d6", 0.45, 0.16) + sterne, "translate(232 84) rotate(-20)") + F.planet("neptun", 22, 42, 46) +
+          return F.weltall() + F.sternenfeld(60, 71) + g(F.schein(0, 0, 300, "#9fb4ff", 0.6, 0.3) + F.schein(-30, 4, 200, "#ffc9ec", 0.5, 0.2) + F.schein(60, -4, 160, "#fff3d6", 0.45, 0.16) + sterne, "translate(232 84) rotate(-20)") + F.erde(26, 44, 34) + F.mond(80, 22, 8, { schein: false }) +
             F.qualm([[70, 288, 5], [82, 280, 7], [62, 278, 3.6]], "|a-steig|") +
             g(rakete({ x: 100, y: 266, s: 0.62, dreh: 57, vorne: e(0, 6, 30, 8, "#4a5568") }) + helm({ x: 122, y: 222, s: 0.84, dreh: -4, beine: "sitz", augen: "froh", mund: "zunge", armL: [2, 92], handL: F.ziel(F.keks(-4, 80, 1.15), 104, 42, "a-flieg||"), armR: [178, 150], schatten: false, mienen: [[1, { augen: "froh", mund: "gross" }, "d1"], [1, { augen: "herz", mund: "voll" }, "v12 d2"], [2, { augen: "gross", brauen: "hoch", mund: "zaehne", blick: [0, 8] }, "d3"], [3, { augen: "gross", brauen: "hoch", mund: "o", blick: [9, 3] }, "d3"]] }), "", "|a-stotter|") +
             X("blinki", { x: 222, y: 316, s: 0.48, augen: "gross", mund: "klein", blick: [-3, -5], schatten: false, mienen: [[3, { augen: "gross", mund: "o", blick: [6, -2] }, "d3"]] }) +
@@ -83,13 +85,13 @@
             g(helm({ x: 344, y: 346, s: 0.92, blick: [-7, -8], mund: "zunge", armL: [16, 62], armR: [182, 160], handL: g(l("M0 34 V-18", "#cfe0ee", 7) + e(0, -30, 11, 15, "#cfe0ee"), "translate(14 58) rotate(-14)"), schatten: false, mienen: [[1, { augen: "gross", brauen: "hoch", mund: "o", blick: [-7, -7] }, "d2"], [3, { augen: "herz", mund: "zunge" }, "d4"]] }), "", "||a-huepf");
         } },
       // 5: Rülps-Antrieb und Erdäpfelmonde
-      { de: ["Mamp-fi macht RÜLPS!", "Die Ra-ke-te saust los.", "Da ist der Mars!", "Er hat zwei Mon-de.", "Mamp-fi ruft: „Erd-äp-fel!“"],
-        en: ["Mamp-fi goes BURP!", "The rock-et zooms to Mars.", "Mars has two moons.", "Mamp-fi says, “Po-ta-toes!”"],
-        ko: ["맘피가 트림해요. *꺼억!", "로켓이 화성으로 날아가요.", "화성에는 달이 두 개 있어요.", "맘피가 외쳐요. “감자다!”"], ton: "riesenruelps|huii|plopps",
+      { de: ["Mamp-fi macht RÜLPS!", "HUIII! Da ist der Mars!", "Die Er-de hat ei-nen Mond.", "Der Mars hat zwei.", "Mamp-fi ruft: „Erd-äp-fel!“"],
+        en: ["Mamp-fi goes BURP!", "The rock-et zooms to Mars.", "Earth has one moon.", "Mars has two!", "Mamp-fi says, “Po-ta-toes!”"],
+        ko: ["맘피가 트림해요. *꺼억!", "로켓이 화성으로 날아가요.", "지구는 달이 하나예요.", "화성은 두 개예요!", "맘피가 외쳐요. “감자다!”"], ton: "riesenruelps|huii|plopps",
         bild: function () {
           var wolke = [[-8, 128, 22], [20, 136, 20], [-30, 152, 24], [2, 160, 26], [34, 160, 22], [-14, 186, 30], [24, 190, 28], [-44, 182, 18], [52, 186, 16], [4, 216, 30]];
           var monde = function (art) { return F.kartoffel(84, 252, 1.2, -12, art) + F.kartoffel(356, 46, 0.76, 30, art); };
-          return F.weltall() + F.sternenfeld(90, 83, [[310, 330, 150]]) + F.schein(310, 356, 220, "#ff9a6b", 0.5) + F.planet("mars", 310, 356, 150, { dreh: 20 }) + F.krater(252, 226, 13, W(252, 237, 0.66, { augen: "gross", blick: [-6, -8] }), "a-lach||a-huepf", MK) + F.krater(352, 238, 10, "", "", MK) +
+          return F.weltall() + F.sternenfeld(90, 83, [[310, 330, 150]]) + F.schein(310, 356, 220, "#ff9a6b", 0.5) + F.mondbahn(310, 356, 249) + F.mondbahn(310, 356, 313) + F.mondbahn(214, 28, 24) + F.erde(214, 28, 12.5) + F.mond(233, 13, 5.2, { schein: false }) + F.planet("mars", 310, 356, 150, { dreh: 20 }) + F.krater(252, 226, 13, W(252, 237, 0.66, { augen: "gross", blick: [-6, -8] }), "a-lach||a-huepf", MK) + F.krater(352, 238, 10, "", "", MK) +
             statt(g(monde(), "", "|a-schaukeln|"), g(monde("kartoffel"), "", "a-huepf") + F.dampf(80, 224, 0.5, "a-steig") + F.dampf(356, 28, 0.36, "a-steig"), 3, "d4") +
             g(g(wolke.map(function (q) { return k(q[0], q[1], q[2] + 3, "#a9c46a"); }).join("") + wolke.map(function (q) { return k(q[0], q[1], q[2], "#dff0a6"); }).join("") + k(-20, 150, 9, "#f0f9cf") + k(-4, 184, 11, "#f0f9cf") + k(28, 182, 8, "#f0f9cf"), "translate(158 104) rotate(102) scale(.7)"), "", "a-staub|a-sog|") +
             g(rakete({ x: 158, y: 104, s: 0.7, dreh: 102, fenster: g(X("dampfi", { x: 0, y: -31, s: 0.46, augen: "froh", mund: "auf", schatten: false, armL: null, armR: null, mienen: [[1, { augen: "gross", brauen: "hoch", mund: "o" }, "d2"]] }), "rotate(-92 0 -76)"),
@@ -103,7 +105,7 @@
           var springt = function (inhalt, hoehe, wie) { return F.ziel(inhalt, 0, hoehe, "||a-marssprung" + (wie || "")); };
           var spur = function (x, y1, y2) { return '<path d="M' + x + " " + y1 + " V" + y2 + '" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round" opacity=".8"/>' + e(x, y1 + 6, 26, 5, "rgba(80,20,10,.25)"); };
           return F.marsland(214, { sonne: [212, 34] }) + F.kartoffel(30, 30, 0.42, -10) + F.kartoffel(372, 58, 0.28, 20) + rakete({ x: 28, y: 232, s: 0.36, dreh: -5, schlafi: null }) +
-            spur(108, 290, 232) + spur(214, 246, 164) + spur(280, 214, 110) +
+            spur(108, 290, 232) + spur(214, 246, 164) + spur(280, 214, 110) + F.egalisator({ x: 42, y: 308, s: 0.66, zahl: 8 }) +
             springt(X("dampfi", { x: 214, y: 154, s: 0.48, augen: "froh", mund: "auf", armL: [10, 78], armR: [190, 78], beine: "sprung", schatten: false }), 98, " v2") + springt(X("blinki", { x: 280, y: 100, s: 0.4, augen: "froh", mund: "auf", armL: [14, 96], armR: [186, 96], beine: "sprung", schatten: false }), 118, " v3") +
             F.steinmann(360, 292, 0.84, "a-lach||") + F.roboter({ x: 262, y: 302, s: 0.96, kl: "a-fahrt||a-huepf", klKopf: "||a-guck", klRad: "a-rad||" }) + g(F.herz(318, 132, 0.7) + F.herz(338, 150, 0.45, "", "#ff9ec4"), "", "||a-steig") +
             springt(helm({ x: 106, y: 224, s: 0.92, augen: "froh", mund: "auf", armL: [6, 64], armR: [194, 64], beine: "sprung", schatten: false }), 66) + springt(X("schlafi", { x: 40, y: 178, s: 0.44, dreh: -14, schatten: false }) + F.zzz(8, 84, 0.42), 104, " v5") +
@@ -243,9 +245,9 @@
       { seite: 1, de: ["Was braucht Damp-fi?", "Was-ser", "Sup-pe", "Feu-er"],
         en: ["What does Puff-y need?", "wa-ter", "soup", "fire"],
         ko: ["모락이는 뭐가 필요해요?", "물", "수프", "불"] },
-      { seite: 6, de: ["Wer ist der Schlit-ten?", "Schla-fi", "Klir-ri", "der Ro-bo-ter"],
-        en: ["Who is the sledge?", "Snooz-y", "Chil-ly", "the ro-bot"],
-        ko: ["누가 썰매예요?", "쿨쿨이", "꽁꽁이", "로봇"] },
+      { seite: 3, de: ["Wie vie-le Mon-de hat der Mars?", "zwei", "ei-nen", "zehn"],
+        en: ["How man-y moons does Mars have?", "two", "one", "ten"],
+        ko: ["화성은 달이 몇 개예요?", "두 개", "한 개", "열 개"] },
       { seite: 9, de: ["Wem ist heiß?", "Klir-ri", "Mamp-fi", "Blin-ki"],
         en: ["Who is hot?", "Chil-ly", "Mamp-fi", "Blink-y"],
         ko: ["누가 더워요?", "꽁꽁이", "맘피", "깜빡이"] }

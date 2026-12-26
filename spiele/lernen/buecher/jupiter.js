@@ -19,7 +19,7 @@
 //   Seite 13  Vom Jupiter kommt man nur mit fast 60 Kilometern in der Sekunde weg. Das schafft kein Rülpser.
 //   Seite 14  Auf Io gibt es hunderte Vulkane, mehr als irgendwo sonst im Sonnensystem. Schwefel färbt ihn gelb, rot und schwarz; mit einer Pizza vergleicht ihn auch die NASA.
 //
-// Der Bogen zu den anderen Teilen: Das rote Auge hat in Teil 2 schon einmal zurückgeblinzelt. Schlafi war in Teil 3 der Schlitten und in Teil 4 das Trampolin, hier ist er der Ballon.
+// Der Bogen zu den anderen Teilen: Das rote Auge hat in Teil 2 schon einmal zurückgeblinzelt. Schlafi war in Teil 3 das Trampolin und in Teil 4 der Schlitten, hier ist er der Ballon.
 // Blinki ist daheim am Mond und winkt auf Seite 3 durchs Fenster. Der Pizza-Mond ist schon auf Seite 7 am Himmel zu sehen.
 // Zum Entdecken: die Sonde Juno (Klasse juno). Sie kreist seit 2016 um den Jupiter; drei Figuren aus Metall fahren wirklich mit. Am 30. Dezember 2023 kam sie auch an Io ganz nah vorbei.
 
@@ -182,15 +182,15 @@
             g(F.ballonfahrt({ x: 330, y: 128, s: 0.42, hoch: 0.84, dreh: 12, wer: wer }), "", "||a-hoch") + bank(292, "orange", 8, 1.2);
         } },
       // 14: der Pizza-Mond
-      { de: ["Da fliegt ei-ne Piz-za!", "Nein, das ist ein Mond.", "Mamp-fi beißt hin-ein.", "AUTSCH! Ist das heiß!", "Wirb-li pus-tet."],
-        en: ["Look! A piz-za!", "No, it is a moon.", "Mamp-fi takes a bite.", "OUCH! It is hot!", "Twirl-y blows on it."],
-        ko: ["피자가 날아가요!", "아니, 저건 달이에요.", "맘피가 한입 깨물어요.", "*앗! 너무 뜨거워요!", "빙글이가 후후 불어 줘요."], ton: "jubel|heissbiss|pusten",
+      { de: ["Da fliegt ei-ne Piz-za!", "Nein, ein Ju-pi-ter=Mond!", "Mamp-fi beißt hin-ein.", "AUTSCH! Ist das heiß!", "Wirb-li pus-tet."],
+        en: ["Look! A piz-za!", "No, a moon of Ju-pi-ter!", "Mamp-fi takes a bite.", "OUCH! It is hot!", "Twirl-y blows on it."],
+        ko: ["피자가 날아가요!", "아니, 목성의 달이에요.", "맘피가 한입 깨물어요.", "*앗! 너무 뜨거워요!", "빙글이가 후후 불어 줘요."], ton: "jubel|heissbiss|pusten",
         bild: function () {
           var kaese = F.nudel("M-70 4 q-26 30 -50 6 t-34 10", 6).replace(/#d9a53a/g, "#e0952e").replace(/#ffe08a/g, "#ffd25c");
           var zunge = function (f, d) { return p("M80 128 C76 168 82 196 102 198 C122 196 124 166 118 128 Z", f, rand(T, 3)) + l("M100 134 V176", d, 4); }, heiss = zunge("#ff5a48", "#d93a2c");
           // was erst nach dem Biss da ist: beim ersten Antippen gar nicht, beim zweiten einen Augenblick später
           var nachher = function (inhalt, vorher) { return vorher ? statt(statt(inhalt, vorher, 1, "d3"), vorher, 2, "d0") : weg(weg(inhalt, 1, "d3"), 2, "d0"); };
-          return F.weltall() + F.sternenfeld(110, 44, [[290, 180, 120]]) + F.planet("jupiter", 46, 34, 84, { ohneFleck: true }) + F.sturm({ x: 72, y: 56, s: 0.15, lid: "lacht", mund: "satt", brauen: false, dreh: -5 }) + JU(204, 66, 0.62, { dreh: 16 }) + rakete({ x: 362, y: 100, s: 0.34, dreh: 14 }, { art: "dampfi", augen: "froh", mund: "auf" }) +
+          return F.weltall() + F.sternenfeld(110, 44, [[290, 180, 120]]) + F.mondbahn(46, 34, 318) + F.planet("jupiter", 46, 34, 84, { ohneFleck: true }) + F.sturm({ x: 72, y: 56, s: 0.15, lid: "lacht", mund: "satt", brauen: false, dreh: -5 }) + JU(204, 66, 0.62, { dreh: 16 }) + rakete({ x: 362, y: 100, s: 0.34, dreh: 14 }, { art: "dampfi", augen: "froh", mund: "auf" }) +
             g(nachher(F.io(312, 208, 100, { biss: 184, vulkan: -112, klVulkan: "|a-strahl|" }), F.io(312, 208, 100)), "", "a-naeher||") +
             g(helm({ x: 150, y: 296, s: 0.88, dreh: 3, augen: "kneif", mund: "gross", armL: [4, 74], armR: [190, 84], beine: "sprung", schatten: false, vorne: nachher(statt(g(heiss, "", "|a-gluehen|"), zunge("#ff9ab0", "#e2607f"), 3, "v8 d3")), mienen: [[1, { augen: "herz", mund: "gross" }, "d3"], [2, { augen: "herz", mund: "gross" }, "d0"], [3, { augen: "froh", mund: "gross" }, "v8 d3"]] }), "", "|a-biss|") + nachher(g(F.dampf(0, 0, 0.44, "|a-steig|"), "translate(208 178) rotate(48)") + g(F.dampf(0, 0, 0.44, "|a-steig v2|"), "translate(98 172) rotate(-48)")) +
             g(WI({ x: 44, y: 314, s: 0.66, augen: "auf", mund: "pust", blick: [7, -5], armL: [8, 96], armR: [190, 90], mienen: [[1, { augen: "wirr", mund: "auf" }, "d3"]] }), "", "||a-pusten") + weg(F.wind([[132, 256, 34], [128, 269, 24], [126, 244, 22]], "#dff6ff", 5), [1, 2], "d3") + nur(F.wind([[140, 250, 30], [132, 262, 40], [142, 274, 26]], "#fff", 5), 3, "wehen") + glas(374, 312, 0.4, { augen: "gross", mund: "o", blick: [-7, -7] });

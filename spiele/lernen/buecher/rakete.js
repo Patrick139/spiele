@@ -1,6 +1,7 @@
 // rakete.js — Buch „Mampfi baut eine Rakete“ (Weltraum, Teil 1: Bau und Start). Aufbau eines Buchs: siehe buch.js. Die Rakete selbst steht in weltraum.js.
 // Zum Entdecken: Von Seite 6 an hängt der Zipfel von Schlafis Mütze aus der Tonne (er schläft darin; das verrät erst die letzte Seite), und an den Pizza-Flügeln
 // fehlt immer mehr. Beides muss in neuen Bildern weitergehen. Teil 2 beginnt am Mond: Aus einem Krater schaut auf Seite 14 schon jemand heraus.
+// Die Schnecke sitzt auf Seite 10 und 11 neben der Rakete, auf Seite 14 hängt sie daran; in Teil 3 (mond.js) ist sie die Einzige mit einem richtigen Raumhelm.
 
 (function (F) {
   "use strict";
@@ -144,7 +145,7 @@
           var krater = function (x, y) { return e(x, y, 24, 17, "#e0a93a") + F.kreisschnitt(x, y - 9, 26, statt(k(x - 9, y - 5, 9, "#fff") + k(x + 10, y - 5, 9, "#fff") + k(x - 12, y - 3, 4.4, T) + k(x + 7, y - 3, 4.4, T), l("M" + (x - 16) + " " + (y - 5) + " q7 6 14 0 M" + (x + 3) + " " + (y - 5) + " q7 6 14 0", T, 3), 2, "lid") + l("M" + (x - 9) + " " + (y - 14) + " L" + (x - 14) + " " + (y - 26) + " M" + (x + 10) + " " + (y - 14) + " L" + (x + 15) + " " + (y - 26), "#8f7fd1", 3.4) + k(x - 14, y - 27, 4, "#ff9ec4") + k(x + 15, y - 27, 4, "#ff9ec4")) + p("M" + (x - 24) + " " + y + " A24 17 0 0 0 " + (x + 24) + " " + y + " Q" + x + " " + (y + 10) + " " + (x - 24) + " " + y + " Z", "#ffe27a"); };
           return F.nacht("#141b44", "#3d3277") + F.sterne([[26, 34, 5], [70, 96, 2.2], [118, 30, 2.4], [36, 158, 2.2], [92, 188, 4.6], [212, 22, 2.2], [196, 296, 5], [262, 268, 2.4], [330, 302, 2.2], [382, 262, 5], [150, 66, 2], [18, 226, 2], [296, 232, 2]]) + g(F.mond(366, 92, 100) + krater(318, 116), "", "|a-wachs|") +
             g(F.erde(44, 280, 25), "", "a-fern||") + F.qualm([[70, 274, 4], [82, 268, 5.5], [96, 272, 6]], "a-steig|a-steig|") +
-            g(rakete({ x: 146, y: 230, s: 0.74, dreh: 34, schlafi: "da", dampfi: { augen: "froh", mund: "auf" } }, [3, 3], { augen: "stern", mund: "zunge", mienen: [[1, { augen: "gross", brauen: "hoch", mund: "o", blick: [-7, 8] }, "d3"], [2, { augen: "herz", mund: "zunge" }, "d3"], [3, { augen: "gross", brauen: "hoch", mund: "schief", blick: [0, -9] }, "d4"]] }), "", "a-schaukeln||a-atmen") + F.zzz(142, 86, 0.78, "||a-steig");
+            g(rakete({ x: 146, y: 230, s: 0.74, dreh: 34, schlafi: "da", dampfi: { augen: "froh", mund: "auf" } }, [3, 3], { augen: "stern", mund: "zunge", mienen: [[1, { augen: "gross", brauen: "hoch", mund: "o", blick: [-7, 8] }, "d3"], [2, { augen: "herz", mund: "zunge" }, "d3"], [3, { augen: "gross", brauen: "hoch", mund: "schief", blick: [0, -9] }, "d4"]] }) + g(F.raumschnecke(0, 0, 0.78, { ohneHelm: true, blick: [2.6, -0.6], mund: "o" }), "translate(146 230) rotate(34) scale(.74) translate(-53 -62) rotate(-90)"), "", "a-schaukeln||a-atmen") + F.zzz(142, 86, 0.78, "||a-steig");
         } }
     ],
     raetsel: [

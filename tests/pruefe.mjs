@@ -1,6 +1,6 @@
 // pruefe.mjs — Prüfungen ohne Browser und ohne fremde Pakete. Aufruf im Hauptverzeichnis: node tests/pruefe.mjs
 //   1. Syntax aller Skripte (Dateien und Skripte in den HTML-Seiten)
-//   2. Verweise in den HTML-Seiten (src, href) zeigen auf vorhandene Dateien
+//   2. Verweise in den HTML-Seiten (src, href) zeigen auf vorhandene Dateien, und jeder Bereich (details, ul, div …) ist richtig geschlossen
 //   3. Liste DATEIEN in sw.js stimmt mit den vorhandenen Dateien überein
 //   4. Lieder: Takte voll (Auftakt und Schlusstakt ergänzen sich), Töne auf der Gitarre spielbar (Übungen in einer Lage bleiben in dieser Lage),
 //      Stufe 1 nur Stammtöne, zu jedem Akkord ein Griff, linke Hand so lang wie die Melodie und unter ihr; der leichte Satz für die
@@ -66,6 +66,20 @@ seiten.forEach(s => {
     const ziel = path.posix.normalize(path.posix.join(path.posix.dirname(s), m[1]));
     if (!gibt(ziel)) melde(s, "Verweis auf fehlende Datei " + m[1]);
   }
+});
+
+// ---------- 2b. Offene Bereiche ----------
+// Fehlt ein Ende (</details>, </ul>, </div> …), rutscht der nächste Bereich in den vorigen hinein und ist auf der Seite nicht zu sehen; der Browser meldet das nicht.
+seiten.forEach(s => {
+  const t = lies(s).replace(/<!--[\s\S]*?-->|<(script|style|svg|textarea)\b[\s\S]*?<\/\1>/g, x => x.replace(/[^\n]/g, " ")), offen = [];
+  const re = /<(\/?)(html|head|body|main|header|footer|nav|section|article|aside|details|summary|div|ul|ol|dl|table|form|select|button|h[1-6])\b(?:"[^"]*"|'[^']*'|[^>"'])*>/g; let m;
+  while ((m = re.exec(t))) {
+    const zeile = t.slice(0, m.index).split("\n").length;
+    if (!m[1]) { offen.push([m[2], zeile]); continue; }
+    const [n, z] = offen.pop() || [];
+    if (n !== m[2]) return melde(s, "Zeile " + zeile + ": </" + m[2] + "> passt nicht" + (n ? ", offen ist noch <" + n + "> aus Zeile " + z : ", nichts ist offen"));
+  }
+  if (offen.length) melde(s, "<" + offen[offen.length - 1][0] + "> aus Zeile " + offen[offen.length - 1][1] + " wird nicht geschlossen");
 });
 
 // ---------- 3. Offline-Ablage ----------
@@ -381,6 +395,24 @@ console.log(zehnteRegeln(lies, melde, dateien));
       });
     });
   });
+  // Merkspruch (im Planeten-Buch): acht Wörter, in jeder Sprache mit denselben Anfangsbuchstaben wie die acht Planeten von der Sonne weg, in drei Zeilen (vier Planeten aus Stein, zwei aus Gas, zwei aus Eis);
+  // im Bild steht jeder Planet einmal, mit Nummer und Namen. Der Satz darf länger sein als in der Geschichte, die Zeilen nicht (Mampfis eigener Spruch steht etwas kleiner da und darf zwei Zeichen mehr haben)
+  if (L.filter(b => b.merk).map(b => b.id).join() !== "planeten") melde(wo, "Merkspruch: steht nicht (nur) im Planeten-Buch");
+  L.filter(b => b.merk).forEach(b => SPR.forEach((spr, i) => {
+    const m = b.merk, t = m[spr] || {}, ort = b.id + " (" + spr + "), Merkspruch", namen = F.PLANETEN.map(a => B.ohneStriche(k.KARTE.NAME[a][i])); F.spr = spr;
+    ["kopf", "kopf2"].forEach(x => { if (!zeile(t[x], ort, spr).length || !/[.:]$/.test(t[x])) melde(wo, ort + ": Überschrift fehlt oder endet ohne Punkt oder Doppelpunkt: " + x); });
+    [["spruch", 0], ["mampfi", 2]].forEach(([x, mehr]) => {
+      const zeilen = t[x] || [], w = zeilen.map(z => zeile(z, ort, spr)); if (w.map(z => z.length).join() !== "4,2,2") melde(wo, ort + ", " + x + ": braucht vier, zwei und zwei Wörter");
+      w.flat().forEach((q, n) => { if (!namen[n] || q.rein.charAt(0).toLowerCase() !== namen[n].charAt(0).toLowerCase()) melde(wo, ort + ", " + x + ": „" + q.rein + "“ beginnt nicht wie " + namen[n]); });
+      zeilen.forEach(z => { const s = B.ohneStriche(z), lang = spr === "ko" ? (s.match(/[가-힣]/g) || []).length : s.length; if (lang > REGEL[spr].zeile + mehr) melde(wo, ort + ": Zeile zu lang: „" + s + "“"); });
+      if (!/[.!]$/.test(zeilen.join(" "))) melde(wo, ort + ", " + x + ": Satzzeichen am Ende fehlt");
+    });
+    const h = m.bild(), da = [...h.matchAll(/data-pl="(\d)"/g)].map(q => q[1]).join(""), text = [...h.matchAll(/<text class="pl-name"[^>]*>(.*?)<\/text>/g)].map(q => q[1].replace(/<[^>]+>/g, "")); svg(h, ort);
+    if (da !== "01234567" || text.join() !== namen.join()) melde(wo, ort + ": Im Bild fehlen Planeten oder stehen falsch: " + da + " " + text); if (spr === "de") bewegung(h, ort, m.ton.split("|").length);
+    if (m.ton.split("|").some(x => !(K[x] || T[x])) || !k.MUSIK.STUECKE[m.musik]) melde(wo, ort + ": Geräusch oder Musik unbekannt");
+  }));
+  // Die Weltraum-Bücher stehen in der Reihenfolge der Planeten: Ab Teil 3 ist die Nummer auf dem Buch die Nummer des Planeten von der Sonne weg (der Mond steht an der Stelle der Erde)
+  L.filter(b => B.brettVon(b) === "weltall" && b.teil > 2 && b.teil <= F.PLANETEN.length).forEach(b => { const soll = F.PLANETEN[b.teil - 1]; if (b.ort !== soll && !(soll === "erde" && b.ort === "mond")) melde(wo, b.id + ": Teil " + b.teil + " gehört zum Planeten " + soll + ", spielt aber hier: " + b.ort); });
   // Regal: Auf jedem Brett steht jedes Buch an seiner Stelle, und keine Reihe hat mehr als ein Buch weniger als die Reihe darüber
   [2, 3, 6].forEach(breit => { for (let n = 1; n < 25; n++) { const reihen = []; for (let i = 0; i < n; i++) { const s = B.spalte(i, n, breit), r = reihen[reihen.length - 1]; if (!r || s <= r[r.length - 1]) reihen.push([s]); else r.push(s); }
     if (reihen.length !== Math.ceil(n / breit) || reihen.some((r, i) => r.some((s, k) => s !== breit - r.length + 1 + 2 * k) || (i && (r.length > reihen[i - 1].length || r.length < reihen[0].length - 1)))) melde(wo, "Regal: " + n + " Bücher, " + breit + " nebeneinander, sind schlecht verteilt: " + reihen.map(r => r.length).join(" + ")); } });

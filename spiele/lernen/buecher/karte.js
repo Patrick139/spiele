@@ -64,7 +64,7 @@ var KARTE = (function () {
     merkur: ["Er ist klein und schnell.", "It is small and fast.", "작고 아주 빨라요."],
     venus: ["Hier ist es am hei-ßes-ten.", "It is the hot-test one.", "제일 뜨거워요."],
     erde: ["Hier sind wir da-heim.", "This is our home.", "우리가 사는 곳이에요."],
-    mond: ["Hier wohnt Blin-ki.", "Blink-y lives here.", "깜빡이가 살아요."],
+    mond: ["Er fliegt um die Er-de.", "It goes a-round the Earth.", "지구 둘레를 돌아요."],                                // so weiß man, was ein Mond ist
     mars: ["Hier wohnt Klir-ri.", "Chil-ly lives here.", "꽁꽁이가 살아요."],
     jupiter: ["Er ist der größ-te Pla-net.", "It is the big-gest one.", "제일 큰 행성이에요."],
     saturn: ["Sei-ne Rin-ge sind aus Eis.", "Its rings are made of ice.", "고리가 얼음이에요."],
