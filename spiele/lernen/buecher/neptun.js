@@ -89,7 +89,7 @@
             g(helm({ x: 44, y: 318, s: 0.42, augen: "gross", brauen: "hoch", blick: [6, -8], mund: "", vorne: F.pflaster(), armL: [16, 150], armR: [184, 150], schatten: false }), "", "a-guck|a-schwindel|a-nick") + kueken(326, 268, 0.46, "a-guck|a-wackel|a-huepf");
         } },
       // 5: Dampfi rechnet
-      { de: ["Wo ist Nep-tun heu-te?", "Damp-fi rech-net und dampft.", "„Da muss er sein!“", "Und da ist er!", "Er ist ganz blau."],
+      { de: ["Wo ist Nep-tun heu-te?", "Damp-fi rech-net.", "Ihr Kopf dampft.", "„Da muss er sein!“", "Da ist er! Ganz blau."],
         en: ["Where is Nep-tune to-day?", "Puff-y thinks hard.", "“It must be there!”", "And there it is!", "All blue."],
         ko: ["해왕성은 어디 있을까요?", "모락이가 계산해요. *푸슈슈!", "“바로 저기야!”", "정말 거기 있어요!", "아주 파래요."], ton: "wosuchen|kopfdampf|entdeckt",
         bild: function () {
