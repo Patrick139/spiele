@@ -141,7 +141,7 @@
             g(F.ausschnitt("M-10 0 H190 V166 q-14 -6 -28 0 t-28 0 t-28 0 t-28 0 t-28 0 t-28 0 t-28 0 V0 Z",
               g(M({ x: 118, y: 196, s: 0.66, augen: "gross", blick: [7, 0], mund: "auf", armL: [8, 100], armR: [192, 96], schatten: false, mienen: [an(1, { augen: "gross", brauen: "hoch", mund: "o", blick: [2, 8] }), an(2, { augen: "gross", brauen: "hoch", mund: "o", blick: [8, 0] }, "d1"), an(2, { augen: "froh", mund: "gross" }, "w5 d2"), an(3, { augen: "zu", brauen: "hoch", mund: "klein" }, "d1"), an(3, { augen: "froh", mund: "auf" }, "v12 d2")] }), "", "|a-lach w5|a-schnuppert") +
               g(X("dampfi", { x: 40, y: 190, s: 0.52, augen: "froh", mund: "auf", armR: [190, 80], schatten: false, mienen: [an(1, { augen: "gross", mund: "o", blick: [3, 8] }), an(3, { augen: "auf", mund: "lach", blick: [7, -4] })] }), "", "|a-lach w6|a-guck")) + l("M12 166 q14 -6 28 0 t28 0 t28 0 t28 0 t28 0 t22 0", "#eafcff", 4.5), "", "a-schwapplinks|a-dellelinks|") +
-            nur(g(F.denkt(74, 38, 124, 62, 108, 84), "", "||a-bahn w4") + F.stern(48, 32, 8, 2.6, 4, "#8fd0ea") + F.stern(94, 44, 6, 2, 4, "#8fd0ea"), 3, "w4 d2") + fliege(196, 34, 0.92);
+            nur(g(F.denkt(74, 38, 124, 62, 108, 84), "", "||a-bahn w4") + F.stern(48, 32, 8, 2.6, 4, "#8fd0ea") + F.stern(94, 44, 6, 2, 4, "#8fd0ea"), 3, "w4 d2") + fliege(153, 46, 0.92);
         } },
       // 8: die Ursache
       { de: ["A-ber was steckt da?", "Stamp-fis Un-ter-ho-se!", "Al-le schau-en Mamp-fi an.", "„Das war ich nicht!", "Ich woll-te sie wa-schen!“"],
@@ -214,7 +214,7 @@
           return h + fliege(40, 196, 0.92, { gabel: false, herz: true, dreh: 10 });
         } },
       // 12: in der Kläranlage
-      { de: ["Ein Kamm fängt die Ho-se.", "Dann schmatzt es. MAMPF!", "Win-zi-ge Fres-ser", "es-sen den gan-zen Dreck.", "Mamp-fi ruft: „Brü-der!“"],
+      { de: ["Ein Kamm fängt die Ho-se.", "Dann schmatzt es.", "MAMPF! Win-zi-ge Fres-ser", "es-sen den gan-zen Dreck.", "Mamp-fi ruft: „Brü-der!“"],
         en: ["A comb grabs the pants.", "MUNCH! MUNCH!", "Ti-ny eat-ers gob-ble up", "all the muck.", "Mamp-fi cries, “Broth-ers!”"],
         ko: ["큰 빗이 팬티를 잡아요.", "쩝쩝 소리가 나요. *냠냠!", "꼬마 먹보들이", "찌꺼기를 다 먹어요.", "맘피가 외쳐요. “형제들아!”"], ton: "kammhoch|fressermampf|brueder",
         bild: function () {
