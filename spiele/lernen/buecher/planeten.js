@@ -196,8 +196,8 @@
             g(g(p("M0 -11 C-9 -13 -10 12 0 11 C14 10 22 6 34 7 C46 8 54 12 63 10 C73 7 73 -9 62 -11 C52 -12 44 -7 32 -7 C20 -7 12 -10 0 -11 Z", "#ff7a9a", rand(T, 2.6)) + l("M6 0 Q32 2 60 -1", "#e0577c", 2.8), "", "||a-dehn"), "translate(142 152) rotate(160)") + F.stern(143, 151, 16, 7, 6, "#e9f9ff") + F.stern(143, 151, 8, 3.5, 6, "#9fdcf2") + F.herz(150, 108, 0.7, "|a-steig|") + F.herz(176, 122, 0.5, "|a-steig|", "#ff9ec4");
         } },
       // 13: Uranus
-      { de: ["Der U-ra-nus ist kalt.", "Er liegt auf der Sei-te.", "Schla-fi liegt auch so.", "CHRRR! CHRRR!", "Mamp-fi sagt: „Psst!“"],
-        en: ["U-ra-nus is cold.", "It lies on its side.", "Snooz-y does that, too.", "ZZZZZ! ZZZZZ!", "Mamp-fi says, “Shhh!”"],
+      { de: ["U-ra-nus ist kalt.", "Er liegt auf der Sei-te.", "Schla-fi schnarcht mit.", "Mamp-fi hält den Fin-ger", "vor den Mund."],
+        en: ["U-ra-nus is cold.", "It lies on its side.", "Snooz-y snores with it.", "Mamp-fi puts a fin-ger", "to his lips."],
         ko: ["천왕성은 추워요.", "옆으로 누워 있어요.", "쿨쿨이도 누워 있어요.", "*드르렁! *드르렁!", "맘피가 말해요. “쉿!”"], ort: "uranus", ton: "roll|schnarchduett|psst",
         bild: function () {
           var kissen = function (x, y, s, dreh) { return g(p("M-70 -10 Q0 -26 70 -10 Q82 -16 78 -2 Q84 14 68 14 Q0 28 -68 14 Q-84 14 -78 -2 Q-82 -16 -70 -10 Z", "#f6f8ff") + p("M-70 8 Q0 22 70 8 L68 14 Q0 28 -68 14 Z", "#c9d3f2") + l("M-44 -8 Q0 -16 44 -8", "#dfe6fb", 4), "translate(" + x + " " + y + ") rotate(" + dreh + ") scale(" + s + ")"); };
