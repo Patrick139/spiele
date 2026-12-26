@@ -64,8 +64,8 @@
     ],
     seiten: [
       // 3: Mampfi darf nicht kosten
-      { de: ["Damp-fi hat Ge-burts-tag!", "Mamp-fi hat ei-ne Tor-te.", "Er darf nicht kos-ten!", "Sein Mund ist zu-ge-klebt.", "MMMH!"],
-        en: ["It is Puff-y’s birth-day!", "Mamp-fi has a cake.", "He must not taste it!", "His mouth is taped shut.", "MMMPH!"],
+      { de: ["Damp-fi hat Ge-burts-tag!", "Mamp-fi hat ei-ne Tor-te.", "Er darf nicht kos-ten!", "Sein Mund ist zu-ge-klebt.", "Er mum-melt."],
+        en: ["It is Puff-y’s birth-day!", "Mamp-fi has a cake.", "He must not taste it!", "His mouth is taped shut.", "He mum-bles."],
         ko: ["모락이 생일이에요!", "맘피가 케이크를 가져와요.", "먼저 먹으면 안 돼요!", "입에 반창고를 붙였어요.", "*읍읍!"], ton: "festauftakt|nichtkosten|zugeklebt", musik: "geburtstag",
         bild: function () {
           var ort = { x: 176, y: 318, s: 0.8, schatten: false }, M = function (o) { return helm(mit(ort, o)); };
@@ -89,8 +89,8 @@
             g(helm({ x: 44, y: 318, s: 0.42, augen: "gross", brauen: "hoch", blick: [6, -8], mund: "", vorne: F.pflaster(), armL: [16, 150], armR: [184, 150], schatten: false }), "", "a-guck|a-schwindel|a-nick") + kueken(326, 268, 0.46, "a-guck|a-wackel|a-huepf");
         } },
       // 5: Dampfi rechnet
-      { de: ["Wo ist der Nep-tun heu-te?", "Damp-fi rech-net. PFFFT!", "„Da muss er sein!“", "Und da ist er!", "Er ist ganz blau."],
-        en: ["Where is Nep-tune to-day?", "Puff-y works it out. PFFFT!", "“It must be there!”", "And there it is!", "All blue!"],
+      { de: ["Wo ist Nep-tun heu-te?", "Damp-fi rech-net und dampft.", "„Da muss er sein!“", "Und da ist er!", "Er ist ganz blau."],
+        en: ["Where is Nep-tune to-day?", "Puff-y thinks hard.", "“It must be there!”", "And there it is!", "All blue."],
         ko: ["해왕성은 어디 있을까요?", "모락이가 계산해요. *푸슈슈!", "“바로 저기야!”", "정말 거기 있어요!", "아주 파래요."], ton: "wosuchen|kopfdampf|entdeckt",
         bild: function () {
           var K = "#eaf6ef", frage = function (x, y, gr, v) { return g(F.t(x, y, "?", gr, "#ffcf3d"), "", "a-pop" + v); };
