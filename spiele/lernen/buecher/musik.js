@@ -176,11 +176,11 @@ var MUSIK = {
     if (!c) { TOENE.start(); c = TOENE.ctx; }
     if (!c || !c.createConvolver) return;
     try {
-      L = this.lauf = { S: S, c: c, achtel: 0, zeit: 0, summe: c.createGain(), platz: c.createGain(), hall: c.createConvolver(), echo: c.createDelay(2), runde: c.createGain(), weit: c.createGain(), flaeche: c.createBiquadFilter(), ende: false };
+      L = this.lauf = { S: S, c: c, achtel: 0, zeit: 0, summe: c.createGain(), platz: c.createGain(), hall: c.createGain(), echo: c.createDelay(2), runde: c.createGain(), weit: c.createGain(), flaeche: c.createBiquadFilter(), ende: false };
       L.summe.gain.setValueAtTime(0.0001, c.currentTime); L.summe.gain.linearRampToValueAtTime(S.laut, c.currentTime + 3);
       L.platz.gain.value = this.sprichtGerade ? 0.3 : 1;
       L.platz.connect(L.summe); L.summe.connect(c.destination);
-      L.hall.buffer = this.raum(c, 3.4); L.weit.gain.value = 0.62; L.hall.connect(L.weit); L.weit.connect(L.platz);
+      L.weit.gain.value = 0.62; this.hallwerk(L); L.weit.connect(L.platz);
       L.echo.delayTime.value = S.achtel * 3; L.runde.gain.value = 0.42; L.echo.connect(L.runde); L.runde.connect(L.echo); L.runde.connect(L.platz); L.runde.connect(L.hall);
       L.flaeche.type = "lowpass"; L.flaeche.frequency.value = 1150; L.flaeche.Q.value = 0.6; L.flaeche.connect(L.platz); L.flaeche.connect(L.hall);
       var welle = c.createOscillator(), tiefe = c.createGain(); welle.frequency.value = 0.045; tiefe.gain.value = 560; welle.connect(tiefe); tiefe.connect(L.flaeche.frequency); welle.start(); L.welle = welle;      // die Fläche wird langsam heller und dunkler
@@ -192,9 +192,11 @@ var MUSIK = {
   },
   aus: function (dauer) {
     var L = this.lauf; if (!L) return;
-    this.lauf = null; L.ende = true; clearInterval(L.takt);
+    this.lauf = null; L.ende = true; clearInterval(L.takt); clearTimeout(this.putzen);
     try { var t = L.c.currentTime; L.summe.gain.cancelScheduledValues(t); L.summe.gain.setTargetAtTime(0.0001, t, dauer / 4); L.welle.stop(t + dauer + 0.2); L.wind.stop(t + dauer + 0.2); } catch (e) {}
-    setTimeout(function () { try { L.summe.disconnect(); L.platz.disconnect(); L.hall.disconnect(); L.echo.disconnect(); L.runde.disconnect(); L.flaeche.disconnect(); } catch (e) {} }, 1000 * dauer + 400);
+    var self = this;
+    setTimeout(function () { try { L.summe.disconnect(); L.platz.disconnect(); L.echo.disconnect(); L.runde.disconnect(); L.flaeche.disconnect(); self.hallFrei(L); } catch (e) {} }, 1000 * dauer + 400);
+    this.putzen = setTimeout(function () { if (!self.lauf) self.hallen = []; }, 60000);      // eine Minute Stille: den Speicher wieder hergeben
   },
   // Alles einplanen, was in den nächsten VORAUS Sekunden dran ist
   plane: function (L) {
@@ -276,11 +278,22 @@ var MUSIK = {
   },
   // Zufallsrauschen, jedes Mal gleich: für den Sternenwind (vier Sekunden im Kreis, am Übergang geglättet)
   rauschen: function (c) {
+    var fertig = this.raeume["wind/" + c.sampleRate]; if (fertig) return fertig;
     var n = 4 * c.sampleRate, m = Math.floor(0.2 * c.sampleRate), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0), z = 11, i, x = [];
     for (i = 0; i < n + m; i++) { z = (z * 16807) % 2147483647; x.push(z / 1073741823.5 - 1); }
     for (i = 0; i < n; i++) d[i] = i < m ? x[i] * Math.sqrt(i / m) + x[n + i] * Math.sqrt(1 - i / m) : x[i];
-    return b;
+    return (this.raeume["wind/" + c.sampleRate] = b);
   },
+  // Ein Hallwerk braucht rund 30 MB Speicher und beim Einrichten so viel Rechenzeit, dass das Umblättern stockt. Darum gibt es nur zwei, die sich abwechseln:
+  // Eines klingt noch aus, das andere spielt schon das nächste Stück. In L.hall spielen die Stimmen hinein, aus L.weit kommt der Hall heraus
+  hallen: [],
+  hallwerk: function (L) {
+    var da = this.hallen.filter(function (h) { return h.c === L.c; }), h;
+    if (da.length > 1) { h = da.shift(); if (h.L) this.hallFrei(h.L); }
+    else { h = { c: L.c, werk: L.c.createConvolver() }; h.werk.buffer = this.raum(L.c, 3.4); }
+    h.L = L; L.hallplatz = h; da.push(h); this.hallen = da; L.hall.connect(h.werk); h.werk.connect(L.weit);
+  },
+  hallFrei: function (L) { var h = L.hallplatz; if (!h || h.L !== L) return; h.L = null; L.hall.disconnect(); h.werk.disconnect(); },
   // Hall: ausklingendes Rauschen, nach hinten dumpfer
   raeume: {},
   raum: function (c, dauer) {
