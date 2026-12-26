@@ -1,21 +1,53 @@
-name: Merkur-Sprachaufnahmen (temporärer Build)
+name: Merkur-Sprachaufnahmen (fehlende Datei ergänzen)
 on:
   push:
     branches: [dot/mampfi-merkur]
     paths: ['.github/workflows/merkur-ton-build.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
-  ton:
+  zusammen:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [0, 1, 2, 3, 4, 5]
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Sprachmodelle laden
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: merkur-ton-*
+          merge-multiple: true
+          run-id: 52017077061
+          github-token: ${{ github.token }}
+      - name: Berichte zusammenführen und fehlende Aufnahmen feststellen
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,subprocess
+          p=pathlib.Path('spiele/lernen/buecher')
+          report=p/'werkzeug/ton_pruefung.txt'
+          manifest=json.loads(subprocess.check_output(['node',str(p/'werkzeug/koreanisch.js')]))['aufnahmen']
+          ids={x['id'] for x in manifest}
+          rows={}
+          header=report.read_text().splitlines()[0]
+          for f in [report,*sorted(report.parent.glob('ton_pruefung.txt.[0-5]'))]:
+              for line in f.read_text().splitlines()[1:]:
+                  key=line.split(' | ')[0]
+                  if key in ids: rows[key]=line
+          report.write_text(header+'\n'+'\n'.join(rows[k] for k in sorted(rows))+'\n')
+          for f in report.parent.glob('ton_pruefung.txt.[0-5]'): f.unlink()
+          missing=[]
+          for i in ids:
+              f=p/'ton'/f'{i}.mp3'
+              if not f.is_file() or f.stat().st_size==0:
+                  missing.append(i)
+                  if f.is_file(): f.unlink()
+          print(len(ids)-len(missing),'vollständige Aufnahmen; fehlend:',missing)
+          PY
+      - name: Nur fehlende Aufnahme mit Originalstimme ergänzen
         run: |
           python3 -m venv /tmp/merkur-venv
           /tmp/merkur-venv/bin/pip install sherpa-onnx numpy
@@ -26,54 +58,20 @@ jobs:
           curl -fL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-tts-int8-2026-03-06.tar.bz2 | tar xj
           curl -fL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-korean-2024-06-24.tar.bz2 | tar xj
           curl -fL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2 | tar xj
-      - name: Aufnahmen erzeugen und zweifach prüfen
-        run: |
-          /tmp/merkur-venv/bin/python spiele/lernen/buecher/werkzeug/ton_buecher.py /tmp/models/sherpa-onnx-supertonic-tts-int8-2026-03-06 /tmp/models/sherpa-onnx-zipformer-korean-2024-06-24 /tmp/models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 ${{ matrix.part }} 6
-          mkdir -p /tmp/ergebnis
-          git ls-files --others --exclude-standard spiele/lernen/buecher/ton | xargs -r -I '{}' cp --parents '{}' /tmp/ergebnis
-          cp --parents spiele/lernen/buecher/werkzeug/ton_pruefung.txt.${{ matrix.part }} /tmp/ergebnis
-      - uses: actions/upload-artifact@v4
-        with:
-          name: merkur-ton-${{ matrix.part }}
-          path: /tmp/ergebnis
-          retention-days: 2
-  zusammen:
-    needs: ton
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.sha }}
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: merkur-ton-*
-          merge-multiple: true
-      - name: Prüfberichte zusammenführen und Vollständigkeit prüfen
+          cd "$GITHUB_WORKSPACE"
+          /tmp/merkur-venv/bin/python spiele/lernen/buecher/werkzeug/ton_buecher.py /tmp/models/sherpa-onnx-supertonic-tts-int8-2026-03-06 /tmp/models/sherpa-onnx-zipformer-korean-2024-06-24 /tmp/models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17
+      - name: Vollständigkeit prüfen und Aufnahmen auf Branch sichern
         run: |
           python3 - <<'PY'
           import pathlib,json,subprocess
           p=pathlib.Path('spiele/lernen/buecher')
-          report=p/'werkzeug/ton_pruefung.txt'
-          manifest=json.loads(subprocess.check_output(['node',str(p/'werkzeug/koreanisch.js')]))['aufnahmen']
-          ids={x['id'] for x in manifest}
+          ids={x['id'] for x in json.loads(subprocess.check_output(['node',str(p/'werkzeug/koreanisch.js')]))['aufnahmen']}
           missing=[i for i in ids if not (p/'ton'/f'{i}.mp3').is_file() or (p/'ton'/f'{i}.mp3').stat().st_size==0]
           assert not missing, missing
-          rows={}
-          header=report.read_text().splitlines()[0]
-          for f in [report,*sorted(report.parent.glob('ton_pruefung.txt.[0-5]'))]:
-              for line in f.read_text().splitlines()[1:]:
-                  key=line.split(' | ')[0]
-                  if key in ids: rows[key]=line
-          report.write_text(header+'\n'+'\n'.join(rows[k] for k in sorted(rows))+'\n')
-          for f in report.parent.glob('ton_pruefung.txt.[0-5]'): f.unlink()
           print(len(ids),'vollständige Aufnahmen')
           PY
-          node tests/pruefe.mjs
-      - name: Ausschließlich neue Aufnahmen auf Merkur-Branch sichern
-        run: |
           git add spiele/lernen/buecher/ton spiele/lernen/buecher/werkzeug/ton_pruefung.txt
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Merkur: geprüfte koreanische Sprachaufnahmen'
           git push origin HEAD:refs/heads/dot/mampfi-merkur
+      - name: Statische Repository-Prüfung
+        run: node tests/pruefe.mjs
