@@ -14,13 +14,16 @@
 // (folge), ab und zu fällt ein Tropfen, und weit weg singt manchmal ein Wal (wal).
 // „Riesenrad“ gehört zu Seite 6 im Uranus-Buch: ein Walzer wie aus einer Drehorgel, 32 Takte, 138 Schläge je Minute, F-Dur (walzer). Statt der Fläche geht es tief, hoch, hoch; die Glasstimme spielt hier eine Orgelpfeife.
 // Gegen Ende rutscht er kurz nach Des-Dur, da ist man ganz oben und sieht die Sterne.
-// Töne als Nummern wie auf dem Klavier (MIDI): 60 = c', 62 = d', 69 = a'. Ein Akkord dauert zwei Takte, also 16 Achtel, im Walzer 12.
+// „Geburtstag“ gehört zu Seite 3 und 14 im Neptun-Buch: das Geburtstagslied als Walzer aus der Drehorgel, 20 Takte, 126 Schläge je Minute, F-Dur. Die Melodie („Good Morning to All“) ist von Mildred J. Hill und wurde 1893
+// gedruckt, sie ist gemeinfrei; Begleitung und Zwischenspiel sind neu. Beim ersten Mal spielt eine Pfeife allein, beim zweiten Mal kommt eine zweite Stimme dazu.
+// „Verkehrt“ gehört zu Seite 10 im Neptun-Buch (bei Itti geht alles verkehrt): dasselbe Lied rückwärts, vom letzten Ton zum ersten, und jeder Ton kommt langsam und bricht dann ab, wie bei einem Tonband, das rückwärts läuft.
+// Töne als Nummern wie auf dem Klavier (MIDI): 60 = c', 62 = d', 69 = a'. Ein Akkord dauert zwei Takte, also 16 Achtel, im Walzer 12. Steht bei einem Stück takt, dauert er so viele Achtel (6: im Walzer jeden Takt ein neuer Akkord).
 
 var MUSIK = {
   STUECKE: {
     karte: {
       achtel: 60 / 76 / 2, laut: 0.62,
-      // bass: Grundton; flaeche: lange Töne; perlen: fünf Töne im Kreis; glas: [Achtel im Akkord, Ton, Länge in Achteln]
+      // bass: Grundton; flaeche: lange Töne; perlen: fünf Töne im Kreis; glas: [Achtel im Akkord, Ton, Länge in Achteln]; bei der Orgelpfeife dazu, wenn sie leiser sein soll, die Lautstärke
       akkorde: [
         { bass: 38, flaeche: [53, 57, 60, 64], perlen: [62, 69, 64, 72, 65] },
         { bass: 34, flaeche: [53, 57, 62, 64], perlen: [62, 69, 64, 70, 65] },
@@ -105,6 +108,35 @@ var MUSIK = {
         { bass: 41, flaeche: [57, 60, 65], perlen: [89, 93, 96, 84, 91], glas: [[0, 89, 6], [6, 84, 2], [8, 81, 2], [10, 77, 1]] }
       ]
     },
+    geburtstag: {
+      achtel: 60 / 126 / 2, laut: 0.72, walzer: true, takt: 6, muster: [0, 0, 0, 1, 0, 1],
+      akkorde: [
+        // Vorspiel; der Auftakt (zwei Achtel c'') steht immer am Ende des Takts davor
+        { bass: 41, flaeche: [57, 60, 65], perlen: [89, 93, 96, 84, 91], glas: [[0, 81, 1], [1, 84, 1], [2, 89, 2], [4, 84, 2]] },
+        { bass: 36, flaeche: [58, 60, 64], perlen: [88, 91, 96, 82, 86], glas: [[0, 82, 1], [1, 79, 1], [2, 76, 2], [4, 72, 1], [5, 72, 1]] },
+        // einmal allein
+        { bass: 41, flaeche: [57, 60, 65], perlen: [89, 93, 96, 84, 91], glas: [[0, 74, 2], [2, 72, 2], [4, 77, 2]] },
+        { bass: 36, flaeche: [58, 60, 64], perlen: [88, 91, 96, 82, 86], glas: [[0, 76, 4], [4, 72, 1], [5, 72, 1]] },
+        { bass: 36, flaeche: [58, 60, 64], perlen: [88, 91, 96, 82, 86], glas: [[0, 74, 2], [2, 72, 2], [4, 79, 2]] },
+        { bass: 41, flaeche: [57, 60, 65], perlen: [89, 93, 96, 84, 91], glas: [[0, 77, 4], [4, 72, 1], [5, 72, 1]] },
+        { bass: 41, flaeche: [57, 60, 63], perlen: [89, 93, 96, 84, 91], glas: [[0, 84, 2], [2, 81, 2], [4, 77, 2]] },
+        { bass: 34, flaeche: [58, 62, 65], perlen: [89, 94, 86, 82, 91], glas: [[0, 76, 2], [2, 74, 2], [4, 82, 1], [5, 82, 1]] },
+        { bass: 36, flaeche: [58, 60, 65], perlen: [88, 91, 96, 84, 86], glas: [[0, 81, 2], [2, 77, 2], [4, 79, 2]] },
+        { bass: 41, flaeche: [57, 60, 65], perlen: [89, 93, 96, 84, 91], glas: [[0, 77, 4], [4, 72, 1], [5, 72, 1]] },
+        // noch einmal, jetzt zu zweit: die Zweite spielt leiser und darüber (die vierte Zahl ist ihre Lautstärke)
+        { bass: 38, flaeche: [57, 62, 65], perlen: [89, 93, 86, 81, 88], glas: [[0, 74, 2], [2, 72, 2], [4, 77, 2], [0, 81, 4, 0.5], [4, 86, 2, 0.5]] },
+        { bass: 36, flaeche: [58, 60, 64], perlen: [88, 91, 96, 82, 86], glas: [[0, 76, 4], [4, 72, 1], [5, 72, 1], [0, 84, 3, 0.5], [3, 82, 1, 0.5]] },
+        { bass: 43, flaeche: [58, 62, 65], perlen: [86, 91, 94, 82, 89], glas: [[0, 74, 2], [2, 72, 2], [4, 79, 2], [0, 82, 4, 0.5], [4, 86, 2, 0.5]] },
+        { bass: 41, flaeche: [57, 60, 65], perlen: [89, 93, 96, 84, 91], glas: [[0, 77, 4], [4, 72, 1], [5, 72, 1], [0, 86, 1, 0.5], [1, 84, 3, 0.5]] },
+        { bass: 33, flaeche: [57, 60, 63], perlen: [89, 93, 96, 84, 91], glas: [[0, 84, 2], [2, 81, 2], [4, 77, 2], [0, 89, 2, 0.5], [2, 87, 2, 0.5], [4, 84, 2, 0.5]] },
+        { bass: 34, flaeche: [58, 62, 65], perlen: [89, 94, 86, 82, 91], glas: [[0, 76, 2], [2, 74, 2], [4, 82, 1], [5, 82, 1], [2, 89, 2, 0.5]] },
+        { bass: 36, flaeche: [58, 60, 65], perlen: [88, 91, 96, 84, 86], glas: [[0, 81, 2], [2, 77, 2], [4, 79, 2], [0, 89, 2, 0.5], [2, 84, 4, 0.5]] },
+        { bass: 41, flaeche: [57, 60, 65], perlen: [89, 93, 96, 84, 91], glas: [[0, 77, 4], [0, 89, 4, 0.5], [4, 81, 1], [5, 84, 1]] },
+        // Nachspiel: hüpft hinauf und wieder zum Anfang
+        { bass: 34, flaeche: [58, 62, 65], perlen: [89, 94, 86, 82, 91], glas: [[0, 86, 1], [1, 82, 1], [2, 86, 2], [4, 89, 2]] },
+        { bass: 36, flaeche: [58, 60, 64], perlen: [88, 91, 96, 82, 86], glas: [[0, 88, 1], [1, 84, 1], [2, 82, 2], [4, 79, 2]] }
+      ]
+    },
     // „Ländler“ gehört zur Jause in „Mampfi ist Kunst“ (Seite 10 und 11): 16 Takte, 126 Schläge je Minute, G-Dur, eine eigene Melodie, gemütlich
     laendler: {
       achtel: 60 / 126 / 2, laut: 0.62, walzer: true, muster: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
@@ -158,11 +190,11 @@ var MUSIK = {
     if (!c) { TOENE.start(); c = TOENE.ctx; }
     if (!c || !c.createConvolver) return;
     try {
-      L = this.lauf = { S: S, c: c, achtel: 0, zeit: 0, summe: c.createGain(), platz: c.createGain(), hall: c.createConvolver(), echo: c.createDelay(2), runde: c.createGain(), weit: c.createGain(), flaeche: c.createBiquadFilter(), ende: false };
+      L = this.lauf = { S: S, c: c, achtel: 0, zeit: 0, summe: c.createGain(), platz: c.createGain(), hall: c.createGain(), echo: c.createDelay(2), runde: c.createGain(), weit: c.createGain(), flaeche: c.createBiquadFilter(), ende: false };
       L.summe.gain.setValueAtTime(0.0001, c.currentTime); L.summe.gain.linearRampToValueAtTime(S.laut, c.currentTime + 3);
       L.platz.gain.value = this.sprichtGerade ? 0.3 : 1;
       L.platz.connect(L.summe); L.summe.connect(c.destination);
-      L.hall.buffer = this.raum(c, 3.4); L.weit.gain.value = 0.62; L.hall.connect(L.weit); L.weit.connect(L.platz);
+      L.weit.gain.value = 0.62; this.hallwerk(L); L.weit.connect(L.platz);
       L.echo.delayTime.value = S.achtel * 3; L.runde.gain.value = 0.42; L.echo.connect(L.runde); L.runde.connect(L.echo); L.runde.connect(L.platz); L.runde.connect(L.hall);
       L.flaeche.type = "lowpass"; L.flaeche.frequency.value = 1150; L.flaeche.Q.value = 0.6; L.flaeche.connect(L.platz); L.flaeche.connect(L.hall);
       var welle = c.createOscillator(), tiefe = c.createGain(); welle.frequency.value = 0.045; tiefe.gain.value = 560; welle.connect(tiefe); tiefe.connect(L.flaeche.frequency); welle.start(); L.welle = welle;      // die Fläche wird langsam heller und dunkler
@@ -174,13 +206,15 @@ var MUSIK = {
   },
   aus: function (dauer) {
     var L = this.lauf; if (!L) return;
-    this.lauf = null; L.ende = true; clearInterval(L.takt);
+    this.lauf = null; L.ende = true; clearInterval(L.takt); clearTimeout(this.putzen);
     try { var t = L.c.currentTime; L.summe.gain.cancelScheduledValues(t); L.summe.gain.setTargetAtTime(0.0001, t, dauer / 4); L.welle.stop(t + dauer + 0.2); L.wind.stop(t + dauer + 0.2); } catch (e) {}
-    setTimeout(function () { try { L.summe.disconnect(); L.platz.disconnect(); L.hall.disconnect(); L.echo.disconnect(); L.runde.disconnect(); L.flaeche.disconnect(); } catch (e) {} }, 1000 * dauer + 400);
+    var self = this;
+    setTimeout(function () { try { L.summe.disconnect(); L.platz.disconnect(); L.echo.disconnect(); L.runde.disconnect(); L.flaeche.disconnect(); self.hallFrei(L); } catch (e) {} }, 1000 * dauer + 400);
+    this.putzen = setTimeout(function () { if (!self.lauf) self.hallen = []; }, 60000);      // eine Minute Stille: den Speicher wieder hergeben
   },
   // Alles einplanen, was in den nächsten VORAUS Sekunden dran ist
   plane: function (L) {
-    var S = L.S, T = S.walzer ? 12 : 16, i, a, nr;
+    var S = L.S, T = S.takt || (S.walzer ? 12 : 16), i, a, nr;
     if (L.ende) return;
     if (L.zeit < L.c.currentTime - 0.3) L.zeit = L.c.currentTime + 0.05;                // nach einer Pause des Geräts nicht alles nachholen
     while (L.zeit < L.c.currentTime + this.VORAUS) {
@@ -190,7 +224,7 @@ var MUSIK = {
       (S.kreise || []).forEach(function (n, k) { if (L.achtel % n === 0) MUSIK.perle(L, a.perlen[k], L.zeit, k < 2 ? 1 : 2); });
       if (S.tropfen && L.achtel % S.tropfen === 6) this.tropfen(L, L.zeit, L.achtel);
       if (S.wal && L.achtel % S.wal === 14) this.wal(L, L.zeit, a);
-      (a.glas || []).forEach(function (g) { if (g[0] === i) MUSIK[S.walzer ? "pfeife" : "glas"](L, g[1], L.zeit, g[2] * S.achtel); });
+      (a.glas || []).forEach(function (g) { if (g[0] === i) MUSIK[S.walzer ? "pfeife" : "glas"](L, g[1], L.zeit, g[2] * S.achtel, g[3]); });
       if (!S.walzer && L.achtel % 21 === 11) this.funkeln(L, a, L.zeit);
       L.zeit += S.achtel; L.achtel++;
     }
@@ -226,14 +260,22 @@ var MUSIK = {
   // Walzer: auf eins der Grundton (im zweiten Takt seine Quint), auf zwei und drei kurz der Akkord
   drehorgel: function (L, a, i, t) {
     var self = this, b = a.bass + (i === 6 ? 7 : 0);
+    if (L.S.rueckwaerts) { i = (10 - i) % 6; if (i % 2) return; [i ? 0 : b, i ? 0 : b + 12].concat(i ? a.flaeche : []).forEach(function (n, k) { if (n) self.rueckton(L, "triangle", self.frequenz(n), t, i ? 0.03 : 0.08, L.S.achtel * 1.7); }); return; }      // dann zuerst der Akkord und am Schluss der Grundton
     if (i % 6 === 0) { this.ton(L, "sine", this.frequenz(b), t, 0.075, 0.012, 0.1, 0.24, [L.platz]); this.ton(L, "triangle", this.frequenz(b + 12), t, 0.07, 0.012, 0.1, 0.22, [L.platz, L.hall]); }
     else if (i % 2 === 0) a.flaeche.forEach(function (n) { var f = self.frequenz(n); self.ton(L, "triangle", f, t, 0.03, 0.01, 0.05, 0.13, [L.platz, L.hall]); self.ton(L, "sine", f * 2, t, 0.015, 0.008, 0.04, 0.1, [L.platz]); });
   },
   // Orgelpfeife: zwei Reihen, leicht gegeneinander verstimmt, mit einem Hauch am Anfang; der Wind schwankt ein wenig
-  pfeife: function (L, n, t, dauer) {
-    var f = this.frequenz(n), c = L.c, h = Math.max(0.04, dauer - 0.09), o = this.ton(L, "triangle", f, t, 0.062, 0.022, h, 0.12, [L.platz, L.hall]), v = c.createOscillator(), w = c.createGain();
-    this.ton(L, "triangle", f, t, 0.034, 0.022, h, 0.12, [L.platz, L.hall], 9); this.ton(L, "sine", f * 2, t, 0.024, 0.016, h, 0.1, [L.platz, L.hall]); this.ton(L, "sine", f * 3, t, 0.007, 0.012, h, 0.08, [L.platz]); this.ton(L, "sine", f * 5.2, t, 0.008, 0.004, 0.01, 0.05, [L.platz]);
+  pfeife: function (L, n, t, dauer, laut) {
+    laut = laut || 1;
+    if (L.S.rueckwaerts) { this.rueckton(L, "triangle", this.frequenz(n), t, 0.095 * laut, dauer * 0.96); this.rueckton(L, "sine", this.frequenz(n) * 2, t, 0.03 * laut, dauer * 0.96); return; }
+    var f = this.frequenz(n), c = L.c, h = Math.max(0.04, dauer - 0.09), o = this.ton(L, "triangle", f, t, 0.062 * laut, 0.022, h, 0.12, [L.platz, L.hall]), v = c.createOscillator(), w = c.createGain();
+    this.ton(L, "triangle", f, t, 0.034 * laut, 0.022, h, 0.12, [L.platz, L.hall], 9); this.ton(L, "sine", f * 2, t, 0.024 * laut, 0.016, h, 0.1, [L.platz, L.hall]); this.ton(L, "sine", f * 3, t, 0.007 * laut, 0.012, h, 0.08, [L.platz]); this.ton(L, "sine", f * 5.2, t, 0.008 * laut, 0.004, 0.01, 0.05, [L.platz]);
     v.frequency.value = 5.6; w.gain.value = f * 0.0035; v.connect(w); w.connect(o.frequency); v.start(t); v.stop(t + dauer + 0.2);
+  },
+  // Ein Ton, der rückwärts läuft: wird lauter und bricht dann ab
+  rueckton: function (L, typ, f, t, laut, dauer) {
+    var o = L.c.createOscillator(), g = L.c.createGain(); o.type = typ; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(laut * 0.08, t + 0.02); g.gain.exponentialRampToValueAtTime(laut, t + dauer - 0.015); g.gain.linearRampToValueAtTime(0.0001, t + dauer); o.connect(g); g.connect(L.platz); g.connect(L.hall); o.start(t); o.stop(t + dauer + 0.03);
   },
   funkeln: function (L, a, t) { var self = this; [0, 2, 1, 4, 3].forEach(function (k, i) { self.ton(L, "sine", self.frequenz(a.perlen[k] + 24), t + i * 0.11, 0.02, 0.006, 0.02, 0.9, [L.hall, L.platz]); }); },
   // Ein Wassertropfen fällt in der Höhle: kurzer Ton nach oben, mit viel Hall
@@ -250,11 +292,22 @@ var MUSIK = {
   },
   // Zufallsrauschen, jedes Mal gleich: für den Sternenwind (vier Sekunden im Kreis, am Übergang geglättet)
   rauschen: function (c) {
+    var fertig = this.raeume["wind/" + c.sampleRate]; if (fertig) return fertig;
     var n = 4 * c.sampleRate, m = Math.floor(0.2 * c.sampleRate), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0), z = 11, i, x = [];
     for (i = 0; i < n + m; i++) { z = (z * 16807) % 2147483647; x.push(z / 1073741823.5 - 1); }
     for (i = 0; i < n; i++) d[i] = i < m ? x[i] * Math.sqrt(i / m) + x[n + i] * Math.sqrt(1 - i / m) : x[i];
-    return b;
+    return (this.raeume["wind/" + c.sampleRate] = b);
   },
+  // Ein Hallwerk braucht rund 30 MB Speicher und beim Einrichten so viel Rechenzeit, dass das Umblättern stockt. Darum gibt es nur zwei, die sich abwechseln:
+  // Eines klingt noch aus, das andere spielt schon das nächste Stück. In L.hall spielen die Stimmen hinein, aus L.weit kommt der Hall heraus
+  hallen: [],
+  hallwerk: function (L) {
+    var da = this.hallen.filter(function (h) { return h.c === L.c; }), h;
+    if (da.length > 1) { h = da.shift(); if (h.L) this.hallFrei(h.L); }
+    else { h = { c: L.c, werk: L.c.createConvolver() }; h.werk.buffer = this.raum(L.c, 3.4); }
+    h.L = L; L.hallplatz = h; da.push(h); this.hallen = da; L.hall.connect(h.werk); h.werk.connect(L.weit);
+  },
+  hallFrei: function (L) { var h = L.hallplatz; if (!h || h.L !== L) return; h.L = null; L.hall.disconnect(); h.werk.disconnect(); },
   // Hall: ausklingendes Rauschen, nach hinten dumpfer
   raeume: {},
   raum: function (c, dauer) {
@@ -264,5 +317,8 @@ var MUSIK = {
     return (this.raeume[schluessel] = b);
   }
 };
+
+// „Verkehrt“ ist „Geburtstag“ von hinten nach vorn
+MUSIK.STUECKE.verkehrt = { achtel: 60 / 104 / 2, laut: 1.25, walzer: true, takt: 6, muster: [0], rueckwaerts: true, akkorde: MUSIK.STUECKE.geburtstag.akkorde.slice().reverse().map(function (a) { return { bass: a.bass, flaeche: a.flaeche, perlen: a.perlen, glas: a.glas.map(function (q) { return [6 - q[0] - q[2], q[1], q[2], q[3]]; }) }; }) };
 
 if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("visibilitychange", function () { if (document.hidden) MUSIK.aus(0.3); else if (MUSIK.name && !MUSIK.lauf) MUSIK.an(); });

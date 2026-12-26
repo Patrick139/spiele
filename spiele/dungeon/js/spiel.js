@@ -271,6 +271,13 @@ function treppeBenutzen() {
   spielSpeichern();                                     // jeder Abstieg ist ein Checkpoint
 }
 
+// Vom Tor gleich wieder zu ihm hinunter, wenn man schon einmal vor ihm gestanden ist (dorf.js abstiegWaehlen).
+function zurKammer() {
+  var z = zustand;
+  z.wachsAn = z.wachs; z.weinAn = z.wein; z.wachs = z.wein = false; z.lichtVerbraucht = false; z.unten = null;
+  z.ebenenNr = EBENEN_MAX; treppeBenutzen();
+}
+
 // ---- Ein Simulationsschritt (fixe Zeitspanne SCHRITT Sekunden) ---------------
 function dungeonSchritt() {
   var z = zustand, sp = z.spieler;

@@ -12,12 +12,15 @@ var XP_BASIS = 25;           // Erfahrung bis Stufe 2
 var XP_ZUWACHS = 20;         // jede weitere Stufe braucht so viel mehr
 var STUFE_MAX = 12;
 var FERTIGKEITEN = [
-  { id: "vital",  name: "Zähigkeit",   max: 5, text: "1 Leben mehr je Rang" },
-  { id: "kraft",  name: "Kampfkraft",  max: 4, text: "0,5 Schaden mehr je Rang, im Nahkampf und beim Wurf" },
+  { id: "vital",  name: "Zähigkeit",   max: 5, text: "2 Leben mehr je Rang" },
+  { id: "kraft",  name: "Kampfkraft",  max: 4, text: "0,5 Schaden mehr je Rang, bei allem, was du mit der Waffe machst" },
   { id: "atem",   name: "Atem",        max: 4, text: "15 Ausdauer mehr je Rang" },
-  { id: "geist",  name: "Geist",       max: 5, text: "15 Mana mehr je Rang, für Nova und Zauber" },
+  { id: "geist",  name: "Geist",       max: 5, text: "15 Mana mehr je Rang, und alle Zauber treffen härter" },
   { id: "fuss",   name: "Flinke Füße", max: 4, text: "4 % mehr Lauftempo je Rang" }
 ];
+// Geist ist, was bei anderen Intelligenz oder Willenskraft heisst: Jeder Punkt bringt Mana und macht alle Zauber staerker, egal ob er aus einem Rang, aus
+// der Ausruestung oder aus dem Klassenbaum kommt. Waffe und Kampfkraft gelten fuer Hiebe, den Wurf und die Schlaege des Kriegers (klassen.js).
+var GEIST_MANA = 15, GEIST_ZAUBER = 0.5;
 // -----------------------------------------------------------------------
 
 var SPEICHER_SCHLUESSEL = "zehnte_fortschritt";
@@ -85,9 +88,9 @@ function xpGeben(z, xp, x, y) {
 // voll = true: Spieler neu (alles voll). Sonst nur die Zugewinne auffuellen (Punkt eingesetzt).
 function fertigkeitenAnwenden(sp, voll) {
   var h = sp.held, r = fp().raenge, alt = { l: sp.lebenMax, a: sp.ausdauerMax, m: sp.manaMax };
-  sp.lebenMax = h.leben + r.vital + SUD.leben * sudBonus("leben");                                   // Afras Sude: verbessern.js
+  sp.lebenMax = h.leben + 2 * r.vital + SUD.leben * sudBonus("leben");                                   // Afras Sude: verbessern.js
   sp.ausdauerMax = h.ausdauer + 15 * r.atem + SUD.ausdauer * sudBonus("ausdauer");
-  sp.manaMax = (h.mana || MANA_MAX) + 15 * r.geist + SUD.mana * sudBonus("ausdauer");
+  sp.manaMax = (h.mana || MANA_MAX) + GEIST_MANA * r.geist + SUD.mana * sudBonus("ausdauer");
   sp.tempo = Math.round(h.tempo * (1 + 0.04 * r.fuss));
   sp.schadenPlus = 0.5 * r.kraft;
   if (voll) { sp.leben = sp.lebenMax; sp.ausdauer = sp.ausdauerMax; sp.mana = sp.manaMax; return; }

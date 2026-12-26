@@ -60,7 +60,7 @@
             F.klapotetz({ x: 338, y: 262, s: 0.98, klRad: "|a-radlauf|a-radlauf", klKloeppel: "|a-kloeppel|a-kloeppel" }) + F.ziel(F.vogel(288, 62, 0.9), -190, -80, "|a-fliegtweg|") + F.ziel(F.vogel(392, 60, 0.8), 80, -90, "|a-fliegtweg v1|") +
             F.reben(-14, 252, 92) + F.kuerbis(352, 310, 0.86) + F.kuerbis(386, 316, 0.7, "#ffb347") + F.katze({ x: 300, y: 316, s: 0.52, pose: "laib", augen: "halb" }) +
             g(W({ x: 74, y: 314, s: 0.8, augen: "froh", mund: "auf", armR: [168, 60], biegR: [10, 4], mienen: [[2, { augen: "gross", brauen: "hoch", mund: "o", blick: [6, -5] }, "d3"]] }), "", "a-reinl||a-lach") +
-            g(M({ x: 184, y: 312, s: 0.88, dreh: 24, augen: "zu", mund: "lach", armL: [18, 96], armR: [104, 158], biegR: [28, 14], armRvorn: true, mienen: [[1, { augen: "froh", mund: "auf" }, "d3"], [2, { augen: "gross", brauen: "hoch", mund: "o", blick: [5, -7] }, "d3"]] }), "", "a-reinl|a-huepf|a-verbeug");
+            g(M({ x: 184, y: 312, s: 0.88, dreh: 24, augen: "zu", mund: "lach", armL: [18, 96], armR: [104, 158], biegR: [28, 14], armRvorn: true, mienen: [[1, { augen: "froh", mund: "auf" }, "d3"], [2, { augen: "gross", brauen: "hoch", mund: "o", blick: [5, -7] }, "d3"]] }), "", "a-reinl|a-huepf|a-verneig");
         } },
       // 4: Onkel Chrissy sucht die Brille
       { de: ["On-kel Chris-sy ruft:", "„Griaß di, Will!", "Wo ist mei-ne Bril-le?“", "Sie ist auf sei-nem Kopf!", "Er sieht Mamp-fi nicht."],
