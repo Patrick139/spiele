@@ -297,8 +297,9 @@ var LERNEN = {
     var ohr = document.querySelectorAll(".hoeren");
     for (var o = 0; o < ohr.length; o++) ohr[o].onclick = function () { TOENE.tipp(); if (self.ansage) self.sag(self.ansage); };
     this.el("beHeim").onclick = function () { self.heim(); };
-    SPUREN.init(); BUCH.init(); MAL.init();
+    SPUREN.init(); BUCH.init();
     this.zeige("hub"); this.hubAuffrischen();
+    if (window.MAL && MAMPFI.EXTRAS) MAL.init();                     // beim Erneuern der Offline-Ablage können kurz alte und neue Dateien gemischt sein; dann fehlt nur das Einmaleins
   }
 };
 

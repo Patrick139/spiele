@@ -8,7 +8,7 @@
 // Hilfe gibt Dampfi (Knopf oben): bei a + b an der Tafel über den Zehner, bei m × n Sprosse für Sprosse. Antippen zählt bei der neuen Gruppe weiter, nicht von vorne.
 
 (function (teile) { for (var x in teile) MAL[x] = teile[x]; })({
-  runde: null, aufgaben: [], nr: 0, gut: 0, a: null, erster: true, geholfen: false, frei: false, fehler: 0, zaehler: 0, takt: 0, ort: "", gebaut: false,
+  runde: null, aufgaben: [], nr: 0, a: null, erster: true, geholfen: false, frei: false, fehler: 0, zaehler: 0, takt: 0, ort: "", gebaut: false,
 
   el: function (id) { return document.getElementById(id); },
   T: function () { return this.TEXTE[LERNEN.sprache] || this.TEXTE.de; },
@@ -124,7 +124,7 @@
   bunt: function () { var b = this.bunte(); if (b.length < 2) { TOENE.weg(); LERNEN.sagNur(this.T().buntNoch); return; } this.runde = { bunt: true, n: 0, stufe: 3 }; this.beginne(this.mischen(b)); },
   beginne: function (aufgaben) {
     var self = this, r = this.runde, m = this.el("malMampfi");
-    this.takt++; this.aufgaben = aufgaben; this.nr = 0; this.gut = 0; this.a = null; this.frei = false; this.ort = "";
+    this.takt++; this.aufgaben = aufgaben; this.nr = 0; this.a = null; this.frei = false; this.ort = "";
     LERNEN.zeige("mal"); LERNEN.punkte(0); this.el("mal").classList.remove("zeigt");
     if (!m.querySelector("svg")) { MAMPFI.einsetzen(m); m.onclick = function () { MAMPFI.kitzeln(m); }; }
     this.raeume(); this.buehne(aufgaben[0].n);
@@ -161,7 +161,7 @@
 
   // ---------- Gruppen ----------
   gruppe: function (n) { var b = document.createElement("button"); b.className = "mal-gruppe"; b.setAttribute("data-n", n); b.setAttribute("aria-label", this.R(n).wer[0]); b.innerHTML = this.svg(this.REIHEN[n].bild()); return b; },
-  // Dieselbe Gruppe, groß und zum Zählen: Über jedem Ding liegt ein Feld, beim Antippen erscheint die Zahl. ab: so viele sind schon da
+  // Dieselbe Gruppe, groß und zum Zählen: Über jedem Ding liegt ein Feld, beim Antippen erscheint die Zahl
   zaehlgruppe: function (n) {
     var r = this.REIHEN[n], b = document.createElement("div"), R = [0, 26, 24, 20, 17, 15, 14.5, 11.5, 13, 11, 10.5][n];
     b.className = "mal-gruppe mal-gross mal-kommt-" + r.kommt; b.setAttribute("data-n", n);
@@ -169,7 +169,7 @@
       return '<g class="mal-z" data-i="' + i + '" transform="translate(' + q[0] + " " + q[1] + ')"><circle class="feld" r="' + R + '"/><circle class="kreis" r="9.5"/><text y="4.2" text-anchor="middle"></text></g>'; }).join(""));
     return b;
   },
-  insGehege: function (n, vorne) { var b = this.gruppe(n), g = this.el("malGehege"); g.insertBefore(b, vorne ? g.firstChild : g.querySelector(".mal-summe")); return b; },
+  insGehege: function (n) { var b = this.gruppe(n), g = this.el("malGehege"); g.insertBefore(b, g.querySelector(".mal-summe")); return b; },
   summe: function (zahl) { var s = this.el("malGehege").querySelector(".mal-summe"); s.textContent = zahl; s.classList.toggle("weg", zahl === ""); s.classList.remove("plopp"); void s.offsetWidth; s.classList.add("plopp"); },
   // Gruppen im Gehege so groß wie möglich: beste Zahl an Spalten für den Platz, der da ist. Ist nur das Gehege da, stehen ab sechs Gruppen immer fünf in einer Reihe:
   // So sieht man „fünf und noch zwei“, und daraus wird gerechnet
@@ -356,7 +356,6 @@
     var self = this, T = this.T(), m = this.el("malMampfi"), hoch = t.art === "dazu" || t.art === "eins", satz, letzte;
     this.takt++; this.frei = false; this.tafelWeg(); this.behauptungGast(""); this.el("malHilfe").classList.remove("ruft"); this.el("malNeu").classList.remove("zaehl-mit");
     knopf.classList.add("richtig"); LERNEN.konfetti(16, knopf); TOENE.richtig();
-    if (this.erster) this.gut++;
     if (this.erster && this.geholfen && !hoch) this.merke(t.m, t.n, true, true); else this.merke(t.m, t.n, this.erster, hoch);      // mit Dampfis Hilfe: verstanden, aber es sitzt noch nicht
     this.nr++; LERNEN.punkte(this.nr); letzte = this.nr >= this.aufgaben.length;
     if (t.art !== "bild" && t.art !== "irrtum") this.loese(t.e);
