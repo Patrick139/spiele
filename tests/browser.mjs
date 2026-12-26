@@ -309,7 +309,8 @@ const ANSPIELEN = {
       return platz.height > 1.9 * parseFloat(getComputedStyle(p).fontSize) ? ["Zeile bricht um: " + p.textContent] : p.closest(".bs-text") && voll > 97.5 ? ["Zeile ist fast zu lang (" + voll.toFixed(1) + " %): " + p.textContent] : []; }); });
     for (const id of buecher) {
       await tippe('#rgBuecher [data-buch="' + id + '"]');
-      for (let nr = 1; nr <= 15; nr++) {
+      const nummern = await seite.evaluate(() => { const B = window.BUCH; return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].concat(B.b.merk ? B.MERK : [], 15); });      // der Merkspruch liegt zwischen der Geschichte und dem Rätsel
+      for (const [i, nr] of nummern.entries()) {
         const f = await seite.evaluate(async nr => {
           const B = window.BUCH, s = B.blatt, aus = [], r = s.getBoundingClientRect(), warte = ms => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, ms)));
           if (B.nr !== nr) aus.push("steht auf Seite " + B.nr);
@@ -343,7 +344,7 @@ const ANSPIELEN = {
           return aus;
         }, nr);
         f.forEach(t => pruefe(false, wo + ": Buch " + id + ", Seite " + nr + ": " + t));
-        if (nr < 15) { if (nr % 2) await tippe("#buVor"); else await seite.keyboard.press("ArrowRight"); await seite.waitForTimeout(60); }
+        if (nr < 15) { if (i % 2) await seite.keyboard.press("ArrowRight"); else await tippe("#buVor"); await seite.waitForTimeout(60); }
       }
       const r = await seite.evaluate(async () => {
         const B = window.BUCH, warte = ms => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, ms))), q = x => B.blatt.querySelector(x), vorher = window.LERNEN.sterne().lesen || 0, aus = [];
@@ -380,6 +381,27 @@ const ANSPIELEN = {
       if (arten.length !== 9 || new Set(arten).size !== 9 || falsch.length) aus.push("Planeten antippen: " + arten.length + " auf der Karte, falsch: " + falsch.join("; "));
       B.zu(7); if (M.name || B.blatt.querySelector(".bild-musik")) aus.push("Musik läuft auf Seite 7 weiter"); B.zu(14); if (M.name !== "karte") aus.push("auf Seite 14 spielt keine Musik"); B.halt(); B.regal(); if (M.name || M.lauf) aus.push("Musik läuft im Regal weiter"); return aus; });
     planeten.forEach(t => pruefe(false, wo + ": Bücher, Planeten: " + t));
+    // Merkspruch: Ein Wort antippen sagt das Wort und dann den Planeten dazu (er leuchtet im Bild), ein Planet im Bild sagt seinen Namen, vorgelesen wird der Spruch und danach alle acht;
+    // der Knopf darunter wechselt zu Mampfis Spruch, nach dem Umblättern steht wieder der echte da. In jeder Sprache, und von der Sternenkarte geht es auf diese Seite zurück
+    const merk = await seite.evaluate(async () => { const B = window.BUCH, S = window.STIMME, aus = [], warte = ms => new Promise(ok => requestAnimationFrame(() => setTimeout(ok, ms))), echt = S.spiele, ruhig = async () => { for (let i = 0; i < 60 && B.blatt.querySelector(".merkt, .w.an"); i++) await warte(5); };
+      S.spiele = (d, t, spr, wort) => { window._gesagt.push(spr + ":" + t); if (wort) wort(0); return Promise.resolve(); }; B.sperre = 0; B.oeffne("planeten", 14); B.vor();
+      for (const [i, l] of B.SPRACHEN.entries()) { B.setzeSprache(l); const namen = window.FIGUREN.PLANETEN.map(x => window.KARTE.NAME[x][i].replace(/-/g, "")), q = x => B.blatt.querySelector(x), wo = l + ": ", text = () => q(".bs-text").textContent, sagt = f => f.map(x => l + ":" + x).join("|");
+        if (B.nr !== B.MERK || window.MUSIK.name !== "karte") { aus.push(wo + "nach Seite 14 kommt Seite " + B.nr + ", Musik: " + window.MUSIK.name); break; }
+        const schule = text(), an = () => [...B.blatt.querySelectorAll(".pl.an")].map(p => p.getAttribute("data-pl")).join();
+        for (const wer of ["Schule", "Mampfi"]) {
+          window._zeilen(B.blatt).forEach(t => aus.push(wo + wer + ": " + t)); const w = [...B.blatt.querySelectorAll(".w[data-pl]")], n = wer === "Schule" ? 3 : 6;
+          if (w.length !== 8 || w.some((x, k) => x.querySelector("b").textContent.toLowerCase() !== namen[k].charAt(0).toLowerCase())) aus.push(wo + wer + ": Anfangsbuchstaben passen nicht zu den Planeten");
+          window._gesagt = []; w[n].click(); if (an() !== String(n)) aus.push(wo + wer + ": zum Wort leuchtet Planet " + an()); await ruhig(); if (window._gesagt.join("|") !== sagt([w[n].getAttribute("data-sag"), namen[n]]) || an()) aus.push(wo + wer + ": Wort antippen sagt " + window._gesagt.join("|"));
+          window._gesagt = []; q('.pl[data-pl="4"] .pl-kugel').dispatchEvent(new MouseEvent("click", { bubbles: true })); if (!w[4].classList.contains("an") || an() !== "4" || q(".bild").classList.contains("los")) aus.push(wo + wer + ": Planet antippen hebt das Wort nicht hervor"); await ruhig(); if (window._gesagt.join("|") !== sagt([namen[4]])) aus.push(wo + wer + ": Planet antippen sagt " + window._gesagt.join("|"));
+          window._gesagt = []; document.getElementById("buHoeren").click(); for (let k = 0; k < 400 && B.liest; k++) await warte(5); if (B.liest || window._gesagt.slice(-8).join("|") !== sagt(namen) || window._gesagt.length < 10 || an()) aus.push(wo + wer + ": Vorlesen: " + window._gesagt.join("|"));
+          if (wer === "Schule") { q(".merk-wechsel").click(); if (text() === schule || !/🏫/.test(q(".merk-wechsel").textContent)) aus.push(wo + "Knopf zeigt nicht Mampfis Spruch"); }
+        }
+        B.zu(14); B.vor(); if (text() !== schule) aus.push(wo + "nach dem Umblättern steht noch Mampfis Spruch da");
+      }
+      B.vor(); if (B.nr !== 15) aus.push("nach dem Merkspruch kommt Seite " + B.nr); B.zurueck(); if (B.nr !== B.MERK) aus.push("zurück vom Rätsel kommt Seite " + B.nr); B.zurueck(); if (B.nr !== 14) aus.push("zurück vom Merkspruch kommt Seite " + B.nr); B.vor(); B.setzeSprache("de");
+      const male = window.KARTE3D.bild; window.KARTE3D.bild = () => {}; B.sperre = 0; B.blatt.querySelector(".bild-karte").click(); await warte(20); if (!window.KARTE.S.offen) aus.push("Knopf „Karte“ öffnet die Sternenkarte nicht"); window.KARTE.zurueck(true); if (B.nr !== B.MERK) aus.push("von der Sternenkarte geht es auf Seite " + B.nr); window.KARTE3D.bild = male;
+      B.halt(); B.regal(); if (!/Seite 14$/.test(document.querySelector('[data-buch="planeten"] .rg-info').textContent)) aus.push("Lesezeichen im Regal: " + document.querySelector('[data-buch="planeten"] .rg-info').textContent); S.spiele = echt; return aus; });
+    merk.slice(0, 12).forEach(t => pruefe(false, wo + ": Bücher, Merkspruch: " + t));
     // Mars: auf Seite 4 dieselbe Musik wie bei der Sternenkarte, in den Eishöhlen (9 und 12) eine andere, sonst Stille. Mond: auf Seite 3 die der Sternenkarte, auf Seite 8 (weit draußen) eine eigene. Meer: nur in der Kommandozentrale (12 und 13)
     for (const [id, soll] of [["mars", "- karte - - - - eis - - eis - -"], ["mond", "karte - - - - schweben - - - - - -"], ["jupiter", "karte - - - - - - sturmauge sturmauge - - -"], ["saturn", "karte - ringe - - ringe - - - - - -"], ["uranus", "karte - - riesenrad - - - - - - - -"], ["insee", "- - - - - - - - - tiefe tiefe -"]]) {
       const ist = await seite.evaluate(id => { const B = window.BUCH, M = window.MUSIK, da = []; B.sperre = 0; B.oeffne(id, 3); for (let nr = 3; nr <= 14; nr++) { B.zu(nr); da.push((M.name || "-") + (M.name && !(M.lauf && M.lauf.achtel > 0) ? " (spielt nicht)" : "")); } B.halt(); B.regal(); return da.join(" ") + (M.name || M.lauf ? ", im Regal läuft sie weiter" : ""); }, id);
@@ -390,7 +412,8 @@ const ANSPIELEN = {
     for (const [width, height] of gross.width > 600 ? [[768, 1024], [820, 1180], [760, 820]] : []) {
       await seite.setViewportSize({ width, height });
       const eng = await seite.evaluate(() => { const B = window.BUCH, aus = []; B.sperre = 0;
-        for (const b of window.BUECHER) { B.oeffne(b.id, 3); for (const l of B.SPRACHEN) { B.setzeSprache(l); for (let nr = 3; nr <= 14; nr++) { B.zu(nr, true); const r = q => B.blatt.querySelector(q).getBoundingClientRect(), t = r(".bs-text"); if (t.top < r(".bild").bottom - 1 || t.bottom > r(".bs-nr").top + 1) aus.push(b.id + " (" + l + "), Seite " + nr); } } B.halt(); }
+        for (const b of window.BUECHER) { B.oeffne(b.id, 3); for (const l of B.SPRACHEN) { B.setzeSprache(l); for (let nr = 3; nr <= 14; nr++) { B.zu(nr, true); const r = q => B.blatt.querySelector(q).getBoundingClientRect(), t = r(".bs-text"); if (t.top < r(".bild").bottom - 1 || t.bottom > r(".bs-nr").top + 1) aus.push(b.id + " (" + l + "), Seite " + nr); }
+            if (b.merk) { B.zu(B.MERK, true); B.merkWechsel(); const r = q => B.blatt.querySelector(q).getBoundingClientRect(); if (r(".merk-kopf").top < r(".bild").bottom - 1 || r(".merk-zeile:last-child").bottom > r(".merk-wechsel").top + 1) aus.push(b.id + " (" + l + "), Merkspruch"); B.merkWer = false; } } B.halt(); }
         B.setzeSprache("de"); B.regal(); return aus; });
       pruefe(!eng.length, wo + ": Bücher bei " + width + " x " + height + ": Text stößt an Bild oder Seitenzahl: " + eng.slice(0, 4).join(", ") + (eng.length > 4 ? " und " + (eng.length - 4) + " weitere" : ""));
     }
@@ -410,7 +433,7 @@ const ANSPIELEN = {
       await Promise.all(B.SCHRIFTEN.map(f => document.fonts.load(f, "Aa맘"))); if (!B.SCHRIFTEN.every(f => document.fonts.check(f, "Aa맘"))) aus.push("koreanische Schrift wird nicht geladen");
       for (const l of ["en", "ko"]) for (const b of window.BUECHER) {
         B.oeffne(b.id, 1); B.setzeSprache(l);
-        for (let nr = 1; nr <= 15; nr++) { B.zu(nr, true); const s = B.blatt, wo = b.id + " (" + l + "), Seite " + nr + ": ";
+        for (const nr of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].concat(b.merk ? B.MERK : [], 15)) { B.zu(nr, true); const s = B.blatt, wo = b.id + " (" + l + "), Seite " + nr + ": ";
           if (B.nr !== nr || s.lang !== l || !s.classList.contains(l)) aus.push(wo + "falsche Seite oder Sprache"); if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) aus.push(wo + "Inhalt ragt über die Seite");
           window._zeilen(s).forEach(t => aus.push(wo + t)); }
         B.halt();
@@ -432,7 +455,7 @@ const ANSPIELEN = {
       await seite.click('#druckwahl [name=drArt][value="' + art + '"]'); await seite.click("#drLos"); await seite.waitForTimeout(150); await seite.emulateMedia({ media: "print" });
       const d = await seite.evaluate(() => { const aus = [], mm = 96 / 25.4; document.querySelectorAll("#druck .blatt").forEach(b => { const s = b.firstElementChild, wo = "Seite " + b.dataset.nr + " (" + s.lang + ")";
           if (Math.abs(b.offsetWidth - 105 * mm) > 2 || Math.abs(b.offsetHeight - 148.4 * mm) > 2) aus.push(wo + " ist nicht A6"); if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) aus.push(wo + ": Inhalt ragt hinaus: " + s.textContent.slice(0, 40));
-          s.querySelectorAll(".bs-text p, .bt").forEach(p => { const g = parseFloat(getComputedStyle(p).fontSize); if (p.getBoundingClientRect().height > 1.9 * g) aus.push(wo + ", Zeile bricht um: " + p.textContent); if (g < 24) aus.push(wo + ": Schrift kleiner als 18 Punkt"); }); });
+          s.querySelectorAll(".bs-text p, .bt").forEach(p => { const g = parseFloat(getComputedStyle(p).fontSize); if (p.getBoundingClientRect().height > 1.9 * g) aus.push(wo + ", Zeile bricht um: " + p.textContent); if (g < (p.closest(".bk-merk") ? 14 : 24)) aus.push(wo + ": Schrift kleiner als 18 Punkt"); }); });      // Der Merkspruch auf der Rückseite darf kleiner sein
         // Im Druck keine Maße in cqw, cqh, cqmin: Firefox setzt den Text damit falsch (Titel und Wörterseite zerfielen); .blatt legt dafür feste Millimeter fest
         for (const r of document.querySelector('link[href*="buch.css"]').sheet.cssRules) if (r.selectorText && r.selectorText !== ".blatt" && /\dcq(w|h|min)/.test(r.cssText) && document.getElementById("druck").querySelector(r.selectorText)) aus.push("Regel " + r.selectorText + " misst im Druck mit cqw, cqh oder cqmin");
         if (document.querySelector("#druck button, #druck .bild-zuege, #druck .los")) aus.push("Knöpfe oder Punkte aus der Bildschirmansicht im Druck");
